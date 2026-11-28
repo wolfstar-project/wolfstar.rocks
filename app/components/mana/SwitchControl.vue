@@ -4,6 +4,7 @@
 		type="button"
 		role="switch"
 		:aria-checked="checked"
+		:aria-label="ariaLabel"
 		:aria-labelledby="ariaLabel ? undefined : field?.labelId"
 		:aria-describedby="field?.describedById"
 		:disabled="disabled"

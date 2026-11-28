@@ -66,11 +66,13 @@ describe("Mana primitives", () => {
 			);
 		});
 
-		it("does not flip while disabled", async () => {
+		it("takes its name from `ariaLabel`, and does not flip while disabled", async () => {
 			const toggle = await mountSuspended(ManaSwitch, {
 				props: { modelValue: false, disabled: true, ariaLabel: "Moderation" },
 			});
-			await toggle.get('[role="switch"]').trigger("click");
+			const control = toggle.get('[role="switch"]');
+			expect(control.attributes("aria-label")).toBe("Moderation");
+			await control.trigger("click");
 			expect(toggle.emitted("update:modelValue")).toBeUndefined();
 		});
 	});

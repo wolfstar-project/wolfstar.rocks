@@ -185,5 +185,10 @@
 		"seconds": "Seconds",
 		"unknown_channel": "Unknown channel",
 		"unknown_role": "Unknown role"
+	},
+	"mana": {
+		"loading": "Loading",
+		"close": "Close",
+		"clear": "Clear"
 	}
 }

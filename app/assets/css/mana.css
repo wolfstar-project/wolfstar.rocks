@@ -1,0 +1,19 @@
+/*
+ * Mana UI, Discord's design system as `discord-mana-ui` ships it
+ * (github.com/mufarodev/discord-mana, branch `mana-plus`): tokens, the
+ * dark, light and midnight themes, and the `mana-*` component styles, all in
+ * the `mana` cascade layer that `main.css` orders before Tailwind's utilities.
+ *
+ * The themes follow the page on their own: Mana keys them on
+ * `[data-theme="light" | "dark" | "midnight"]`, the same attribute
+ * @nuxtjs/color-mode writes on <html>. The Vue components that use these
+ * classes are in `app/components/mana/`.
+ */
+@import "discord-mana-ui/css/layered";
+
+@layer mana {
+	:root {
+		/* Mana's text follows the app's typeface, as newt/ui's does. */
+		--font-primary: var(--default-font-family);
+	}
+}

@@ -1,0 +1,109 @@
+<template>
+	<DialogRoot v-model:open="open">
+		<slot name="trigger"></slot>
+		<DialogPortal>
+			<DialogOverlay class="mana-modal-backdrop" :data-state="phase">
+				<div class="mana-modal-outer">
+					<DialogContent
+						:role="role"
+						data-dialog="modal"
+						data-mana-component="modal"
+						:data-size="size"
+						data-padding-size="sm"
+						data-animation-variant="default"
+						:data-state="phase"
+						:aria-describedby="undefined"
+						@escape-key-down="preventUnlessDismissable"
+						@interact-outside="preventUnlessDismissable"
+					>
+						<header class="mana-modal-section mana-modal-header">
+							<div class="mana-modal-header-layout">
+								<div class="mana-modal-header-main">
+									<DialogTitle as-child>
+										<ManaText
+											as="h2"
+											variant="heading-lg/semibold"
+											color="text-strong"
+											class="mana-modal-header-title"
+										>
+											{{ title }}
+										</ManaText>
+									</DialogTitle>
+								</div>
+								<div v-if="dismissable" class="mana-modal-header-trailing">
+									<DialogClose as-child>
+										<ManaButton
+											variant="icon-only"
+											size="sm"
+											icon="ph:x-bold"
+											:aria-label="ts('components.mana.close')"
+										/>
+									</DialogClose>
+								</div>
+							</div>
+							<ManaText v-if="subtitle" variant="body-md/normal" color="text-subtle">
+								{{ subtitle }}
+							</ManaText>
+						</header>
+						<template v-if="$slots.default">
+							<div class="mana-modal-body-spacer-top"></div>
+							<div class="mana-modal-body">
+								<div class="mana-modal-body-inner"><slot></slot></div>
+							</div>
+							<div class="mana-modal-body-spacer-bottom"></div>
+						</template>
+						<footer
+							v-if="$slots.footer"
+							class="mana-modal-section mana-modal-action-bar"
+						>
+							<div class="mana-modal-action-bar-trailing">
+								<slot name="footer"></slot>
+							</div>
+						</footer>
+					</DialogContent>
+				</div>
+			</DialogOverlay>
+		</DialogPortal>
+	</DialogRoot>
+</template>
+
+<script setup lang="ts">
+import {
+	DialogClose,
+	DialogContent,
+	DialogOverlay,
+	DialogPortal,
+	DialogRoot,
+	DialogTitle,
+} from "reka-ui";
+
+/**
+ * Mana's `Modal`, with Reka's dialog underneath for the focus trap, the
+ * scroll lock and the return of the focus. Mana animates on
+ * `data-state="enter" | "exit"`, which replaces Reka's `open | closed`;
+ * Reka waits for the exit animation before it unmounts.
+ */
+const open = defineModel<boolean>("open", { default: false });
+
+const {
+	title,
+	subtitle,
+	size = "md",
+	dismissable = true,
+	role = "dialog",
+} = defineProps<{
+	title: string;
+	subtitle?: string;
+	size?: "sm" | "md" | "lg" | "xl" | "xxl" | "dynamic";
+	/** Off, neither Escape nor a click outside closes it, and it has no close button. */
+	dismissable?: boolean;
+	role?: "dialog" | "alertdialog";
+}>();
+
+const { ts } = useI18n();
+const phase = computed(() => (open.value ? "enter" : "exit"));
+
+function preventUnlessDismissable(event: Event) {
+	if (!dismissable) event.preventDefault();
+}
+</script>

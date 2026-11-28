@@ -185,5 +185,10 @@
 		"seconds": "Secondi",
 		"unknown_channel": "Canale sconosciuto",
 		"unknown_role": "Ruolo sconosciuto"
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": ""
 	}
 }

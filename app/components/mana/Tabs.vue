@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-export interface ManaTabItem {
+interface ManaTabItem {
 	id: string;
 	label: string;
 	/** An Iconify name. */

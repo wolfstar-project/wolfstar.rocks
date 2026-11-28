@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-export type ManaSpinnerType =
+type ManaSpinnerType =
 	| "wanderingCubes"
 	| "chasingDots"
 	| "pulsingEllipsis"

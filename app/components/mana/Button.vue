@@ -40,7 +40,7 @@ import type { RouteLocationRaw } from "vue-router";
 import type { ManaTextVariant } from "~/utils/mana";
 import { NuxtLink } from "#components";
 
-export type ManaButtonVariant =
+type ManaButtonVariant =
 	| "primary"
 	| "secondary"
 	| "critical-primary"

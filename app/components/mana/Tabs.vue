@@ -92,7 +92,7 @@ const baseId = useId();
 const list = useTemplateRef("list");
 const indicator = ref<{ left: number; width: number } | null>(null);
 
-const activeId = computed(() => selected.value || items[0]?.id || "");
+const activeId = computed(() => selected.value || items.find((item) => !item.disabled)?.id || "");
 const activeItem = computed(() => items.find((item) => item.id === activeId.value));
 
 const tabId = (id: string) => `mana-tabs-${baseId}-tab-${id}`;

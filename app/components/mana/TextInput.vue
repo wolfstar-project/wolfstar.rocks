@@ -1,6 +1,12 @@
 <template>
 	<ManaField
-		v-if="props.label || props.description || props.errorMessage || props.helperText"
+		v-if="
+			props.label ||
+			props.description ||
+			props.errorMessage ||
+			props.helperText ||
+			props.successMessage
+		"
 		:id="props.id"
 		:label="props.label"
 		:hide-label="props.hideLabel"

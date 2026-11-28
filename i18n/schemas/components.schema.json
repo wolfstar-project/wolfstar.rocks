@@ -562,6 +562,21 @@
 			},
 			"additionalProperties": false
 		},
+		"mana": {
+			"type": "object",
+			"properties": {
+				"loading": {
+					"type": "string"
+				},
+				"close": {
+					"type": "string"
+				},
+				"clear": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false
+		},
 		"$schema": {
 			"type": "string"
 		}

@@ -51,6 +51,21 @@ describe("Mana primitives", () => {
 			expect(toggle.emitted("update:modelValue")?.[0]).toEqual([true]);
 		});
 
+		it("keeps a hint given alone, tied to the switch", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: {
+					modelValue: false,
+					ariaLabel: "Moderation",
+					helperText: "Warns and bans.",
+				},
+			});
+			const hint = toggle.get(".mana-field-status--helper");
+			expect(hint.text()).toBe("Warns and bans.");
+			expect(toggle.get('[role="switch"]').attributes("aria-describedby")).toBe(
+				hint.attributes("id"),
+			);
+		});
+
 		it("does not flip while disabled", async () => {
 			const toggle = await mountSuspended(ManaSwitch, {
 				props: { modelValue: false, disabled: true, ariaLabel: "Moderation" },
@@ -99,6 +114,18 @@ describe("Mana primitives", () => {
 
 			await first?.trigger("keydown", { key: "End" });
 			expect(tabs.emitted("update:modelValue")?.at(-1)).toEqual(["roles"]);
+		});
+
+		it("opens on the first enabled tab when nothing is selected", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: {
+					items: [
+						{ id: "general", label: "General", disabled: true },
+						...TAB_ITEMS.slice(1),
+					],
+				},
+			});
+			expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toContain("Roles");
 		});
 
 		it("links the open panel to its tab", async () => {

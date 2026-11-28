@@ -1,6 +1,12 @@
 <template>
 	<ManaField
-		v-if="props.label || props.description || props.errorMessage"
+		v-if="
+			props.label ||
+			props.description ||
+			props.errorMessage ||
+			props.helperText ||
+			props.successMessage
+		"
 		:id="props.id"
 		:label="props.label"
 		:hide-label="props.hideLabel"
@@ -32,7 +38,7 @@
 import type { ManaFieldProps } from "~/composables/useManaField";
 
 /**
- * Mana's `Switch`. With a `label`, `description` or `errorMessage` it lays
+ * Mana's `Switch`. With a label, a description or a status message it lays
  * out its own field, label first; without one it reads the ids of the
  * `ManaField` around it, or needs an `aria-label`.
  */

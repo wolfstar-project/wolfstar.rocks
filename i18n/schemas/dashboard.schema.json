@@ -46,6 +46,9 @@
 				"dm": {
 					"type": "object",
 					"properties": {
+						"actions": {
+							"type": "string"
+						},
 						"app_invite": {
 							"type": "string"
 						},

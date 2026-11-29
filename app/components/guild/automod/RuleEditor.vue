@@ -1,13 +1,13 @@
 <template>
-	<UModal
+	<ManaModal
+		size="xl"
 		:open="open"
 		:title="title"
-		:description="description"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-205' }"
+		:subtitle="description"
+		:dismissable="!saving"
 		@update:open="requestOpen"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="space-y-5" novalidate @submit.prevent="submit">
 				<template v-if="mode === 'rule'">
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -373,7 +373,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

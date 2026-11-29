@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="ts('guild_settings.social.editor.title')"
-		:description="ts('guild_settings.social.editor.subtitle')"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts('guild_settings.social.editor.subtitle')"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-5">
 				<UFormField :label="ts('guild_settings.social.editor.provider')">
 					<USelect
@@ -107,7 +107,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

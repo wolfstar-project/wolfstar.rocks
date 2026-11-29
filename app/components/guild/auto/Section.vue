@@ -110,15 +110,15 @@
 		@save="save"
 	/>
 
-	<UModal
+	<ManaModal
 		:open="removing !== null"
 		:title="ts(`guild_settings.${slug}.remove_title`)"
-		:description="
+		:subtitle="
 			ts(`guild_settings.${slug}.remove_description`, {
 				channel: removing ? channelName(removing.channelId) : '',
 			})
 		"
-		:dismissible="!saving"
+		:dismissable="!saving"
 		@update:open="!$event && closeRemove()"
 	>
 		<template #footer>
@@ -131,7 +131,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts" generic="Slug extends AutoChannelSlug">

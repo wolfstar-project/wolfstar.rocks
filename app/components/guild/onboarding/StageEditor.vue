@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="title"
-		:description="ts('guild_settings.onboarding.editor.description')"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-150' }"
+		:subtitle="ts('guild_settings.onboarding.editor.description')"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="flex flex-col gap-4.5" novalidate @submit.prevent="submit">
 				<div class="flex items-end gap-3">
 					<UFormField
@@ -211,7 +211,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

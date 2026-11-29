@@ -81,11 +81,11 @@
 			<DashboardContextCard v-if="guildId && !showSaveChangesBar" />
 		</div>
 
-		<UModal
+		<ManaModal
 			:open="leaveDialogOpen"
 			:title="ts('dashboard.unsaved_title')"
-			:description="ts('dashboard.unsaved_description')"
-			:dismissible="false"
+			:subtitle="ts('dashboard.unsaved_description')"
+			:dismissable="false"
 		>
 			<template #footer>
 				<div class="flex justify-end gap-2">
@@ -102,7 +102,7 @@
 					</UButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 
 		<!-- A newer build is out, or the cookie choice is still open. Held back while edits
 		     are unsaved: the save bar takes that corner, and a reload would drop them. -->

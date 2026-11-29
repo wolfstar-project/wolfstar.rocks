@@ -1,10 +1,11 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
-		:description="subtitle"
-		:dismissible="!saving"
-		:content="{ onCloseAutoFocus: returnFocus }"
-		:ui="{ content: contentClass }"
+		:subtitle="subtitle"
+		:dismissable="!saving"
+		@close-auto-focus="returnFocus"
+		full-screen-on-mobile
 	>
 		<template #title>
 			<template v-if="isEvery">{{
@@ -17,7 +18,7 @@
 			</template>
 		</template>
 
-		<template #body>
+		<template #default>
 			<div v-if="loadFailed" role="alert" class="space-y-3">
 				<p class="text-sm">
 					{{ ts("guild_settings.command_rules.editor.load_failed", { name }) }}
@@ -228,7 +229,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">
@@ -291,10 +292,6 @@ const enabledHintId = useId();
 const onlyAllowedId = useId();
 const onlyAllowedHintId = useId();
 const alsoApplyingId = useId();
-
-// A sheet from the bottom on a phone, as the dashboard's other panels are there.
-const contentClass =
-	"sm:max-w-155 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:max-h-[94dvh]";
 
 // The bot's `/commands` offers these: a command can run in a voice channel's
 // chat and in the threads of a forum, which are ruled as their forum.

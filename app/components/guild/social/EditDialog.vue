@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="ts('guild_settings.social.edit.title')"
-		:description="ts('guild_settings.social.edit.subtitle', { name: editing?.name ?? '' })"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts('guild_settings.social.edit.subtitle', { name: editing?.name ?? '' })"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div v-if="editing" class="flex flex-col gap-5">
 				<!-- The account and the source identify the subscription: changing them makes a new one. -->
 				<p class="flex items-center gap-2 text-sm">
@@ -68,7 +68,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

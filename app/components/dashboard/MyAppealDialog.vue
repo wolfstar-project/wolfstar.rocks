@@ -1,11 +1,6 @@
 <template>
-	<UModal
-		v-model:open="open"
-		:title="title"
-		:description="subtitle"
-		:ui="{ content: 'sm:max-w-160' }"
-	>
-		<template #body>
+	<ManaModal size="lg" v-model:open="open" :title="title" :subtitle="subtitle">
+		<template #default>
 			<div
 				v-if="state === 'loading'"
 				class="flex items-center justify-center gap-2 py-10 text-muted"
@@ -107,7 +102,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

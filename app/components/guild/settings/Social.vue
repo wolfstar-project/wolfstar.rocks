@@ -337,16 +337,16 @@
 		/>
 	</template>
 
-	<UModal
+	<ManaModal
 		:open="removing !== null"
 		:title="ts('guild_settings.social.remove_title')"
-		:description="
+		:subtitle="
 			ts('guild_settings.social.remove_description', {
 				channel: removing ? channelName(removing.channelId) : '',
 				name: removing?.name ?? '',
 			})
 		"
-		:dismissible="!saving"
+		:dismissable="!saving"
 		@update:open="!$event && closeRemove()"
 	>
 		<template #footer>
@@ -359,7 +359,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

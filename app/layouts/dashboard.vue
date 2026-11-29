@@ -127,6 +127,8 @@ import { objectValues } from "@sapphire/utilities";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 import { objectToTuples } from "@sapphire/utilities/objectToTuples";
 import { parseError } from "evlog";
+// Mana UI's tokens, themes and component styles, for the dashboard only.
+import "~/assets/css/mana.css";
 
 function isSafeUrl(url: unknown): url is string {
 	if (typeof url !== "string") return false;

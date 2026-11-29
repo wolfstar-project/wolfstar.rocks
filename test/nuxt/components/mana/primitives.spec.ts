@@ -1,0 +1,193 @@
+import { ManaButton, ManaField, ManaModal, ManaSwitch, ManaTabs, ManaTextInput } from "#components";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+
+const TAB_ITEMS = [
+	{ id: "general", label: "General" },
+	{ id: "logs", label: "Logs", disabled: true },
+	{ id: "roles", label: "Roles" },
+];
+
+describe("Mana primitives", () => {
+	describe("ManaButton", () => {
+		it("is a button that takes Mana's variant, and turns busy while it loads", async () => {
+			const button = await mountSuspended(ManaButton, {
+				props: { variant: "secondary", loading: true, text: "Save" },
+			});
+			const element = button.get("button");
+			expect(element.attributes("data-mana-component")).toBe("button");
+			expect(element.attributes("data-variant")).toBe("secondary");
+			expect(element.attributes("aria-busy")).toBe("true");
+			expect(element.attributes("disabled")).toBeDefined();
+			expect(element.text()).toContain("Save");
+		});
+
+		it("is a link with `to`, unless it is disabled", async () => {
+			const link = await mountSuspended(ManaButton, { props: { to: "/app", text: "Open" } });
+			expect(link.find("a").exists()).toBe(true);
+
+			const disabled = await mountSuspended(ManaButton, {
+				props: { to: "/app", text: "Open", disabled: true },
+			});
+			expect(disabled.find("a").exists()).toBe(false);
+			expect(disabled.get("button").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("ManaSwitch", () => {
+		it("flips its model on click and names itself from its label", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: { modelValue: false, label: "Moderation" },
+			});
+			const control = toggle.get('[role="switch"]');
+			expect(control.attributes("aria-checked")).toBe("false");
+
+			const label = toggle.get("label");
+			expect(control.attributes("aria-labelledby")).toBe(label.attributes("id"));
+			expect(label.attributes("for")).toBe(control.attributes("id"));
+
+			await control.trigger("click");
+			expect(toggle.emitted("update:modelValue")?.[0]).toEqual([true]);
+		});
+
+		it("keeps a hint given alone, tied to the switch", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: {
+					modelValue: false,
+					ariaLabel: "Moderation",
+					helperText: "Warns and bans.",
+				},
+			});
+			const hint = toggle.get(".mana-field-status--helper");
+			expect(hint.text()).toBe("Warns and bans.");
+			expect(toggle.get('[role="switch"]').attributes("aria-describedby")).toBe(
+				hint.attributes("id"),
+			);
+		});
+
+		it("takes its name from `ariaLabel`, and does not flip while disabled", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: { modelValue: false, disabled: true, ariaLabel: "Moderation" },
+			});
+			const control = toggle.get('[role="switch"]');
+			expect(control.attributes("aria-label")).toBe("Moderation");
+			await control.trigger("click");
+			expect(toggle.emitted("update:modelValue")).toBeUndefined();
+		});
+
+		it("is disabled by a disabled field around it", async () => {
+			const wrapper = await mountSuspended({
+				components: { ManaField, ManaSwitch },
+				template: `<ManaField label="Moderation" disabled><ManaSwitch /></ManaField>`,
+			});
+			const control = wrapper.get('[role="switch"]');
+			expect(control.attributes("disabled")).toBeDefined();
+			await control.trigger("click");
+			expect(control.attributes("aria-checked")).toBe("false");
+		});
+	});
+
+	describe("ManaTextInput", () => {
+		it("keeps its id and required without a field", async () => {
+			const input = await mountSuspended(ManaTextInput, {
+				props: { id: "name", required: true },
+				attrs: { "aria-label": "Name" },
+			});
+			const element = input.get("input");
+			expect(element.attributes("id")).toBe("name");
+			expect(element.attributes("required")).toBeDefined();
+		});
+
+		it("ties its error message to the input and marks it invalid", async () => {
+			const input = await mountSuspended(ManaTextInput, {
+				props: { modelValue: "", label: "Name", errorMessage: "Too short" },
+			});
+			const element = input.get("input");
+			const error = input.get('[role="alert"]');
+			expect(element.attributes("aria-invalid")).toBe("true");
+			expect(element.attributes("aria-describedby")).toContain(error.attributes("id"));
+		});
+
+		it("passes other attributes to the input, and clears it", async () => {
+			const input = await mountSuspended(ManaTextInput, {
+				props: { modelValue: "WolfStar", label: "Name", clearable: true },
+				attrs: { placeholder: "A name", maxlength: "32" },
+			});
+			const element = input.get("input");
+			expect(element.attributes("placeholder")).toBe("A name");
+			expect(element.attributes("maxlength")).toBe("32");
+
+			await input.get(".mana-text-input-clear").trigger("click");
+			expect(input.emitted("update:modelValue")?.at(-1)).toEqual([""]);
+		});
+	});
+
+	describe("ManaTabs", () => {
+		it("moves the selection with the arrows, past a disabled tab", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: { items: TAB_ITEMS, modelValue: "general", ariaLabel: "Sections" },
+			});
+			const [first] = tabs.findAll('[role="tab"]');
+			expect(first?.attributes("aria-selected")).toBe("true");
+			expect(first?.attributes("tabindex")).toBe("0");
+
+			await first?.trigger("keydown", { key: "ArrowRight" });
+			expect(tabs.emitted("update:modelValue")?.[0]).toEqual(["roles"]);
+
+			await first?.trigger("keydown", { key: "End" });
+			expect(tabs.emitted("update:modelValue")?.at(-1)).toEqual(["roles"]);
+		});
+
+		it("opens on the first enabled tab when nothing is selected", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: {
+					items: [
+						{ id: "general", label: "General", disabled: true },
+						...TAB_ITEMS.slice(1),
+					],
+				},
+			});
+			expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toContain("Roles");
+		});
+
+		it("leaves a selection that became disabled for the first enabled tab", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: { items: TAB_ITEMS, modelValue: "logs" },
+			});
+			const selected = tabs.get('[role="tab"][aria-selected="true"]');
+			expect(selected.text()).toContain("General");
+			expect(selected.attributes("tabindex")).toBe("0");
+		});
+
+		it("links the open panel to its tab", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: { items: TAB_ITEMS, modelValue: "roles" },
+				slots: { panel: "<p>Roles panel</p>" },
+			});
+			const panel = tabs.get('[role="tabpanel"]');
+			const selected = tabs.get('[role="tab"][aria-selected="true"]');
+			expect(panel.attributes("aria-labelledby")).toBe(selected.attributes("id"));
+			expect(selected.attributes("aria-controls")).toBe(panel.attributes("id"));
+		});
+	});
+
+	describe("ManaModal", () => {
+		it("is a dialog named by its title, with Mana's enter state", async () => {
+			const modal = await mountSuspended(ManaModal, {
+				props: { open: true, title: "Unsaved changes" },
+				slots: { default: "<p>Leave without saving?</p>" },
+				attachTo: document.body,
+			});
+			await nextTick();
+			const dialog = document.querySelector('[role="dialog"]');
+			expect(dialog?.getAttribute("data-mana-component")).toBe("modal");
+			expect(dialog?.getAttribute("data-state")).toBe("enter");
+			const titleId = dialog?.getAttribute("aria-labelledby");
+			expect(titleId && document.getElementById(titleId)?.textContent).toContain(
+				"Unsaved changes",
+			);
+			modal.unmount();
+		});
+	});
+});

@@ -103,6 +103,11 @@ import {
 	GuildSettingsToggleRow,
 	IconsApp,
 	IconsWolfstar,
+	ManaButton,
+	ManaModal,
+	ManaSwitch,
+	ManaTabs,
+	ManaTextInput,
 	SectionHeader,
 	SelectMember,
 	Separator,
@@ -203,6 +208,61 @@ describe("component accessibility audits", () => {
 			expect(component.find("[aria-label='Mon 0, Tue 2, Wed 4']").exists()).toBe(true);
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("Mana components", () => {
+		it("ManaButton, with text and icon-only, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaButton },
+				template: `<div>
+					<ManaButton text="Save" />
+					<ManaButton variant="icon-only" icon="ph:gear" aria-label="Settings" />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaSwitch and ManaTextInput, in their fields, have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaSwitch, ManaTextInput },
+				template: `<div>
+					<ManaSwitch :model-value="true" label="Moderation" description="Warns and bans." />
+					<ManaTextInput model-value="" label="Name" error-message="Too short" clearable />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaTabs has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaTabs, {
+				props: {
+					items: [
+						{ id: "general", label: "General" },
+						{ id: "roles", label: "Roles", count: 3 },
+					],
+					modelValue: "general",
+					ariaLabel: "Sections",
+				},
+				slots: { panel: "<p>General settings</p>" },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaModal has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaModal, {
+				props: { open: true, title: "Unsaved changes" },
+				slots: { default: "<p>Leave without saving?</p>" },
+				attachTo: document.body,
+			});
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			expect(dialog).not.toBeNull();
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
 		});
 	});
 

@@ -35,7 +35,7 @@
 			<slot name="input" v-bind="field" />
 		</template>
 
-		<!-- Discord shows the emoji and a microphone until there is something to send. -->
+		<!-- The emoji stays until there is something to send. The showcase is a text chat, so no microphone. -->
 		<template #trailing>
 			<button
 				v-for="icon of MOBILE_TRAILING"
@@ -135,8 +135,8 @@ const DESKTOP_DECORATIONS = [
 	"discord:emoji",
 ] as const;
 
-/** On a phone, Discord keeps the emoji and a microphone beside the field. */
-const MOBILE_TRAILING = ["discord:emoji", "discord:mic"] as const;
+/** On a phone, the emoji sits beside the field until there is text. */
+const MOBILE_TRAILING = ["discord:emoji"] as const;
 
 interface MessageComposerEmits {
 	openApps: [];

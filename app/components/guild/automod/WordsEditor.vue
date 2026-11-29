@@ -52,7 +52,7 @@
 						:rows="4"
 						autosize
 						spellcheck="false"
-						class="font-mono"
+						class="[&_textarea]:font-mono"
 					/>
 				</UFormField>
 				<div class="flex flex-wrap items-center gap-2">

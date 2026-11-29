@@ -39,7 +39,7 @@
 				v-if="clearable && value.length > 0 && !isDisabled && !readonly"
 				type="button"
 				class="mana-text-input-icon mana-text-input-clear"
-				:aria-label="ts('components.mana.clear')"
+				:aria-label="ts('mana.clear')"
 				@click="clear"
 			>
 				<Icon name="ph:x-circle-fill" size="16px" aria-hidden="true" />

@@ -189,6 +189,8 @@
 	"mana": {
 		"loading": "Loading",
 		"close": "Close",
-		"clear": "Clear"
+		"clear": "Clear",
+		"resize_sidebar": "Resize the sidebar",
+		"resize_aside": "Resize the side panel"
 	}
 }

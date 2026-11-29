@@ -4,7 +4,7 @@
 		:data-type="effectiveType"
 		:data-static="animated ? undefined : ''"
 		role="img"
-		:aria-label="label ?? ts('components.mana.loading')"
+		:aria-label="label ?? ts('mana.loading')"
 	>
 		<div
 			v-if="effectiveType === 'spinningCircle' || effectiveType === 'spinningCircleSimple'"

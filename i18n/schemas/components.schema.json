@@ -573,6 +573,12 @@
 				},
 				"clear": {
 					"type": "string"
+				},
+				"resize_sidebar": {
+					"type": "string"
+				},
+				"resize_aside": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

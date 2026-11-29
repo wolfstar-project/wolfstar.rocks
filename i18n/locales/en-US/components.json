@@ -189,6 +189,8 @@
 	"mana": {
 		"loading": "",
 		"close": "",
-		"clear": ""
+		"clear": "",
+		"resize_sidebar": "",
+		"resize_aside": ""
 	}
 }

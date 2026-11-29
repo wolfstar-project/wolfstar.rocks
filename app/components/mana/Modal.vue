@@ -40,7 +40,7 @@
 											variant="icon-only"
 											size="sm"
 											icon="ph:x-bold"
-											:aria-label="ts('components.mana.close')"
+											:aria-label="ts('mana.close')"
 										/>
 									</DialogClose>
 								</div>

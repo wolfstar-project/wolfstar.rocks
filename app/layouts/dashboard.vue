@@ -1,31 +1,43 @@
 <template>
 	<!-- On a phone one screen shows at a time: the list (servers and sections) or the page. -->
-	<div class="console" :class="{ 'console--page': screen === 'page' }">
-		<GuildServerRail
-			:current-guild-id="guildId ?? undefined"
-			:guilds="userGuilds"
-			:pending="userGuildsPending"
-			@select="goToGuild"
-			@home="goToGuild(null)"
-		/>
+	<!-- Mana's AppShell: the server rail, then the sidebar and the page joined in one
+	     panel, as Discord's desktop app draws them. -->
+	<ManaAppShell
+		class="console"
+		:class="{ 'console--page': screen === 'page' }"
+		sidebar-style="surface"
+		surface-style="docked"
+		content-as="div"
+	>
+		<template #rail>
+			<GuildServerRail
+				:current-guild-id="guildId ?? undefined"
+				:guilds="userGuilds"
+				:pending="userGuildsPending"
+				@select="goToGuild"
+				@home="goToGuild(null)"
+			/>
+		</template>
 
-		<aside
-			v-if="guildId"
-			ref="consoleList"
-			class="console-sidebar"
-			:aria-label="ts('dashboard.nav_aria')"
-		>
-			<DashboardSidebar floating @navigate="openPageOnPhone" />
-		</aside>
-		<!-- No server open: the Home, with the bots' direct messages. -->
-		<aside
-			v-else
-			ref="consoleList"
-			class="console-sidebar"
-			:aria-label="ts('dashboard.dm.title')"
-		>
-			<DashboardDirectMessages floating @navigate="openPageOnPhone" />
-		</aside>
+		<template #sidebar>
+			<aside
+				v-if="guildId"
+				ref="consoleList"
+				class="console-sidebar"
+				:aria-label="ts('dashboard.nav_aria')"
+			>
+				<DashboardSidebar floating @navigate="openPageOnPhone" />
+			</aside>
+			<!-- No server open: the Home, with the bots' direct messages. -->
+			<aside
+				v-else
+				ref="consoleList"
+				class="console-sidebar"
+				:aria-label="ts('dashboard.dm.title')"
+			>
+				<DashboardDirectMessages floating @navigate="openPageOnPhone" />
+			</aside>
+		</template>
 
 		<div ref="consoleMain" class="console-main">
 			<!-- The page shows its own skeleton until the server's data is in. -->
@@ -81,44 +93,46 @@
 			<DashboardContextCard v-if="guildId && !showSaveChangesBar" />
 		</div>
 
-		<ManaModal
-			:open="leaveDialogOpen"
-			:title="ts('dashboard.unsaved_title')"
-			:subtitle="ts('dashboard.unsaved_description')"
-			:dismissable="false"
-		>
-			<template #footer>
-				<div class="flex justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						class="dialog-cancel"
-						@click="stayOnPage"
-					>
-						{{ ts("dashboard.stay_on_page") }}
-					</UButton>
-					<UButton color="error" @click="discardAndLeave">
-						{{ ts("dashboard.discard_changes") }}
-					</UButton>
-				</div>
-			</template>
-		</ManaModal>
+		<template #overlays>
+			<ManaModal
+				:open="leaveDialogOpen"
+				:title="ts('dashboard.unsaved_title')"
+				:subtitle="ts('dashboard.unsaved_description')"
+				:dismissable="false"
+			>
+				<template #footer>
+					<div class="flex justify-end gap-2">
+						<UButton
+							color="neutral"
+							variant="outline"
+							class="dialog-cancel"
+							@click="stayOnPage"
+						>
+							{{ ts("dashboard.stay_on_page") }}
+						</UButton>
+						<UButton color="error" @click="discardAndLeave">
+							{{ ts("dashboard.discard_changes") }}
+						</UButton>
+					</div>
+				</template>
+			</ManaModal>
 
-		<!-- A newer build is out, or the cookie choice is still open. Held back while edits
+			<!-- A newer build is out, or the cookie choice is still open. Held back while edits
 		     are unsaved: the save bar takes that corner, and a reload would drop them. -->
-		<ClientOnly>
-			<DeferredMount>
-				<div v-show="!isReadyToSubmit" class="dashboard-update-prompt">
-					<LazyConsentManager />
-					<LazySkewPrompt />
-				</div>
-			</DeferredMount>
-		</ClientOnly>
+			<ClientOnly>
+				<DeferredMount>
+					<div v-show="!isReadyToSubmit" class="dashboard-update-prompt">
+						<LazyConsentManager />
+						<LazySkewPrompt />
+					</div>
+				</DeferredMount>
+			</ClientOnly>
 
-		<Transition name="dashboard-loader">
-			<DashboardLoader v-if="booting" />
-		</Transition>
-	</div>
+			<Transition name="dashboard-loader">
+				<DashboardLoader v-if="booting" />
+			</Transition>
+		</template>
+	</ManaAppShell>
 </template>
 
 <script setup lang="ts">
@@ -525,14 +539,37 @@ watch(guildId, (newGuildId, oldGuildId) => {
 }
 
 .console {
-	@apply relative flex h-dvh min-h-0 w-full overflow-hidden;
-	background-color: var(--console-main);
+	@apply h-dvh;
+	/* Behind the rail; the panel of the sidebar and the page draws over it. */
+	background-color: var(--console-rail);
 
 	/* The server rail and the sidebar read these; the account card floating
 	   over both is as wide as their sum. */
 	/* Discord's rail: 72px, with 40px icons and 16px on either side. */
 	--console-rail-width: 4.5rem;
 	--console-sidebar-width: 12.25rem;
+	/* Mana's shell sizes its rail and sidebar with its own variables. */
+	--mana-guild-list-width: var(--console-rail-width);
+	--mana-sidebar-width: var(--console-sidebar-width);
+}
+
+/*
+ * The shell's surfaces take the dashboard's colours, which a colour theme
+ * turns into veils over its gradient: Mana's own are solid. With no title bar
+ * above it, the panel draws no top edge, only its left one and the corner.
+ */
+.console :deep(.mana-shell-nav),
+.console :deep(.mana-shell-nav-sidebar) {
+	background-color: transparent;
+}
+
+.console :deep(.mana-shell-nav-sidebar),
+.console :deep(.mana-shell-surface) {
+	border-top: none;
+}
+
+.console :deep(.mana-shell-surface) {
+	background-color: var(--console-main);
 }
 
 @variant md {
@@ -562,30 +599,47 @@ watch(guildId, (newGuildId, oldGuildId) => {
 }
 
 .console-sidebar {
-	@apply hidden h-full shrink-0 sm:block;
-	width: var(--console-sidebar-width);
+	@apply hidden h-full min-h-0 w-full sm:block;
 	background-color: var(--console-surface);
-	border-right: 1px solid var(--home-border-subtle);
 }
 
 .console-main {
 	@apply relative flex h-full min-h-0 min-w-0 flex-1 flex-col;
-	background-color: var(--console-main);
 }
 
 /* The phone's two screens. The list is the server rail and the sidebar, the
-   sidebar taking the width the page leaves; the page is the page alone. */
+   sidebar taking the width the page leaves; the page is the page alone. Both
+   fill the screen, with no panel edge or corner. */
 @variant max-sm {
 	.console:not(.console--page) :deep(.guild-rail) {
 		display: flex;
 	}
 
-	.console:not(.console--page) .console-sidebar {
-		@apply block min-w-0 flex-1;
+	.console:not(.console--page) :deep(.mana-shell-nav) {
+		@apply min-w-0 flex-1;
 	}
 
+	.console:not(.console--page) :deep(.mana-shell-nav-sidebar) {
+		@apply min-w-0 flex-1;
+	}
+
+	.console:not(.console--page) .console-sidebar {
+		@apply block;
+	}
+
+	.console:not(.console--page) :deep(.mana-shell-surface-wrap),
 	.console:not(.console--page) .console-main {
 		display: none;
+	}
+
+	.console--page :deep(.mana-shell-nav) {
+		display: none;
+	}
+
+	.console :deep(.mana-shell-nav-sidebar),
+	.console :deep(.mana-shell-surface) {
+		border: none;
+		border-radius: 0;
 	}
 }
 

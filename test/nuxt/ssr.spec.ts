@@ -953,7 +953,12 @@ describe("component SSR rendering", () => {
 			expect(wrapper.text()).toContain(
 				"This is the start of the #mod-commands channel. WolfStar moderation commands — try a slash command below.",
 			);
-			const channelHeader = wrapper.find(".discord-channel-header");
+			// The phone's header first (Mana's NavigatorHeader), then the desktop one.
+			const channelHeaders = wrapper.findAll(".discord-channel-header");
+			expect(channelHeaders).toHaveLength(2);
+			expect(channelHeaders[0]?.attributes("data-mana-component")).toBe("navigator-header");
+			const channelHeader = channelHeaders[1];
+			if (!channelHeader) throw new Error("expected the desktop header");
 			expect(channelHeader.text()).toContain(
 				"WolfStar moderation commands — try a slash command below.",
 			);

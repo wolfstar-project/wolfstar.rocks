@@ -73,10 +73,19 @@ describe("DiscordChannelHeader", () => {
 			.findAll("[aria-hidden='true']")
 			.filter((element) => element.text() === "Search WolfStar Laboratory");
 
+		// The desktop search field, and the phone's search and voice icons.
+		const phoneDecorations = wrapper.findAll(
+			"[data-mana-component='navigator-header'] [data-decoration='true']",
+		);
+
 		// ASSERT
-		expect(searches).toHaveLength(2);
-		for (const search of searches) {
-			expect(search.element.tagName).toBe("SPAN");
+		expect(searches).toHaveLength(1);
+		expect(searches[0]?.element.tagName).toBe("SPAN");
+		// The back control with its badge, then voice and search.
+		expect(phoneDecorations).toHaveLength(3);
+		for (const decoration of phoneDecorations) {
+			expect(decoration.element.tagName).toBe("SPAN");
+			expect(decoration.attributes("aria-hidden")).toBe("true");
 		}
 	});
 

@@ -107,6 +107,8 @@ import {
 	ManaAppSidebar,
 	ManaHeaderBar,
 	ManaSelect,
+	ManaMobileChatInput,
+	ManaNavigatorHeader,
 	ManaButton,
 	ManaModal,
 	ManaSwitch,
@@ -287,6 +289,18 @@ describe("component accessibility audits", () => {
 			if (!listbox) throw new Error("expected the list of options");
 			expect((await runAxe(listbox)).violations).toEqual([]);
 			component.unmount();
+		});
+
+		it("ManaNavigatorHeader and ManaMobileChatInput have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaMobileChatInput, ManaNavigatorHeader },
+				template: `<div>
+					<ManaNavigatorHeader back="button" :back-badge="99" title="Design Team" subtitle="2 Online" status-dot title-chevron />
+					<ManaMobileChatInput label="Message composer" placeholder="Message Design Team" floating />
+					<ManaMobileChatInput label="Message composer" model-value="hello" autocomplete aria-controls="none" :aria-expanded="false" />
+				</div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
 		});
 
 		it("ManaAppSidebar and ManaHeaderBar have no accessibility violations", async () => {

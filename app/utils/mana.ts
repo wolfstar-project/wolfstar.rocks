@@ -33,3 +33,18 @@ export interface ManaSelectOption<Value> {
 	icon?: string | undefined;
 	disabled?: boolean | undefined;
 }
+
+/** The attributes `ManaMobileChatInput` hands its field. Bind them with `v-bind`. */
+export interface ManaChatInputAttributes {
+	"placeholder": string;
+	"aria-label": string;
+	"role": "combobox" | undefined;
+	"autocomplete": "off" | undefined;
+	"aria-controls": string | undefined;
+	"aria-expanded": boolean | undefined;
+	"aria-activedescendant": string | undefined;
+	"disabled": boolean;
+	"spellcheck": false;
+	/** Enter sends, Escape and the arrow keys reach their events. */
+	"onKeydown": (event: KeyboardEvent) => void;
+}

@@ -1,17 +1,63 @@
 <template>
-	<MessageComposer
+	<!-- On a phone, Mana's pill composer, floating over the messages. -->
+	<ManaMobileChatInput
+		v-if="narrow"
 		v-model="modelValue"
-		:class="[
-			'discord-message-composer font-whitney',
-			narrow ? 'p-2' : 'mx-4 max-md:mx-0 max-md:rounded-none',
-		]"
+		floating
+		class="discord-message-composer font-whitney"
+		:label="labels.group(channelName)"
+		:placeholder="placeholder ?? labels.placeholder(channelName)"
+		:autocomplete="autocomplete"
+		:aria-controls="ariaControls"
+		:aria-expanded="ariaExpanded"
+		:aria-activedescendant="ariaActivedescendant"
+		@submit="emit('submit')"
+		@escape="emit('escape')"
+		@navigate="emit('navigate', $event)"
+	>
+		<template #leading>
+			<!-- The showcase attaches nothing, so the add control is decoration. -->
+			<button v-bind="DECORATION" class="mana-mobile-chat-icon-btn">
+				<UIcon name="discord:plus" class="size-5" />
+			</button>
+			<!-- Discord's phone bar folds the apps away while there is text. -->
+			<button
+				v-if="!hasValue || appsOpen"
+				v-bind="appsButton"
+				class="mana-mobile-chat-icon-btn"
+			>
+				<UIcon :name="appsIcon" class="size-5" aria-hidden="true" />
+			</button>
+		</template>
+
+		<template v-if="slots.input" #input="field">
+			<slot name="input" v-bind="field" />
+		</template>
+
+		<!-- Discord shows the emoji and a microphone until there is something to send. -->
+		<template #trailing>
+			<button
+				v-for="icon of MOBILE_TRAILING"
+				:key="icon"
+				v-bind="DECORATION"
+				class="mana-mobile-chat-icon-btn"
+			>
+				<UIcon :name="icon" class="size-5" />
+			</button>
+		</template>
+	</ManaMobileChatInput>
+
+	<MessageComposer
+		v-else
+		v-model="modelValue"
+		class="discord-message-composer mx-4 font-whitney max-md:mx-0 max-md:rounded-none"
 		:channel-name="channelName"
 		:placeholder="placeholder"
 		:autocomplete="autocomplete"
 		:aria-controls="ariaControls"
 		:aria-expanded="ariaExpanded"
 		:aria-activedescendant="ariaActivedescendant"
-		:layout="resolvedLayout"
+		layout="default"
 		:show-add="false"
 		:labels="labels"
 		@submit="emit('submit')"
@@ -20,18 +66,9 @@
 	>
 		<template #leading>
 			<!-- The showcase attaches nothing, so the add control is decoration. -->
-			<button v-bind="DECORATION" :class="besideFieldButton">
-				<UIcon :name="narrow ? 'discord:plus' : 'ph:plus-circle-fill'" :class="iconSize" />
+			<button v-bind="DECORATION" :class="inFieldButton">
+				<UIcon name="ph:plus-circle-fill" class="size-6" />
 			</button>
-			<!-- Discord's phone bar folds the apps and gift away while there is text. -->
-			<template v-if="narrow && (!hasValue || appsOpen)">
-				<button v-bind="appsButton" :class="besideFieldButton">
-					<UIcon :name="appsIcon" :class="iconSize" aria-hidden="true" />
-				</button>
-				<button v-if="!appsOpen" v-bind="DECORATION" :class="besideFieldButton">
-					<UIcon name="discord:gift" :class="iconSize" />
-				</button>
-			</template>
 		</template>
 
 		<template v-if="slots.input" #input="field">
@@ -40,22 +77,15 @@
 
 		<template #actions>
 			<button
-				v-for="icon of fieldDecorations"
+				v-for="icon of DESKTOP_DECORATIONS"
 				:key="icon"
 				v-bind="DECORATION"
-				:class="[inFieldButton, { 'max-md:hidden': !narrow }]"
+				:class="[inFieldButton, 'max-md:hidden']"
 			>
-				<UIcon :name="icon" :class="iconSize" />
+				<UIcon :name="icon" class="size-6" />
 			</button>
-			<button v-if="!narrow" v-bind="appsButton" :class="inFieldButton">
-				<UIcon :name="appsIcon" :class="iconSize" aria-hidden="true" />
-			</button>
-		</template>
-
-		<!-- Discord shows a microphone until there is something to send. -->
-		<template v-if="narrow" #trailing>
-			<button v-bind="DECORATION" :class="besideFieldButton">
-				<UIcon name="discord:mic" :class="iconSize" />
+			<button v-bind="appsButton" :class="inFieldButton">
+				<UIcon :name="appsIcon" class="size-6" aria-hidden="true" />
 			</button>
 		</template>
 	</MessageComposer>
@@ -104,8 +134,8 @@ const DESKTOP_DECORATIONS = [
 	"discord:emoji",
 ] as const;
 
-/** On a phone, Discord keeps only the emoji inside the field. */
-const NARROW_DECORATIONS = ["discord:emoji"] as const;
+/** On a phone, Discord keeps the emoji and a microphone beside the field. */
+const MOBILE_TRAILING = ["discord:emoji", "discord:mic"] as const;
 
 interface MessageComposerEmits {
 	openApps: [];
@@ -142,7 +172,7 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
 const resolvedLayout = computed(() => layout ?? (isPhone.value ? "narrow" : "default"));
 const narrow = computed(() => resolvedLayout.value === "narrow");
 
-const labels = computed((): Partial<MessageComposerLabels> => ({
+const labels = computed((): Pick<MessageComposerLabels, "group" | "placeholder" | "send"> => ({
 	group: (channel) => ts("discord.composer.label", { channel }),
 	placeholder: (channel) => ts("discord.composer.placeholder", { channel }),
 	send: ts("discord.composer.send"),
@@ -150,13 +180,7 @@ const labels = computed((): Partial<MessageComposerLabels> => ({
 
 const hasValue = computed(() => modelValue.value.trim().length > 0);
 
-/** A button inside the field keeps the square style; one beside it follows the layout. */
 const inFieldButton = messageComposerButtonVariants();
-const besideFieldButton = computed(() =>
-	messageComposerButtonVariants({ layout: resolvedLayout.value }),
-);
-const iconSize = computed(() => (narrow.value ? "size-5" : "size-6"));
-const fieldDecorations = computed(() => (narrow.value ? NARROW_DECORATIONS : DESKTOP_DECORATIONS));
 
 /** The one working control: it toggles the App Launcher. */
 const appsButton = computed(() => {

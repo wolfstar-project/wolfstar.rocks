@@ -299,6 +299,7 @@
 							<div
 								class="showcase-command-picker"
 								:class="{
+									'showcase-command-picker-picking': showCommandPicker,
 									'showcase-command-picker-apps-open': appLauncherOpen,
 									'showcase-command-picker-apps-full': appLauncherSheetFull,
 								}"
@@ -1219,6 +1220,17 @@ onMounted(() => {
 	--newt-text-muted: var(--showcase-discord-muted-text);
 	--newt-bg-input: var(--showcase-discord-composer);
 
+	/* And for Mana's phone header and composer. */
+	--mana-navigator-background: var(--showcase-discord-chrome);
+	--mana-navigator-border: var(--showcase-discord-chrome-border);
+	--mana-chat-input-background: var(--showcase-discord-composer);
+	--mana-chat-input-scrim: var(--showcase-discord-chrome);
+	--mana-chat-input-text: var(--showcase-discord-composer-text);
+	--mana-chat-input-placeholder: var(--showcase-discord-composer-muted);
+	--mana-chat-input-icon: var(--showcase-discord-composer-muted);
+	--mana-chat-input-icon-hover: var(--showcase-discord-composer-text);
+	--mana-chat-input-border: var(--showcase-discord-chrome-border);
+
 	/*
 	 * Neutralize DaisyUI / Nuxt UI theme surfaces inside the mock so embeds,
 	 * containers, messages, and chat take Discord's colours and never a warm
@@ -1357,9 +1369,9 @@ onMounted(() => {
 		height: 36rem;
 	}
 
-	/* Mobile bar is taller (py-2 + pill row); keep messages clear of the flush stack. */
+	/* Mana's floating composer: a 48px pill, 16px off the bottom edge. */
 	.showcase-discord-main > :deep(.discord-chat) {
-		padding-bottom: 3.5rem;
+		padding-bottom: 4.5rem;
 	}
 
 	.showcase-discord-main-apps-open {
@@ -1369,7 +1381,7 @@ onMounted(() => {
 
 	.showcase-discord-main-apps-open > :deep(.discord-chat) {
 		/* Sheet covers the lower messages; reserve only the composer bar. */
-		padding-bottom: 3.5rem;
+		padding-bottom: 4.5rem;
 	}
 
 	.showcase-discord-main-apps-full > :deep(.discord-chat) {
@@ -1378,8 +1390,13 @@ onMounted(() => {
 	}
 
 	.showcase-command-picker {
-		/* Solid bar behind flush mobile picker + composer (no channel peek gap). */
+		/* The composer floats over the messages, with its scrim behind it. */
 		@apply z-3;
+		background-color: transparent;
+	}
+
+	/* Solid bar behind the flush mobile picker and composer (no channel peek gap). */
+	.showcase-command-picker-picking {
 		background-color: var(--showcase-discord-composer-bar);
 	}
 

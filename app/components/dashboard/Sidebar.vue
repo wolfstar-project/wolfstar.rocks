@@ -205,10 +205,15 @@ const groups = computed((): ManaSidebarGroup<NavRow>[] => {
 			label: labelKey === undefined ? undefined : ts(labelKey),
 		};
 	});
-	const [overview, ...categories] = sectionGroups;
+	const byId = (id: string) => sectionGroups.filter((group) => group.id === id);
+	const categories = sectionGroups.filter((group) => isModuleGroup(group.id));
 	const shortcuts = { id: "shortcuts", items: pinned, label: ts("dashboard.nav_pinned") };
 
-	return [overview!, shortcuts, ...categories].filter((group) => group.items.length > 0);
+	// As in Mana's AppShell, the general entries open the list: Home and the
+	// Modules, then Commands, Dashboard access and Logs, then the categories.
+	return [...byId("overview"), ...byId("tools"), shortcuts, ...categories].filter(
+		(group) => group.items.length > 0,
+	);
 });
 
 const collapsedGroups = computed(() =>

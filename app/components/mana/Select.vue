@@ -3,7 +3,7 @@
 		v-model="value"
 		v-model:open="open"
 		:disabled="isDisabled"
-		:required="required"
+		:required="required || field?.required"
 		:name="formField.name.value"
 		@update:model-value="formField.emitFormChange()"
 	>

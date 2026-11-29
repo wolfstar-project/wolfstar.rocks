@@ -13,7 +13,7 @@
 			</label>
 		</div>
 
-		<ScrollArea variant="overlay" auto-hide class="dm-list-scroll">
+		<ManaScroller fade class="dm-list-scroll">
 			<nav class="dm-list" :aria-label="ts('dashboard.dm.title')">
 				<!-- The member's own appeals: a page of the Home above the threads. -->
 				<button
@@ -71,7 +71,7 @@
 					{{ ts("select.nothing_matches") }}
 				</p>
 			</nav>
-		</ScrollArea>
+		</ManaScroller>
 
 		<DashboardAccountCard :floating />
 	</div>
@@ -79,7 +79,6 @@
 
 <script setup lang="ts">
 import type { DirectMessageThreadId } from "~/utils/direct-messages";
-import { ScrollArea } from "~/components/ui/scrollbar";
 /** The Home's sidebar: the bots' threads, searchable, above the account card. */
 const { floating = false } = defineProps<{
 	/** Lays the account card over the server rail, as the server sidebar does. */
@@ -175,12 +174,12 @@ function showAppeals() {
 }
 
 /* The thumb stops 4px above the floating account card. */
-.dm-sidebar--floating .dm-list-scroll {
-	--newt-scrollbar-inset-end: calc(4.75rem + 4px);
+.dm-sidebar--floating .dm-list-scroll::-webkit-scrollbar-track {
+	margin-block-end: calc(4.75rem + 4px);
 
 	/* Clear of the phone's taller account card. */
 	@variant max-sm {
-		--newt-scrollbar-inset-end: calc(7rem + 4px);
+		margin-block-end: calc(7rem + 4px);
 	}
 }
 

@@ -1,4 +1,12 @@
-import { ManaButton, ManaField, ManaModal, ManaSwitch, ManaTabs, ManaTextInput } from "#components";
+import {
+	ManaButton,
+	ManaField,
+	ManaModal,
+	ManaScroller,
+	ManaSwitch,
+	ManaTabs,
+	ManaTextInput,
+} from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -10,6 +18,23 @@ const TAB_ITEMS = [
 ];
 
 describe("Mana primitives", () => {
+	describe("ManaScroller", () => {
+		it("is a thin vertical scroller by default, and fades only when asked", async () => {
+			const plain = await mountSuspended(ManaScroller, { slots: { default: () => "List" } });
+			expect(plain.classes()).toContain("mana-scroller");
+			expect(plain.attributes("data-orientation")).toBe("vertical");
+			expect(plain.attributes("data-variant")).toBe("thin");
+			expect(plain.attributes("data-fade")).toBeUndefined();
+			expect(plain.text()).toBe("List");
+
+			const rail = await mountSuspended(ManaScroller, {
+				props: { variant: "none", fade: true },
+			});
+			expect(rail.attributes("data-variant")).toBe("none");
+			expect(rail.attributes("data-fade")).toBe("");
+		});
+	});
+
 	describe("ManaButton", () => {
 		it("is a button that takes Mana's variant, and turns busy while it loads", async () => {
 			const button = await mountSuspended(ManaButton, {

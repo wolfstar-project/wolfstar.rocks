@@ -104,6 +104,8 @@ import {
 	IconsApp,
 	IconsWolfstar,
 	ManaAppShell,
+	ManaAppSidebar,
+	ManaHeaderBar,
 	ManaButton,
 	ManaModal,
 	ManaSwitch,
@@ -251,6 +253,32 @@ describe("component accessibility audits", () => {
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 			component.unmount();
+		});
+
+		it("ManaAppSidebar and ManaHeaderBar have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaAppSidebar, ManaHeaderBar },
+				setup: () => ({
+					groups: [
+						{
+							id: "top",
+							items: [{ id: "overview", label: "Overview", icon: "ic:round-home" }],
+						},
+						{
+							collapsible: true,
+							id: "views",
+							items: [{ id: "team", label: "Team" }],
+							label: "Views",
+						},
+					],
+				}),
+				template: `<div>
+					<ManaAppSidebar :groups="groups" active-id="overview" label="Sections" searchable search-placeholder="Find a section" />
+					<ManaHeaderBar title="Overview" topic="WolfStar HQ" />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
 		});
 
 		it("ManaTabs has no accessibility violations", async () => {

@@ -45,9 +45,9 @@ async function mountSidebar() {
 
 function rowFor(wrapper: Wrapper, label: string) {
 	const row = wrapper
-		.findAll(".dashboard-nav-row")
+		.findAll(".mana-app-sidebar-list > li")
 		.find((candidate: DOMWrapper<Element>) =>
-			candidate.find(".dashboard-nav-button").text().startsWith(label),
+			candidate.find(".mana-app-sidebar-item").text().startsWith(label),
 		);
 	expect(row, `expected a "${label}" row`).toBeDefined();
 	return row!;
@@ -103,7 +103,7 @@ describe("DashboardSidebar", () => {
 	it("opens a section and says so, for a phone to show its page", async () => {
 		const wrapper = await mountSidebar();
 
-		await rowFor(wrapper, "Commands").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Commands").find(".mana-app-sidebar-item").trigger("click");
 
 		expect(useActiveGuild().section.value).toBe("commands");
 		expect(wrapper.emitted("navigate")).toHaveLength(1);
@@ -126,7 +126,9 @@ describe("DashboardSidebar", () => {
 
 		await rowFor(wrapper, "Roles").find(".dashboard-nav-pin").trigger("click");
 
-		const modulesGroup = wrapper.findAll(".dashboard-nav-row").map((row) => row.text());
+		const modulesGroup = wrapper
+			.findAll(".mana-app-sidebar-list > li")
+			.map((row) => row.text());
 		expect(wrapper.text()).toContain("Pinned");
 		expect(modulesGroup.findIndex((text) => text.startsWith("Roles"))).toBeLessThan(
 			modulesGroup.findIndex((text) => text.startsWith("Auto Moderation")),
@@ -142,9 +144,9 @@ describe("DashboardSidebar", () => {
 	it("offers the modules opened last as shortcuts", async () => {
 		const wrapper = await mountSidebar();
 
-		await rowFor(wrapper, "Honeypot").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Honeypot").find(".mana-app-sidebar-item").trigger("click");
 		await nextTick();
-		await rowFor(wrapper, "Roles").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Roles").find(".mana-app-sidebar-item").trigger("click");
 		await nextTick();
 
 		const chips = wrapper.findAll(".dashboard-nav-chip").map((chip) => chip.text());
@@ -156,7 +158,7 @@ describe("DashboardSidebar", () => {
 		const wrapper = await mountSidebar();
 
 		const toggle = wrapper
-			.findAll(".dashboard-nav-label--toggle")
+			.findAll(".mana-app-sidebar-group-toggle")
 			.find((button) => button.text().includes("Moderation"));
 		await toggle!.trigger("click");
 
@@ -199,12 +201,14 @@ describe("DashboardSidebar", () => {
 	it("sorts the modules under Moderation, Utility and Engagement, and Commands and Logs in a group of their own", async () => {
 		const wrapper = await mountSidebar();
 
-		// Only the categories have a title and fold; the tools sit below a divider.
+		// Only the categories have a title and fold; the tools are a group with none.
 		const titles = wrapper
-			.findAll(".dashboard-nav-label--toggle")
+			.findAll(".mana-app-sidebar-group-toggle")
 			.map((toggle) => toggle.text());
 		expect(titles).toStrictEqual(["Moderation", "Utility", "Engagement"]);
-		expect(wrapper.findAll(".dashboard-nav-divider").length).toBeGreaterThan(0);
+		const lastGroup = wrapper.findAll(".mana-app-sidebar-group").at(-1);
+		expect(lastGroup?.find(".mana-app-sidebar-group-header").exists()).toBe(false);
+		expect(lastGroup?.text()).toContain("Commands");
 
 		// The events are a module, so they can be pinned.
 		expect(rowFor(wrapper, "Events").find(".dashboard-nav-pin").exists()).toBe(true);

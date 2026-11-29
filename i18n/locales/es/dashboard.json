@@ -194,6 +194,7 @@
 			"utility": ""
 		},
 		"nav_module_off": "",
+		"nav_filter": "",
 		"nav_pin": "",
 		"nav_pinned": "",
 		"nav_recent": "",
@@ -221,6 +222,7 @@
 		"unsaved_bar": "",
 		"unsaved_description": "Tienes cambios sin guardar que se perderán si abandonas esta página.",
 		"unsaved_short": "",
+		"status_saved": "",
 		"unsaved_title": "Cambios sin guardar",
 		"update_failed_fix": "Por favor, inténtalo más tarde. Si el problema persiste, contacta con soporte.",
 		"update_failed_message": "Error al actualizar la configuración del servidor",

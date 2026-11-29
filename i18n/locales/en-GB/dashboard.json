@@ -194,6 +194,7 @@
 			"utility": ""
 		},
 		"nav_module_off": "",
+		"nav_filter": "",
 		"nav_pin": "",
 		"nav_pinned": "",
 		"nav_recent": "",
@@ -221,6 +222,7 @@
 		"unsaved_bar": "",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
 		"unsaved_short": "",
+		"status_saved": "",
 		"unsaved_title": "Unsaved Changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",

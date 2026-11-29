@@ -1,14 +1,33 @@
 <template>
 	<!-- On a phone one screen shows at a time: the list (servers and sections) or the page. -->
-	<!-- Mana's AppShell: the server rail, then the sidebar and the page joined in one
-	     panel, as Discord's desktop app draws them. -->
+	<!-- Mana's AppShell, laid out as its general-purpose example: a top bar, the server
+	     rail and the sidebar on the shell, the page in a rounded panel set into it,
+	     and a status bar. -->
 	<ManaAppShell
 		class="console"
 		:class="{ 'console--page': screen === 'page' }"
-		sidebar-style="surface"
-		surface-style="docked"
+		sidebar-style="outer"
+		surface-style="inset"
 		content-as="div"
 	>
+		<template #topBar>
+			<ManaAppTopBar class="console-topbar">
+				<template #leading>
+					<NuxtLink
+						to="/"
+						class="console-brand"
+						:aria-label="ts('header.home', { name: ts('header.brand') })"
+					>
+						<AppLogoMark class="h-8 w-18 fill-current" />
+					</NuxtLink>
+					<span class="console-topbar-divider" aria-hidden="true"></span>
+					<ManaText as="span" variant="body-sm/semibold" color="text-strong">
+						{{ ts("header.dashboard") }}
+					</ManaText>
+				</template>
+			</ManaAppTopBar>
+		</template>
+
 		<template #rail>
 			<GuildServerRail
 				:current-guild-id="guildId ?? undefined"
@@ -92,6 +111,29 @@
 			<!-- The phone's page names its server and section here; the save bar takes its place. -->
 			<DashboardContextCard v-if="guildId && !showSaveChangesBar" />
 		</div>
+
+		<template #statusBar>
+			<ManaAppStatusBar class="console-statusbar">
+				<ManaText as="span" variant="body-xs/normal" color="text-muted" class="truncate">
+					{{ guildId ? (guildData?.name ?? "") : ts("dashboard.dm.title") }}
+				</ManaText>
+				<template #trailing>
+					<span
+						class="console-status"
+						:data-unsaved="isReadyToSubmit ? 'true' : undefined"
+					>
+						<span class="console-status-dot" aria-hidden="true"></span>
+						<ManaText as="span" variant="body-xs/normal" color="currentColor">
+							{{
+								isReadyToSubmit
+									? ts("dashboard.unsaved_title")
+									: ts("dashboard.status_saved")
+							}}
+						</ManaText>
+					</span>
+				</template>
+			</ManaAppStatusBar>
+		</template>
 
 		<template #overlays>
 			<ManaModal
@@ -520,7 +562,8 @@ watch(guildId, (newGuildId, oldGuildId) => {
 .console {
 	--console-main: var(--ink-600);
 	--console-surface: var(--ink-700);
-	--console-rail: var(--ink-800);
+	/* The rail sits on Mana's shell, as the sidebar does. */
+	--console-rail: var(--background-base-lowest);
 	--console-input: var(--ink-500);
 	/* What floats or must not show through: the account card, the save bar, the
 	   server tiles. A colour theme turns the others into veils over its gradient. */
@@ -540,8 +583,8 @@ watch(guildId, (newGuildId, oldGuildId) => {
 
 .console {
 	@apply h-dvh;
-	/* Behind the rail; the panel of the sidebar and the page draws over it. */
-	background-color: var(--console-rail);
+	/* The shell behind the rail, the sidebar and the page's panel. */
+	background-color: var(--background-base-lowest);
 
 	/* The server rail and the sidebar read these; the account card floating
 	   over both is as wide as their sum. */
@@ -553,23 +596,42 @@ watch(guildId, (newGuildId, oldGuildId) => {
 	--mana-sidebar-width: var(--console-sidebar-width);
 }
 
-/*
- * The shell's surfaces take the dashboard's colours, which a colour theme
- * turns into veils over its gradient: Mana's own are solid. With no title bar
- * above it, the panel draws no top edge, only its left one and the corner.
- */
-.console :deep(.mana-shell-nav),
-.console :deep(.mana-shell-nav-sidebar) {
-	background-color: transparent;
+/* The page's panel sits a little in from the shell, as in Mana's example. */
+.console {
+	--mana-inset-gap: 0.5rem;
 }
 
-.console :deep(.mana-shell-nav-sidebar),
-.console :deep(.mana-shell-surface) {
-	border-top: none;
+.console-brand {
+	@apply flex items-center rounded-(--radius-xs);
+	color: var(--text-strong);
 }
 
-.console :deep(.mana-shell-surface) {
-	background-color: var(--console-main);
+.console-brand:focus-visible {
+	outline: 2px solid var(--border-focus);
+	outline-offset: 2px;
+}
+
+.console-topbar-divider {
+	@apply h-4.5 w-px;
+	background-color: var(--border-subtle);
+}
+
+.console-status {
+	@apply inline-flex items-center gap-1.5;
+	color: var(--text-muted);
+}
+
+.console-status-dot {
+	@apply size-1.5 rounded-full;
+	background-color: var(--status-positive);
+}
+
+.console-status[data-unsaved="true"] {
+	color: var(--text-feedback-warning);
+}
+
+.console-status[data-unsaved="true"] .console-status-dot {
+	background-color: var(--status-warning);
 }
 
 @variant md {
@@ -588,7 +650,6 @@ watch(guildId, (newGuildId, oldGuildId) => {
 	.console {
 		--console-main: var(--color-base-100);
 		--console-surface: var(--color-base-100);
-		--console-rail: oklch(92.1% 0.005 258.3);
 		--console-input: oklch(94.5% 0.003 247.9);
 		--console-solid: oklch(94.5% 0.003 247.9);
 		--console-border: oklch(91% 0.006 275);
@@ -600,7 +661,6 @@ watch(guildId, (newGuildId, oldGuildId) => {
 
 .console-sidebar {
 	@apply hidden h-full min-h-0 w-full sm:block;
-	background-color: var(--console-surface);
 }
 
 .console-main {
@@ -636,10 +696,19 @@ watch(guildId, (newGuildId, oldGuildId) => {
 		display: none;
 	}
 
-	.console :deep(.mana-shell-nav-sidebar),
 	.console :deep(.mana-shell-surface) {
 		border: none;
 		border-radius: 0;
+	}
+
+	/* A phone shows one screen at a time, with its own header: no top bar or status bar. */
+	.console-topbar,
+	.console-statusbar {
+		display: none;
+	}
+
+	.console {
+		--mana-inset-gap: 0px;
 	}
 }
 

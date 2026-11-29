@@ -194,6 +194,7 @@
 			"utility": ""
 		},
 		"nav_module_off": "Il modulo è disattivato",
+		"nav_filter": "",
 		"nav_pin": "Fissa {name}",
 		"nav_pinned": "Fissati",
 		"nav_recent": "Aperti di recente",
@@ -221,6 +222,7 @@
 		"unsaved_bar": "Attenzione, hai modifiche non salvate.",
 		"unsaved_description": "Hai modifiche non salvate che andranno perse se lasci questa pagina.",
 		"unsaved_short": "Non salvato",
+		"status_saved": "",
 		"unsaved_title": "Modifiche non salvate",
 		"update_failed_fix": "Riprova più tardi. Se il problema persiste, contatta il supporto.",
 		"update_failed_message": "Impossibile aggiornare le impostazioni del server",

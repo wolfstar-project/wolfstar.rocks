@@ -39,28 +39,40 @@ describe("the dashboard's Mana AppShell", () => {
 		await page.viewport(1280, 900);
 	});
 
-	it("lays out the rail, then the sidebar and the page in one panel", async () => {
+	it("lays out a top bar, the rail and the sidebar on the shell, the page in an inset panel and a status bar", async () => {
 		await page.viewport(1280, 900);
 		const wrapper = await mountLayout();
 
-		const shell = document.querySelector(".mana-app-shell");
-		expect(shell?.classList.contains("console")).toBe(true);
-		expect(shell?.getAttribute("data-surface-style")).toBe("docked");
-		expect(document.querySelector(".mana-shell-nav")?.getAttribute("data-sidebar-style")).toBe(
-			"surface",
-		);
+		try {
+			const shell = document.querySelector(".mana-app-shell");
+			expect(shell?.classList.contains("console")).toBe(true);
+			expect(shell?.getAttribute("data-surface-style")).toBe("inset");
+			expect(
+				document.querySelector(".mana-shell-nav")?.getAttribute("data-sidebar-style"),
+			).toBe("outer");
 
-		const rail = box(".mana-shell-nav-rail");
-		const sidebar = box(".mana-shell-nav-sidebar");
-		const surface = box(".mana-shell-surface");
-		// Discord's 72px rail, the sidebar's `lg` width (14.75rem), then the page.
-		expect(rail.width).toBe(72);
-		expect(sidebar.left).toBe(72);
-		expect(sidebar.width).toBe(236);
-		expect(surface.left).toBe(72 + 236);
-		expect(surface.right).toBe(1280);
-		expect(surface.height).toBe(900);
-		wrapper.unmount();
+			// Mana's 46px top bar and 28px status bar frame the body.
+			const topBar = box(".mana-app-topbar");
+			expect(topBar.top).toBe(0);
+			expect(topBar.height).toBe(46);
+			expect(box(".mana-app-statusbar").bottom).toBe(900);
+			expect(box(".mana-app-statusbar").height).toBe(28);
+
+			const rail = box(".mana-shell-nav-rail");
+			const sidebar = box(".mana-shell-nav-sidebar");
+			const surface = box(".mana-shell-surface");
+			// Discord's 72px rail, the sidebar's `lg` width (14.75rem), then the page,
+			// set 8px in from the shell's right edge.
+			expect(rail.width).toBe(72);
+			expect(sidebar.left).toBe(72);
+			expect(sidebar.width).toBe(236);
+			expect(surface.left).toBe(72 + 236);
+			expect(surface.right).toBe(1280 - 8);
+			expect(surface.top).toBe(46);
+			expect(surface.bottom).toBe(900 - 28);
+		} finally {
+			wrapper.unmount();
+		}
 	});
 
 	it("keeps the page's own <main> the only one", async () => {

@@ -191,6 +191,7 @@
 		"close": "",
 		"clear": "",
 		"resize_sidebar": "",
-		"resize_aside": ""
+		"resize_aside": "",
+		"no_results": ""
 	}
 }

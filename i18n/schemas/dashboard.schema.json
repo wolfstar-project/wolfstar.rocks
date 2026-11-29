@@ -586,6 +586,9 @@
 				"nav_module_off": {
 					"type": "string"
 				},
+				"nav_filter": {
+					"type": "string"
+				},
 				"nav_pin": {
 					"type": "string"
 				},
@@ -665,6 +668,9 @@
 					"type": "string"
 				},
 				"unsaved_short": {
+					"type": "string"
+				},
+				"status_saved": {
 					"type": "string"
 				},
 				"unsaved_title": {

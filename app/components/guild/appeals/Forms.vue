@@ -159,7 +159,6 @@
 					<ManaButton
 						variant="secondary"
 						size="sm"
-						class="form-action"
 						:disabled="busyFormId !== null"
 						:aria-label="
 							ts('guild_settings.appeals.forms.edit_aria', { name: form.name })
@@ -171,7 +170,6 @@
 					<ManaButton
 						variant="critical-secondary"
 						size="sm"
-						class="form-action form-action--danger"
 						:disabled="busyFormId !== null"
 						:aria-label="
 							ts('guild_settings.appeals.forms.delete_aria', { name: form.name })
@@ -206,12 +204,7 @@
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<ManaButton
-						variant="secondary"
-						class="dialog-cancel"
-						:disabled="saving"
-						@click="formToDelete = null"
-					>
+					<ManaButton variant="secondary" :disabled="saving" @click="formToDelete = null">
 						{{ ts("guild_settings.appeals.editor.cancel") }}
 					</ManaButton>
 					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
@@ -367,24 +360,4 @@ async function confirmDelete() {
 }
 
 /* A form card's actions: compact, square-cornered and outlined. */
-.form-action {
-	--btn-bg: transparent;
-	--btn-shadow: none;
-	@apply h-7 rounded-[5px] bg-transparent! px-3 text-xs font-medium ring-0;
-	border: 1px solid var(--field-border);
-	color: var(--ui-text-highlighted);
-}
-
-.form-action:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--ui-text-highlighted) 6%, transparent) !important;
-}
-
-.form-action--danger {
-	border-color: color-mix(in oklab, var(--color-error) 60%, transparent);
-	color: var(--color-error);
-}
-
-.form-action--danger:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--color-error) 10%, transparent) !important;
-}
 </style>

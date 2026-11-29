@@ -24,7 +24,6 @@
 						variant="secondary"
 						v-if="entry.userId"
 						size="sm"
-						class="px-0"
 						@click="emit('filterMember', entry.userId, targetName)"
 						icon="ic:round-filter-list"
 					>
@@ -48,7 +47,6 @@
 					<ManaButton
 						variant="secondary"
 						size="sm"
-						class="px-0"
 						@click="emit('filterModerator', entry.moderatorId, moderatorName)"
 						icon="ic:round-filter-list"
 					>

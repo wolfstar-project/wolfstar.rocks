@@ -367,12 +367,7 @@
 					{{ ts("guild_settings.automod.rules.editor.back") }}
 				</ManaButton>
 				<span class="grow"></span>
-				<ManaButton
-					variant="secondary"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="requestOpen(false)"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="requestOpen(false)">
 					{{ ts("guild_settings.automod.rules.editor.cancel") }}
 				</ManaButton>
 				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">

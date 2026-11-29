@@ -18,14 +18,14 @@
 			</ManaButton>
 			<ManaButton
 				variant="secondary"
-				class="justify-center dialog-cancel"
+				class="justify-center"
 				@click="openDefaults('escalation')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.escalation_title") }}
 			</ManaButton>
 			<ManaButton
 				variant="secondary"
-				class="justify-center dialog-cancel"
+				class="justify-center"
 				@click="openDefaults('defaults')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.rule_title") }}
@@ -153,7 +153,6 @@
 					<ManaButton
 						variant="secondary"
 						size="sm"
-						class="rule-action"
 						:aria-label="
 							ts('guild_settings.automod.rules.edit_aria', { name: rule.name })
 						"
@@ -164,7 +163,6 @@
 					<ManaButton
 						variant="critical-secondary"
 						size="sm"
-						class="rule-action rule-action--danger"
 						:aria-label="
 							ts('guild_settings.automod.rules.delete_aria', { name: rule.name })
 						"
@@ -205,12 +203,7 @@
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<ManaButton
-						variant="secondary"
-						class="dialog-cancel"
-						:disabled="saving"
-						@click="ruleToDelete = null"
-					>
+					<ManaButton variant="secondary" :disabled="saving" @click="ruleToDelete = null">
 						{{ ts("guild_settings.automod.rules.editor.cancel") }}
 					</ManaButton>
 					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
@@ -438,27 +431,5 @@ async function confirmDelete() {
 /* The design system's soft badge: a blurple tint, the count in monospace. */
 .rules-count {
 	@apply inline-flex h-6.5 items-center rounded-full bg-primary/15 px-2.5 font-mono text-xs font-semibold text-primary theme-light:text-default;
-}
-
-/* A rule card's actions: compact, square-cornered and outlined. */
-.rule-action {
-	--btn-bg: transparent;
-	--btn-shadow: none;
-	@apply h-7 rounded-[5px] bg-transparent! px-3 text-xs font-medium ring-0;
-	border: 1px solid var(--field-border);
-	color: var(--ui-text-highlighted);
-}
-
-.rule-action:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--ui-text-highlighted) 6%, transparent) !important;
-}
-
-.rule-action--danger {
-	border-color: color-mix(in oklab, var(--color-error) 60%, transparent);
-	color: var(--color-error);
-}
-
-.rule-action--danger:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--color-error) 10%, transparent) !important;
 }
 </style>

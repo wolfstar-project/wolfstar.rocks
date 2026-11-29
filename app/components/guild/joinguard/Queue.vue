@@ -105,7 +105,7 @@
 					<template v-else>
 						<div class="flex flex-col gap-2 sm:flex-row">
 							<ManaButton
-								variant="secondary"
+								variant="primary"
 								size="sm"
 								class="justify-center"
 								:aria-label="
@@ -183,11 +183,7 @@
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<ManaButton
-						variant="secondary"
-						class="dialog-cancel"
-						@click="kickTarget = null"
-					>
+					<ManaButton variant="secondary" @click="kickTarget = null">
 						{{ ts("guild_settings.joinguard.editor.cancel") }}
 					</ManaButton>
 					<ManaButton variant="critical-primary" type="submit" :form="kickFormId">

@@ -36,7 +36,7 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("guild_settings.appeals.queue.load_failed") }}</p>
-				<ManaButton variant="secondary" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("guild_settings.appeals.queue.retry") }}
 				</ManaButton>
 			</div>
@@ -103,8 +103,7 @@
 								class="queue-actions"
 							>
 								<ManaButton
-									variant="secondary"
-									class="queue-action"
+									variant="primary"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Approve')"
 									:aria-label="
@@ -117,8 +116,7 @@
 									{{ ts("guild_settings.appeals.queue.accept") }}
 								</ManaButton>
 								<ManaButton
-									variant="secondary"
-									class="queue-action"
+									variant="critical-secondary"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Deny')"
 									:aria-label="
@@ -157,7 +155,6 @@
 					<ManaButton
 						variant="secondary"
 						size="sm"
-						class="dialog-cancel"
 						:loading="isLoadingMore"
 						@click="loadMore()"
 					>
@@ -457,10 +454,6 @@ async function submit(reason: string) {
 
 .queue-actions {
 	@apply flex flex-wrap gap-2 pt-1;
-}
-
-.queue-action {
-	@apply h-8 rounded-[5px] px-3.5 text-[0.8125rem] font-medium;
 }
 
 .queue-decided {

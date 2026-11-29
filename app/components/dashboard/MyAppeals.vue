@@ -60,7 +60,7 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("dashboard.my_appeals.load_failed") }}</p>
-				<ManaButton variant="secondary" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("dashboard.my_appeals.retry") }}
 				</ManaButton>
 			</div>

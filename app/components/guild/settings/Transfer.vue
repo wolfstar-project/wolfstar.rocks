@@ -13,7 +13,6 @@
 		<div class="mt-4 flex flex-wrap items-center gap-2.5">
 			<ManaButton
 				variant="secondary"
-				class="dialog-cancel"
 				:loading="isExporting"
 				:disabled="!activeGuildId || isReading"
 				@click="exportFile"
@@ -23,7 +22,6 @@
 			</ManaButton>
 			<ManaButton
 				variant="secondary"
-				class="dialog-cancel"
 				:loading="isReading"
 				:disabled="!activeGuildId || hasUnsavedChanges || isExporting"
 				aria-describedby="settings-import-note"
@@ -164,12 +162,7 @@
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<ManaButton
-						variant="secondary"
-						class="dialog-cancel"
-						:disabled="isImporting"
-						@click="closeReview"
-					>
+					<ManaButton variant="secondary" :disabled="isImporting" @click="closeReview">
 						{{ ts("guild_settings.general.transfer.cancel") }}
 					</ManaButton>
 					<ManaButton

@@ -92,7 +92,7 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<ManaButton variant="secondary" class="dialog-cancel" @click="open = false">
+				<ManaButton variant="secondary" @click="open = false">
 					{{ ts("dashboard.my_appeals.dialog.cancel") }}
 				</ManaButton>
 				<ManaButton

@@ -351,12 +351,7 @@
 	>
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<ManaButton
-					variant="secondary"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="closeRemove()"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="closeRemove()">
 					{{ ts("guild_settings.social.editor.cancel") }}
 				</ManaButton>
 				<ManaButton variant="critical-primary" :loading="saving" @click="confirmRemove">

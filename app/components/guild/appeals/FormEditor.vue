@@ -187,12 +187,7 @@
 					{{ generalError }}
 				</p>
 				<span v-else class="grow"></span>
-				<ManaButton
-					variant="secondary"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.appeals.editor.cancel") }}
 				</ManaButton>
 				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">

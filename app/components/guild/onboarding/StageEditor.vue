@@ -195,12 +195,7 @@
 					{{ ts("guild_settings.onboarding.editor.delete") }}
 				</ManaButton>
 				<span class="grow"></span>
-				<ManaButton
-					variant="secondary"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.onboarding.editor.cancel") }}
 				</ManaButton>
 				<ManaButton

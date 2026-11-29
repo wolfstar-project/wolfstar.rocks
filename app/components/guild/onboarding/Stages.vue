@@ -84,7 +84,6 @@
 				<div class="flex w-full justify-end gap-2">
 					<ManaButton
 						variant="secondary"
-						class="dialog-cancel"
 						:disabled="saving"
 						@click="stageToDelete = null"
 					>

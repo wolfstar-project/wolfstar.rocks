@@ -49,7 +49,7 @@
 				:hint="verdictHint"
 				:on="form.onboardingEnabled"
 			>
-				<USwitch
+				<ManaSwitch
 					v-model="form.onboardingEnabled"
 					:aria-label="ts('guild_settings.onboarding.switch_aria')"
 				/>

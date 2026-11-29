@@ -4,7 +4,7 @@
 			<h3 :id="nameId" class="min-w-0 flex-auto truncate text-[0.9375rem] font-bold">
 				{{ rule.name }}
 			</h3>
-			<USwitch
+			<ManaSwitch
 				:model-value="rule.enabled"
 				:disabled="busy"
 				:aria-label="ts('guild_settings.joinguard.rules.toggle_aria', { name: rule.name })"

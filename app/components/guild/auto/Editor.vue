@@ -51,7 +51,7 @@
 								{{ ts("guild_settings.auto.editor.bots_help") }}
 							</p>
 						</div>
-						<USwitch v-model="draft.bots" :aria-labelledby="botsLabelId" />
+						<ManaSwitch v-model="draft.bots" :aria-labelledby="botsLabelId" />
 					</div>
 				</template>
 
@@ -130,7 +130,7 @@
 								{{ ts("guild_settings.auto.editor.mentions_help") }}
 							</p>
 						</div>
-						<USwitch v-model="draft.mentions" :aria-labelledby="mentionsLabelId" />
+						<ManaSwitch v-model="draft.mentions" :aria-labelledby="mentionsLabelId" />
 					</div>
 					<div
 						class="auto-preview"

@@ -118,7 +118,7 @@
 						<!-- The tile says what kind of rule it is; a screen reader hears it. -->
 						<p class="sr-only">{{ ts(AUTOMOD_TYPE_NAME_KEYS[rule.type]) }}</p>
 					</div>
-					<USwitch
+					<ManaSwitch
 						:model-value="rule.enabled"
 						:disabled="busyRuleId === rule.id"
 						:aria-label="

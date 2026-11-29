@@ -49,7 +49,7 @@
 							{{ enabledHint }}
 						</p>
 					</div>
-					<USwitch
+					<ManaSwitch
 						:id="enabledId"
 						v-model="draft.enabled"
 						:disabled="saving"
@@ -82,7 +82,7 @@
 								{{ ts("guild_settings.command_rules.editor.only_allowed_hint") }}
 							</p>
 						</div>
-						<USwitch
+						<ManaSwitch
 							:id="onlyAllowedId"
 							v-model="draft.onlyAllowed"
 							:disabled="saving"

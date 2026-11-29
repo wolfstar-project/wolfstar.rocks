@@ -18,7 +18,7 @@
 			:hint="ts('guild_settings.automod.module_hint')"
 			:on="state.modulesAutomod === true"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state.modulesAutomod"
 				:aria-label="
 					ts('guild_settings.modules.toggle_aria', { title: ts('dashboard.nav.automod') })

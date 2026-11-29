@@ -7,6 +7,7 @@ import {
 	ManaSwitch,
 	ManaTabs,
 	ManaTextInput,
+	UFormField,
 } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
@@ -150,6 +151,20 @@ describe("Mana primitives", () => {
 			expect(control.attributes("disabled")).toBeDefined();
 			await control.trigger("click");
 			expect(control.attributes("aria-checked")).toBe("false");
+		});
+
+		// The dashboard's forms are still Nuxt UI's: a click on the field's
+		// label must flip the switch, and its help must describe it.
+		it("takes the id and help of the Nuxt UI field around it", async () => {
+			const wrapper = await mountSuspended({
+				components: { ManaSwitch, UFormField },
+				template: `<UFormField label="Enabled" help="Members can appeal."><ManaSwitch aria-label="Enabled" /></UFormField>`,
+			});
+			const control = wrapper.get('[role="switch"]');
+			expect(wrapper.get("label").attributes("for")).toBe(control.attributes("id"));
+			const help = wrapper.get('[id$="-help"]');
+			expect(help.text()).toBe("Members can appeal.");
+			expect(control.attributes("aria-describedby")).toBe(help.attributes("id"));
 		});
 	});
 

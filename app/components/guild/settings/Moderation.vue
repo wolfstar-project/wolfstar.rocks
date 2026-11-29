@@ -18,7 +18,7 @@
 				:hint="ts('guild_settings.moderation.module_hint')"
 				:on="state.modulesModeration === true"
 			>
-				<USwitch
+				<ManaSwitch
 					v-model="state.modulesModeration"
 					:aria-label="
 						ts('guild_settings.modules.toggle_aria', {

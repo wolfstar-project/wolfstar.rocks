@@ -1,12 +1,13 @@
 <template>
 	<button
-		:id="id ?? field?.controlId"
+		:id="id ?? field?.controlId ?? formField.id.value"
 		type="button"
 		role="switch"
 		:aria-checked="checked"
 		:aria-label="ariaLabel"
-		:aria-labelledby="ariaLabel ? undefined : field?.labelId"
-		:aria-describedby="field?.describedById"
+		:aria-labelledby="ariaLabel ? undefined : (field?.labelId ?? formField.labelId.value)"
+		:aria-describedby="field?.describedById ?? formField.ariaAttrs.value?.['aria-describedby']"
+		:aria-invalid="formField.ariaAttrs.value?.['aria-invalid'] || undefined"
 		:disabled="isDisabled"
 		data-size="md"
 		data-mana-component="switch"
@@ -52,6 +53,8 @@ const CHECK_2 =
 </script>
 
 <script setup lang="ts">
+import { useFormField } from "@nuxt/ui/composables/useFormField";
+
 /** The switch itself, without a `Field`: `ManaSwitch` adds one when it has a label. */
 const checked = defineModel<boolean>({ default: false });
 
@@ -70,12 +73,23 @@ const {
 }>();
 
 const field = useManaField();
+// Inside one of Nuxt UI's `UFormField`s, the switch takes that field's id,
+// label and help as its own and tells its form of a change, as `USwitch` did.
+const formField = useFormField({
+	get id() {
+		return id;
+	},
+});
 const pressed = ref(false);
 // A disabled field disables the control inside it.
-const isDisabled = computed(() => disabled || Boolean(field?.value.disabled));
+const isDisabled = computed(
+	() => disabled || Boolean(field?.value.disabled) || Boolean(formField.disabled.value),
+);
 
 function toggle() {
 	if (isDisabled.value) return;
 	checked.value = !checked.value;
+	formField.emitFormChange();
+	formField.emitFormInput();
 }
 </script>

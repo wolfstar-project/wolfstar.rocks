@@ -66,7 +66,7 @@
 			:hint="ts('guild_settings.social.module_hint')"
 			:on="status.state.enabled"
 		>
-			<USwitch
+			<ManaSwitch
 				:model-value="status.state.enabled"
 				:disabled="switching"
 				:aria-label="

@@ -55,7 +55,7 @@
 						>
 							{{ statusLabel(module) }}
 						</UBadge>
-						<USwitch
+						<ManaSwitch
 							v-model="state[module.key]"
 							class="shrink-0"
 							:aria-label="

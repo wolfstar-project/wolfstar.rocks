@@ -26,7 +26,7 @@
 						<span :id="enabledId" class="text-xs font-semibold text-muted">
 							{{ ts("guild_settings.joinguard.editor.enabled") }}
 						</span>
-						<USwitch v-model="draft.enabled" :aria-labelledby="enabledId" />
+						<ManaSwitch v-model="draft.enabled" :aria-labelledby="enabledId" />
 					</div>
 				</div>
 

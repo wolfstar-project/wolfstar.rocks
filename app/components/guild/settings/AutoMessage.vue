@@ -55,9 +55,8 @@
 					<p class="auto-message-content">{{ row.content }}</p>
 
 					<div class="mt-3 flex items-center gap-2.5">
-						<USwitch
+						<ManaSwitch
 							:model-value="row.mentions"
-							:loading="pending === row.channelId"
 							:disabled="pending !== null"
 							:aria-label="
 								ts('guild_settings.automessage.mentions_aria', {
@@ -67,6 +66,11 @@
 							@update:model-value="
 								toggleMentions(row, $event, channelName(row.channelId))
 							"
+						/>
+						<ManaSpinner
+							v-if="pending === row.channelId"
+							type="spinningCircleSimple"
+							class="size-4"
 						/>
 						<span class="text-[0.8125rem] text-muted">
 							{{

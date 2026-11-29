@@ -17,7 +17,7 @@
 			:hint="ts('guild_settings.auto.module_hint')"
 			:on="state[MODULE_KEYS[slug]] === true"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state[MODULE_KEYS[slug]]"
 				:aria-label="
 					ts('guild_settings.modules.toggle_aria', {

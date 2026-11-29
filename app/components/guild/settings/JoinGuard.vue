@@ -24,7 +24,7 @@
 			:hint="bannerHint"
 			:on="state.joinGuardEnabled"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state.joinGuardEnabled"
 				:aria-label="ts('guild_settings.joinguard.switch_aria')"
 			/>

@@ -9,7 +9,7 @@
 			</p>
 			<p class="truncate text-xs leading-tight text-muted">{{ summary }}</p>
 		</div>
-		<USwitch
+		<ManaSwitch
 			v-if="moduleKey && isLoaded"
 			:model-value="moduleOn"
 			:aria-label="ts('guild_settings.modules.toggle_aria', { title: label })"

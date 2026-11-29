@@ -101,7 +101,7 @@
 							{{ form.description }}
 						</p>
 					</div>
-					<USwitch
+					<ManaSwitch
 						:model-value="form.enabled"
 						:disabled="busyFormId !== null"
 						:aria-label="

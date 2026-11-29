@@ -45,7 +45,7 @@
 					</p>
 				</div>
 				<UFormField name="appealsEnabled" class="shrink-0">
-					<USwitch
+					<ManaSwitch
 						v-model="state.appealsEnabled"
 						:aria-label="ts('guild_settings.appeals.switch_aria')"
 					/>

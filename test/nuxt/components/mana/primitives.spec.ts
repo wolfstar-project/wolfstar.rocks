@@ -1,5 +1,7 @@
 import {
 	ManaButton,
+	ManaCheckbox,
+	ManaCheckboxGroup,
 	ManaField,
 	ManaMessageItem,
 	ManaModal,
@@ -99,6 +101,110 @@ describe("Mana primitives", () => {
 			});
 			expect(disabled.find("a").exists()).toBe(false);
 			expect(disabled.get("button").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("ManaCheckbox", () => {
+		it("ticks on change, names itself from its label and ties its description", async () => {
+			const box = await mountSuspended(ManaCheckbox, {
+				props: { modelValue: false, label: "Kick", description: "Removes the member." },
+			});
+			const input = box.get<HTMLInputElement>('input[type="checkbox"]');
+			expect(box.element.tagName).toBe("LABEL");
+			expect(box.text()).toContain("Kick");
+			const description = box.get("#" + input.attributes("aria-describedby"));
+			expect(description.text()).toBe("Removes the member.");
+
+			input.element.checked = true;
+			await input.trigger("change");
+			expect(box.emitted("update:modelValue")?.[0]).toEqual([true]);
+		});
+
+		it("sets the native box back when a controlled parent keeps the value", async () => {
+			const onUpdate = vi.fn();
+			const box = await mountSuspended({
+				components: { ManaCheckbox },
+				setup: () => ({ onUpdate }),
+				template: `<ManaCheckbox :model-value="false" aria-label="Select" @update:model-value="onUpdate" />`,
+			});
+			const input = box.get<HTMLInputElement>("input");
+			expect(input.attributes("aria-label")).toBe("Select");
+			input.element.checked = true;
+			await input.trigger("change");
+			await nextTick();
+			expect(onUpdate).toHaveBeenCalledWith(true);
+			expect(input.element.checked).toBe(false);
+			expect(box.get("label").attributes("data-selected")).toBeUndefined();
+		});
+
+		it("shows a partly ticked box as indeterminate, with a dash", async () => {
+			const box = await mountSuspended(ManaCheckbox, {
+				props: { modelValue: false, indeterminate: true, ariaLabel: "Every log" },
+			});
+			expect(box.get<HTMLInputElement>("input").element.indeterminate).toBe(true);
+			expect(box.attributes("data-indeterminate")).toBe("true");
+			expect(box.attributes("data-selected")).toBe("true");
+			expect(box.find(".mana-checkbox-dash").exists()).toBe(true);
+		});
+
+		it("does not tick while disabled, and marks a card", async () => {
+			const box = await mountSuspended(ManaCheckbox, {
+				props: { modelValue: true, disabled: true, label: "Ban", variant: "card" },
+			});
+			expect(box.attributes("data-variant")).toBe("card");
+			expect(box.attributes("data-selected")).toBe("true");
+			expect(box.get("input").attributes("disabled")).toBeDefined();
+		});
+
+		it("takes a Nuxt UI field's id and help", async () => {
+			const field = await mountSuspended({
+				components: { ManaCheckbox, UFormField },
+				template: `<UFormField label="Alert" help="Posts in a channel."><ManaCheckbox /></UFormField>`,
+			});
+			const input = field.get("input");
+			expect(field.get("label").attributes("for")).toBe(input.attributes("id"));
+			const help = field.get("#" + input.attributes("aria-describedby"));
+			expect(help.text()).toBe("Posts in a channel.");
+		});
+	});
+
+	describe("ManaCheckboxGroup", () => {
+		const ITEMS = [
+			{ value: "links", label: "Links" },
+			{ value: "images", label: "Images", description: "Pictures and GIFs." },
+			{ value: "bots", label: "Bots", disabled: true },
+		];
+
+		it("adds and removes values, and keeps a disabled item disabled", async () => {
+			const group = await mountSuspended(ManaCheckboxGroup, {
+				props: { modelValue: ["links"], items: ITEMS, ariaLabel: "Keep" },
+			});
+			expect(group.attributes("role")).toBe("group");
+			expect(group.attributes("aria-label")).toBe("Keep");
+			const inputs = group.findAll<HTMLInputElement>("input");
+			expect(inputs.map((input) => input.element.checked)).toEqual([true, false, false]);
+			expect(inputs[2]?.attributes("disabled")).toBeDefined();
+
+			inputs[1]!.element.checked = true;
+			await inputs[1]!.trigger("change");
+			expect(group.emitted("update:modelValue")?.[0]).toEqual([["links", "images"]]);
+
+			inputs[0]!.element.checked = false;
+			await inputs[0]!.trigger("change");
+			expect(group.emitted("update:modelValue")?.[1]).toEqual([["images"]]);
+		});
+
+		it("is named by a Nuxt UI field's label and gives the boxes no shared id", async () => {
+			const field = await mountSuspended({
+				components: { ManaCheckboxGroup, UFormField },
+				setup: () => ({ items: ITEMS }),
+				template: `<UFormField label="Keep"><ManaCheckboxGroup :items="items" /></UFormField>`,
+			});
+			const group = field.get('[role="group"]');
+			const label = field.get("#" + group.attributes("aria-labelledby"));
+			expect(label.text()).toBe("Keep");
+			const ids = field.findAll("input").map((input) => input.attributes("id"));
+			expect(ids.every((id) => id === undefined)).toBe(true);
 		});
 	});
 

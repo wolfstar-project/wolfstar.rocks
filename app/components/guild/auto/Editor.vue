@@ -35,11 +35,11 @@
 						:label="ts('guild_settings.auto.editor.keep')"
 						:help="ts('guild_settings.auto.editor.keep_help')"
 					>
-						<UCheckboxGroup
+						<ManaCheckboxGroup
 							v-model="draft.allow"
 							:items="allowItems"
 							variant="card"
-							:ui="{ fieldset: 'grid gap-2 sm:grid-cols-2' }"
+							class="grid gap-2 sm:grid-cols-2"
 						/>
 					</UFormField>
 					<div class="flex items-start justify-between gap-4">

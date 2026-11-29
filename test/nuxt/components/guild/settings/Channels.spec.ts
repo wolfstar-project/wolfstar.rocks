@@ -110,7 +110,10 @@ async function startSelecting(wrapper: Wrapper) {
 }
 
 async function tick(wrapper: Wrapper, ariaLabel: string) {
-	await wrapper.find(`[aria-label="${ariaLabel}"]`).trigger("click");
+	// The box is a native checkbox, and the section is not in the document, where
+	// a click would not fire its change: tick it as `setValue` does.
+	const box = wrapper.get<HTMLInputElement>(`[aria-label="${ariaLabel}"]`);
+	await box.setValue(!box.element.checked);
 	await flushPromises();
 }
 
@@ -293,15 +296,14 @@ describe("channels guild settings", () => {
 			await tick(wrapper, "Select every log in Roles");
 
 			expect(wrapper.find('[role="status"]').text()).toBe("3 logs selected");
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("true");
+			const group = () =>
+				wrapper.get<HTMLInputElement>('[aria-label="Select every log in Roles"]').element;
+			expect(group().checked).toBe(true);
+			expect(group().indeterminate).toBe(false);
 
 			await tick(wrapper, "Select Role Update Logs");
 
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("mixed");
+			expect(group().indeterminate).toBe(true);
 			expect(wrapper.find('[role="status"]').text()).toBe("2 logs selected");
 		});
 

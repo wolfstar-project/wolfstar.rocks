@@ -90,10 +90,9 @@
 								:color="embed.color"
 								:image="embed.image"
 							>
-								<DashboardPostMarkdown
-									v-if="embed.description"
-									:source="embed.description"
-								/>
+								<template v-if="embed.description" #default>
+									<DashboardPostMarkdown :source="embed.description" />
+								</template>
 							</ManaEmbed>
 							<AppInvite v-for="app of item.apps" :key="app.id">
 								<AppInviteBanner v-if="app.cover" :src="app.cover" />

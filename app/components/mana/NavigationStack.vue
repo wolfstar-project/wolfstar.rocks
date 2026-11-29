@@ -4,8 +4,9 @@
 		data-mana-component="navigation-stack"
 		:data-swiping="swiping ? 'true' : undefined"
 	>
+		<!-- A popped screen stays last while it leaves, on the same DOM, so it is not mounted again. -->
 		<div
-			v-for="(entry, index) in stack"
+			v-for="(entry, index) in screens"
 			:key="entry.key"
 			data-mana-component="navigator-screen"
 			:data-presentation="entry.presentation ?? 'card'"
@@ -48,31 +49,6 @@
 				:style="swiping ? { opacity: Math.max(0, (1 - swipeProgress) * 0.32) } : undefined"
 				aria-hidden="true"
 			></div>
-		</div>
-
-		<div
-			v-if="exiting"
-			:key="`exit-${exiting.entry.key}`"
-			ref="exitingScreen"
-			data-mana-component="navigator-screen"
-			:data-presentation="exiting.entry.presentation ?? 'card'"
-			data-layer="exiting"
-			aria-hidden="true"
-			inert
-		>
-			<ManaNavigatorHeader
-				v-if="exiting.entry.title || exiting.entry.subtitle"
-				as="div"
-				:title-as="titleAs"
-				:title="exiting.entry.title"
-				:subtitle="exiting.entry.subtitle"
-				bordered
-				back="decoration"
-				:leading-action="exiting.entry.presentation === 'modal' ? 'close' : 'back'"
-			/>
-			<div class="mana-nav-screen-body">
-				<slot name="screen" :entry="exiting.entry" :nav="context" />
-			</div>
 		</div>
 	</div>
 </template>
@@ -157,7 +133,6 @@ const exiting = shallowRef<{
 const swiping = ref(false);
 const swipeProgress = ref(0);
 const root = useTemplateRef<HTMLDivElement>("root");
-const exitingScreen = useTemplateRef<HTMLDivElement>("exitingScreen");
 
 // The control each pushed screen was opened from, to give focus back on pop.
 const openers = new Map<string, HTMLElement>();
@@ -166,8 +141,13 @@ const topPresentation = computed<NavigationPresentation>(
 	() => stack.value.at(-1)?.presentation ?? "card",
 );
 
-function layerOf(index: number): "top" | "under" | "hidden" {
+const screens = computed(() =>
+	exiting.value ? [...stack.value, exiting.value.entry] : stack.value,
+);
+
+function layerOf(index: number): "top" | "under" | "hidden" | "exiting" {
 	const length = stack.value.length;
+	if (index >= length) return "exiting";
 	if (index === length - 1) return "top";
 	return index === length - 2 ? "under" : "hidden";
 }
@@ -209,11 +189,28 @@ function scheduleClearExit() {
 	}, NAV_SPRING.duration);
 }
 
+// Safari does not focus a button on click: the control last pressed in the
+// stack stands for the opener when focus is elsewhere.
+let lastPressed: HTMLElement | undefined;
+
+function openerOf(element: Element | null | undefined): HTMLElement | undefined {
+	const control = element?.closest<HTMLElement>("button, a[href], [tabindex]");
+	return control && root.value?.contains(control) ? control : undefined;
+}
+
+useEventListener(root, "pointerdown", (event) => {
+	lastPressed = openerOf(event.target instanceof Element ? event.target : null);
+});
+// A key press acts on the focused control, which is then the opener.
+useEventListener(root, "keydown", () => {
+	lastPressed = undefined;
+});
+
 function push(id: string, params?: Record<string, unknown>, options?: ScreenOptions) {
 	const entry = toEntry({ id, params, ...options });
-	const active = document.activeElement;
-	if (active instanceof HTMLElement && root.value?.contains(active))
-		openers.set(entry.key, active);
+	const opener = lastPressed ?? openerOf(document.activeElement);
+	lastPressed = undefined;
+	if (opener) openers.set(entry.key, opener);
 	exiting.value = null;
 	enteringKey.value = entry.key;
 	stack.value = [...stack.value, entry];
@@ -229,6 +226,7 @@ function popTo(length: number, swipe?: { progress: number; velocityX: number }) 
 	exiting.value = { entry: popped, fromProgress: swipe?.progress, velocityX: swipe?.velocityX };
 	stack.value = stack.value.slice(0, length);
 	scheduleClearExit();
+	void settleExit();
 	void focusTop(opener);
 }
 
@@ -260,16 +258,21 @@ const context: NavigationStackContext = {
 defineExpose(context);
 
 // A swipe that let go part way continues from where the finger left it.
-watch(exitingScreen, (node) => {
+async function settleExit() {
 	const leaving = exiting.value;
-	if (!node || leaving?.fromProgress === undefined) return;
+	if (leaving?.fromProgress === undefined) return;
+	await nextTick();
+	const node = root.value?.querySelector<HTMLElement>(
+		':scope > [data-mana-component="navigator-screen"][data-layer="exiting"]',
+	);
+	if (!node) return;
 	settleStackExit(node, {
 		fromProgress: leaving.fromProgress,
 		rtl: isRtl(),
 		velocityX: leaving.velocityX ?? 0,
 		width: root.value?.getBoundingClientRect().width,
 	});
-});
+}
 
 watchEffect((onCleanup) => {
 	const surface = root.value;

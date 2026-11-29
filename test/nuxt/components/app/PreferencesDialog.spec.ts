@@ -29,7 +29,8 @@ describe("AppPreferencesDialog on a phone", () => {
 		const appearance = [
 			...topScreen()!.querySelectorAll<HTMLButtonElement>(".settings-nav-item"),
 		].find((item) => item.textContent?.includes("Appearance"))!;
-		appearance.focus();
+		// A pointer press, without focus: Safari does not focus a button on click.
+		appearance.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 		appearance.click();
 
 		await vi.waitFor(() => {
@@ -42,7 +43,11 @@ describe("AppPreferencesDialog on a phone", () => {
 		expect(list.getAttribute("aria-hidden")).toBe("true");
 		await vi.waitFor(() => expect(topScreen()!.contains(document.activeElement)).toBe(true));
 
-		topScreen()!.querySelector<HTMLButtonElement>(".mana-nav-header-action")!.click();
+		const pageScreen = topScreen()!;
+		pageScreen.querySelector<HTMLButtonElement>(".mana-nav-header-action")!.click();
+		// The page leaves on its own DOM, not on a second copy of it.
+		await vi.waitFor(() => expect(pageScreen.dataset.layer).toBe("exiting"));
+		expect(pageScreen.isConnected).toBe(true);
 		await vi.waitFor(() => {
 			expect(screens()).toHaveLength(1);
 			expect(document.activeElement).toBe(appearance);

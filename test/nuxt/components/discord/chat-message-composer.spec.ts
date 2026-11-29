@@ -193,7 +193,7 @@ describe("DiscordChatMessageComposer", () => {
 	});
 
 	describe("narrow layout", () => {
-		it("puts the apps control before the field and a microphone in place of send while empty (positive)", async () => {
+		it("puts the apps control before the field and the emoji in place of send while empty (positive)", async () => {
 			// ARRANGE / ACT
 			const wrapper = await mountSuspended(DiscordChatMessageComposer, {
 				props: { channelName: "general", layout: "narrow" },
@@ -203,12 +203,12 @@ describe("DiscordChatMessageComposer", () => {
 			const apps = wrapper.find("[aria-label='Open apps and commands']");
 			expect(precedes(apps.element, wrapper.find("input").element)).toBe(true);
 			expect(findSend(wrapper).exists()).toBe(false);
-			// Mana's pill: the add mark before the field, the emoji and microphone after it.
+			// Mana's pill: the add mark before the field, the emoji after it, no microphone.
 			expect(wrapper.find("[data-mana-component='mobile-chat-input']").exists()).toBe(true);
 			const decorative = wrapper
 				.findAll("button")
 				.filter((button) => button.attributes("aria-hidden") === "true");
-			expect(decorative).toHaveLength(3);
+			expect(decorative).toHaveLength(2);
 		});
 
 		it("folds the apps control away and shows send once there is text (negative)", async () => {

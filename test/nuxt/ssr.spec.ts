@@ -737,7 +737,7 @@ describe("component SSR rendering", () => {
 
 		describe("DiscordChatMessageComposer", () => {
 			it("renders the channel placeholder and toolbar", async () => {
-				// The desktop bar: the phone bar swaps send for a microphone while empty.
+				// The desktop bar: the phone bar swaps send for the emoji while empty.
 				const wrapper = await mountSuspended(DiscordChatMessageComposer, {
 					props: { channelName: "mod-commands", layout: "default" },
 				});
@@ -1384,7 +1384,7 @@ describe("component SSR rendering", () => {
 
 			expect(wrapper.find(".discord-slash-command-suggestions").exists()).toBe(false);
 			expect((input.element as HTMLInputElement).value).toBe("");
-			// Idle again: nothing to send. The desktop bar disables send, the phone bar shows a microphone.
+			// Idle again: nothing to send. The desktop bar disables send, the phone bar shows the emoji.
 			expect(wrapper.find("button[aria-label='Send message']:enabled").exists()).toBe(false);
 			expect(document.activeElement).not.toBe(input.element);
 			// Channel history (used-reply + response) stays — Esc only exits slash mode.

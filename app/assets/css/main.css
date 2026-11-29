@@ -252,7 +252,9 @@
 	   in a track of 9px, with no arrows, tinted from the muted text so it reads
 	   on every theme, on the page as in a dialog. Chromium and Safari draw it
 	   from the parts below; Firefox has none, and gets the slim bar it offers.
-	   The lists of the console use newt/ui's overlay `ScrollArea` instead. */
+	   The dashboard's sidebar and direct messages use Mana's `ManaScroller`
+	   (`fade`) and its server rail one with no bar (`variant="none"`): Mana's
+	   rules, in the later `mana` layer, override these parts there. */
 	*::-webkit-scrollbar {
 		width: 9px;
 		height: 9px;

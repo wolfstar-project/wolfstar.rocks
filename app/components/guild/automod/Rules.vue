@@ -193,15 +193,15 @@
 			@save-defaults="saveDefaults"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="ruleToDelete !== null"
 			:title="ts('guild_settings.automod.rules.delete_title')"
-			:description="
+			:subtitle="
 				ts('guild_settings.automod.rules.delete_description', {
 					name: ruleToDelete?.name ?? '',
 				})
 			"
-			:dismissible="!saving"
+			:dismissable="!saving"
 			@update:open="!$event && (ruleToDelete = null)"
 		>
 			<template #footer>
@@ -214,7 +214,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

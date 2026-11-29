@@ -195,21 +195,21 @@
 			</template>
 		</template>
 
-		<UModal
+		<ManaModal
 			:open="removeOpen"
 			:title="
 				ts('guild_settings.warn_thresholds.remove_title', { count: removing?.count ?? 0 })
 			"
-			:description="
+			:subtitle="
 				ts(
 					removingLast
 						? 'guild_settings.warn_thresholds.remove_last_description'
 						: 'guild_settings.warn_thresholds.remove_description',
 				)
 			"
-			:dismissible="removingCount === null"
+			:dismissable="removingCount === null"
 			@update:open="!$event && closeRemove()"
-			@after:leave="removing = null"
+			@after-leave="removing = null"
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
@@ -229,7 +229,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

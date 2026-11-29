@@ -9,12 +9,16 @@
 						data-dialog="modal"
 						data-mana-component="modal"
 						:data-size="size"
+						:data-full-screen-on-mobile="fullScreenOnMobile ? 'true' : undefined"
 						data-padding-size="sm"
 						data-animation-variant="default"
 						:data-state="phase"
-						:aria-describedby="undefined"
+						v-bind="subtitle ? {} : { 'aria-describedby': undefined }"
 						@escape-key-down="preventUnlessDismissable"
 						@interact-outside="preventUnlessDismissable"
+						@open-auto-focus="emit('openAutoFocus', $event)"
+						@close-auto-focus="emit('closeAutoFocus', $event)"
+						@animationend="onAnimationEnd"
 					>
 						<header class="mana-modal-section mana-modal-header">
 							<div class="mana-modal-header-layout">
@@ -26,7 +30,7 @@
 											color="text-strong"
 											class="mana-modal-header-title"
 										>
-											{{ title }}
+											<slot name="title">{{ title }}</slot>
 										</ManaText>
 									</DialogTitle>
 								</div>
@@ -41,9 +45,11 @@
 									</DialogClose>
 								</div>
 							</div>
-							<ManaText v-if="subtitle" variant="body-md/normal" color="text-subtle">
-								{{ subtitle }}
-							</ManaText>
+							<DialogDescription v-if="subtitle" as-child>
+								<ManaText variant="body-md/normal" color="text-subtle">
+									{{ subtitle }}
+								</ManaText>
+							</DialogDescription>
 						</header>
 						<template v-if="$slots.default">
 							<div class="mana-modal-body-spacer-top"></div>
@@ -71,6 +77,7 @@
 import {
 	DialogClose,
 	DialogContent,
+	DialogDescription,
 	DialogOverlay,
 	DialogPortal,
 	DialogRoot,
@@ -90,18 +97,36 @@ const {
 	subtitle,
 	size = "md",
 	dismissable = true,
+	fullScreenOnMobile = false,
 	role = "dialog",
 } = defineProps<{
-	title: string;
+	/** The heading; the `title` slot replaces it. */
+	title?: string;
+	/** A line under the title, which describes the dialog to a screen reader. */
 	subtitle?: string;
 	size?: "sm" | "md" | "lg" | "xl" | "xxl" | "dynamic";
 	/** Off, neither Escape nor a click outside closes it, and it has no close button. */
 	dismissable?: boolean;
+	/** Fills a phone's screen, as Mana's `fullScreenOnMobile`. */
+	fullScreenOnMobile?: boolean;
 	role?: "dialog" | "alertdialog";
+}>();
+
+const emit = defineEmits<{
+	/** Reka's: prevent it to move the focus elsewhere when the dialog opens. */
+	openAutoFocus: [event: Event];
+	/** Reka's: prevent it to return the focus elsewhere when the dialog closes. */
+	closeAutoFocus: [event: Event];
+	/** Once the exit animation has ended, so content can be cleared unseen. */
+	afterLeave: [];
 }>();
 
 const { ts } = useI18n();
 const phase = computed(() => (open.value ? "enter" : "exit"));
+
+function onAnimationEnd(event: AnimationEvent) {
+	if (event.target === event.currentTarget && phase.value === "exit") emit("afterLeave");
+}
 
 function preventUnlessDismissable(event: Event) {
 	if (!dismissable) event.preventDefault();

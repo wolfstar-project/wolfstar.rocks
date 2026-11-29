@@ -191,15 +191,15 @@
 			@save="saveForm"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="formToDelete !== null"
 			:title="ts('guild_settings.appeals.forms.delete_title')"
-			:description="
+			:subtitle="
 				ts('guild_settings.appeals.forms.delete_description', {
 					name: formToDelete?.name ?? '',
 				})
 			"
-			:dismissible="!saving"
+			:dismissable="!saving"
 			@update:open="!$event && (formToDelete = null)"
 		>
 			<template #footer>
@@ -212,7 +212,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

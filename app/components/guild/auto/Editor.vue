@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="title"
-		:description="ts(`guild_settings.auto.editor.${slug}_subtitle`)"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts(`guild_settings.auto.editor.${slug}_subtitle`)"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-5">
 				<SelectChannel
 					v-model="draft.channelId"
@@ -179,7 +179,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

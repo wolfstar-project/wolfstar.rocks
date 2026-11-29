@@ -1,11 +1,6 @@
 <template>
-	<UModal
-		v-model:open="open"
-		:title="title"
-		:description="description"
-		:ui="{ content: 'sm:max-w-120' }"
-	>
-		<template #body>
+	<ManaModal v-model:open="open" :title="title" :subtitle="description">
+		<template #default>
 			<form :id="formId" novalidate @submit.prevent="emit('confirm', reason)">
 				<UFormField
 					:label="ts('guild_settings.appeals.queue.dialog.reason_label')"
@@ -41,7 +36,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

@@ -1,11 +1,11 @@
 <template>
-	<UModal
+	<ManaModal
+		size="xl"
 		v-model:open="open"
 		:title="ts('guild_settings.automod.rules.type_picker.title')"
-		:description="ts('guild_settings.automod.rules.type_picker.description')"
-		:ui="{ content: 'sm:max-w-205' }"
+		:subtitle="ts('guild_settings.automod.rules.type_picker.description')"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-4.5">
 				<section v-for="group in groups" :key="group.id" :aria-labelledby="group.headingId">
 					<h3 :id="group.headingId" class="mb-2.5 console-label">{{ group.label }}</h3>
@@ -37,7 +37,7 @@
 				{{ ts("guild_settings.automod.rules.editor.cancel") }}
 			</ManaButton>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

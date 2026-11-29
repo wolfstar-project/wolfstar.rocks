@@ -151,13 +151,13 @@
 			</ManaButton>
 		</div>
 
-		<UModal
+		<ManaModal
 			:open="kickTarget !== null"
 			:title="ts('guild_settings.joinguard.queue.kick_title', { name: kickName })"
-			:description="ts('guild_settings.joinguard.queue.kick_description')"
+			:subtitle="ts('guild_settings.joinguard.queue.kick_description')"
 			@update:open="!$event && (kickTarget = null)"
 		>
-			<template #body>
+			<template #default>
 				<form :id="kickFormId" novalidate @submit.prevent="confirmKick">
 					<UFormField :label="ts('guild_settings.joinguard.queue.reason')">
 						<ManaTextArea
@@ -190,7 +190,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

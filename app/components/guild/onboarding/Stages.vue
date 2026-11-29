@@ -69,15 +69,15 @@
 			@delete="askDeleteFromEditor"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="stageToDelete !== null"
 			:title="ts('guild_settings.onboarding.stages.delete_title')"
-			:description="
+			:subtitle="
 				ts('guild_settings.onboarding.stages.delete_description', {
 					name: stageToDelete?.name ?? '',
 				})
 			"
-			:dismissible="!saving"
+			:dismissable="!saving"
 			@update:open="!$event && (stageToDelete = null)"
 		>
 			<template #footer>
@@ -94,7 +94,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

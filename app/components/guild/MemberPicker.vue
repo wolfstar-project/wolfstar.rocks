@@ -66,14 +66,13 @@
 			{{ description }}
 		</p>
 
-		<UModal
+		<ManaModal
 			v-model:open="open"
 			:title="ts('guild_member_picker.dialog_title', { name: label })"
-			:description="ts('guild_member_picker.dialog_description')"
-			:ui="{ content: 'sm:max-w-130', body: 'p-0 sm:p-0' }"
+			:subtitle="ts('guild_member_picker.dialog_description')"
 		>
-			<template #body>
-				<div class="px-5 pt-1 pb-3">
+			<template #default>
+				<div class="pt-1 pb-3">
 					<ManaTextInput
 						v-model="query"
 						type="search"
@@ -88,7 +87,7 @@
 						</template>
 					</ManaTextInput>
 				</div>
-				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto px-5 pb-4" aria-live="polite">
+				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto pb-4" aria-live="polite">
 					<li v-if="query.trim().length === 0" class="py-3 text-[0.8125rem] text-muted">
 						{{ ts("guild_member_picker.type_to_search") }}
 					</li>
@@ -126,7 +125,7 @@
 					</li>
 				</ul>
 			</template>
-		</UModal>
+		</ManaModal>
 	</div>
 </template>
 

@@ -118,7 +118,9 @@ useResizeObserver(textarea, ([entry]) => {
 	const width = entry?.contentRect.width ?? 0;
 	if (width === lastWidth) return;
 	lastWidth = width;
-	resize();
+	// On the next frame: a height set inside the observer's own callback would
+	// be a size change it has not yet delivered, which the browser reports.
+	requestAnimationFrame(resize);
 });
 
 defineExpose({ textareaRef: textarea });

@@ -1,13 +1,13 @@
 <template>
-	<UModal
+	<ManaModal
+		size="xl"
 		v-model:open="open"
 		:title="title"
-		:description="ts('guild_settings.appeals.editor.description')"
-		:dismissible="!saving"
-		:content="{ onOpenAutoFocus: focusName }"
-		:ui="{ content: 'sm:max-w-205' }"
+		:subtitle="ts('guild_settings.appeals.editor.description')"
+		:dismissable="!saving"
+		@open-auto-focus="focusName"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="space-y-5" novalidate @submit.prevent="submit">
 				<fieldset class="space-y-4">
 					<legend class="editor-heading">
@@ -196,7 +196,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

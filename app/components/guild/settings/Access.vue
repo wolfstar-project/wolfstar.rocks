@@ -179,12 +179,12 @@
 		</div>
 	</GuildSettingsForm>
 
-	<UModal
+	<ManaModal
 		v-model:open="removeOpen"
 		:title="ts('guild_settings.access.legacy_remove_title')"
-		:description="ts('guild_settings.access.legacy_remove_description')"
+		:subtitle="ts('guild_settings.access.legacy_remove_description')"
 	>
-		<template #body>
+		<template #default>
 			<UFormField :label="ts('guild_settings.access.legacy_remove_confirm_label')">
 				<ManaTextInput v-model="removeConfirm" autocomplete="off" />
 			</UFormField>
@@ -204,7 +204,7 @@
 				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

@@ -330,5 +330,42 @@ describe("Mana primitives", () => {
 			);
 			modal.unmount();
 		});
+
+		it("is described by its subtitle, and takes a title from its slot", async () => {
+			const modal = await mountSuspended(ManaModal, {
+				props: {
+					open: true,
+					subtitle: "Your edits are not saved.",
+					fullScreenOnMobile: true,
+				},
+				slots: { title: "<span>Unsaved <b>changes</b></span>" },
+				attachTo: document.body,
+			});
+			await nextTick();
+			const dialog = document.querySelector('[role="dialog"]');
+			const describedBy = dialog?.getAttribute("aria-describedby");
+			expect(describedBy && document.getElementById(describedBy)?.textContent).toContain(
+				"Your edits are not saved.",
+			);
+			const titleId = dialog?.getAttribute("aria-labelledby");
+			expect(titleId && document.getElementById(titleId)?.textContent).toContain(
+				"Unsaved changes",
+			);
+			expect(dialog?.getAttribute("data-full-screen-on-mobile")).toBe("true");
+			modal.unmount();
+		});
+
+		it("says when it has left, once its exit animation ends", async () => {
+			const modal = await mountSuspended(ManaModal, {
+				props: { open: true, title: "Remove" },
+				attachTo: document.body,
+			});
+			await nextTick();
+			await modal.setProps({ open: false });
+			const dialog = document.querySelector('[role="dialog"]');
+			dialog?.dispatchEvent(new AnimationEvent("animationend", { bubbles: true }));
+			expect(modal.emitted("afterLeave")).toHaveLength(1);
+			modal.unmount();
+		});
 	});
 });

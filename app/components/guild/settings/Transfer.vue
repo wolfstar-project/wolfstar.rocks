@@ -44,14 +44,14 @@
 			@change="onFileChosen"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="review !== null"
 			:title="
 				review?.result.ok === false
 					? ts('guild_settings.general.transfer.refused_title')
 					: ts('guild_settings.general.transfer.review_title')
 			"
-			:description="
+			:subtitle="
 				review?.result.ok === false
 					? ts('guild_settings.general.transfer.refused_description', {
 							file: review?.fileName ?? '',
@@ -60,10 +60,10 @@
 							file: review?.fileName ?? '',
 						})
 			"
-			:dismissible="!isImporting"
+			:dismissable="!isImporting"
 			@update:open="!$event && closeReview()"
 		>
-			<template #body>
+			<template #default>
 				<ul
 					v-if="review?.result.ok === false"
 					class="space-y-2 text-sm"
@@ -175,7 +175,7 @@
 					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

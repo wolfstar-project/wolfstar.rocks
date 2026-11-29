@@ -17,7 +17,7 @@
 					{{ ts("guild_settings.command_rules.discord.description", { name }) }}
 				</p>
 			</div>
-			<USwitch
+			<ManaSwitch
 				v-if="switchable"
 				:id="switchId"
 				v-model="on"

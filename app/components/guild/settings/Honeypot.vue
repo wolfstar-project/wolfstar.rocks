@@ -18,7 +18,7 @@
 				:hint="bannerHint"
 				:on="isOn"
 			>
-				<USwitch
+				<ManaSwitch
 					v-model="state.modulesHoneypot"
 					:aria-label="
 						ts('guild_settings.modules.toggle_aria', {

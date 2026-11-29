@@ -63,7 +63,7 @@
 							:label="ts('guild_settings.appeals.editor.enabled')"
 							:help="ts('guild_settings.appeals.editor.enabled_help')"
 						>
-							<USwitch
+							<ManaSwitch
 								v-model="draft.enabled"
 								:aria-label="ts('guild_settings.appeals.editor.enabled')"
 							/>
@@ -95,7 +95,7 @@
 							{{ ts("guild_settings.appeals.editor.case_types") }}
 						</legend>
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-							<USwitch
+							<ManaSwitch
 								v-for="name in AppealCaseTypeNames"
 								:key="name"
 								:model-value="draft.types.includes(AppealCaseTypes[name])"

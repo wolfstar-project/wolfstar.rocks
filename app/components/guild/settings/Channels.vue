@@ -27,7 +27,7 @@
 			:hint="ts('guild_settings.channels.module_hint')"
 			:on="state.modulesLogs === true"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state.modulesLogs"
 				:aria-label="
 					ts('guild_settings.modules.toggle_aria', {

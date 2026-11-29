@@ -34,6 +34,7 @@ describe("GuildSettingsAutomod", () => {
 	it("puts the switch of Discord's AutoMod before its text", async () => {
 		const wrapper = await mount();
 
-		expect(wrapper.get(".order-first").find("[role='switch']").exists()).toBe(true);
+		// Mana's switch is the button itself, so the order is on the switch.
+		expect(wrapper.get(".order-first").attributes("role")).toBe("switch");
 	});
 });

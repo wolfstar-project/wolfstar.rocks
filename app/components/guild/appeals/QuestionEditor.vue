@@ -117,13 +117,13 @@
 						"
 					/>
 				</UFormField>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.long"
 					:label="ts('guild_settings.appeals.editor.long')"
 					:description="ts('guild_settings.appeals.editor.long_help')"
 					@update:model-value="update({ long: $event })"
 				/>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.required"
 					:label="ts('guild_settings.appeals.editor.required')"
 					@update:model-value="update({ required: $event })"
@@ -208,7 +208,7 @@
 						/>
 					</UFormField>
 				</div>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.required"
 					:label="ts('guild_settings.appeals.editor.required')"
 					@update:model-value="update({ required: $event })"
@@ -240,7 +240,7 @@
 						@update:model-value="update({ max: $event ?? 1 })"
 					/>
 				</UFormField>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.imagesOnly"
 					:label="ts('guild_settings.appeals.editor.images_only')"
 					@update:model-value="update({ imagesOnly: $event })"

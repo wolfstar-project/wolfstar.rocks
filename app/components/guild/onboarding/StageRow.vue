@@ -68,7 +68,7 @@
 			>
 				{{ ts("guild_settings.onboarding.stages.edit") }}
 			</UButton>
-			<USwitch
+			<ManaSwitch
 				:model-value="stage.enabled"
 				:disabled="disabled"
 				:aria-label="

@@ -17,7 +17,7 @@
 				>
 					{{ badge }}
 				</UBadge>
-				<USwitch
+				<ManaSwitch
 					v-if="status.kind === 'ready'"
 					:model-value="status.enabled"
 					:disabled="busy"

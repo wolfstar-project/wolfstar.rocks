@@ -46,7 +46,7 @@
 					</div>
 
 					<UFormField :label="ts('guild_settings.automod.rules.editor.enabled')">
-						<USwitch
+						<ManaSwitch
 							v-model="draft.enabled"
 							:aria-label="ts('guild_settings.automod.rules.editor.enabled')"
 						/>
@@ -88,7 +88,7 @@
 									class="w-full"
 									@update:model-value="draft.options[field.key] = $event ?? 0"
 								/>
-								<USwitch
+								<ManaSwitch
 									v-else-if="field.kind === 'boolean'"
 									:model-value="draft.options[field.key] === true"
 									:aria-label="field.label"
@@ -118,15 +118,15 @@
 						{{ ts("guild_settings.automod.rules.editor.soft_actions_help") }}
 					</p>
 					<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softAlert"
 							:label="ts('guild_settings.automod.rules.editor.soft_alert')"
 						/>
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softLog"
 							:label="ts('guild_settings.automod.rules.editor.soft_log')"
 						/>
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softDelete"
 							:label="ts('guild_settings.automod.rules.editor.soft_delete')"
 						/>

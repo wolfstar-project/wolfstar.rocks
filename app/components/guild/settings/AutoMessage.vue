@@ -55,9 +55,8 @@
 					<p class="auto-message-content">{{ row.content }}</p>
 
 					<div class="mt-3 flex items-center gap-2.5">
-						<USwitch
+						<ManaSwitch
 							:model-value="row.mentions"
-							:loading="pending === row.channelId"
 							:disabled="pending !== null"
 							:aria-label="
 								ts('guild_settings.automessage.mentions_aria', {

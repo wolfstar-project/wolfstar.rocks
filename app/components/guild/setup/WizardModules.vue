@@ -25,7 +25,7 @@
 					{{ module.description }}
 				</p>
 			</div>
-			<USwitch
+			<ManaSwitch
 				:model-value="module.on"
 				:aria-label="ts('guild_settings.setup.modules.turn_on', { name: module.label })"
 				@update:model-value="toggle(module.key, $event)"

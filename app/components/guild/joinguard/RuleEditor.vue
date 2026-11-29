@@ -216,32 +216,25 @@
 
 		<template #footer>
 			<div class="flex w-full items-center gap-2">
-				<UButton
+				<ManaButton
+					variant="critical-secondary"
 					v-if="rule"
-					color="error"
-					variant="ghost"
 					:disabled="saving"
 					@click="emit('delete')"
 				>
 					{{ ts("guild_settings.joinguard.editor.delete") }}
-				</UButton>
+				</ManaButton>
 				<span class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.joinguard.editor.cancel") }}
-				</UButton>
-				<UButton type="submit" :form="formId" color="primary" :loading="saving">
+				</ManaButton>
+				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">
 					{{
 						rule
 							? ts("guild_settings.joinguard.editor.save")
 							: ts("guild_settings.joinguard.editor.create")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

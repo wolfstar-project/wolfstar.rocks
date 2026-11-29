@@ -29,19 +29,19 @@
 				:ui="LOGS_FILTER_UI"
 			/>
 			<div ref="memberFiltersRoot" class="contents">
-				<UButton
+				<ManaButton
+					variant="secondary"
 					v-for="chip in memberChips"
 					:key="chip.key"
-					color="neutral"
-					variant="outline"
 					size="sm"
-					trailing-icon="ic:round-close"
 					class="h-10 rounded-[6px]"
 					:aria-label="ts('guild_logs.remove_filter', { filter: chip.label })"
 					@click="clearMemberFilter(chip.key)"
+					icon="ic:round-close"
+					icon-position="end"
 				>
 					{{ chip.label }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 

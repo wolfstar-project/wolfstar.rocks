@@ -118,14 +118,9 @@
 				<p class="max-w-lg text-[0.8125rem] leading-normal text-muted">
 					{{ ts("guild_settings.honeypot.off_body") }}
 				</p>
-				<UButton
-					color="neutral"
-					variant="outline"
-					icon="ic:round-content-copy"
-					@click="copySetup"
-				>
+				<ManaButton variant="secondary" @click="copySetup" icon="ic:round-content-copy">
 					{{ ts("guild_settings.honeypot.copy_setup") }}
-				</UButton>
+				</ManaButton>
 			</section>
 		</div>
 	</GuildSettingsForm>

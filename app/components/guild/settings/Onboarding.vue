@@ -30,9 +30,9 @@
 
 	<div v-else-if="hasFailed" class="ob-empty" role="alert">
 		<p class="text-toned">{{ ts("guild_settings.onboarding.load_failed") }}</p>
-		<UButton color="neutral" variant="outline" @click="refresh()">
+		<ManaButton variant="secondary" @click="refresh()">
 			{{ ts("guild_settings.onboarding.retry") }}
-		</UButton>
+		</ManaButton>
 	</div>
 
 	<template v-else-if="state">

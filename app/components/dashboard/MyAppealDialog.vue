@@ -92,24 +92,19 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" @click="open = false">
 					{{ ts("dashboard.my_appeals.dialog.cancel") }}
-				</UButton>
-				<UButton
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					v-if="selectedForm && !closedReason && state === 'ready'"
 					type="submit"
 					:form="formId"
-					color="primary"
 					:loading="isSending"
 					:disabled="!canSend"
 				>
 					{{ ts("dashboard.my_appeals.dialog.send") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

@@ -164,17 +164,11 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.auto.editor.cancel") }}
-				</UButton>
-				<UButton
-					color="primary"
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					:loading="saving"
 					:disabled="problem !== null"
 					@click="save"
@@ -184,7 +178,7 @@
 							? ts("guild_settings.auto.editor.save")
 							: ts("guild_settings.auto.editor.enable")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

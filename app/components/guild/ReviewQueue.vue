@@ -3,14 +3,13 @@
 		<div class="review-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.reports.queue.title") }}</h2>
 			<span aria-hidden="true"></span>
-			<UButton
-				color="neutral"
-				variant="ghost"
-				icon="ic:round-refresh"
+			<ManaButton
+				variant="icon-only"
 				size="xs"
 				:loading="status === 'pending'"
 				:aria-label="ts('guild_settings.reports.queue.refresh')"
 				@click="refresh()"
+				icon="ic:round-refresh"
 			/>
 		</div>
 

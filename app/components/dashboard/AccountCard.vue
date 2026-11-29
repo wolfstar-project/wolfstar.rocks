@@ -37,25 +37,23 @@
 				</span>
 			</span>
 		</button>
-		<UButton
-			color="neutral"
-			variant="ghost"
+		<ManaButton
+			variant="icon-only"
 			size="md"
 			class="account-action"
-			icon="ic:round-settings"
 			:aria-label="ts('dashboard.user_preferences')"
 			:title="ts('dashboard.user_preferences')"
 			@click="openPreferences()"
+			icon="ic:round-settings"
 		/>
-		<UButton
-			color="neutral"
-			variant="ghost"
+		<ManaButton
+			variant="icon-only"
 			size="md"
 			class="account-action"
-			icon="ic:round-logout"
 			:aria-label="ts('dashboard.user_sign_out')"
 			:title="ts('dashboard.user_sign_out')"
 			@click="signOut()"
+			icon="ic:round-logout"
 		/>
 	</footer>
 </template>

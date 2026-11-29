@@ -37,12 +37,11 @@
 						{{ link.label }}
 					</a>
 					<div class="flex flex-wrap gap-2">
-						<UButton color="neutral" variant="ghost" size="sm" @click="copyLink">
+						<ManaButton variant="secondary" size="sm" @click="copyLink">
 							{{ ts("guild_settings.joinguard.checkpoint.copy_link") }}
-						</UButton>
-						<UButton
-							color="neutral"
-							variant="outline"
+						</ManaButton>
+						<ManaButton
+							variant="secondary"
 							size="sm"
 							:loading="posting"
 							:disabled="!savedChannel"
@@ -54,7 +53,7 @@
 							@click="emit('postButton')"
 						>
 							{{ ts("guild_settings.joinguard.checkpoint.post_button") }}
-						</UButton>
+						</ManaButton>
 					</div>
 				</div>
 				<p v-if="!savedChannel" class="mt-1.5 text-xs text-muted">

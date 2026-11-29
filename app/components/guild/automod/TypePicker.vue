@@ -33,9 +33,9 @@
 		</template>
 
 		<template #footer>
-			<UButton color="neutral" variant="outline" class="dialog-cancel" @click="open = false">
+			<ManaButton variant="secondary" @click="open = false">
 				{{ ts("guild_settings.automod.rules.editor.cancel") }}
-			</UButton>
+			</ManaButton>
 		</template>
 	</UModal>
 </template>

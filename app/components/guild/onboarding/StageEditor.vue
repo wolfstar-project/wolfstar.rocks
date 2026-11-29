@@ -88,10 +88,8 @@
 									autocomplete="off"
 									class="min-w-0 flex-auto"
 								/>
-								<UButton
-									color="neutral"
-									variant="ghost"
-									icon="ic:round-close"
+								<ManaButton
+									variant="icon-only"
 									:disabled="draft.answers.length === 1"
 									:aria-label="
 										ts('guild_settings.onboarding.editor.remove_answer_aria', {
@@ -99,20 +97,20 @@
 										})
 									"
 									@click="draft = removeOnboardingAnswer(draft, index)"
+									icon="ic:round-close"
 								/>
 							</li>
 						</ul>
-						<UButton
+						<ManaButton
+							variant="secondary"
 							v-if="draft.answers.length < OnboardingLimits.answers"
 							class="mt-2"
-							color="neutral"
-							variant="outline"
 							size="sm"
-							icon="ic:round-add"
 							@click="draft = addOnboardingAnswer(draft)"
+							icon="ic:round-add"
 						>
 							{{ ts("guild_settings.onboarding.editor.add_answer") }}
-						</UButton>
+						</ManaButton>
 					</fieldset>
 				</template>
 
@@ -188,29 +186,22 @@
 
 		<template #footer>
 			<div class="flex w-full items-center gap-2">
-				<UButton
+				<ManaButton
+					variant="critical-secondary"
 					v-if="stage"
-					color="error"
-					variant="ghost"
 					:disabled="saving || locked"
 					@click="emit('delete')"
 				>
 					{{ ts("guild_settings.onboarding.editor.delete") }}
-				</UButton>
+				</ManaButton>
 				<span class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.onboarding.editor.cancel") }}
-				</UButton>
-				<UButton
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					type="submit"
 					:form="formId"
-					color="primary"
 					:loading="saving"
 					:disabled="locked"
 				>
@@ -219,7 +210,7 @@
 							? ts("guild_settings.onboarding.editor.save")
 							: ts("guild_settings.onboarding.editor.create")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

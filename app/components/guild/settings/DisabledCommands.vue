@@ -172,30 +172,27 @@
 						<div
 							class="mx-1 mt-1.5 flex flex-wrap justify-end gap-2 border-t border-(--home-border-subtle) pt-2 pb-2.5"
 						>
-							<UButton
-								color="neutral"
-								variant="solid"
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="toggleAllInCategory(category, true)"
 							>
 								{{ ts("guild_settings.commands.enable_all") }}
-							</UButton>
-							<UButton
-								color="neutral"
-								variant="solid"
+							</ManaButton>
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="toggleAllInCategory(category, false)"
 							>
 								{{ ts("guild_settings.commands.disable_all") }}
-							</UButton>
-							<UButton
-								color="neutral"
-								variant="outline"
+							</ManaButton>
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="resetCategory(category)"
 							>
 								{{ ts("guild_settings.commands.reset") }}
-							</UButton>
+							</ManaButton>
 						</div>
 					</template>
 				</UCollapsible>

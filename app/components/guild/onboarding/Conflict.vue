@@ -12,9 +12,9 @@
 				{{ ts("guild_settings.onboarding.conflict.body") }}
 			</p>
 		</div>
-		<UButton color="neutral" variant="outline" :loading="reloading" @click="reload">
+		<ManaButton variant="secondary" :loading="reloading" @click="reload">
 			{{ ts("guild_settings.onboarding.conflict.reload") }}
-		</UButton>
+		</ManaButton>
 	</section>
 </template>
 

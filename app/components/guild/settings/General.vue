@@ -11,26 +11,24 @@
 			</p>
 		</div>
 		<div class="flex shrink-0 items-center gap-1">
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="secondary"
 				size="sm"
-				:icon="copied ? 'ic:round-check' : 'ic:round-content-copy'"
 				@click="copyServerId"
+				:icon="copied ? 'ic:round-check' : 'ic:round-content-copy'"
 			>
 				{{ copied ? ts("common.copied") : ts("guild_settings.general.copy_server_id") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				size="sm"
-				icon="ic:round-help-outline"
 				to="https://discord.gg/gqAnRyUXG8"
 				target="_blank"
 				rel="noopener noreferrer"
+				icon="ic:round-help-outline"
 			>
 				{{ ts("guild_settings.general.need_help") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</header>
 
@@ -45,9 +43,9 @@
 				{{ ts("guild_settings.setup.resume_description") }}
 			</p>
 		</div>
-		<UButton color="primary" @click="startSetup">
+		<ManaButton variant="primary" @click="startSetup">
 			{{ ts("guild_settings.setup.resume_action") }}
-		</UButton>
+		</ManaButton>
 	</div>
 
 	<!-- Seven stats fill every row: the members lead and take the cells the

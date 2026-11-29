@@ -60,9 +60,9 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("dashboard.my_appeals.load_failed") }}</p>
-				<UButton color="neutral" variant="outline" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("dashboard.my_appeals.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="visible.length === 0" class="ma-empty" role="status">

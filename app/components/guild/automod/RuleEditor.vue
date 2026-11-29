@@ -228,10 +228,8 @@
 									:label="ts('guild_settings.automod.rules.editor.duration')"
 								/>
 							</UFormField>
-							<UButton
-								color="error"
-								variant="ghost"
-								icon="heroicons:trash"
+							<ManaButton
+								variant="icon-only"
 								:aria-label="
 									ts(
 										'guild_settings.automod.rules.editor.escalation_remove_aria',
@@ -241,6 +239,7 @@
 									)
 								"
 								@click="draft.escalation.splice(index, 1)"
+								icon="heroicons:trash"
 							/>
 						</li>
 					</ol>
@@ -350,37 +349,30 @@
 				<p class="grow text-sm">
 					{{ ts("guild_settings.automod.rules.editor.discard_prompt") }}
 				</p>
-				<UButton color="neutral" variant="outline" @click="confirmingDiscard = false">
+				<ManaButton variant="secondary" @click="confirmingDiscard = false">
 					{{ ts("guild_settings.automod.rules.editor.keep_editing") }}
-				</UButton>
-				<UButton color="error" @click="discard">
+				</ManaButton>
+				<ManaButton variant="critical-primary" @click="discard">
 					{{ ts("guild_settings.automod.rules.editor.discard") }}
-				</UButton>
+				</ManaButton>
 			</div>
 			<div v-else class="flex w-full items-center gap-2.5">
-				<UButton
+				<ManaButton
+					variant="secondary"
 					v-if="mode === 'rule' && rule === null"
-					color="neutral"
-					variant="ghost"
-					icon="ic:round-arrow-back"
 					:disabled="saving"
 					@click="emit('back')"
+					icon="ic:round-arrow-back"
 				>
 					{{ ts("guild_settings.automod.rules.editor.back") }}
-				</UButton>
+				</ManaButton>
 				<span class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="requestOpen(false)"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="requestOpen(false)">
 					{{ ts("guild_settings.automod.rules.editor.cancel") }}
-				</UButton>
-				<UButton type="submit" :form="formId" color="primary" :loading="saving">
+				</ManaButton>
+				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">
 					{{ saveLabel }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

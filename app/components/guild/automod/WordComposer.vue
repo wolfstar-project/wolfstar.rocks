@@ -117,11 +117,9 @@
 										characters: entry.characters,
 									})
 								}}
-								<UButton
-									color="neutral"
-									variant="link"
+								<ManaButton
+									variant="icon-only"
 									size="xs"
-									icon="ic:round-close"
 									:aria-label="
 										ts(
 											'guild_settings.automod.words_editor.alternatives.remove',
@@ -131,6 +129,7 @@
 										)
 									"
 									@click="removeAlternatives(entry.position)"
+									icon="ic:round-close"
 								/>
 							</UBadge>
 						</li>
@@ -189,22 +188,16 @@
 		</ul>
 
 		<div class="flex flex-wrap gap-2">
-			<UButton type="button" color="primary" icon="ic:round-add" @click="submit">
+			<ManaButton variant="primary" type="button" @click="submit" icon="ic:round-add">
 				{{
 					editing === null
 						? ts("guild_settings.automod.words_editor.add")
 						: ts("guild_settings.automod.words_editor.save_edit")
 				}}
-			</UButton>
-			<UButton
-				v-if="editing !== null"
-				type="button"
-				color="neutral"
-				variant="outline"
-				@click="cancel"
-			>
+			</ManaButton>
+			<ManaButton variant="secondary" v-if="editing !== null" type="button" @click="cancel">
 				{{ ts("guild_settings.automod.words_editor.cancel_edit") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</div>
 </template>

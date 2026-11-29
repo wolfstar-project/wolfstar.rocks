@@ -123,7 +123,7 @@ function submit() {
 function onKeydown(event: KeyboardEvent) {
 	switch (event.key) {
 		case "Enter":
-			if (event.shiftKey) return;
+			if (event.shiftKey || event.isComposing) return;
 			event.preventDefault();
 			submit();
 			return;

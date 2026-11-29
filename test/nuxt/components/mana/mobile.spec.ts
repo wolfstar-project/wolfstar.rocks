@@ -77,6 +77,14 @@ describe("ManaMobileChatInput", () => {
 		expect(input.emitted("submit")).toEqual([["hello"]]);
 	});
 
+	it("keeps Enter for the input method while a composition is open", async () => {
+		const input = await mountSuspended(ManaMobileChatInput, {
+			props: { label: "Message composer", modelValue: "안녕" },
+		});
+		await input.get("input").trigger("keydown", { isComposing: true, key: "Enter" });
+		expect(input.emitted("submit")).toBeUndefined();
+	});
+
 	it("wires the field as a combobox and reports the arrow keys with autocomplete", async () => {
 		const input = await mountSuspended(ManaMobileChatInput, {
 			props: {

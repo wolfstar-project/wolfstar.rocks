@@ -7,6 +7,9 @@ import {
 	MOCK_APP_INVITE,
 	MOCK_COMPONENTS_V2,
 } from "~~/test/mocks/announcements";
+// Only the dashboard layout loads Mana's stylesheet: the layout checks below
+// must measure the thread as that layout draws it.
+import "~/assets/css/mana.css";
 
 registerEndpoint("/api/users/appeals", {
 	method: "GET",

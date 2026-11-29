@@ -948,8 +948,9 @@ describe("component accessibility audits", () => {
 			clearNuxtState(["dm:posts", "dm:status"]);
 			useDirectMessages().openThread("wolfstar");
 			const component = await mountSuspended(DashboardDirectMessageThread);
-			// The two posts and the card inside the second.
-			await vi.waitFor(() => expect(component.findAll("article")).toHaveLength(3));
+			// The two posts, and the app's card inside the second.
+			await vi.waitFor(() => expect(component.findAll('[role="article"]')).toHaveLength(2));
+			expect(component.text()).toContain("WolfStar Alpha");
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

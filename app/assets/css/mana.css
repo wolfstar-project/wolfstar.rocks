@@ -8,8 +8,12 @@
  * `[data-theme="light" | "dark" | "midnight"]`, the same attribute
  * @nuxtjs/color-mode writes on <html>. The Vue components that use these
  * classes are in `app/components/mana/`.
+ *
+ * The blocks (messages, embeds, dividers, tags) ship in a stylesheet of their
+ * own, in the same layer: their rules are scoped to Mana's hashed classes.
  */
 @import "discord-mana-ui/css/layered";
+@import "discord-mana-ui/blocks/layered.css";
 
 @layer mana {
 	:root {

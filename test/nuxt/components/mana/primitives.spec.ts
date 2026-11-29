@@ -1,6 +1,7 @@
 import {
 	ManaButton,
 	ManaField,
+	ManaMessageItem,
 	ManaModal,
 	ManaScroller,
 	ManaSwitch,
@@ -18,6 +19,45 @@ const TAB_ITEMS = [
 ];
 
 describe("Mana primitives", () => {
+	describe("ManaMessageItem", () => {
+		it("heads a message with its avatar, name and time, and labels its reactions", async () => {
+			const message = await mountSuspended(ManaMessageItem, {
+				props: {
+					author: "WolfStar",
+					avatarSrc: "https://cdn.discordapp.com/avatar.png",
+					timestamp: "Today at 12:04",
+					isoTimestamp: "2026-11-29T12:04:00.000Z",
+					reactions: [{ id: "tada", emoji: "🎉", count: 12, label: "🎉, 12 reactions" }],
+					reactionsLabel: "Reactions",
+				},
+				slots: { default: () => "Hello" },
+			});
+			expect(message.attributes("role")).toBe("listitem");
+			expect(message.attributes("data-group-start")).toBe("true");
+			expect(message.find(".avatar_2i8Bfm").exists()).toBe(true);
+			expect(message.get("h3").text()).toContain("WolfStar");
+			expect(message.get("time").attributes("datetime")).toBe("2026-11-29T12:04:00.000Z");
+			expect(message.get(".messageContent_2i8Bfm").text()).toBe("Hello");
+			const reaction = message.get('[role="group"][aria-label="Reactions"] [role="img"]');
+			expect(reaction.attributes("aria-label")).toBe("🎉, 12 reactions");
+		});
+
+		it("drops the header when grouped, and the avatar when compact", async () => {
+			const grouped = await mountSuspended(ManaMessageItem, {
+				props: { author: "WolfStar", grouped: true, compactTimestamp: "12:04" },
+			});
+			expect(grouped.attributes("data-group-start")).toBeUndefined();
+			expect(grouped.find("h3").exists()).toBe(false);
+			expect(grouped.get('[data-slot="timestamp-alt"]').text()).toContain("12:04");
+
+			const compact = await mountSuspended(ManaMessageItem, {
+				props: { author: "WolfStar", compact: true, timestamp: "12:04" },
+			});
+			expect(compact.find(".avatar_2i8Bfm").exists()).toBe(false);
+			expect(compact.get("h3").element.firstElementChild?.textContent).toContain("12:04");
+		});
+	});
+
 	describe("ManaScroller", () => {
 		it("is a thin vertical scroller by default, and fades only when asked", async () => {
 			const plain = await mountSuspended(ManaScroller, { slots: { default: () => "List" } });

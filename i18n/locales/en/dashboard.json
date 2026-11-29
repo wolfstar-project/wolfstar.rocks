@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Discard Changes",
 		"dm": {
+			"actions": "Message actions",
 			"app_invite": "Invite {name}",
 			"bot_tag": "APP",
 			"direct_message": "Direct message",

@@ -67,6 +67,11 @@
 								toggleMentions(row, $event, channelName(row.channelId))
 							"
 						/>
+						<ManaSpinner
+							v-if="pending === row.channelId"
+							type="spinningCircleSimple"
+							class="size-4"
+						/>
 						<span class="text-[0.8125rem] text-muted">
 							{{
 								row.mentions

@@ -27,6 +27,7 @@
 	</ManaField>
 	<ManaSwitchControl
 		v-else
+		:id="props.id"
 		v-model="checked"
 		:disabled="props.disabled"
 		:has-icon="props.hasIcon"

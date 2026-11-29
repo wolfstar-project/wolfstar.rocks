@@ -1,4 +1,4 @@
-import { ManaButton, ManaModal, ManaSwitch, ManaTabs, ManaTextInput } from "#components";
+import { ManaButton, ManaField, ManaModal, ManaSwitch, ManaTabs, ManaTextInput } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -75,9 +75,30 @@ describe("Mana primitives", () => {
 			await control.trigger("click");
 			expect(toggle.emitted("update:modelValue")).toBeUndefined();
 		});
+
+		it("is disabled by a disabled field around it", async () => {
+			const wrapper = await mountSuspended({
+				components: { ManaField, ManaSwitch },
+				template: `<ManaField label="Moderation" disabled><ManaSwitch /></ManaField>`,
+			});
+			const control = wrapper.get('[role="switch"]');
+			expect(control.attributes("disabled")).toBeDefined();
+			await control.trigger("click");
+			expect(control.attributes("aria-checked")).toBe("false");
+		});
 	});
 
 	describe("ManaTextInput", () => {
+		it("keeps its id and required without a field", async () => {
+			const input = await mountSuspended(ManaTextInput, {
+				props: { id: "name", required: true },
+				attrs: { "aria-label": "Name" },
+			});
+			const element = input.get("input");
+			expect(element.attributes("id")).toBe("name");
+			expect(element.attributes("required")).toBeDefined();
+		});
+
 		it("ties its error message to the input and marks it invalid", async () => {
 			const input = await mountSuspended(ManaTextInput, {
 				props: { modelValue: "", label: "Name", errorMessage: "Too short" },
@@ -128,6 +149,15 @@ describe("Mana primitives", () => {
 				},
 			});
 			expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toContain("Roles");
+		});
+
+		it("leaves a selection that became disabled for the first enabled tab", async () => {
+			const tabs = await mountSuspended(ManaTabs, {
+				props: { items: TAB_ITEMS, modelValue: "logs" },
+			});
+			const selected = tabs.get('[role="tab"][aria-selected="true"]');
+			expect(selected.text()).toContain("General");
+			expect(selected.attributes("tabindex")).toBe("0");
 		});
 
 		it("links the open panel to its tab", async () => {

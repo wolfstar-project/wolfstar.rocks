@@ -92,7 +92,11 @@ const baseId = useId();
 const list = useTemplateRef("list");
 const indicator = ref<{ left: number; width: number } | null>(null);
 
-const activeId = computed(() => selected.value || items.find((item) => !item.disabled)?.id || "");
+// The selection only counts while it names an enabled tab, so one tab always keeps the focus.
+const activeId = computed(() => {
+	const enabled = items.filter((item) => !item.disabled);
+	return (enabled.find((item) => item.id === selected.value) ?? enabled[0])?.id ?? "";
+});
 const activeItem = computed(() => items.find((item) => item.id === activeId.value));
 
 const tabId = (id: string) => `mana-tabs-${baseId}-tab-${id}`;

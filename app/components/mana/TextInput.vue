@@ -23,7 +23,11 @@
 			<template v-if="$slots.trailing" #trailing><slot name="trailing"></slot></template>
 		</ManaTextInputControl>
 	</ManaField>
-	<ManaTextInputControl v-else v-model="value" v-bind="{ ...controlProps, ...$attrs }">
+	<ManaTextInputControl
+		v-else
+		v-model="value"
+		v-bind="{ ...controlProps, id: props.id, required: props.required, ...$attrs }"
+	>
 		<template v-if="$slots.leading" #leading><slot name="leading"></slot></template>
 		<template v-if="$slots.trailing" #trailing><slot name="trailing"></slot></template>
 	</ManaTextInputControl>

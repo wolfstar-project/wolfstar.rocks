@@ -1,18 +1,18 @@
 <template>
 	<button
-		:id="field?.controlId"
+		:id="id ?? field?.controlId"
 		type="button"
 		role="switch"
 		:aria-checked="checked"
 		:aria-label="ariaLabel"
 		:aria-labelledby="ariaLabel ? undefined : field?.labelId"
 		:aria-describedby="field?.describedById"
-		:disabled="disabled"
+		:disabled="isDisabled"
 		data-size="md"
 		data-mana-component="switch"
 		:data-checked="checked ? 'true' : undefined"
-		:data-disabled="disabled ? 'true' : undefined"
-		@pointerdown="pressed = !disabled"
+		:data-disabled="isDisabled ? 'true' : undefined"
+		@pointerdown="pressed = !isDisabled"
 		@pointerup="pressed = false"
 		@pointerleave="pressed = false"
 		@click="toggle"
@@ -56,10 +56,13 @@ const CHECK_2 =
 const checked = defineModel<boolean>({ default: false });
 
 const {
+	id,
 	disabled = false,
 	hasIcon = false,
 	ariaLabel,
 } = defineProps<{
+	/** Overrides the id the surrounding `ManaField` hands down. */
+	id?: string;
 	disabled?: boolean;
 	/** Draws a check or a cross in the thumb. */
 	hasIcon?: boolean;
@@ -68,9 +71,11 @@ const {
 
 const field = useManaField();
 const pressed = ref(false);
+// A disabled field disables the control inside it.
+const isDisabled = computed(() => disabled || Boolean(field?.value.disabled));
 
 function toggle() {
-	if (disabled) return;
+	if (isDisabled.value) return;
 	checked.value = !checked.value;
 }
 </script>

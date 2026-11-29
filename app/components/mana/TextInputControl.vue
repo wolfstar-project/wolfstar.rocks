@@ -2,7 +2,7 @@
 	<ManaInputField
 		:full-width="fullWidth"
 		:read-only="readonly"
-		:disabled="disabled"
+		:disabled="isDisabled"
 		:has-error="hasError"
 	>
 		<div
@@ -15,20 +15,20 @@
 				><slot name="leading"></slot
 			></span>
 			<input
-				:id="field?.controlId"
+				:id="id ?? field?.controlId"
 				ref="input"
 				v-model="value"
 				v-bind="$attrs"
 				:type="type"
 				:readonly="readonly"
-				:disabled="disabled"
-				:required="field?.required"
+				:disabled="isDisabled"
+				:required="required || field?.required"
 				:aria-invalid="hasError || undefined"
 				:aria-describedby="field?.describedById"
 				class="mana-text-input-native"
 			/>
 			<button
-				v-if="clearable && value.length > 0 && !disabled && !readonly"
+				v-if="clearable && value.length > 0 && !isDisabled && !readonly"
 				type="button"
 				class="mana-text-input-icon mana-text-input-clear"
 				:aria-label="ts('components.mana.clear')"
@@ -50,6 +50,8 @@ defineOptions({ inheritAttrs: false });
 const value = defineModel<string>({ default: "" });
 
 const {
+	id,
+	required = false,
 	type = "text",
 	size = "md",
 	fullWidth = true,
@@ -58,6 +60,9 @@ const {
 	clearable = false,
 	error = false,
 } = defineProps<{
+	/** Overrides the id the surrounding `ManaField` hands down. */
+	id?: string;
+	required?: boolean;
 	type?: "text" | "email" | "password" | "search" | "url" | "tel" | "number";
 	size?: "sm" | "md" | "lg";
 	fullWidth?: boolean;
@@ -71,6 +76,8 @@ const {
 const { ts } = useI18n();
 const field = useManaField();
 const input = useTemplateRef("input");
+// A disabled field disables the control inside it.
+const isDisabled = computed(() => disabled || Boolean(field?.value.disabled));
 const hasError = computed(() => error || Boolean(field?.value.hasError));
 
 function clear() {

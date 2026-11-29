@@ -594,6 +594,9 @@
 				},
 				"send_message": {
 					"type": "string"
+				},
+				"user_area": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

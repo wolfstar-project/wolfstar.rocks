@@ -53,29 +53,27 @@
 							</td>
 							<td>
 								<span class="flex justify-end gap-1">
-									<UButton
-										color="neutral"
-										variant="ghost"
+									<ManaButton
+										variant="icon-only"
 										size="sm"
-										icon="ic:round-edit"
 										:aria-label="
 											ts('guild_settings.autopurge.edit_aria', {
 												channel: channelName(row.channelId),
 											})
 										"
 										@click="edit(row)"
+										icon="ic:round-edit"
 									/>
-									<UButton
-										color="neutral"
-										variant="ghost"
+									<ManaButton
+										variant="icon-only"
 										size="sm"
-										icon="ic:round-close"
 										:aria-label="
 											ts('guild_settings.autopurge.remove_aria', {
 												channel: channelName(row.channelId),
 											})
 										"
 										@click="remove(row)"
+										icon="ic:round-close"
 									/>
 								</span>
 							</td>

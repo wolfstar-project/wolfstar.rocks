@@ -22,9 +22,9 @@
 				<p class="text-sm">
 					{{ ts("guild_settings.command_rules.editor.load_failed", { name }) }}
 				</p>
-				<UButton color="neutral" variant="outline" @click="load(stagedEnabled)">
+				<ManaButton variant="secondary" @click="load(stagedEnabled)">
 					{{ ts("guild_settings.command_rules.editor.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="loading" class="space-y-5" aria-busy="true">
@@ -214,18 +214,18 @@
 					summary
 				}}</span>
 				<span v-else class="grow"></span>
-				<UButton color="neutral" variant="outline" :disabled="saving" @click="open = false">
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.command_rules.editor.cancel") }}
-				</UButton>
-				<UButton
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					type="submit"
 					:form="formId"
-					color="primary"
 					:loading="saving"
 					:disabled="loading || loadFailed"
 				>
 					{{ ts("guild_settings.command_rules.editor.save") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

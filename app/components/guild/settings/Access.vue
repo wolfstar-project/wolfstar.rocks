@@ -131,10 +131,10 @@
 								{{ ts("guild_settings.access.legacy_not_convertible") }}
 							</p>
 						</div>
-						<UButton
+						<ManaButton
+							variant="secondary"
 							v-if="node.classification.kind === 'importable'"
 							size="sm"
-							variant="soft"
 							:data-import="node.entry.id"
 							:aria-label="
 								ts('guild_settings.access.legacy_import_aria', { name: node.name })
@@ -142,40 +142,38 @@
 							@click="importNode(node.column, node.entry.id)"
 						>
 							{{ ts("guild_settings.access.legacy_import") }}
-						</UButton>
+						</ManaButton>
 					</li>
 				</ul>
 
 				<div class="flex flex-wrap gap-2">
-					<UButton
+					<ManaButton
+						variant="secondary"
 						v-if="hasImportableDeny"
 						size="sm"
-						variant="soft"
-						icon="ic:round-done-all"
 						data-import-all
 						@click="importAll"
+						icon="ic:round-done-all"
 					>
 						{{ ts("guild_settings.access.legacy_import_all") }}
-					</UButton>
-					<UButton
+					</ManaButton>
+					<ManaButton
+						variant="secondary"
 						size="sm"
-						variant="outline"
-						color="neutral"
-						icon="ic:round-download"
 						@click="downloadLegacy"
+						icon="ic:round-download"
 					>
 						{{ ts("guild_settings.access.legacy_download") }}
-					</UButton>
-					<UButton
+					</ManaButton>
+					<ManaButton
+						variant="critical-secondary"
 						v-if="isOwner"
 						size="sm"
-						variant="outline"
-						color="error"
-						icon="ic:round-delete-outline"
 						@click="removeOpen = true"
+						icon="ic:round-delete-outline"
 					>
 						{{ ts("guild_settings.access.legacy_remove") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</section>
 		</div>
@@ -193,17 +191,17 @@
 		</template>
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton variant="ghost" color="neutral" @click="removeOpen = false">
+				<ManaButton variant="secondary" @click="removeOpen = false">
 					{{ ts("guild_settings.access.legacy_remove_cancel") }}
-				</UButton>
-				<UButton
-					color="error"
+				</ManaButton>
+				<ManaButton
+					variant="critical-primary"
 					:loading="removing"
 					:disabled="removeConfirm !== 'REMOVE'"
 					@click="removeLegacy"
 				>
 					{{ ts("guild_settings.access.legacy_remove_submit") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

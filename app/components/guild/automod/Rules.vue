@@ -2,8 +2,8 @@
 	<section class="space-y-4" :aria-label="ts('guild_settings.automod.rules.title')">
 		<!-- Stacked on a phone, in a row from `sm` up. -->
 		<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-			<UButton
-				color="primary"
+			<ManaButton
+				variant="primary"
 				class="justify-center"
 				:disabled="isLoading || hasFailed || rules.length >= MaximumAutoModerationRules"
 				:title="
@@ -15,23 +15,21 @@
 				@click="openEditor(null)"
 			>
 				{{ ts("guild_settings.automod.rules.new") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="outline"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				class="justify-center dialog-cancel"
 				@click="openDefaults('escalation')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.escalation_title") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="outline"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				class="justify-center dialog-cancel"
 				@click="openDefaults('defaults')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.rule_title") }}
-			</UButton>
+			</ManaButton>
 			<span class="rules-count self-start sm:ml-auto sm:self-auto">
 				{{
 					ts("guild_settings.automod.rules.enabled_count", {
@@ -71,9 +69,9 @@
 				aria-hidden="true"
 			/>
 			<p class="text-toned">{{ ts("guild_settings.automod.rules.load_failed") }}</p>
-			<UButton color="neutral" variant="outline" @click="refresh()">
+			<ManaButton variant="secondary" @click="refresh()">
 				{{ ts("guild_settings.automod.rules.retry") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<div
@@ -152,9 +150,8 @@
 				</ul>
 
 				<div class="mt-auto flex gap-2 pt-1">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						class="rule-action"
 						:aria-label="
@@ -163,10 +160,9 @@
 						@click="openEditor(rule)"
 					>
 						{{ ts("guild_settings.automod.rules.edit") }}
-					</UButton>
-					<UButton
-						color="error"
-						variant="outline"
+					</ManaButton>
+					<ManaButton
+						variant="critical-secondary"
 						size="sm"
 						class="rule-action rule-action--danger"
 						:aria-label="
@@ -175,7 +171,7 @@
 						@click="ruleToDelete = rule"
 					>
 						{{ ts("guild_settings.automod.rules.delete") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</li>
 		</ul>
@@ -209,18 +205,17 @@
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						class="dialog-cancel"
 						:disabled="saving"
 						@click="ruleToDelete = null"
 					>
 						{{ ts("guild_settings.automod.rules.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="saving" @click="confirmDelete">
+					</ManaButton>
+					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
 						{{ ts("guild_settings.automod.rules.delete") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
 		</UModal>

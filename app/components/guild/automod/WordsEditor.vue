@@ -25,26 +25,24 @@
 						})
 					}}
 				</h4>
-				<UButton
-					color="neutral"
-					variant="outline"
+				<ManaButton
+					variant="secondary"
 					size="sm"
-					icon="ic:round-upload"
 					:aria-expanded="importOpen"
 					@click="importOpen = !importOpen"
+					icon="ic:round-upload"
 				>
 					{{ ts("guild_settings.automod.words_editor.import.open") }}
-				</UButton>
-				<UButton
-					color="neutral"
-					variant="outline"
+				</ManaButton>
+				<ManaButton
+					variant="secondary"
 					size="sm"
-					icon="ic:round-download"
 					:disabled="words.length === 0"
 					@click="exportWords"
+					icon="ic:round-download"
 				>
 					{{ ts("guild_settings.automod.words_editor.import.export") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-if="importOpen" class="words-import space-y-3">
@@ -69,16 +67,16 @@
 						/>
 					</label>
 					<span class="grow"></span>
-					<UButton color="neutral" variant="ghost" @click="closeImport">
+					<ManaButton variant="secondary" @click="closeImport">
 						{{ ts("guild_settings.automod.words_editor.import.cancel") }}
-					</UButton>
-					<UButton
-						color="primary"
+					</ManaButton>
+					<ManaButton
+						variant="primary"
 						:disabled="importText.trim().length === 0"
 						@click="importWords"
 					>
 						{{ ts("guild_settings.automod.words_editor.import.confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</div>
 			<div v-if="importResult" class="text-[0.8125rem]" role="status">
@@ -131,27 +129,25 @@
 							}}
 						</p>
 					</div>
-					<UButton
-						color="neutral"
-						variant="ghost"
-						icon="ic:round-edit"
+					<ManaButton
+						variant="icon-only"
 						:aria-label="
 							ts('guild_settings.automod.words_editor.list.edit', {
 								word: entry.word,
 							})
 						"
 						@click="editingIndex = entry.index"
+						icon="ic:round-edit"
 					/>
-					<UButton
-						color="error"
-						variant="ghost"
-						icon="heroicons:trash"
+					<ManaButton
+						variant="icon-only"
 						:aria-label="
 							ts('guild_settings.automod.words_editor.list.remove', {
 								word: entry.word,
 							})
 						"
 						@click="removeWord(entry.index)"
+						icon="heroicons:trash"
 					/>
 				</li>
 			</ul>

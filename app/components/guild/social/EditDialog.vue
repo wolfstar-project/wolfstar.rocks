@@ -61,18 +61,17 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
+				<ManaButton
+					variant="secondary"
 					class="dialog-cancel"
 					:disabled="saving"
 					@click="open = false"
 				>
 					{{ ts("guild_settings.social.editor.cancel") }}
-				</UButton>
-				<UButton color="primary" :loading="saving" :disabled="!canSave" @click="save">
+				</ManaButton>
+				<ManaButton variant="primary" :loading="saving" :disabled="!canSave" @click="save">
 					{{ ts("guild_settings.social.edit.save") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

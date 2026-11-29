@@ -11,29 +11,27 @@
 		</p>
 
 		<div class="mt-4 flex flex-wrap items-center gap-2.5">
-			<UButton
-				color="neutral"
-				variant="outline"
+			<ManaButton
+				variant="secondary"
 				class="dialog-cancel"
-				icon="ic:round-file-download"
 				:loading="isExporting"
 				:disabled="!activeGuildId || isReading"
 				@click="exportFile"
+				icon="ic:round-file-download"
 			>
 				{{ ts("guild_settings.general.transfer.export") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="outline"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				class="dialog-cancel"
-				icon="ic:round-file-upload"
 				:loading="isReading"
 				:disabled="!activeGuildId || hasUnsavedChanges || isExporting"
 				aria-describedby="settings-import-note"
 				@click="fileInput?.click()"
+				icon="ic:round-file-upload"
 			>
 				{{ ts("guild_settings.general.transfer.import") }}
-			</UButton>
+			</ManaButton>
 			<p v-if="hasUnsavedChanges" id="settings-import-note" class="text-xs text-warning">
 				{{ ts("guild_settings.general.transfer.unsaved") }}
 			</p>
@@ -166,23 +164,22 @@
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						class="dialog-cancel"
 						:disabled="isImporting"
 						@click="closeReview"
 					>
 						{{ ts("guild_settings.general.transfer.cancel") }}
-					</UButton>
-					<UButton
+					</ManaButton>
+					<ManaButton
+						variant="primary"
 						v-if="preview && !preview.isEmpty"
-						color="primary"
 						:loading="isImporting"
 						@click="confirmImport"
 					>
 						{{ ts("guild_settings.general.transfer.confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
 		</UModal>

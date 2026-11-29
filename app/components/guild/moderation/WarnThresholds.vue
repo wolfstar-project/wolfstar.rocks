@@ -63,19 +63,19 @@
 			</UFormField>
 
 			<div class="thresholds-submit">
-				<UButton
+				<ManaButton
+					variant="primary"
 					type="submit"
-					color="primary"
-					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 					:loading="saving"
 					:disabled="atLimit"
+					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 				>
 					{{
 						replacing
 							? ts("guild_settings.warn_thresholds.replace")
 							: ts("guild_settings.warn_thresholds.add")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</form>
 
@@ -164,29 +164,27 @@
 								</td>
 								<td v-if="!usingDefaults">
 									<span class="flex justify-end gap-1">
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-edit"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.edit_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="edit(threshold)"
+											icon="ic:round-edit"
 										/>
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-close"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.remove_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="askRemove(threshold)"
+											icon="ic:round-close"
 										/>
 									</span>
 								</td>
@@ -215,17 +213,20 @@
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						:disabled="removingCount !== null"
 						@click="closeRemove()"
 					>
 						{{ ts("guild_settings.auto.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="removingCount !== null" @click="confirmRemove">
+					</ManaButton>
+					<ManaButton
+						variant="critical-primary"
+						:loading="removingCount !== null"
+						@click="confirmRemove"
+					>
 						{{ ts("guild_settings.warn_thresholds.remove") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
 		</UModal>

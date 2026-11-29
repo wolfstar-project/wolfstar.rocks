@@ -10,33 +10,30 @@
 					· {{ ts(APPEAL_QUESTION_KIND_NAME_KEYS[question.kind]) }}
 				</span>
 			</p>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-upward"
 				:disabled="index === 0"
 				:aria-label="ts('guild_settings.appeals.editor.move_up_aria', { index: index + 1 })"
 				@click="emit('move', -1)"
+				icon="ic:round-arrow-upward"
 			/>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-downward"
 				:disabled="last"
 				:aria-label="
 					ts('guild_settings.appeals.editor.move_down_aria', { index: index + 1 })
 				"
 				@click="emit('move', 1)"
+				icon="ic:round-arrow-downward"
 			/>
-			<UButton
-				color="error"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="heroicons:trash"
 				:aria-label="ts('guild_settings.appeals.editor.remove_aria', { index: index + 1 })"
 				@click="emit('remove')"
+				icon="heroicons:trash"
 			/>
 		</div>
 
@@ -156,11 +153,9 @@
 									setOptionLabel(optionIndex, String($event ?? ''))
 								"
 							/>
-							<UButton
-								color="neutral"
-								variant="ghost"
+							<ManaButton
+								variant="icon-only"
 								size="sm"
-								icon="ic:round-close"
 								:disabled="
 									question.options.length <= AppealFormLimits.options.minimum
 								"
@@ -170,6 +165,7 @@
 									})
 								"
 								@click="removeOption(optionIndex)"
+								icon="ic:round-close"
 							/>
 						</li>
 					</ol>

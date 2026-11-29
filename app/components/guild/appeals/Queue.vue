@@ -36,9 +36,9 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("guild_settings.appeals.queue.load_failed") }}</p>
-				<UButton color="neutral" variant="outline" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" class="dialog-cancel" @click="refresh()">
 					{{ ts("guild_settings.appeals.queue.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="entries.length === 0" class="queue-empty" role="status">
@@ -102,9 +102,8 @@
 								v-if="row.entry.status === 'pending' && canReview"
 								class="queue-actions"
 							>
-								<UButton
-									color="neutral"
-									variant="solid"
+								<ManaButton
+									variant="secondary"
 									class="queue-action"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Approve')"
@@ -116,10 +115,9 @@
 									@click="ask(row.entry, 'Approve')"
 								>
 									{{ ts("guild_settings.appeals.queue.accept") }}
-								</UButton>
-								<UButton
-									color="primary"
-									variant="outline"
+								</ManaButton>
+								<ManaButton
+									variant="secondary"
 									class="queue-action"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Deny')"
@@ -131,7 +129,7 @@
 									@click="ask(row.entry, 'Deny')"
 								>
 									{{ ts("guild_settings.appeals.queue.deny") }}
-								</UButton>
+								</ManaButton>
 							</div>
 							<template v-else-if="row.entry.status !== 'pending'">
 								<p class="queue-decided">{{ row.decidedLine }}</p>
@@ -156,16 +154,15 @@
 							})
 						}}
 					</p>
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						class="dialog-cancel"
 						:loading="isLoadingMore"
 						@click="loadMore()"
 					>
 						{{ ts("guild_settings.appeals.queue.show_more") }}
-					</UButton>
+					</ManaButton>
 				</div>
 				<p v-if="loadMoreFailed" class="mt-2 text-[0.8125rem] text-error" role="alert">
 					{{ ts("guild_settings.appeals.queue.more_failed") }}

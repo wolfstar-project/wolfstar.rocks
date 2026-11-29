@@ -32,13 +32,12 @@
 					<p class="truncate text-[0.9375rem] font-bold">{{ title }}</p>
 					<p class="truncate text-xs text-muted">@{{ username }} · {{ when }}</p>
 				</div>
-				<UButton
-					color="neutral"
-					variant="ghost"
-					icon="ic:round-close"
+				<ManaButton
+					variant="icon-only"
 					class="size-8 justify-center rounded-[5px] text-muted"
 					:aria-label="ts('guild_logs.changes.close')"
 					@click="open = false"
+					icon="ic:round-close"
 				/>
 			</header>
 			<ul class="min-h-0 flex-auto overflow-auto px-4 pt-1 pb-4">

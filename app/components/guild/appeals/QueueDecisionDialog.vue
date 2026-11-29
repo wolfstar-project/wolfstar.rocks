@@ -26,14 +26,9 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" class="dialog-cancel" @click="open = false">
 					{{ ts("guild_settings.appeals.queue.dialog.cancel") }}
-				</UButton>
+				</ManaButton>
 				<UButton
 					type="submit"
 					:form="formId"

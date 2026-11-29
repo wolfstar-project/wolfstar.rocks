@@ -103,9 +103,9 @@
 								>@{{ member.user.username }}</span
 							>
 						</span>
-						<UButton
+						<ManaButton
+							variant="secondary"
 							size="sm"
-							variant="soft"
 							:disabled="ids.includes(member.id)"
 							:aria-label="
 								ts('guild_member_picker.add_member', { name: nameOf(member) })
@@ -117,7 +117,7 @@
 									? ts("guild_member_picker.added")
 									: ts("guild_member_picker.add")
 							}}
-						</UButton>
+						</ManaButton>
 					</li>
 				</ul>
 			</template>

@@ -41,15 +41,15 @@
 				{{ ts("guild_settings.auto.count", { count: rows.length, maximum }) }}
 			</span>
 			<span class="flex-1"></span>
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="rows.length > 0 && rows.length < maximum"
-				color="primary"
 				size="sm"
-				icon="ic:round-add"
 				@click="openNew"
+				icon="ic:round-add"
 			>
 				{{ ts(`guild_settings.${slug}.add`) }}
-			</UButton>
+			</ManaButton>
 		</header>
 
 		<DashboardSkeleton v-if="isLoading" kind="table" bare class="mt-3" />
@@ -72,9 +72,15 @@
 			<p class="max-w-md text-[0.8125rem] leading-normal text-pretty text-muted">
 				{{ ts(`guild_settings.${slug}.empty_body`) }}
 			</p>
-			<UButton class="mt-3" color="primary" size="sm" icon="ic:round-add" @click="openNew">
+			<ManaButton
+				variant="primary"
+				class="mt-3"
+				size="sm"
+				@click="openNew"
+				icon="ic:round-add"
+			>
 				{{ ts(`guild_settings.${slug}.add`) }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<div v-else class="mt-3">
@@ -117,18 +123,17 @@
 	>
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
+				<ManaButton
+					variant="secondary"
 					class="dialog-cancel"
 					:disabled="saving"
 					@click="closeRemove()"
 				>
 					{{ ts("guild_settings.auto.editor.cancel") }}
-				</UButton>
-				<UButton color="error" :loading="saving" @click="confirmRemove">
+				</ManaButton>
+				<ManaButton variant="critical-primary" :loading="saving" @click="confirmRemove">
 					{{ ts(`guild_settings.${slug}.remove`) }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

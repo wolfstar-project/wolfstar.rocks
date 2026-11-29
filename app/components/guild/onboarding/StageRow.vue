@@ -36,38 +36,35 @@
 			</p>
 		</div>
 		<div class="ob-actions">
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-upward"
 				:disabled="disabled || first"
 				:aria-label="
 					ts('guild_settings.onboarding.stages.move_up_aria', { name: stage.name })
 				"
 				@click="emit('move', -1)"
+				icon="ic:round-arrow-upward"
 			/>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-downward"
 				:disabled="disabled || last"
 				:aria-label="
 					ts('guild_settings.onboarding.stages.move_down_aria', { name: stage.name })
 				"
 				@click="emit('move', 1)"
+				icon="ic:round-arrow-downward"
 			/>
-			<UButton
-				color="neutral"
-				variant="outline"
+			<ManaButton
+				variant="secondary"
 				size="sm"
 				:disabled="disabled"
 				:aria-label="ts('guild_settings.onboarding.stages.edit_aria', { name: stage.name })"
 				@click="emit('edit')"
 			>
 				{{ ts("guild_settings.onboarding.stages.edit") }}
-			</UButton>
+			</ManaButton>
 			<ManaSwitch
 				:model-value="stage.enabled"
 				:disabled="disabled"

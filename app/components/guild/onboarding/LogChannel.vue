@@ -16,15 +16,14 @@
 				:empty-label="ts('guild_settings.onboarding.log.none')"
 				:disabled="saving || locked"
 			/>
-			<UButton
+			<ManaButton
+				variant="secondary"
 				type="submit"
-				color="neutral"
-				variant="outline"
 				:loading="saving"
 				:disabled="locked || draft === channelId"
 			>
 				{{ ts("guild_settings.onboarding.log.save") }}
-			</UButton>
+			</ManaButton>
 		</form>
 		<p v-if="refusal" class="mt-2 text-[0.8125rem] leading-normal text-error" role="alert">
 			{{ refusal }}

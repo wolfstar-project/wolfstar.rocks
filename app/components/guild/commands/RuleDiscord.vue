@@ -39,15 +39,9 @@
 			<p class="text-[0.8125rem]">
 				{{ ts("guild_settings.command_rules.discord.load_failed") }}
 			</p>
-			<UButton
-				class="self-start"
-				size="sm"
-				color="neutral"
-				variant="outline"
-				@click="emit('retry')"
-			>
+			<ManaButton variant="secondary" class="self-start" size="sm" @click="emit('retry')">
 				{{ ts("guild_settings.command_rules.editor.retry") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<div v-else-if="state.kind === 'registered' && hasDetails" class="rule-discord-details">

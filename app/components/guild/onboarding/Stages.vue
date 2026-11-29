@@ -11,15 +11,15 @@
 					})
 				}}
 			</span>
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="stages.length < MaximumOnboardingStages"
-				color="primary"
 				size="sm"
 				:disabled="locked"
 				@click="openEditor(null)"
 			>
 				{{ ts("guild_settings.onboarding.stages.new") }}
-			</UButton>
+			</ManaButton>
 		</div>
 		<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">
 			{{ ts("guild_settings.onboarding.stages.help") }}
@@ -35,9 +35,9 @@
 			<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
 				{{ ts("guild_settings.onboarding.stages.empty_description") }}
 			</p>
-			<UButton color="primary" size="sm" :disabled="locked" @click="openEditor(null)">
+			<ManaButton variant="primary" size="sm" :disabled="locked" @click="openEditor(null)">
 				{{ ts("guild_settings.onboarding.stages.new") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<ol v-else class="mt-4 flex flex-col">
@@ -82,18 +82,17 @@
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						class="dialog-cancel"
 						:disabled="saving"
 						@click="stageToDelete = null"
 					>
 						{{ ts("guild_settings.onboarding.stages.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="saving" @click="confirmDelete">
+					</ManaButton>
+					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
 						{{ ts("guild_settings.onboarding.stages.delete_confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
 		</UModal>

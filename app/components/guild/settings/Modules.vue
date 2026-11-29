@@ -11,12 +11,12 @@
 				})
 			}}
 		</UBadge>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(true)">
+		<ManaButton variant="secondary" size="sm" @click="setAll(true)">
 			{{ ts("guild_settings.modules.enable_all") }}
-		</UButton>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(false)">
+		</ManaButton>
+		<ManaButton variant="secondary" size="sm" @click="setAll(false)">
 			{{ ts("guild_settings.modules.disable_all") }}
-		</UButton>
+		</ManaButton>
 	</DashboardPageHeader>
 
 	<GuildSettingsForm
@@ -87,9 +87,8 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						:disabled="module.kind === 'switch' && !isOn(module)"
 						@click="goToSection(module.section)"
@@ -99,7 +98,7 @@
 								? ts("guild_settings.modules.enable_first")
 								: ts("guild_settings.modules.configure")
 						}}
-					</UButton>
+					</ManaButton>
 				</div>
 			</UFormField>
 
@@ -130,14 +129,9 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
-						size="sm"
-						@click="goToSection(module.slug)"
-					>
+					<ManaButton variant="secondary" size="sm" @click="goToSection(module.slug)">
 						{{ ts("dashboard.coming_soon.learn_more") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</section>
 		</div>

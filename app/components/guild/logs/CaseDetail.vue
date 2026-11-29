@@ -20,17 +20,16 @@
 							<p class="font-mono text-xs text-muted">{{ entry.userId ?? "–" }}</p>
 						</div>
 					</div>
-					<UButton
+					<ManaButton
+						variant="secondary"
 						v-if="entry.userId"
-						color="neutral"
-						variant="link"
 						size="sm"
 						class="px-0"
-						icon="ic:round-filter-list"
 						@click="emit('filterMember', entry.userId, targetName)"
+						icon="ic:round-filter-list"
 					>
 						{{ ts("guild_logs.case.show_member_cases") }}
-					</UButton>
+					</ManaButton>
 				</dd>
 			</div>
 
@@ -46,16 +45,15 @@
 							<p class="font-mono text-xs text-muted">{{ entry.moderatorId }}</p>
 						</div>
 					</div>
-					<UButton
-						color="neutral"
-						variant="link"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						class="px-0"
-						icon="ic:round-filter-list"
 						@click="emit('filterModerator', entry.moderatorId, moderatorName)"
+						icon="ic:round-filter-list"
 					>
 						{{ ts("guild_logs.case.show_moderator_cases") }}
-					</UButton>
+					</ManaButton>
 				</dd>
 			</div>
 
@@ -123,19 +121,19 @@
 			<div v-if="messageUrl" class="case-field">
 				<dt class="console-label">{{ ts("guild_logs.case.message") }}</dt>
 				<dd>
-					<UButton
+					<ManaButton
+						variant="secondary"
 						:to="messageUrl"
 						target="_blank"
 						rel="noopener noreferrer"
 						external
-						color="neutral"
-						variant="outline"
 						size="sm"
-						trailing-icon="ic:round-open-in-new"
 						:aria-label="ts('guild_logs.case.open_message_aria', { id: entry.caseId })"
+						icon="ic:round-open-in-new"
+						icon-position="end"
 					>
 						{{ ts("guild_logs.case.open_message") }}
-					</UButton>
+					</ManaButton>
 				</dd>
 			</div>
 		</dl>

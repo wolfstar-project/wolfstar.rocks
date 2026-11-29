@@ -29,17 +29,17 @@
 				<ManaButton variant="secondary" class="dialog-cancel" @click="open = false">
 					{{ ts("guild_settings.appeals.queue.dialog.cancel") }}
 				</ManaButton>
-				<UButton
+				<ManaButton
+					:variant="decision === 'Approve' ? 'primary' : 'critical-primary'"
 					type="submit"
 					:form="formId"
-					:color="decision === 'Approve' ? 'primary' : 'error'"
 				>
 					{{
 						decision === "Approve"
 							? ts("guild_settings.appeals.queue.accept")
 							: ts("guild_settings.appeals.queue.deny")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 	</UModal>

@@ -50,16 +50,15 @@
 				:help="ts('guild_settings.channels.bulk.all_help')"
 				@apply="applyChannel(LOG_KEYS, $event)"
 			/>
-			<UButton
+			<ManaButton
 				:id="selectToggleId"
-				color="neutral"
-				:variant="selecting ? 'soft' : 'outline'"
+				:variant="selecting ? 'active' : 'secondary'"
 				icon="heroicons:check-circle"
 				:aria-pressed="selecting"
 				@click="toggleSelecting"
 			>
 				{{ ts("guild_settings.channels.bulk.select_logs") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<GuildSettingsLogsSelectionBar

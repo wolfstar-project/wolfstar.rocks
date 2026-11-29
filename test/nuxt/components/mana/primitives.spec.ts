@@ -6,11 +6,12 @@ import {
 	ManaScroller,
 	ManaSwitch,
 	ManaTabs,
+	ManaTextArea,
 	ManaTextInput,
 	UFormField,
 } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 const TAB_ITEMS = [
@@ -200,6 +201,66 @@ describe("Mana primitives", () => {
 
 			await input.get(".mana-text-input-clear").trigger("click");
 			expect(input.emitted("update:modelValue")?.at(-1)).toEqual([""]);
+		});
+	});
+
+	// The dashboard's forms are still Nuxt UI's: a click on the field's label
+	// must reach the control, and its help and error must describe it.
+	describe("Mana text controls in a Nuxt UI field", () => {
+		it("takes the field's id, help and error, and lets its frame be sized", async () => {
+			const wrapper = await mountSuspended({
+				components: { ManaTextInput, UFormField },
+				template: `<UFormField label="Name" help="Shown in Discord." error="Too short"><ManaTextInput class="w-22" placeholder="A name" /></UFormField>`,
+			});
+			const input = wrapper.get("input");
+			expect(wrapper.get("label").attributes("for")).toBe(input.attributes("id"));
+			expect(input.attributes("aria-invalid")).toBe("true");
+			expect(input.attributes("aria-describedby")).toContain(
+				wrapper.get('[id$="-error"]').attributes("id"),
+			);
+			expect(input.attributes("placeholder")).toBe("A name");
+			expect(input.classes()).not.toContain("w-22");
+			expect(wrapper.get(".mana-input-field-container").classes()).toContain("w-22");
+		});
+
+		it("hands out its input, for a caller to focus", async () => {
+			const input = await mountSuspended(ManaTextInput, { attrs: { "aria-label": "Name" } });
+			expect((input.vm as unknown as { inputRef: HTMLInputElement | null }).inputRef).toBe(
+				input.get("input").element,
+			);
+		});
+
+		it("takes the field's id for a text area too", async () => {
+			const wrapper = await mountSuspended({
+				components: { ManaTextArea, UFormField },
+				template: `<UFormField label="Reason"><ManaTextArea /></UFormField>`,
+			});
+			expect(wrapper.get("label").attributes("for")).toBe(
+				wrapper.get("textarea").attributes("id"),
+			);
+		});
+
+		it("grows a text area with its text, from its rows", async () => {
+			const area = await mountSuspended(ManaTextArea, {
+				props: { modelValue: "", rows: 2, autosize: true },
+				attrs: { "aria-label": "Reason" },
+				attachTo: document.body,
+			});
+			const textarea = area.get<HTMLTextAreaElement>("textarea");
+			const height = () => Number.parseFloat(textarea.element.style.height);
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(0));
+			const empty = height();
+			await area.setProps({ modelValue: "one\ntwo\nthree\nfour\nfive" });
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(empty));
+
+			// The same text, wrapped onto more lines by a narrower box.
+			await area.setProps({ modelValue: "word ".repeat(40) });
+			textarea.element.style.width = "600px";
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(0));
+			const wide = height();
+			textarea.element.style.width = "150px";
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(wide));
+			area.unmount();
 		});
 	});
 

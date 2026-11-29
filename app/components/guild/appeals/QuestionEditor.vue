@@ -45,12 +45,11 @@
 			:hint="`${question.content.trim().length}/${AppealFormLimits.content}`"
 			required
 		>
-			<UTextarea
+			<ManaTextArea
 				:model-value="question.content"
 				:maxlength="AppealFormLimits.content"
 				:rows="3"
-				autoresize
-				class="w-full"
+				autosize
 				@update:model-value="update({ content: String($event ?? '') })"
 			/>
 		</UFormField>
@@ -62,11 +61,10 @@
 					:error="problemText('label')"
 					required
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.label"
 						:maxlength="AppealFormLimits.label"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ label: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -75,11 +73,10 @@
 					:help="ts('guild_settings.appeals.editor.help_help')"
 					:error="problemText('help')"
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.help ?? ''"
 						:maxlength="AppealFormLimits.help"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ help: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -90,11 +87,10 @@
 					:label="ts('guild_settings.appeals.editor.placeholder')"
 					:error="problemText('placeholder')"
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.placeholder ?? ''"
 						:maxlength="AppealFormLimits.placeholder"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ placeholder: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -139,7 +135,7 @@
 							:key="option.value"
 							class="flex items-center gap-2"
 						>
-							<UInput
+							<ManaTextInput
 								:model-value="option.label"
 								:maxlength="AppealFormLimits.optionLabel"
 								:aria-label="

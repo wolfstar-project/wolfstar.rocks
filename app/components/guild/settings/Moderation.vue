@@ -130,11 +130,10 @@
 						:description="translateEntry(config, 'description')"
 						:hint="`${state[config.key].trim().length}/${SETTING_TEXT_LIMITS[config.key]}`"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="state[config.key]"
 							:maxlength="SETTING_TEXT_LIMITS[config.key]"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 				</div>

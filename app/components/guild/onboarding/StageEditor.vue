@@ -14,12 +14,11 @@
 						:label="ts('guild_settings.onboarding.editor.name')"
 						required
 					>
-						<UInput
+						<ManaTextInput
 							v-model="draft.name"
 							:maxlength="OnboardingLimits.stageName"
 							:placeholder="ts('guild_settings.onboarding.editor.name_placeholder')"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 					<div class="flex shrink-0 flex-col items-center gap-1.5 pb-1">
@@ -50,14 +49,13 @@
 
 				<template v-if="draft.challenge === 'Question'">
 					<UFormField :label="ts('guild_settings.onboarding.editor.question')" required>
-						<UInput
+						<ManaTextInput
 							v-model="draft.question"
 							:maxlength="OnboardingLimits.question"
 							:placeholder="
 								ts('guild_settings.onboarding.editor.question_placeholder')
 							"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 
@@ -74,7 +72,7 @@
 								:key="index"
 								class="flex items-center gap-1.5"
 							>
-								<UInput
+								<ManaTextInput
 									v-model="draft.answers[index]"
 									:maxlength="OnboardingLimits.answer"
 									:placeholder="

@@ -20,7 +20,7 @@
 			"
 			:error="simpleError"
 		>
-			<UInput
+			<ManaTextInput
 				ref="lettersInput"
 				v-model="letters"
 				:placeholder="ts('guild_settings.automod.words_editor.letters_placeholder')"
@@ -28,7 +28,6 @@
 				autocomplete="off"
 				autocapitalize="off"
 				spellcheck="false"
-				class="w-full"
 				@update:model-value="syncFromSimple"
 				@keydown.enter.prevent="submit"
 			/>
@@ -93,7 +92,7 @@
 								ts('guild_settings.automod.words_editor.alternatives.characters')
 							"
 						>
-							<UInput
+							<ManaTextInput
 								:model-value="alternatives[alternativePosition] ?? ''"
 								:placeholder="
 									ts(
@@ -102,7 +101,6 @@
 								"
 								autocomplete="off"
 								spellcheck="false"
-								class="w-full"
 								@update:model-value="setAlternatives(String($event ?? ''))"
 								@keydown.enter.prevent
 							/>
@@ -158,13 +156,13 @@
 						:label="ts('guild_settings.automod.words_editor.advanced.field')"
 						:error="rawError"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="raw"
 							:maxlength="AutoModerationRuleWordLength.maximum * 2"
 							autocomplete="off"
 							autocapitalize="off"
 							spellcheck="false"
-							class="w-full font-mono"
+							class="[&_input]:font-mono"
 							@update:model-value="syncFromRaw"
 							@keydown.enter.prevent="submit"
 						/>

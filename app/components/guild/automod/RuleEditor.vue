@@ -16,14 +16,13 @@
 							:error="nameError"
 							required
 						>
-							<UInput
+							<ManaTextInput
 								v-model="draft.name"
 								:maxlength="MaximumAutoModerationRuleNameLength"
 								:placeholder="
 									ts('guild_settings.automod.rules.editor.name_placeholder')
 								"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 
@@ -283,15 +282,14 @@
 						"
 						:hint="`${draft.response.trim().length}/${MaximumAutoModerationRuleResponseLength}`"
 					>
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.response"
 							:maxlength="MaximumAutoModerationRuleResponseLength"
 							:placeholder="
 								ts('guild_settings.automod.rules.editor.response_placeholder')
 							"
 							:rows="2"
-							autoresize
-							class="w-full"
+							autosize
 						/>
 					</UFormField>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -40,14 +40,17 @@
 			</span>
 		</div>
 
-		<UInput
+		<ManaTextInput
 			v-if="rules.length > 0"
 			v-model="query"
-			icon="ic:round-search"
+			type="search"
 			:placeholder="ts('guild_settings.automod.rules.search_placeholder')"
 			:aria-label="ts('guild_settings.automod.rules.search_placeholder')"
-			class="w-full"
-		/>
+		>
+			<template #leading>
+				<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+			</template>
+		</ManaTextInput>
 
 		<div
 			v-if="isLoading"

@@ -85,9 +85,8 @@
 							})
 						"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="draft.value"
-							class="w-full"
 							:maxlength="MAXIMUM_AUTO_PURGE_VALUE_LENGTH"
 							:placeholder="
 								ts(`guild_settings.auto.editor.value_${valueKind}_placeholder`)
@@ -98,11 +97,10 @@
 
 				<template v-else>
 					<UFormField :label="ts('guild_settings.auto.editor.message')">
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.content"
 							:rows="4"
-							autoresize
-							class="w-full"
+							autosize
 							:maxlength="MAXIMUM_AUTO_MESSAGE_LENGTH"
 							:placeholder="ts('guild_settings.auto.editor.message_placeholder')"
 						/>

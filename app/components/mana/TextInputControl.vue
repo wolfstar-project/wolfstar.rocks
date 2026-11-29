@@ -1,5 +1,6 @@
 <template>
 	<ManaInputField
+		:class="frameClass"
 		:full-width="fullWidth"
 		:read-only="readonly"
 		:disabled="isDisabled"
@@ -15,17 +16,24 @@
 				><slot name="leading"></slot
 			></span>
 			<input
-				:id="id ?? field?.controlId"
+				:id="id ?? field?.controlId ?? formField.id.value"
 				ref="input"
 				v-model="value"
-				v-bind="$attrs"
+				v-bind="inputAttrs"
+				:name="formField.name.value"
 				:type="type"
 				:readonly="readonly"
 				:disabled="isDisabled"
 				:required="required || field?.required"
 				:aria-invalid="hasError || undefined"
-				:aria-describedby="field?.describedById"
+				:aria-describedby="
+					field?.describedById ?? formField.ariaAttrs.value?.['aria-describedby']
+				"
 				class="mana-text-input-native"
+				@input="formField.emitFormInput()"
+				@change="formField.emitFormChange()"
+				@blur="formField.emitFormBlur()"
+				@focus="formField.emitFormFocus()"
 			/>
 			<button
 				v-if="clearable && value.length > 0 && !isDisabled && !readonly"
@@ -44,7 +52,13 @@
 </template>
 
 <script setup lang="ts">
-/** The input itself, inside its frame: `ManaTextInput` adds a field around it when it has a label. */
+import { useFormField } from "@nuxt/ui/composables/useFormField";
+
+/**
+ * The input itself, inside its frame: `ManaTextInput` adds a field around it
+ * when it has a label. `class` sizes the frame; other attributes reach the
+ * `<input>`.
+ */
 defineOptions({ inheritAttrs: false });
 
 const value = defineModel<string>({ default: "" });
@@ -74,11 +88,35 @@ const {
 }>();
 
 const { ts } = useI18n();
+const attrs = useAttrs();
+const frameClass = computed(() => attrs.class);
+const inputAttrs = computed(() => {
+	const { class: _class, ...rest } = attrs;
+	return rest;
+});
+
 const field = useManaField();
+// Inside one of Nuxt UI's `UFormField`s, the input takes that field's id,
+// name, help and error as its own and tells its form of each edit, as
+// `UInput` did.
+const formField = useFormField({
+	get id() {
+		return id;
+	},
+});
 const input = useTemplateRef("input");
 // A disabled field disables the control inside it.
-const isDisabled = computed(() => disabled || Boolean(field?.value.disabled));
-const hasError = computed(() => error || Boolean(field?.value.hasError));
+const isDisabled = computed(
+	() => disabled || Boolean(field?.value.disabled) || Boolean(formField.disabled.value),
+);
+const hasError = computed(
+	() =>
+		error ||
+		Boolean(field?.value.hasError) ||
+		Boolean(formField.ariaAttrs.value?.["aria-invalid"]),
+);
+
+defineExpose({ inputRef: input });
 
 function clear() {
 	value.value = "";

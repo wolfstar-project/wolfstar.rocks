@@ -14,12 +14,11 @@
 						:label="ts('guild_settings.joinguard.editor.name')"
 						required
 					>
-						<UInput
+						<ManaTextInput
 							v-model="draft.name"
 							:maxlength="JoinGuardLimits.ruleName"
 							:placeholder="ts('guild_settings.joinguard.editor.name_placeholder')"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 					<div class="flex shrink-0 flex-col items-center gap-1.5 pb-1">
@@ -45,10 +44,11 @@
 								"
 							/>
 							<div v-if="draft.accountAge" class="jg-option-field">
-								<UInput
+								<ManaTextInput
 									:model-value="String(draft.accountAgeDays ?? '')"
 									inputmode="numeric"
 									class="w-22"
+									:full-width="false"
 									:aria-label="ts('guild_settings.joinguard.editor.days_aria')"
 									@update:model-value="
 										draft.accountAgeDays = parseJoinGuardDays($event)
@@ -69,7 +69,7 @@
 								"
 							/>
 							<div v-if="draft.nameContains" class="jg-option-field">
-								<UInput
+								<ManaTextInput
 									:model-value="draft.nameContainsText"
 									:maxlength="JoinGuardLimits.nameContains"
 									:placeholder="
@@ -80,7 +80,6 @@
 									:aria-label="
 										ts('guild_settings.joinguard.editor.name_contains_aria')
 									"
-									class="w-full"
 									@update:model-value="
 										draft.nameContainsText = clampJoinGuardNameText(
 											String($event),

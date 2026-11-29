@@ -22,9 +22,8 @@
 				</UFormField>
 
 				<UFormField :label="targetLabel" :help="targetHelp">
-					<UInput
+					<ManaTextInput
 						v-model="draft.target"
-						class="w-full"
 						autocomplete="off"
 						spellcheck="false"
 						:list="suggestionsId"
@@ -68,11 +67,10 @@
 					:help="messageHelp"
 					:required="messageRequired"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="draft.message"
 						:rows="2"
-						autoresize
-						class="w-full"
+						autosize
 						:maxlength="state.limits.messageLength"
 						:aria-label="ts('guild_settings.social.editor.message')"
 					/>

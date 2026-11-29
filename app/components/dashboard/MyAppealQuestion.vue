@@ -15,21 +15,19 @@
 		:hint="`${text.length}/${question.maxLength}`"
 		:ui="{ hint: 'font-mono text-xs' }"
 	>
-		<UTextarea
+		<ManaTextArea
 			v-if="question.long"
 			v-model="text"
 			:maxlength="question.maxLength"
 			:placeholder="question.placeholder"
 			:rows="4"
-			autoresize
-			class="w-full"
+			autosize
 		/>
-		<UInput
+		<ManaTextInput
 			v-else
 			v-model="text"
 			:maxlength="question.maxLength"
 			:placeholder="question.placeholder"
-			class="w-full"
 		/>
 	</UFormField>
 

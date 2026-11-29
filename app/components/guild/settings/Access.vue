@@ -186,7 +186,7 @@
 	>
 		<template #body>
 			<UFormField :label="ts('guild_settings.access.legacy_remove_confirm_label')">
-				<UInput v-model="removeConfirm" autocomplete="off" class="w-full" />
+				<ManaTextInput v-model="removeConfirm" autocomplete="off" />
 			</UFormField>
 		</template>
 		<template #footer>

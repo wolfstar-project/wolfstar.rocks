@@ -12,13 +12,12 @@
 					:help="ts('guild_settings.appeals.queue.dialog.reason_help')"
 					:hint="`${reason.trim().length}/${MaximumAppealDecisionReasonLength}`"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="reason"
 						:maxlength="MaximumAppealDecisionReasonLength"
 						:placeholder="ts('guild_settings.appeals.queue.dialog.reason_placeholder')"
 						:rows="3"
-						autoresize
-						class="w-full"
+						autosize
 					/>
 				</UFormField>
 			</form>

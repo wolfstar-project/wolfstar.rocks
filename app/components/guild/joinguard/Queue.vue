@@ -160,11 +160,10 @@
 			<template #body>
 				<form :id="kickFormId" novalidate @submit.prevent="confirmKick">
 					<UFormField :label="ts('guild_settings.joinguard.queue.reason')">
-						<UTextarea
+						<ManaTextArea
 							v-model="kickReason"
 							:rows="3"
-							autoresize
-							class="w-full"
+							autosize
 							:maxlength="JoinGuardLimits.reason"
 							:placeholder="ts('guild_settings.joinguard.queue.reason_placeholder')"
 						/>

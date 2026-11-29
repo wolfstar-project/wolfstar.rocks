@@ -20,13 +20,12 @@
 							:error="nameError"
 							required
 						>
-							<UInput
+							<ManaTextInput
 								ref="nameField"
 								v-model="draft.name"
 								:maxlength="AppealFormLimits.name"
 								:placeholder="ts('guild_settings.appeals.editor.name_placeholder')"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 						<UFormField
@@ -47,15 +46,14 @@
 						:error="problemText('description')"
 						:hint="`${draft.description.trim().length}/${AppealFormLimits.description}`"
 					>
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.description"
 							:maxlength="AppealFormLimits.description"
 							:placeholder="
 								ts('guild_settings.appeals.editor.form_description_placeholder')
 							"
 							:rows="2"
-							autoresize
-							class="w-full"
+							autosize
 						/>
 					</UFormField>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -74,11 +72,10 @@
 							:help="ts('guild_settings.appeals.editor.lock_reason_help')"
 							:error="problemText('lockReason')"
 						>
-							<UInput
+							<ManaTextInput
 								v-model="draft.lockReason"
 								:maxlength="AppealFormLimits.lockReason"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 					</div>

@@ -47,12 +47,12 @@
 
 			<div v-if="importOpen" class="words-import space-y-3">
 				<UFormField :label="ts('guild_settings.automod.words_editor.import.field')">
-					<UTextarea
+					<ManaTextArea
 						v-model="importText"
 						:rows="4"
-						autoresize
+						autosize
 						spellcheck="false"
-						class="w-full font-mono"
+						class="font-mono"
 					/>
 				</UFormField>
 				<div class="flex flex-wrap items-center gap-2">
@@ -86,16 +86,18 @@
 				</ul>
 			</div>
 
-			<UInput
+			<ManaTextInput
 				v-if="words.length > 0"
 				v-model="query"
 				type="search"
-				icon="ic:round-search"
 				:placeholder="ts('guild_settings.automod.words_editor.list.search')"
 				:aria-label="ts('guild_settings.automod.words_editor.list.search')"
-				class="w-full"
 				@keydown.enter.prevent
-			/>
+			>
+				<template #leading>
+					<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+				</template>
+			</ManaTextInput>
 
 			<p v-if="words.length === 0" class="words-empty">
 				{{ ts("guild_settings.automod.words_editor.list.empty") }}

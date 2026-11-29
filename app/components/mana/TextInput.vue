@@ -18,13 +18,14 @@
 		:success-message="props.successMessage"
 		:layout="props.layout"
 	>
-		<ManaTextInputControl v-model="value" v-bind="{ ...controlProps, ...$attrs }">
+		<ManaTextInputControl ref="control" v-model="value" v-bind="{ ...controlProps, ...$attrs }">
 			<template v-if="$slots.leading" #leading><slot name="leading"></slot></template>
 			<template v-if="$slots.trailing" #trailing><slot name="trailing"></slot></template>
 		</ManaTextInputControl>
 	</ManaField>
 	<ManaTextInputControl
 		v-else
+		ref="control"
 		v-model="value"
 		v-bind="{ ...controlProps, id: props.id, required: props.required, ...$attrs }"
 	>
@@ -57,6 +58,9 @@ const props = withDefaults(
 	>(),
 	{ fullWidth: true },
 );
+
+const control = useTemplateRef("control");
+defineExpose({ inputRef: computed(() => control.value?.inputRef ?? null) });
 
 const controlProps = computed(() => ({
 	type: props.type,

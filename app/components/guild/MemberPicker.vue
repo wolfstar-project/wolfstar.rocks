@@ -74,14 +74,19 @@
 		>
 			<template #body>
 				<div class="px-5 pt-1 pb-3">
-					<UInput
+					<ManaTextInput
 						v-model="query"
-						icon="ic:round-search"
+						type="search"
 						:placeholder="ts('guild_member_picker.search_placeholder')"
 						:aria-label="ts('guild_member_picker.search_placeholder')"
-						:loading="pending"
-						class="w-full"
-					/>
+					>
+						<template #leading>
+							<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+						</template>
+						<template v-if="pending" #trailing>
+							<ManaSpinner type="spinningCircleSimple" class="size-4" />
+						</template>
+					</ManaTextInput>
 				</div>
 				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto px-5 pb-4" aria-live="polite">
 					<li v-if="query.trim().length === 0" class="py-3 text-[0.8125rem] text-muted">

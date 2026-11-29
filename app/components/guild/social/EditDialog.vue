@@ -33,11 +33,10 @@
 					:help="messageHelp"
 					:required="editing.messageRequired"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="message"
 						:rows="2"
-						autoresize
-						class="w-full"
+						autosize
 						:maxlength="messageLength"
 						:aria-label="ts('guild_settings.social.editor.message')"
 					/>

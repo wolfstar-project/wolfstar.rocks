@@ -192,6 +192,7 @@
 		"clear": "",
 		"resize_sidebar": "",
 		"resize_aside": "",
-		"no_results": ""
+		"no_results": "",
+		"select_placeholder": ""
 	}
 }

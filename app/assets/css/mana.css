@@ -104,4 +104,36 @@
 		margin: 0;
 		padding: var(--space-8);
 	}
+
+	/* `ManaSelect` runs on Reka UI's select, which marks the option under the
+	   pointer or the keyboard with `data-highlighted` and a disabled one with
+	   `data-disabled`, where Mana's list box uses `data-focus-visible` and
+	   `aria-disabled`. */
+	.mana-select-content {
+		min-width: var(--reka-select-trigger-width);
+		max-height: var(--reka-select-content-available-height);
+		z-index: 50;
+	}
+
+	.mana-select-content .mana-listbox-option {
+		outline: none;
+	}
+
+	.mana-select-content .mana-listbox-option[data-highlighted]:not([data-disabled]) {
+		background-color: var(--background-mod-normal);
+		transition: background-color 0.15s ease-out;
+	}
+
+	[data-mana-component="select-input-field"] {
+		background: transparent;
+		border: 0;
+		color: inherit;
+		font: inherit;
+		padding: 0;
+	}
+
+	[data-mana-component="select-input-field"]:focus-visible {
+		outline: 2px solid var(--custom-input-focus-border-color, var(--input-border-active));
+		outline-offset: -2px;
+	}
 }

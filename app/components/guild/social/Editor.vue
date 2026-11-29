@@ -9,7 +9,7 @@
 		<template #default>
 			<div class="flex flex-col gap-5">
 				<UFormField :label="ts('guild_settings.social.editor.provider')">
-					<USelect
+					<ManaSelect
 						v-model="source"
 						:items="sourceItems"
 						class="w-full"

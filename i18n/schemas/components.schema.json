@@ -582,6 +582,9 @@
 				},
 				"no_results": {
 					"type": "string"
+				},
+				"select_placeholder": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

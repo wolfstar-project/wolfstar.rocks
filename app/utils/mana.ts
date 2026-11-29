@@ -24,3 +24,12 @@ export interface ManaSidebarGroup<Item extends ManaSidebarItem = ManaSidebarItem
 	defaultCollapsed?: boolean | undefined;
 	items: readonly Item[];
 }
+
+/** An option of Mana's `Select`, with an optional Iconify icon. */
+export interface ManaSelectOption<Value> {
+	value: Value;
+	label: string;
+	description?: string | undefined;
+	icon?: string | undefined;
+	disabled?: boolean | undefined;
+}

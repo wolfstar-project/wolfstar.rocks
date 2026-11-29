@@ -6,3 +6,21 @@ export type { TextVariant as ManaTextVariant };
 export function manaTextClass(variant: TextVariant): string {
 	return `mana-text-${variantToSlug(variant)}`;
 }
+
+/** An entry of Mana's `AppSidebar`: a button with an Iconify icon. */
+interface ManaSidebarItem {
+	id: string;
+	label: string;
+	icon?: string | undefined;
+	disabled?: boolean | undefined;
+	variant?: "default" | "destructive" | undefined;
+}
+
+/** A group of `AppSidebar` entries under an optional label; it can fold away. */
+export interface ManaSidebarGroup<Item extends ManaSidebarItem = ManaSidebarItem> {
+	id: string;
+	label?: string | undefined;
+	collapsible?: boolean | undefined;
+	defaultCollapsed?: boolean | undefined;
+	items: readonly Item[];
+}

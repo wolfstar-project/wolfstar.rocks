@@ -1,40 +1,38 @@
 <template>
 	<main class="flex min-h-0 flex-1 flex-col">
-		<header class="console-header">
-			<UButton
-				class="sm:hidden"
-				color="neutral"
-				variant="ghost"
-				size="lg"
-				icon="ic:round-arrow-back-ios-new"
-				:aria-label="ts('dashboard.phone.back')"
-				@click="openList"
-			/>
-			<div class="min-w-0 sm:flex sm:items-baseline sm:gap-2">
+		<ManaHeaderBar class="console-header" :topic="navbarSubtitle">
+			<template #title>
+				<UButton
+					class="sm:hidden"
+					color="neutral"
+					variant="ghost"
+					size="lg"
+					icon="ic:round-arrow-back-ios-new"
+					:aria-label="ts('dashboard.phone.back')"
+					@click="openList"
+				/>
 				<!-- Focused when a phone opens the page, so it is announced. -->
-				<h1
+				<ManaText
+					as="h1"
 					tabindex="-1"
-					class="truncate text-[0.9375rem] leading-tight font-bold sm:text-base"
+					variant="heading-sm/semibold"
+					color="text-strong"
+					class="mana-header-bar-title min-w-0 truncate"
 				>
 					{{ navbarTitle }}
-				</h1>
-				<p
-					v-if="navbarSubtitle"
-					class="truncate text-xs leading-tight text-muted sm:text-[0.8125rem]"
-				>
-					<span class="hidden sm:inline" aria-hidden="true">· </span>{{ navbarSubtitle }}
-				</p>
-			</div>
-			<span class="flex-1"></span>
-			<span v-if="hasStagedChanges" role="status" class="console-unsaved">
-				<span
-					class="size-1.75 rounded-full bg-warning-content/55"
-					aria-hidden="true"
-				></span>
-				<span class="hidden sm:inline">{{ ts("dashboard.unsaved_title") }}</span>
-				<span class="sm:hidden">{{ ts("dashboard.unsaved_short") }}</span>
-			</span>
-		</header>
+				</ManaText>
+			</template>
+			<template v-if="hasStagedChanges" #trailing>
+				<span role="status" class="console-unsaved">
+					<span
+						class="size-1.75 rounded-full bg-warning-content/55"
+						aria-hidden="true"
+					></span>
+					<span class="hidden sm:inline">{{ ts("dashboard.unsaved_title") }}</span>
+					<span class="sm:hidden">{{ ts("dashboard.unsaved_short") }}</span>
+				</span>
+			</template>
+		</ManaHeaderBar>
 
 		<!-- The Home's appeals: the member's own cases, a page of the Home. -->
 		<ClientOnly v-if="!activeGuildId && homePage === 'appeals'">
@@ -315,10 +313,12 @@ useSeoMeta({
 <style scoped>
 @reference "@/assets/css/main.css";
 
+/* Mana's header bar; a phone's is a little taller, with the back button in it. */
 .console-header {
-	@apply flex h-13 shrink-0 items-center gap-2.5 px-2 sm:h-12 sm:pr-3 sm:pl-3.5;
-	border-bottom: 1px solid var(--home-border-subtle);
-	box-shadow: var(--console-shadow-low);
+	@variant max-sm {
+		--mana-header-height: 3.25rem;
+		@apply pl-2;
+	}
 }
 
 /* On a phone the page leaves room to scroll clear of the floating context card. */

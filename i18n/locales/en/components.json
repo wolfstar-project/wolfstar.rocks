@@ -191,6 +191,7 @@
 		"close": "Close",
 		"clear": "Clear",
 		"resize_sidebar": "Resize the sidebar",
-		"resize_aside": "Resize the side panel"
+		"resize_aside": "Resize the side panel",
+		"no_results": "Nothing matches"
 	}
 }

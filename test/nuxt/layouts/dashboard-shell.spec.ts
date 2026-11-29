@@ -39,28 +39,71 @@ describe("the dashboard's Mana AppShell", () => {
 		await page.viewport(1280, 900);
 	});
 
-	it("lays out the rail, then the sidebar and the page in one panel", async () => {
+	it("lays out a top bar, the rail and the sidebar on the shell, the page in an inset panel and a status bar", async () => {
 		await page.viewport(1280, 900);
 		const wrapper = await mountLayout();
 
-		const shell = document.querySelector(".mana-app-shell");
-		expect(shell?.classList.contains("console")).toBe(true);
-		expect(shell?.getAttribute("data-surface-style")).toBe("docked");
-		expect(document.querySelector(".mana-shell-nav")?.getAttribute("data-sidebar-style")).toBe(
-			"surface",
-		);
+		try {
+			const shell = document.querySelector(".mana-app-shell");
+			expect(shell?.classList.contains("console")).toBe(true);
+			expect(shell?.getAttribute("data-surface-style")).toBe("inset");
+			expect(
+				document.querySelector(".mana-shell-nav")?.getAttribute("data-sidebar-style"),
+			).toBe("outer");
 
-		const rail = box(".mana-shell-nav-rail");
-		const sidebar = box(".mana-shell-nav-sidebar");
-		const surface = box(".mana-shell-surface");
-		// Discord's 72px rail, the sidebar's `lg` width (14.75rem), then the page.
-		expect(rail.width).toBe(72);
-		expect(sidebar.left).toBe(72);
-		expect(sidebar.width).toBe(236);
-		expect(surface.left).toBe(72 + 236);
-		expect(surface.right).toBe(1280);
-		expect(surface.height).toBe(900);
-		wrapper.unmount();
+			// Mana's 46px top bar and 28px status bar frame the body.
+			const topBar = box(".mana-app-topbar");
+			expect(topBar.top).toBe(0);
+			expect(topBar.height).toBe(46);
+			expect(box(".mana-app-statusbar").bottom).toBe(900);
+			expect(box(".mana-app-statusbar").height).toBe(28);
+
+			const rail = box(".mana-shell-nav-rail");
+			const sidebar = box(".mana-shell-nav-sidebar");
+			const surface = box(".mana-shell-surface");
+			// Discord's 72px rail, the sidebar's `lg` width (14.75rem), then the page,
+			// set 8px in from the shell's right edge.
+			expect(rail.width).toBe(72);
+			expect(sidebar.left).toBe(72);
+			expect(sidebar.width).toBe(236);
+			expect(surface.left).toBe(72 + 236);
+			expect(surface.right).toBe(1280 - 8);
+			expect(surface.top).toBe(46);
+			expect(surface.bottom).toBe(900 - 28);
+		} finally {
+			wrapper.unmount();
+		}
+	});
+
+	it("turns the page's panel and the sidebar into veils under a colour theme", async () => {
+		await page.viewport(1280, 900);
+		document.documentElement.dataset.colorTheme = "mint-apple";
+		// `colorThemeVars()` sets the mix inline with the theme.
+		document.documentElement.style.setProperty("--ct-mix", "0.5");
+		const wrapper = await mountLayout();
+
+		try {
+			const shell = document.querySelector<HTMLElement>(".console");
+			const surface = document.querySelector<HTMLElement>(".mana-shell-surface");
+			const sidebar = document.querySelector<HTMLElement>(".mana-shell-nav-sidebar");
+			if (!shell || !surface || !sidebar) throw new Error("expected the shell");
+
+			const veil = (name: string) => {
+				const probe = document.createElement("div");
+				probe.style.backgroundColor = `var(${name})`;
+				shell.append(probe);
+				const color = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return color;
+			};
+			expect(getComputedStyle(surface).backgroundColor).toBe(veil("--console-main"));
+			expect(getComputedStyle(sidebar).backgroundColor).toBe(veil("--console-surface"));
+			expect(getComputedStyle(sidebar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		} finally {
+			wrapper.unmount();
+			delete document.documentElement.dataset.colorTheme;
+			document.documentElement.style.removeProperty("--ct-mix");
+		}
 	});
 
 	it("keeps the page's own <main> the only one", async () => {

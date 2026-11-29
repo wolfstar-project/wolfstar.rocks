@@ -194,6 +194,7 @@
 			"utility": "Utility"
 		},
 		"nav_module_off": "Module is off",
+		"nav_filter": "Find a section",
 		"nav_pin": "Pin {name}",
 		"nav_pinned": "Pinned",
 		"nav_recent": "Recently opened",
@@ -221,6 +222,7 @@
 		"unsaved_bar": "Careful, you have unsaved changes.",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
 		"unsaved_short": "Unsaved",
+		"status_saved": "All changes saved",
 		"unsaved_title": "Unsaved Changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",

@@ -86,3 +86,22 @@
 		border-color: var(--checkbox-border-selected-default);
 	}
 }
+
+@layer mana {
+	/* An `AppSidebar` entry with a control beside it (the dashboard's pin). */
+	.mana-app-sidebar-row {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	.mana-app-sidebar-row > .mana-app-sidebar-item {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.mana-app-sidebar-empty {
+		margin: 0;
+		padding: var(--space-8);
+	}
+}

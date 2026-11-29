@@ -1,142 +1,98 @@
 <template>
 	<div class="dashboard-sidebar" :class="{ 'dashboard-sidebar--floating': floating }">
-		<div class="dashboard-sidebar-header">
-			<template v-if="guildData">
-				<UAvatar
-					:src="guildIconSrc"
-					:text="guildData.acronym"
-					:alt="guildData.name"
-					:ui="{ root: 'size-7 shrink-0' }"
-				/>
-				<span class="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">
-					{{ guildData.name }}
-				</span>
-			</template>
-			<template v-else>
-				<USkeleton class="size-7 shrink-0 rounded-full" />
-				<USkeleton class="h-4 w-28 rounded" />
-			</template>
-		</div>
-
-		<ManaScroller fade class="dashboard-nav-scroll">
-			<nav
-				class="dashboard-nav flex flex-col gap-0.5 px-2 py-2.5"
-				:aria-label="ts('dashboard.nav_aria')"
-			>
-				<template v-for="(group, groupIndex) of groups" :key="group.id">
-					<div
-						v-if="!group.titled && groupIndex > 0"
-						class="dashboard-nav-divider"
-						aria-hidden="true"
-					></div>
-					<button
-						v-if="group.titled"
-						type="button"
-						class="dashboard-nav-label dashboard-nav-label--toggle"
-						:aria-expanded="isGroupOpen(group.id)"
-						@click="toggleGroup(group.id)"
-					>
-						<UIcon
-							name="ic:round-expand-more"
-							class="size-4 shrink-0 transition-transform duration-(--motion-base) ease-console"
-							:class="isGroupOpen(group.id) ? undefined : '-rotate-90'"
-							aria-hidden="true"
+		<ManaAppSidebar
+			:groups="groups"
+			:active-id="section"
+			:collapsed="collapsedGroups"
+			:label="ts('dashboard.nav_aria')"
+			:search-placeholder="ts('dashboard.nav_filter')"
+			searchable
+			@select="open"
+			@toggle-group="toggleGroup"
+		>
+			<template #header>
+				<div class="dashboard-sidebar-header">
+					<template v-if="guildData">
+						<UAvatar
+							:src="guildIconSrc"
+							:text="guildData.acronym"
+							:alt="guildData.name"
+							:ui="{ root: 'size-7 shrink-0' }"
 						/>
-						<span class="min-w-0 flex-1 text-left">{{ ts(group.labelKey ?? "") }}</span>
-						<span
-							v-if="!isGroupOpen(group.id) && group.hasCurrent"
-							class="size-1.5 shrink-0 rounded-full bg-primary"
-							:title="ts('dashboard.nav_current_group')"
-						></span>
-					</button>
-
-					<template v-if="!group.titled || isGroupOpen(group.id)">
-						<div
-							v-if="group.recent.length > 0"
-							class="flex flex-wrap items-center gap-1.5 pt-0.5 pr-1.5 pb-1 pl-2.5"
-						>
-							<UIcon
-								name="ic:round-access-time"
-								class="size-3.5 shrink-0 text-muted"
-								:title="ts('dashboard.nav_recent')"
-							/>
-							<button
-								v-for="item of group.recent"
-								:key="item.slug"
-								type="button"
-								class="dashboard-nav-chip"
-								@click="open(item.slug)"
-							>
-								<UIcon
-									:name="item.icon"
-									class="size-3 shrink-0"
-									aria-hidden="true"
-								/>
-								<span>{{ ts(item.labelKey) }}</span>
-							</button>
-						</div>
-
-						<p v-if="group.pinnedHeading" class="dashboard-nav-label">
-							<UIcon
-								name="ic:round-push-pin"
-								class="size-3 shrink-0"
-								aria-hidden="true"
-							/>
-							<span>{{ ts("dashboard.nav_pinned") }}</span>
-						</p>
-
-						<div
-							v-for="item of group.items"
-							:key="item.slug"
-							class="dashboard-nav-row"
-							:class="{ 'dashboard-nav-row--current': item.current }"
-						>
-							<button
-								type="button"
-								class="dashboard-nav-button"
-								:class="{ 'dashboard-nav-button--current': item.current }"
-								:aria-current="item.current ? 'page' : undefined"
-								@click="open(item.slug)"
-							>
-								<UIcon
-									:name="item.icon"
-									class="size-4.5 shrink-0 transition-colors duration-(--motion-fast) ease-console"
-									:class="item.current ? 'text-primary' : 'text-muted'"
-									aria-hidden="true"
-								/>
-								<span class="min-w-0 flex-1 truncate">{{ ts(item.labelKey) }}</span>
-								<span v-if="item.comingSoon" class="dashboard-nav-soon">
-									{{ ts("dashboard.coming_soon.badge") }}
-								</span>
-								<span v-if="item.count !== null" class="dashboard-nav-count">
-									{{ item.count }}
-								</span>
-								<span
-									v-if="item.off"
-									class="size-1.5 shrink-0 rounded-full bg-muted"
-									:title="ts('dashboard.nav_module_off')"
-								></span>
-							</button>
-							<button
-								v-if="item.pinnable"
-								type="button"
-								class="dashboard-nav-pin"
-								:class="{ 'dashboard-nav-pin--on': item.pinned }"
-								:aria-pressed="item.pinned"
-								:aria-label="
-									ts(item.pinned ? 'dashboard.nav_unpin' : 'dashboard.nav_pin', {
-										name: ts(item.labelKey),
-									})
-								"
-								@click="togglePin(item.slug)"
-							>
-								<UIcon name="ic:round-push-pin" class="size-4" aria-hidden="true" />
-							</button>
-						</div>
+						<span class="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">
+							{{ guildData.name }}
+						</span>
 					</template>
+					<template v-else>
+						<USkeleton class="size-7 shrink-0 rounded-full" />
+						<USkeleton class="h-4 w-28 rounded" />
+					</template>
+				</div>
+			</template>
+
+			<template #before>
+				<div v-if="recentChips.length > 0" class="dashboard-nav-recent">
+					<UIcon
+						name="ic:round-access-time"
+						class="size-3.5 shrink-0 text-muted"
+						:title="ts('dashboard.nav_recent')"
+					/>
+					<button
+						v-for="item of recentChips"
+						:key="item.id"
+						type="button"
+						class="dashboard-nav-chip"
+						@click="open(item.id)"
+					>
+						<UIcon :name="item.icon" class="size-3 shrink-0" aria-hidden="true" />
+						<span>{{ item.label }}</span>
+					</button>
+				</div>
+			</template>
+
+			<template #group-trailing="{ group, collapsed }">
+				<span
+					v-if="collapsed && groupHasCurrent(group.id)"
+					class="size-1.5 shrink-0 rounded-full bg-primary"
+					:title="ts('dashboard.nav_current_group')"
+				></span>
+			</template>
+
+			<template #item-badge="{ item: entry }">
+				<template v-for="item of [rowOf(entry.id)]" :key="entry.id">
+					<span v-if="item.comingSoon" class="dashboard-nav-soon">
+						{{ ts("dashboard.coming_soon.badge") }}
+					</span>
+					<span v-if="item.count !== null" class="dashboard-nav-count">{{
+						item.count
+					}}</span>
+					<span
+						v-if="item.off"
+						class="size-1.5 shrink-0 rounded-full bg-muted"
+						:title="ts('dashboard.nav_module_off')"
+					></span>
 				</template>
-			</nav>
-		</ManaScroller>
+			</template>
+
+			<template #item-trailing="{ item: entry }">
+				<button
+					v-for="item of [rowOf(entry.id)].filter((row) => row.pinnable)"
+					:key="entry.id"
+					type="button"
+					class="dashboard-nav-pin"
+					:class="{ 'dashboard-nav-pin--on': item.pinned }"
+					:aria-pressed="item.pinned"
+					:aria-label="
+						ts(item.pinned ? 'dashboard.nav_unpin' : 'dashboard.nav_pin', {
+							name: item.label,
+						})
+					"
+					@click="togglePin(item.id)"
+				>
+					<UIcon name="ic:round-push-pin" class="size-4" aria-hidden="true" />
+				</button>
+			</template>
+		</ManaAppSidebar>
 
 		<DashboardAccountCard :floating />
 	</div>
@@ -144,6 +100,7 @@
 
 <script setup lang="ts">
 import type { DashboardNavGroup, DashboardNavItem } from "~/utils/dashboard-nav";
+import type { ManaSidebarGroup } from "~/utils/mana";
 const { floating = false } = defineProps<{
 	/**
 	 * Lays the account card over the server rail and the foot of the sidebar,
@@ -198,64 +155,69 @@ function isOff(item: DashboardNavItem): boolean {
 
 function toRow(item: DashboardNavItem) {
 	return {
-		...item,
+		comingSoon: item.comingSoon === true,
 		count:
 			item.slug === "modules" && guildSettings.value
 				? countEnabledModules(guildSettings.value)
 				: null,
-		current: section.value === item.slug,
+		group: item.group,
+		icon: item.icon,
+		id: item.slug,
+		label: ts(item.labelKey),
 		off: isOff(item),
 		pinnable: isModuleGroup(item.group) && !item.comingSoon,
 		pinned: isPinned(item.slug),
 	};
 }
 
-// The pinned sections and the ones opened last sit above the categories, whichever
-// category they belong to.
-const rows = computed(() => DASHBOARD_NAV.map(toRow));
+type NavRow = ReturnType<typeof toRow>;
 
-const groups = computed(() => {
+const rows = computed(() => DASHBOARD_NAV.map(toRow));
+const rowsById = computed(() => new Map(rows.value.map((row) => [row.id, row])));
+
+/** The row of a sidebar entry: every entry the sidebar draws is one of them. */
+function rowOf(id: string): NavRow {
+	return rowsById.value.get(id)!;
+}
+
+// Chips repeat sections the list already shows, so only unpinned,
+// non-current ones are offered.
+const recentChips = computed(() =>
+	recent.value
+		.map((slug) => rows.value.find((item) => item.id === slug))
+		.filter((item): item is NavRow => item !== undefined)
+		.filter((item) => item.pinnable && item.id !== section.value && !item.pinned)
+		.slice(0, 3),
+);
+
+const SECTION_GROUPS = ["overview", ...DASHBOARD_MODULE_GROUPS, "tools"] as const;
+
+// The pinned sections sit above the categories, whichever category they belong to.
+const groups = computed((): ManaSidebarGroup<NavRow>[] => {
 	const all = rows.value;
 	const pinned = all.filter((item) => item.pinnable && item.pinned);
-	// Chips repeat sections the list already shows, so only unpinned,
-	// non-current ones are offered.
-	const chips = recent.value
-		.map((slug) => all.find((item) => item.slug === slug))
-		.filter((item): item is (typeof all)[number] => item !== undefined)
-		.filter((item) => item.pinnable && !item.current && !item.pinned)
-		.slice(0, 3);
-
-	const sectionGroups = (["overview", ...DASHBOARD_MODULE_GROUPS, "tools"] as const).map((id) => {
-		const members = all.filter((item) => item.group === id);
-
+	const sectionGroups = SECTION_GROUPS.map((id) => {
+		const labelKey = GROUP_LABEL_KEYS[id];
 		return {
-			hasCurrent: members.some((item) => item.current),
+			collapsible: labelKey !== undefined,
 			id,
-			items: members.filter((item) => !(item.pinnable && item.pinned)),
-			labelKey: GROUP_LABEL_KEYS[id],
-			pinnedHeading: false,
-			recent: [],
-			titled: GROUP_LABEL_KEYS[id] !== undefined,
+			items: all.filter((item) => item.group === id && !(item.pinnable && item.pinned)),
+			label: labelKey === undefined ? undefined : ts(labelKey),
 		};
 	});
-
 	const [overview, ...categories] = sectionGroups;
-	const shortcuts = {
-		hasCurrent: false,
-		id: "shortcuts",
-		items: pinned,
-		labelKey: undefined,
-		pinnedHeading: pinned.length > 0,
-		recent: chips,
-		titled: false,
-	};
+	const shortcuts = { id: "shortcuts", items: pinned, label: ts("dashboard.nav_pinned") };
 
-	return [
-		overview!,
-		...(pinned.length > 0 || chips.length > 0 ? [shortcuts] : []),
-		...categories,
-	].filter((group) => group.items.length > 0 || group.recent.length > 0);
+	return [overview!, shortcuts, ...categories].filter((group) => group.items.length > 0);
 });
+
+const collapsedGroups = computed(() =>
+	Object.fromEntries(SECTION_GROUPS.map((id) => [id, !isGroupOpen(id)])),
+);
+
+function groupHasCurrent(id: string) {
+	return rows.value.some((item) => item.group === id && item.id === section.value);
+}
 </script>
 
 <style scoped>
@@ -263,31 +225,14 @@ const groups = computed(() => {
 
 .dashboard-sidebar {
 	@apply flex h-full min-h-0 flex-col;
-	background-color: var(--console-surface);
 }
 
 .dashboard-sidebar-header {
-	@apply flex h-12 shrink-0 items-center gap-2.5 px-3;
-	border-bottom: 1px solid var(--home-border-subtle);
-	box-shadow: var(--console-shadow-low);
+	@apply flex h-9 items-center gap-2.5 px-1;
 }
 
-.dashboard-nav-scroll {
-	@apply h-full max-h-full min-h-0 flex-1;
-}
-
-/* The thumb stops 4px above the floating account card. */
-.dashboard-sidebar--floating .dashboard-nav-scroll::-webkit-scrollbar-track {
-	margin-block-end: calc(4.75rem + 4px);
-
-	/* Clear of the phone's taller account card. */
-	@variant max-sm {
-		margin-block-end: calc(7rem + 4px);
-	}
-}
-
-/* The list scrolls out above the floating card, never under it. */
-.dashboard-sidebar--floating .dashboard-nav {
+/* The list scrolls out above the floating account card, never under it. */
+.dashboard-sidebar--floating :deep(.mana-app-sidebar-scroller) {
 	padding-bottom: 4.75rem;
 
 	/* The phone's account card is taller. */
@@ -296,89 +241,43 @@ const groups = computed(() => {
 	}
 }
 
-.dashboard-nav-label {
-	@apply flex items-center gap-1.5 px-2.5 py-1 text-[0.6875rem] font-bold tracking-[0.06em] uppercase;
-	color: var(--ui-text-muted);
-}
-
-.dashboard-nav-label--toggle {
-	@apply mt-2 min-h-8 w-full cursor-pointer rounded-[5px] border-0 bg-transparent py-0 pr-2 pl-1.5;
-	transition: background-color var(--motion-fast) var(--ease-console);
-}
-
-.dashboard-nav-label--toggle:hover {
-	background-color: var(--console-hover);
-}
-
-.dashboard-nav-divider {
-	@apply mx-2.5 my-0.5 h-px;
-	background-color: var(--home-border-subtle);
+.dashboard-nav-recent {
+	@apply mb-3 flex flex-wrap items-center gap-1.5 px-2;
 }
 
 .dashboard-nav-chip {
 	@apply inline-flex h-6.5 cursor-pointer items-center gap-1.25 rounded-full py-0 pr-2.25 pl-1.75 text-xs font-medium whitespace-nowrap;
-	border: 1px solid var(--home-border-subtle);
-	background-color: var(--console-input);
-	color: var(--ui-text-toned);
+	border: 1px solid var(--border-subtle);
+	background-color: var(--background-mod-subtle);
+	color: var(--text-subtle);
 	transition:
 		background-color var(--motion-fast) var(--ease-console),
 		scale var(--motion-fast) var(--ease-console);
 }
 
 .dashboard-nav-chip:hover {
-	background-color: var(--console-active);
+	background-color: var(--background-mod-normal);
+	color: var(--text-default);
 }
 
 .dashboard-nav-chip:active {
 	scale: 0.96;
 }
 
-/* The row answers the pointer at once and lets go a little slower; a press
-   pulls it in by a hair. */
-.dashboard-nav-row {
-	@apply flex min-h-9 w-full items-center rounded-[5px];
-	transition:
-		background-color var(--motion-base) var(--ease-console),
-		scale var(--motion-fast) var(--ease-console);
-}
-
-.dashboard-nav-row:hover {
-	transition-duration: 60ms, var(--motion-fast);
-}
-
-.dashboard-nav-row:has(.dashboard-nav-button:active) {
-	scale: 0.985;
-}
-
-.dashboard-nav-row:hover,
-.dashboard-nav-row--current {
-	background-color: var(--console-active);
-}
-
-.dashboard-nav-button {
-	@apply flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-[5px] border-0 bg-transparent px-2.5 text-left text-sm font-medium;
-	color: var(--ui-text-toned);
-	transition: color var(--motion-fast) var(--ease-console);
-}
-
-.dashboard-nav-button--current {
-	color: var(--ui-text-highlighted);
-}
-
 .dashboard-nav-soon {
 	@apply shrink-0 rounded-full px-1.5 py-px text-[0.625rem] font-semibold tracking-[0.04em] uppercase;
-	background-color: var(--console-input);
-	color: var(--ui-text-muted);
+	background-color: var(--background-mod-subtle);
+	color: var(--text-muted);
 }
 
 .dashboard-nav-count {
 	@apply shrink-0 font-mono text-[0.6875rem] tabular-nums;
-	color: var(--ui-text-muted);
+	color: var(--text-muted);
 }
 
 .dashboard-nav-pin {
-	@apply mr-0.75 flex size-7.5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border-0 bg-transparent opacity-0;
-	color: var(--ui-text-muted);
+	@apply flex size-7.5 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-sm) border-0 bg-transparent opacity-0;
+	color: var(--icon-muted);
 	transition:
 		opacity var(--motion-fast) var(--ease-console),
 		color var(--motion-fast) var(--ease-console),
@@ -389,17 +288,9 @@ const groups = computed(() => {
 	scale: 0.9;
 }
 
-/* The row is the only thing that lights up on hover. Its two buttons stay
-   clear, so no second highlight appears under the label or the pin; the rule
-   also outranks the `button:hover` background the auth devtools page leaks
-   into the app during development. */
-.dashboard-nav-button:hover,
 .dashboard-nav-pin:hover {
-	background-color: transparent;
-}
-
-.dashboard-nav-pin:hover {
-	color: var(--ui-text-highlighted);
+	background-color: var(--background-mod-subtle);
+	color: var(--icon-strong);
 }
 
 .dashboard-nav-pin--on,
@@ -408,8 +299,9 @@ const groups = computed(() => {
 	color: var(--color-primary);
 }
 
-.dashboard-nav-row:hover .dashboard-nav-pin,
-.dashboard-nav-row:focus-within .dashboard-nav-pin {
+:deep(.mana-app-sidebar-row:hover) .dashboard-nav-pin,
+:deep(.mana-app-sidebar-row:focus-within) .dashboard-nav-pin,
+.dashboard-nav-pin:focus-visible {
 	@apply opacity-100;
 }
 
@@ -420,15 +312,9 @@ const groups = computed(() => {
 	}
 }
 
-.dashboard-nav-pin:focus-visible {
-	@apply opacity-100;
-}
-
-.dashboard-nav-button:focus-visible,
 .dashboard-nav-pin:focus-visible,
-.dashboard-nav-chip:focus-visible,
-.dashboard-nav-label--toggle:focus-visible {
-	outline: 2px solid var(--color-primary);
+.dashboard-nav-chip:focus-visible {
+	outline: 2px solid var(--border-focus);
 	outline-offset: -2px;
 }
 </style>

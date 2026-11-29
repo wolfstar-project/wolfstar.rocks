@@ -181,6 +181,16 @@
 	background: var(--ct-gradient) fixed 0 0 / cover;
 }
 
+/* Mana's shell keeps the page's panel solid and the outer sidebar bare. Under a
+   colour theme both become veils over the gradient, as the rail is. */
+:root:root[data-color-theme] .console .mana-shell-surface {
+	background-color: var(--console-main);
+}
+
+:root:root[data-color-theme] .console .mana-shell-nav-sidebar {
+	background-color: var(--console-surface);
+}
+
 :root:root[data-color-theme]:has(.console) :is(.console, .console-drawer) {
 	@variant theme-light {
 		--console-solid: color-mix(

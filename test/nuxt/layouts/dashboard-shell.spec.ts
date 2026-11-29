@@ -75,6 +75,37 @@ describe("the dashboard's Mana AppShell", () => {
 		}
 	});
 
+	it("turns the page's panel and the sidebar into veils under a colour theme", async () => {
+		await page.viewport(1280, 900);
+		document.documentElement.dataset.colorTheme = "mint-apple";
+		// `colorThemeVars()` sets the mix inline with the theme.
+		document.documentElement.style.setProperty("--ct-mix", "0.5");
+		const wrapper = await mountLayout();
+
+		try {
+			const shell = document.querySelector<HTMLElement>(".console");
+			const surface = document.querySelector<HTMLElement>(".mana-shell-surface");
+			const sidebar = document.querySelector<HTMLElement>(".mana-shell-nav-sidebar");
+			if (!shell || !surface || !sidebar) throw new Error("expected the shell");
+
+			const veil = (name: string) => {
+				const probe = document.createElement("div");
+				probe.style.backgroundColor = `var(${name})`;
+				shell.append(probe);
+				const color = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return color;
+			};
+			expect(getComputedStyle(surface).backgroundColor).toBe(veil("--console-main"));
+			expect(getComputedStyle(sidebar).backgroundColor).toBe(veil("--console-surface"));
+			expect(getComputedStyle(sidebar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		} finally {
+			wrapper.unmount();
+			delete document.documentElement.dataset.colorTheme;
+			document.documentElement.style.removeProperty("--ct-mix");
+		}
+	});
+
 	it("keeps the page's own <main> the only one", async () => {
 		const wrapper = await mountLayout();
 		expect(document.querySelectorAll("main")).toHaveLength(1);

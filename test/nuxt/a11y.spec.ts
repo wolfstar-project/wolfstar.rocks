@@ -108,6 +108,7 @@ import {
 	ManaHeaderBar,
 	ManaSelect,
 	ManaMobileChatInput,
+	ManaNavigationStack,
 	ManaNavigatorHeader,
 	ManaUserDock,
 	ManaButton,
@@ -300,6 +301,22 @@ describe("component accessibility audits", () => {
 					<ManaMobileChatInput label="Message composer" placeholder="Message Design Team" floating />
 					<ManaMobileChatInput label="Message composer" model-value="hello" autocomplete aria-controls="none" :aria-expanded="false" />
 				</div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaNavigationStack, with a page over its root, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaNavigationStack },
+				setup: () => ({
+					stack: [
+						{ id: "list", title: "Settings" },
+						{ id: "appearance", title: "Appearance" },
+					],
+				}),
+				template: `<div style="height: 400px"><ManaNavigationStack :initial-stack="stack" root-action="close">
+					<template #screen="{ entry }"><p>{{ entry.id }}</p></template>
+				</ManaNavigationStack></div>`,
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});

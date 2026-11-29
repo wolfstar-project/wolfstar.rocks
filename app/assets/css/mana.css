@@ -37,6 +37,8 @@
 	/* Mana draws no focus ring on its checkbox: the box takes the ring Mana's buttons use. */
 	[data-mana-component="checkbox"]:has(> input:focus-visible) .mana-checkbox-box {
 		box-shadow: 0 0 0 3px var(--border-focus);
+		/* Forced colours drop the shadow; the outline then draws in the system colour. */
+		outline: 2px solid transparent;
 	}
 
 	.mana-checkbox-dash {

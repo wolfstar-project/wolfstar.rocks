@@ -165,7 +165,7 @@
 							/>
 						</UFormField>
 						<UFormField :label="ts('guild_settings.automod.rules.editor.action')">
-							<USelect
+							<ManaSelect
 								v-model="draft.hardAction"
 								:items="hardActionItems"
 								class="w-full"
@@ -212,7 +212,7 @@
 									})
 								"
 							>
-								<USelect
+								<ManaSelect
 									v-model="step.action"
 									:items="escalationActionItems"
 									class="w-full"

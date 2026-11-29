@@ -81,7 +81,7 @@
 						<UFormField
 							:label="ts('guild_settings.automod.words_editor.alternatives.letter')"
 						>
-							<USelect
+							<ManaSelect
 								v-model="alternativePosition"
 								:items="letterItems"
 								class="w-full"

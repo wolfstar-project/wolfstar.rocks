@@ -69,7 +69,7 @@
 						:label="ts('guild_settings.auto.editor.filter')"
 						:help="ts('guild_settings.auto.editor.filter_help')"
 					>
-						<USelect
+						<ManaSelect
 							v-model="draft.filter"
 							:items="filterItems"
 							class="w-full"

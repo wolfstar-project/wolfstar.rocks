@@ -37,7 +37,7 @@
 				:label="ts('guild_settings.warn_thresholds.fields.action')"
 				:name="`${formId}-action`"
 			>
-				<USelect v-model="draft.action" :items="actionItems" class="w-full" />
+				<ManaSelect v-model="draft.action" :items="actionItems" class="w-full" />
 			</UFormField>
 			<UFormField
 				:label="ts('guild_settings.warn_thresholds.fields.duration')"

@@ -106,6 +106,7 @@ import {
 	ManaAppShell,
 	ManaAppSidebar,
 	ManaHeaderBar,
+	ManaSelect,
 	ManaButton,
 	ManaModal,
 	ManaSwitch,
@@ -252,6 +253,39 @@ describe("component accessibility audits", () => {
 			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("ManaSelect, closed and open, has no accessibility violations", async () => {
+			const component = await mountSuspended(
+				{
+					components: { ManaSelect },
+					setup: () => ({
+						items: [
+							{ label: "All", value: null },
+							{ label: "Open", value: "open" },
+							{ disabled: true, label: "Archived", value: "archived" },
+						],
+					}),
+					template: `<ManaSelect :items="items" model-value="open" aria-label="Status" />`,
+				},
+				{ attachTo: document.body },
+			);
+			expect((await runAxe(component)).violations).toEqual([]);
+
+			component.get("button[role='combobox']").element.dispatchEvent(
+				new PointerEvent("pointerdown", {
+					bubbles: true,
+					button: 0,
+					pointerType: "mouse",
+				}),
+			);
+			await vi.waitFor(() => {
+				expect(document.querySelectorAll("[role='option']")).toHaveLength(3);
+			});
+			const listbox = document.querySelector<HTMLElement>("[role='listbox']");
+			if (!listbox) throw new Error("expected the list of options");
+			expect((await runAxe(listbox)).violations).toEqual([]);
 			component.unmount();
 		});
 

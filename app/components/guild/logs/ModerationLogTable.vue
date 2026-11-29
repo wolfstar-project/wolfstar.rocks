@@ -15,18 +15,20 @@
 		@refresh="refresh()"
 	>
 		<template #filter>
-			<USelect
+			<ManaSelect
 				v-if="!warningsOnly"
 				v-model="selectedTypeCode"
 				:items="actionTypeItems"
 				:aria-label="ts('guild_logs.filter_action')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
-			<USelect
+			<ManaSelect
 				v-model="selectedStatus"
 				:items="statusItems"
 				:aria-label="ts('guild_logs.filter_case_status')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
 			<div ref="memberFiltersRoot" class="contents">
 				<ManaButton

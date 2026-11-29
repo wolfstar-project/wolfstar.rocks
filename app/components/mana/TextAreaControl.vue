@@ -111,6 +111,15 @@ function resize() {
 
 watch(value, () => nextTick(resize));
 onMounted(resize);
+// A narrower box wraps the same text onto more lines: fit it again, on a
+// change of width only, since the height is what `resize()` itself sets.
+let lastWidth = 0;
+useResizeObserver(textarea, ([entry]) => {
+	const width = entry?.contentRect.width ?? 0;
+	if (width === lastWidth) return;
+	lastWidth = width;
+	resize();
+});
 
 defineExpose({ textareaRef: textarea });
 </script>

@@ -252,6 +252,14 @@ describe("Mana primitives", () => {
 			const empty = height();
 			await area.setProps({ modelValue: "one\ntwo\nthree\nfour\nfive" });
 			await vi.waitFor(() => expect(height()).toBeGreaterThan(empty));
+
+			// The same text, wrapped onto more lines by a narrower box.
+			await area.setProps({ modelValue: "word ".repeat(40) });
+			textarea.element.style.width = "600px";
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(0));
+			const wide = height();
+			textarea.element.style.width = "150px";
+			await vi.waitFor(() => expect(height()).toBeGreaterThan(wide));
 			area.unmount();
 		});
 	});

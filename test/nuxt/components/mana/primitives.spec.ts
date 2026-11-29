@@ -153,7 +153,15 @@ describe("Mana primitives", () => {
 			});
 			expect(box.attributes("data-variant")).toBe("card");
 			expect(box.attributes("data-selected")).toBe("true");
-			expect(box.get("input").attributes("disabled")).toBeDefined();
+			const input = box.get<HTMLInputElement>("input");
+			expect(input.attributes("disabled")).toBeDefined();
+
+			// `trigger` skips a disabled element, so the change is dispatched by hand.
+			input.element.checked = false;
+			input.element.dispatchEvent(new Event("change"));
+			await nextTick();
+			expect(box.emitted("update:modelValue")).toBeUndefined();
+			expect(box.attributes("data-selected")).toBe("true");
 		});
 
 		it("takes a Nuxt UI field's id and help", async () => {

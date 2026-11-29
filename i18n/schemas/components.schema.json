@@ -585,6 +585,15 @@
 				},
 				"select_placeholder": {
 					"type": "string"
+				},
+				"back": {
+					"type": "string"
+				},
+				"add_attachment": {
+					"type": "string"
+				},
+				"send_message": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

@@ -193,6 +193,9 @@
 		"resize_sidebar": "",
 		"resize_aside": "",
 		"no_results": "",
-		"select_placeholder": ""
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": ""
 	}
 }

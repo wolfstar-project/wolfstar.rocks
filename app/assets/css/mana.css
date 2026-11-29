@@ -112,7 +112,6 @@
 	.mana-select-content {
 		min-width: var(--reka-select-trigger-width);
 		max-height: var(--reka-select-content-available-height);
-		z-index: 50;
 	}
 
 	.mana-select-content .mana-listbox-option {

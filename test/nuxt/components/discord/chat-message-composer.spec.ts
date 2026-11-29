@@ -203,11 +203,12 @@ describe("DiscordChatMessageComposer", () => {
 			const apps = wrapper.find("[aria-label='Open apps and commands']");
 			expect(precedes(apps.element, wrapper.find("input").element)).toBe(true);
 			expect(findSend(wrapper).exists()).toBe(false);
-			// The add mark, gift and microphone beside the field, the emoji inside it.
+			// Mana's pill: the add mark before the field, the emoji and microphone after it.
+			expect(wrapper.find("[data-mana-component='mobile-chat-input']").exists()).toBe(true);
 			const decorative = wrapper
 				.findAll("button")
 				.filter((button) => button.attributes("aria-hidden") === "true");
-			expect(decorative).toHaveLength(4);
+			expect(decorative).toHaveLength(3);
 		});
 
 		it("folds the apps control away and shows send once there is text (negative)", async () => {
@@ -240,6 +241,21 @@ describe("DiscordChatMessageComposer", () => {
 			const close = wrapper.find("[aria-label='Close apps and commands']");
 			expect(close.exists()).toBe(true);
 			expect(precedes(close.element, wrapper.find("input").element)).toBe(true);
+		});
+
+		it("drops the scrim while the suggestions or the apps sit above it (negative)", async () => {
+			// ARRANGE
+			const wrapper = await mountSuspended(DiscordChatMessageComposer, {
+				props: { channelName: "general", layout: "narrow" },
+			});
+			const bar = () => wrapper.find("[data-mana-component='mobile-chat-input']");
+			expect(bar().attributes("data-scrim")).toBe("true");
+
+			// ACT / ASSERT
+			await wrapper.setProps({ ariaExpanded: true, autocomplete: true });
+			expect(bar().attributes("data-scrim")).toBeUndefined();
+			await wrapper.setProps({ ariaExpanded: false, appsOpen: true });
+			expect(bar().attributes("data-scrim")).toBeUndefined();
 		});
 	});
 

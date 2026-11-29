@@ -4,6 +4,7 @@
 		v-if="narrow"
 		v-model="modelValue"
 		floating
+		:scrim="!ariaExpanded && !appsOpen"
 		class="discord-message-composer font-whitney"
 		:label="labels.group(channelName)"
 		:placeholder="placeholder ?? labels.placeholder(channelName)"

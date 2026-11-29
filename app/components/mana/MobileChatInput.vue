@@ -2,6 +2,7 @@
 	<div
 		data-mana-component="mobile-chat-input"
 		:data-floating="floating ? 'true' : undefined"
+		:data-scrim="floating && scrim ? 'true' : undefined"
 		role="group"
 		:aria-label="label"
 	>
@@ -81,6 +82,7 @@ const {
 	placeholder,
 	disabled = false,
 	floating = false,
+	scrim = true,
 	autocomplete = false,
 	ariaControls,
 	ariaExpanded,
@@ -91,6 +93,11 @@ const {
 	placeholder?: string | undefined;
 	disabled?: boolean | undefined;
 	floating?: boolean | undefined;
+	/**
+	 * Draws the floating composer's scrim. Turn it off while something sits
+	 * right above the composer, such as a suggestion list, or the scrim fades it.
+	 */
+	scrim?: boolean | undefined;
 	/** Makes the field a combobox for a suggestion list. */
 	autocomplete?: boolean | undefined;
 	ariaControls?: string | undefined;
@@ -227,7 +234,7 @@ const SEND_PATH = "M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z";
 	}
 
 	/* A 56px scrim fades the messages out behind the floating input. */
-	[data-mana-component="mobile-chat-input"][data-floating="true"]::before {
+	[data-mana-component="mobile-chat-input"][data-scrim="true"]::before {
 		content: "";
 		position: absolute;
 		inset: -56px 0 0;

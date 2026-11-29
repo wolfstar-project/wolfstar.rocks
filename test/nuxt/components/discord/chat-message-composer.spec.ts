@@ -242,6 +242,21 @@ describe("DiscordChatMessageComposer", () => {
 			expect(close.exists()).toBe(true);
 			expect(precedes(close.element, wrapper.find("input").element)).toBe(true);
 		});
+
+		it("drops the scrim while the suggestions or the apps sit above it (negative)", async () => {
+			// ARRANGE
+			const wrapper = await mountSuspended(DiscordChatMessageComposer, {
+				props: { channelName: "general", layout: "narrow" },
+			});
+			const bar = () => wrapper.find("[data-mana-component='mobile-chat-input']");
+			expect(bar().attributes("data-scrim")).toBe("true");
+
+			// ACT / ASSERT
+			await wrapper.setProps({ ariaExpanded: true, autocomplete: true });
+			expect(bar().attributes("data-scrim")).toBeUndefined();
+			await wrapper.setProps({ ariaExpanded: false, appsOpen: true });
+			expect(bar().attributes("data-scrim")).toBeUndefined();
+		});
 	});
 
 	describe("without a layout", () => {

@@ -1,7 +1,7 @@
 import { ManaAppShell } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
-import { h } from "vue";
+import { h, nextTick } from "vue";
 import "~/assets/css/mana.css";
 
 describe("ManaAppShell", () => {
@@ -80,6 +80,26 @@ describe("ManaAppShell", () => {
 		await handle.trigger("keydown", { key: "ArrowRight" });
 		expect(handle.attributes("aria-valuenow")).toBe("266");
 		shell.unmount();
+	});
+
+	it("stops resizing when the browser cancels the drag", async () => {
+		const shell = await mountSuspended(ManaAppShell, {
+			props: { resizableSidebar: true, defaultSidebarWidth: 220 },
+			slots: { sidebar: () => h("div", "sidebar") },
+		});
+		const handle = shell.get('[role="separator"]');
+		handle.element.dispatchEvent(
+			new PointerEvent("pointerdown", { bubbles: true, clientX: 100 }),
+		);
+		window.dispatchEvent(new PointerEvent("pointermove", { clientX: 120 }));
+		await nextTick();
+		expect(handle.attributes("aria-valuenow")).toBe("240");
+
+		window.dispatchEvent(new PointerEvent("pointercancel"));
+		window.dispatchEvent(new PointerEvent("pointermove", { clientX: 160 }));
+		await nextTick();
+		expect(handle.attributes("aria-valuenow")).toBe("240");
+		expect(shell.attributes("data-dragging")).toBeUndefined();
 	});
 
 	it("leaves the sidebar's width to its CSS until it is resized", async () => {

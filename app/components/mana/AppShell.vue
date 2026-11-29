@@ -229,7 +229,8 @@ useEventListener("pointermove", (event: PointerEvent) => {
 	widths[edge] = clampWidth(edge, dragStart.width + (edge === "sidebar" ? dx : -dx));
 });
 
-useEventListener("pointerup", () => {
+// A cancelled pointer (a touch taken over by scrolling, a lost window) ends the drag too.
+useEventListener(["pointerup", "pointercancel"], () => {
 	draggingEdge.value = undefined;
 	dragStart = undefined;
 });

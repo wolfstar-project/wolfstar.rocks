@@ -27,6 +27,22 @@ describe("ManaNavigatorHeader", () => {
 		expect(header.emitted("back")).toHaveLength(1);
 	});
 
+	it("does not widen a parent sized to its content with a long title", async () => {
+		const header = await mountSuspended(
+			{
+				components: { ManaNavigatorHeader },
+				template: `<div style="width: min-content"><ManaNavigatorHeader back="decoration" :title="title" /></div>`,
+				setup: () => ({
+					title: "a-very-long-channel-name-that-has-to-truncate-on-a-phone",
+				}),
+			},
+			{ attachTo: document.body },
+		);
+		const title = header.get(".mana-nav-header-title").element;
+		expect(header.element.getBoundingClientRect().width).toBeLessThan(title.scrollWidth);
+		header.unmount();
+	});
+
 	it("draws a decorative back control and a title button inside a page", async () => {
 		const header = await mountSuspended(ManaNavigatorHeader, {
 			props: {
@@ -83,6 +99,21 @@ describe("ManaMobileChatInput", () => {
 		});
 		await input.get("input").trigger("keydown", { isComposing: true, key: "Enter" });
 		expect(input.emitted("submit")).toBeUndefined();
+	});
+
+	it("draws the floating scrim unless it is turned off", async () => {
+		const floating = await mountSuspended(ManaMobileChatInput, {
+			props: { floating: true, label: "Message composer" },
+		});
+		expect(floating.attributes("data-scrim")).toBe("true");
+		await floating.setProps({ scrim: false });
+		expect(floating.attributes("data-floating")).toBe("true");
+		expect(floating.attributes("data-scrim")).toBeUndefined();
+
+		const docked = await mountSuspended(ManaMobileChatInput, {
+			props: { label: "Message composer" },
+		});
+		expect(docked.attributes("data-scrim")).toBeUndefined();
 	});
 
 	it("wires the field as a combobox and reports the arrow keys with autocomplete", async () => {

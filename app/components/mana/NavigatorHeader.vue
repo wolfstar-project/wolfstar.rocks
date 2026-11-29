@@ -279,6 +279,11 @@ const CHEVRON_PATH =
 		gap: 10px;
 		min-width: 0;
 		flex: 1;
+		/*
+		 * The title truncates, but a min-content pass (a parent sized to its
+		 * content) would still count it at full width and widen the page.
+		 */
+		contain: inline-size;
 	}
 
 	[data-mana-component="navigator-header"][data-align="center"] .mana-nav-header-center {

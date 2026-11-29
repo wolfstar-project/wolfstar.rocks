@@ -103,6 +103,7 @@ import {
 	GuildSettingsToggleRow,
 	IconsApp,
 	IconsWolfstar,
+	ManaAppShell,
 	ManaButton,
 	ManaModal,
 	ManaSwitch,
@@ -128,6 +129,7 @@ import {
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "nuxt/app";
 import { describe, expect, it, vi } from "vitest";
+import { h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
 import {
@@ -234,6 +236,21 @@ describe("component accessibility audits", () => {
 			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaAppShell, with resizable panels, has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaAppShell, {
+				attachTo: document.body,
+				props: { resizableSidebar: true, resizableAside: true },
+				slots: {
+					sidebar: () => h("nav", { "aria-label": "Sections" }, "sidebar"),
+					default: () => h("p", "content"),
+					aside: () => h("div", "inspector"),
+				},
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+			component.unmount();
 		});
 
 		it("ManaTabs has no accessibility violations", async () => {

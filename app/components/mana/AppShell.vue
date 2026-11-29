@@ -36,7 +36,7 @@
 				:data-sidebar-style="sidebarStyle"
 			>
 				<div v-if="$slots.rail" class="mana-shell-nav-rail"><slot name="rail"></slot></div>
-				<div v-if="$slots.sidebar" class="mana-shell-nav-sidebar">
+				<div v-if="$slots.sidebar" ref="sidebarPanel" class="mana-shell-nav-sidebar">
 					<slot name="sidebar"></slot>
 				</div>
 				<div v-if="$slots.dock" class="mana-shell-dock-slot"><slot name="dock"></slot></div>
@@ -59,7 +59,11 @@
 						</component>
 					</div>
 
-					<aside v-if="$slots.aside && asideOpen" class="mana-shell-aside">
+					<aside
+						v-if="$slots.aside && asideOpen"
+						ref="asidePanel"
+						class="mana-shell-aside"
+					>
 						<div
 							v-if="resizableAside"
 							v-bind="separatorAttrs('aside')"
@@ -154,12 +158,39 @@ function clampWidth(edge: Edge, width: number) {
 	return Math.min(max, Math.max(min, width));
 }
 
+const panels = {
+	sidebar: useTemplateRef<HTMLElement>("sidebarPanel"),
+	aside: useTemplateRef<HTMLElement>("asidePanel"),
+};
+// The width each panel renders at, so the separators report one before any resize.
+const measured = reactive<Record<Edge, number | undefined>>({
+	sidebar: undefined,
+	aside: undefined,
+});
+for (const edge of ["sidebar", "aside"] as const) {
+	// Measured as soon as the panel is drawn, then kept up as it changes size.
+	watch(
+		panels[edge],
+		(panel) => {
+			measured[edge] = panel?.getBoundingClientRect().width;
+		},
+		{ flush: "post", immediate: true },
+	);
+	useResizeObserver(panels[edge], ([entry]) => {
+		if (entry) measured[edge] = entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width;
+	});
+}
+
 /** The edge's width now: the one it was dragged to, or the one its CSS gives it. */
-function currentWidth(edge: Edge, handle: HTMLElement) {
+function currentWidth(edge: Edge) {
 	const width = widths[edge];
 	if (width !== undefined) return width;
-	const panel = edge === "sidebar" ? handle.previousElementSibling : handle.parentElement;
-	return panel?.getBoundingClientRect().width ?? bounds(edge)[0];
+	return panels[edge].value?.getBoundingClientRect().width ?? measured[edge] ?? bounds(edge)[0];
+}
+
+function valueNow(edge: Edge) {
+	const width = widths[edge] ?? measured[edge];
+	return width === undefined ? undefined : Math.round(width);
 }
 
 function separatorAttrs(edge: Edge) {
@@ -170,15 +201,14 @@ function separatorAttrs(edge: Edge) {
 		"aria-orientation": "vertical" as const,
 		"aria-valuemin": min,
 		"aria-valuemax": max,
-		"aria-valuenow": widths[edge],
+		"aria-valuenow": valueNow(edge),
 		"data-dragging": draggingEdge.value === edge ? "true" : undefined,
 	};
 }
 
 function startDrag(edge: Edge, event: PointerEvent) {
 	event.preventDefault();
-	const handle = event.currentTarget as HTMLElement;
-	dragStart = { x: event.clientX, width: currentWidth(edge, handle) };
+	dragStart = { x: event.clientX, width: currentWidth(edge) };
 	draggingEdge.value = edge;
 }
 
@@ -188,7 +218,7 @@ function resizeWithKeys(edge: Edge, event: KeyboardEvent) {
 	const shrink = edge === "sidebar" ? "ArrowLeft" : "ArrowRight";
 	if (event.key !== grow && event.key !== shrink) return;
 	event.preventDefault();
-	const width = currentWidth(edge, event.currentTarget as HTMLElement);
+	const width = currentWidth(edge);
 	widths[edge] = clampWidth(edge, width + (event.key === grow ? RESIZE_STEP : -RESIZE_STEP));
 }
 

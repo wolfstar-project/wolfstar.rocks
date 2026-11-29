@@ -2,6 +2,7 @@ import { ManaAppShell } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 import { h } from "vue";
+import "~/assets/css/mana.css";
 
 describe("ManaAppShell", () => {
 	it("draws Mana's regions for the slots it is given, and only those", async () => {
@@ -58,6 +59,27 @@ describe("ManaAppShell", () => {
 		await handle.trigger("keydown", { key: "ArrowLeft" });
 		await handle.trigger("keydown", { key: "ArrowLeft" });
 		expect(handle.attributes("aria-valuenow")).toBe("200");
+	});
+
+	it("reads the sidebar's own width, not the dock's, before it is resized", async () => {
+		const shell = await mountSuspended(ManaAppShell, {
+			attachTo: document.body,
+			attrs: { style: "--mana-sidebar-width: 250px" },
+			props: { resizableSidebar: true, maxSidebarWidth: 300 },
+			slots: {
+				sidebar: () => h("div", "sidebar"),
+				dock: () => h("div", { style: "width: 120px" }, "dock"),
+			},
+		});
+		const handle = shell.get('[role="separator"]');
+		const sidebar = shell.get<HTMLElement>(".mana-shell-nav-sidebar").element;
+		const width = Math.round(sidebar.getBoundingClientRect().width);
+		expect(width).toBe(250);
+		await expect.poll(() => handle.attributes("aria-valuenow")).toBe("250");
+
+		await handle.trigger("keydown", { key: "ArrowRight" });
+		expect(handle.attributes("aria-valuenow")).toBe("266");
+		shell.unmount();
 	});
 
 	it("leaves the sidebar's width to its CSS until it is resized", async () => {

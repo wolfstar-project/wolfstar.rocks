@@ -35,7 +35,7 @@
 					</legend>
 					<div class="jg-options">
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.accountAge"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.account_age')"
@@ -60,7 +60,7 @@
 							</div>
 						</div>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.nameContains"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.name_contains')"
@@ -88,19 +88,19 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.defaultAvatar"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.default_avatar')"
 							:description="ts('guild_settings.joinguard.editor.default_avatar_help')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.generatedName"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.generated_name')"
 							:description="ts('guild_settings.joinguard.editor.generated_name_help')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.unverifiedBot"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.unverified_bot')"
@@ -114,7 +114,7 @@
 						{{ ts("guild_settings.joinguard.editor.actions") }}
 					</legend>
 					<div class="jg-options">
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.sendToCheckpoint"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.checkpoint')"
@@ -122,7 +122,7 @@
 							@update:model-value="draft = toggleJoinGuardCheckpoint(draft)"
 						/>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								:model-value="draft.giveRole"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.role')"
@@ -140,14 +140,14 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.directMessage"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.direct_message')"
 							:description="ts('guild_settings.joinguard.editor.direct_message_help')"
 						/>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.alert"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.alert')"
@@ -166,14 +166,14 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.hardAction === 'Kick'"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.kick')"
 							:description="ts('guild_settings.joinguard.editor.kick_help')"
 							@update:model-value="draft = toggleJoinGuardHardAction(draft, 'Kick')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.hardAction === 'Ban'"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.ban')"
@@ -331,7 +331,7 @@ async function submit() {
 
 /* The field of a ticked box sits under its label, past the box. */
 .jg-option-field {
-	@apply flex items-center gap-2.5 pb-0.5 pl-7.5;
+	@apply flex items-center gap-2.5 pb-0.5 pl-11;
 }
 
 .jg-note {

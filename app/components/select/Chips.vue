@@ -96,16 +96,13 @@
 						<h3 v-if="group.name" class="mb-1 px-0.5 pt-1.5 console-label">
 							{{ group.name }}
 						</h3>
-						<label
+						<ManaCheckbox
 							v-for="option in group.options"
 							:key="option.value"
 							class="select-chips-row"
+							:model-value="model.includes(option.value)"
+							@update:model-value="toggle(option.value, $event)"
 						>
-							<UCheckbox
-								:model-value="model.includes(option.value)"
-								:ui="{ base: 'size-4.5 rounded-[4px]' }"
-								@update:model-value="toggle(option.value, $event === true)"
-							/>
 							<SelectOptionMark
 								v-if="kind === 'role'"
 								kind="role"
@@ -118,7 +115,7 @@
 							>
 								{{ kind === "channel" ? `#${option.label}` : option.label }}
 							</span>
-						</label>
+						</ManaCheckbox>
 					</section>
 				</div>
 			</template>

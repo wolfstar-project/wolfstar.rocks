@@ -77,13 +77,13 @@
 				:aria-labelledby="`channels-${group.id}`"
 			>
 				<div class="mb-3 flex items-center gap-2.5">
-					<UCheckbox
+					<ManaCheckbox
 						v-if="selecting"
-						:model-value="groupTicked(group.keys)"
+						:model-value="groupTicked(group.keys) === 'all'"
+						:indeterminate="groupTicked(group.keys) === 'some'"
 						:aria-label="
 							ts('guild_settings.channels.bulk.select_group', { group: group.title })
 						"
-						:ui="{ base: 'size-4.5 rounded-[4px]' }"
 						@update:model-value="setTicked(group.keys, $event === true)"
 					/>
 					<h3 :id="`channels-${group.id}`" class="console-label">{{ group.title }}</h3>
@@ -102,7 +102,7 @@
 						:key="config.key"
 						class="flex items-center gap-3"
 					>
-						<UCheckbox
+						<ManaCheckbox
 							v-if="selecting"
 							:model-value="selected.has(config.key)"
 							:aria-label="
@@ -110,7 +110,6 @@
 									name: translateEntry(config, 'name'),
 								})
 							"
-							:ui="{ base: 'size-4.5 rounded-[4px]' }"
 							@update:model-value="setTicked([config.key], $event === true)"
 						/>
 						<SelectChannel
@@ -267,9 +266,8 @@ function setTicked(keys: readonly SingleSettingKey[], ticked: boolean) {
 	selected.value = toggleLogSelection(selected.value, keys, ticked);
 }
 
-function groupTicked(keys: readonly SingleSettingKey[]): boolean | "indeterminate" {
-	const ticked = logSelectionState(selected.value, keys);
-	return ticked === "some" ? "indeterminate" : ticked === "all";
+function groupTicked(keys: readonly SingleSettingKey[]) {
+	return logSelectionState(selected.value, keys);
 }
 
 function toggleSelecting() {

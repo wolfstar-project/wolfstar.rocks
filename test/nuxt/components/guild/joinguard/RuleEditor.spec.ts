@@ -99,9 +99,9 @@ function dialog(): HTMLElement {
 }
 
 /** The checkbox of a card, found by the start of its label. */
-function box(label: string): HTMLElement {
-	const found = [...dialog().querySelectorAll<HTMLElement>('[role="checkbox"]')].find((element) =>
-		element.closest("label")?.textContent?.trim().startsWith(label),
+function box(label: string): HTMLInputElement {
+	const found = [...dialog().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(
+		(element) => element.closest("label")?.textContent?.trim().startsWith(label),
 	);
 	if (!found) throw new Error(`expected a "${label}" box`);
 	return found;
@@ -161,8 +161,8 @@ describe("GuildJoinguardRuleEditor", () => {
 		await mountEditor();
 
 		expect(dialog().textContent).toContain("New guard rule");
-		expect(box("Account younger than").getAttribute("aria-checked")).toBe("true");
-		expect(box("Send to the checkpoint").getAttribute("aria-checked")).toBe("true");
+		expect(box("Account younger than").checked).toBe(true);
+		expect(box("Send to the checkpoint").checked).toBe(true);
 		expect(dialog().textContent).toContain(
 			"A member who joins with an account younger than 7 days is sent to the checkpoint and is told why in a DM.",
 		);
@@ -218,22 +218,22 @@ describe("GuildJoinguardRuleEditor", () => {
 		await mountEditor();
 
 		await tick("Kick");
-		expect(box("Kick").getAttribute("aria-checked")).toBe("true");
-		expect(box("Send to the checkpoint").getAttribute("aria-checked")).toBe("false");
+		expect(box("Kick").checked).toBe(true);
+		expect(box("Send to the checkpoint").checked).toBe(false);
 		expect(dialog().textContent).toContain("is kicked and a case is opened");
 
 		await tick("Ban");
-		expect(box("Ban").getAttribute("aria-checked")).toBe("true");
-		expect(box("Kick").getAttribute("aria-checked")).toBe("false");
+		expect(box("Ban").checked).toBe(true);
+		expect(box("Kick").checked).toBe(false);
 
 		await tick("Send to the checkpoint");
-		expect(box("Ban").getAttribute("aria-checked")).toBe("false");
+		expect(box("Ban").checked).toBe(false);
 	});
 
 	it("refuses the checkpoint while it is off, and says where to turn it on", async () => {
 		const wrapper = await mountEditor({ checkpointOn: false });
 
-		expect(box("Send to the checkpoint").getAttribute("aria-checked")).toBe("false");
+		expect(box("Send to the checkpoint").checked).toBe(false);
 		expect(dialog().textContent).toContain(
 			"The checkpoint is off: turn it on in the Verification checkpoint card",
 		);
@@ -255,7 +255,7 @@ describe("GuildJoinguardRuleEditor", () => {
 		});
 
 		expect(dialog().textContent).toContain("Edit rule · Fresh accounts");
-		expect(box("Kick").getAttribute("aria-checked")).toBe("true");
+		expect(box("Kick").checked).toBe(true);
 
 		button("Delete rule").click();
 		await nextTick();

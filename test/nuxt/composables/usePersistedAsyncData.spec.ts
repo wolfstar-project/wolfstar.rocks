@@ -64,6 +64,40 @@ describe("usePersistedAsyncData", () => {
 		second.unmount();
 	});
 
+	it("asks once when several components read a key with no kept answer", async () => {
+		const readers = await mountSuspended(Readers);
+
+		await vi.waitFor(() => expect(readers.text()).toBe("111"));
+		await new Promise((resolve) => setTimeout(resolve, 250));
+		expect(answers).toBe(1);
+		readers.unmount();
+	});
+
+	it("asks again when refreshed by hand while a read is on its way", async () => {
+		let refresh: (() => Promise<void>) | undefined;
+		const Refreshable = defineComponent({
+			setup() {
+				const asyncData = usePersistedAsyncData(
+					() => "probe",
+					async () => {
+						await new Promise((resolve) => setTimeout(resolve, 80));
+						return { answer: ++answers };
+					},
+				);
+				refresh = () => asyncData.refresh();
+				return () =>
+					h("p", asyncData.data.value ? String(asyncData.data.value.answer) : "none");
+			},
+		});
+		const wrapper = await mountSuspended(Refreshable);
+
+		await refresh?.();
+
+		expect(wrapper.text()).toBe("2");
+		expect(answers).toBe(2);
+		wrapper.unmount();
+	});
+
 	it("fetches behind a kept answer once, however many components read the key", async () => {
 		const first = await mountSuspended(Probe);
 		await vi.waitFor(() => expect(first.text()).toBe("1"));

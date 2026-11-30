@@ -34,6 +34,18 @@
 }
 
 @layer mana {
+	/*
+	 * The checkbox's and the radio's input is visually hidden with
+	 * `position: absolute`, and Mana anchors it to nothing. In a list that
+	 * scrolls, an input then stays where its row was before the scroll, so
+	 * ticking a row near the end focused an input below the dialog and the
+	 * browser scrolled the whole dialog to reach it. Each input stays in its row.
+	 */
+	[data-mana-component="checkbox"],
+	.mana-radio-item {
+		position: relative;
+	}
+
 	/* Mana draws no focus ring on its checkbox: the box takes the ring Mana's buttons use. */
 	[data-mana-component="checkbox"]:has(> input:focus-visible) .mana-checkbox-box {
 		box-shadow: 0 0 0 3px var(--border-focus);

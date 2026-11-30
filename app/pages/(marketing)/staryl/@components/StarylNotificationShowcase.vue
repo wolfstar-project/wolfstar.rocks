@@ -244,7 +244,7 @@ const endedAtLabel = computed(() =>
 }
 
 .staryl-showcase-body {
-	@apply p-5;
+	@apply px-3 py-4 sm:p-5;
 	--discord-surface: var(--discord-chrome);
 	background-color: var(--discord-chrome);
 }

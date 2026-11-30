@@ -147,7 +147,7 @@
 											v-model="composerText"
 											type="text"
 											v-bind="inputProps"
-											class="discord-message-composer-input w-full min-w-0 flex-1 outline-none"
+											class="discord-message-composer-input w-full min-w-0 flex-1 text-ellipsis outline-none"
 											:class="{
 												'staryl-composer-slash-mirror': matchedCommand,
 											}"

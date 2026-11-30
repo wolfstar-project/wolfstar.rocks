@@ -279,7 +279,9 @@ describe("GuildCommandsRuleEditor", () => {
 		expect(dialog().textContent).toContain("No rules");
 		expect(visibleText(dialog())).toContain("Select Channel");
 		expect(visibleText(dialog())).toContain("Select Role");
-		expect(dialog().textContent).toContain("Add member");
+		expect(
+			dialog().querySelector('input[placeholder="Search members by name or ID"]'),
+		).not.toBeNull();
 	});
 
 	it("hides the fields while the command is off, and keeps what they hold", async () => {

@@ -80,6 +80,16 @@ describe("ManaComboBox", () => {
 		wrapper.unmount();
 	});
 
+	it("keeps a single choice when its item is picked again", async () => {
+		const wrapper = await mountComboBox({ modelValue: "2" });
+		await open(wrapper);
+
+		await userEvent.click(options()[1]!);
+		await nextTick();
+		expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+		wrapper.unmount();
+	});
+
 	it("filters the list on what is typed, the description included", async () => {
 		const wrapper = await mountComboBox({ modelValue: null });
 		const input = wrapper.get<HTMLInputElement>("input[role='combobox']").element;

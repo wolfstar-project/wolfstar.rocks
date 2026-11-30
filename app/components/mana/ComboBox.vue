@@ -1,6 +1,6 @@
 <template>
 	<ComboboxRoot
-		v-model="value"
+		:model-value="value"
 		v-model:open="open"
 		v-model:search-term="searchTerm"
 		:multiple
@@ -9,8 +9,8 @@
 		:reset-search-term-on-blur="!ignoreFilter"
 		:reset-search-term-on-select="!multiple"
 		:name="formField.name.value"
-		:required
-		@update:model-value="onChange"
+		:required="required || field?.required"
+		@update:model-value="select"
 	>
 		<div
 			data-mana-component="combobox"
@@ -71,7 +71,7 @@
 							<slot name="leading" :item="first" :open="open" />
 						</span>
 						<ComboboxInput
-							:id="id ?? formField.id.value"
+							:id="id ?? field?.controlId ?? formField.id.value"
 							v-bind="inputAttrs"
 							class="mana-text-input-native mana-combobox-input"
 							:display-value="displayValue"
@@ -109,7 +109,7 @@
 							v-if="!isDisabled"
 							class="mana-select-chevron-btn"
 							tabindex="-1"
-							:aria-label="placeholderText"
+							aria-hidden="true"
 						>
 							<UIcon
 								name="ic:round-keyboard-arrow-down"
@@ -394,6 +394,14 @@ function displayValue(selected: unknown): string {
 
 function isChosen(candidate: string): boolean {
 	return selectedValues.value.includes(candidate);
+}
+
+// Reka's list can toggle a single choice off (its default selection behavior);
+// a single choice keeps its value, and only the clear button empties it.
+function select(next: string | string[] | null | undefined) {
+	if (!multiple && next == null) return;
+	value.value = next ?? [];
+	onChange();
 }
 
 function onChange() {

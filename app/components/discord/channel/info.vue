@@ -33,10 +33,15 @@
 
 		<Tabs v-model="activeTab" class="flex min-h-0 flex-1 flex-col">
 			<TabsList
-				class="mx-4 max-w-[calc(100%-2rem)] shrink-0"
+				class="mx-0 w-full max-w-full shrink-0 gap-5 rounded-none border-b border-newt-border bg-transparent px-4 py-0"
 				:aria-label="ts('discord.channel_info.sections')"
 			>
-				<TabsTrigger v-for="tab of ChannelInfoTabs" :key="tab.id" :value="tab.id">
+				<TabsTrigger
+					v-for="tab of ChannelInfoTabs"
+					:key="tab.id"
+					:value="tab.id"
+					class="-mb-px rounded-none border-0 border-b-[3px] border-transparent px-0 py-3 text-base data-[state=active]:border-newt-text-link data-[state=active]:bg-transparent data-[state=active]:text-newt-text-link"
+				>
 					{{ ts(tab.labelKey) }}
 				</TabsTrigger>
 			</TabsList>
@@ -49,12 +54,34 @@
 			>
 				<ChannelInfoPanel v-if="tab.id === 'members'" class="overflow-hidden p-0">
 					<DiscordMemberList
-						class="discord-channel-info-members h-full w-full border-0 bg-transparent"
+						mobile
+						class="discord-channel-info-members h-full w-full"
 						:online
 						:offline
 						show-roles
 						:label="ts('discord.channel_info.members_in', { name })"
-					/>
+					>
+						<template #header>
+							<!-- The showcase cannot invite anyone, so the row is decoration. -->
+							<div
+								class="mt-2 mb-6 flex items-center gap-4 rounded-2xl bg-newt-bg-hover px-4 py-4 text-xl"
+							>
+								<UIcon
+									name="ph:user-plus-bold"
+									class="size-6 shrink-0"
+									aria-hidden="true"
+								/>
+								<span class="min-w-0 flex-1 truncate">
+									{{ ts("discord.channel_info.invite_members") }}
+								</span>
+								<UIcon
+									name="ph:caret-right-bold"
+									class="size-4 shrink-0 text-newt-text-muted"
+									aria-hidden="true"
+								/>
+							</div>
+						</template>
+					</DiscordMemberList>
 				</ChannelInfoPanel>
 
 				<ChannelInfoPanel v-else-if="tab.id === 'threads'">

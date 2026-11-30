@@ -19,78 +19,82 @@
 
 		<ManaScroller fade class="mana-app-sidebar-scroller">
 			<slot name="before"></slot>
-			<section
-				v-for="group of filtered"
-				:key="group.id"
-				class="mana-app-sidebar-group"
-				:data-collapsed="isCollapsed(group) ? 'true' : undefined"
-				:data-labelled="group.label ? 'true' : undefined"
-			>
-				<div v-if="group.label" class="mana-app-sidebar-group-header">
-					<button
-						v-if="group.collapsible"
-						type="button"
-						class="mana-app-sidebar-group-toggle"
-						:aria-expanded="!isCollapsed(group)"
-						@click="toggle(group)"
-					>
-						<span class="mana-app-sidebar-group-caret" aria-hidden="true">
-							<UIcon name="ic:round-expand-more" class="size-3.5" />
-						</span>
-						<ManaText as="span" variant="body-xs/medium" color="currentColor">
+			<template v-for="group of filtered" :key="group.id">
+				<slot name="group-before" :group></slot>
+				<section
+					class="mana-app-sidebar-group"
+					:data-collapsed="isCollapsed(group) ? 'true' : undefined"
+					:data-labelled="group.label ? 'true' : undefined"
+				>
+					<div v-if="group.label" class="mana-app-sidebar-group-header">
+						<button
+							v-if="group.collapsible"
+							type="button"
+							class="mana-app-sidebar-group-toggle"
+							:aria-expanded="!isCollapsed(group)"
+							@click="toggle(group)"
+						>
+							<span class="mana-app-sidebar-group-caret" aria-hidden="true">
+								<UIcon name="ic:round-expand-more" class="size-3.5" />
+							</span>
+							<ManaText as="span" variant="body-xs/medium" color="currentColor">
+								{{ group.label }}
+							</ManaText>
+						</button>
+						<ManaText
+							v-else
+							as="span"
+							variant="body-xs/medium"
+							color="text-muted"
+							class="mana-app-sidebar-group-label"
+						>
 							{{ group.label }}
 						</ManaText>
-					</button>
-					<ManaText
-						v-else
-						as="span"
-						variant="body-xs/medium"
-						color="text-muted"
-						class="mana-app-sidebar-group-label"
-					>
-						{{ group.label }}
-					</ManaText>
-					<slot name="group-trailing" :group :collapsed="isCollapsed(group)"></slot>
-				</div>
+						<slot name="group-trailing" :group :collapsed="isCollapsed(group)"></slot>
+					</div>
 
-				<ul v-if="!isCollapsed(group)" class="mana-app-sidebar-list">
-					<li
-						v-for="item of group.items"
-						:key="item.id"
-						:class="{ 'mana-app-sidebar-row': $slots['item-trailing'] }"
-					>
-						<button
-							type="button"
-							class="mana-app-sidebar-item"
-							:disabled="item.disabled"
-							:data-active="item.id === activeId ? 'true' : undefined"
-							:data-variant="item.variant ?? 'default'"
-							:aria-current="item.id === activeId ? 'page' : undefined"
-							@click="emit('select', item.id)"
+					<ul v-if="!isCollapsed(group)" class="mana-app-sidebar-list">
+						<li
+							v-for="item of group.items"
+							:key="item.id"
+							:class="{ 'mana-app-sidebar-row': $slots['item-trailing'] }"
 						>
-							<span
-								v-if="item.icon"
-								class="mana-app-sidebar-item-icon"
-								aria-hidden="true"
+							<button
+								type="button"
+								class="mana-app-sidebar-item"
+								:disabled="item.disabled"
+								:data-active="item.id === activeId ? 'true' : undefined"
+								:data-variant="item.variant ?? 'default'"
+								:aria-current="item.id === activeId ? 'page' : undefined"
+								@click="emit('select', item.id)"
 							>
-								<UIcon :name="item.icon" class="size-4" />
-							</span>
-							<ManaText
-								as="span"
-								variant="body-sm/medium"
-								color="currentColor"
-								class="mana-app-sidebar-item-label"
-							>
-								{{ item.label }}
-							</ManaText>
-							<span v-if="$slots['item-badge']" class="mana-app-sidebar-item-badge">
-								<slot name="item-badge" :item></slot>
-							</span>
-						</button>
-						<slot name="item-trailing" :item></slot>
-					</li>
-				</ul>
-			</section>
+								<span
+									v-if="item.icon"
+									class="mana-app-sidebar-item-icon"
+									aria-hidden="true"
+								>
+									<UIcon :name="item.icon" class="size-4" />
+								</span>
+								<ManaText
+									as="span"
+									variant="body-sm/medium"
+									color="currentColor"
+									class="mana-app-sidebar-item-label"
+								>
+									{{ item.label }}
+								</ManaText>
+								<span
+									v-if="$slots['item-badge']"
+									class="mana-app-sidebar-item-badge"
+								>
+									<slot name="item-badge" :item></slot>
+								</span>
+							</button>
+							<slot name="item-trailing" :item></slot>
+						</li>
+					</ul>
+				</section>
+			</template>
 			<p v-if="filtered.length === 0" class="mana-app-sidebar-empty">
 				<ManaText as="span" variant="body-sm/normal" color="text-muted">
 					<slot name="empty">{{ ts("mana.no_results") }}</slot>
@@ -114,7 +118,8 @@ import type { ManaSidebarGroup } from "~/utils/mana";
  * Unlike Mana's, a parent may own which groups are folded (`collapsed` with
  * `toggleGroup`), an item's badge is the `item-badge` slot, and the
  * `item-trailing` slot puts a control beside an item rather than inside it.
- * The `before` and `after` slots scroll with the groups, above and below them.
+ * The `before` and `after` slots scroll with the groups, above and below them,
+ * and `group-before` puts something above one group.
  */
 const {
 	groups,

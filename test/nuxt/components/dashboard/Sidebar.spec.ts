@@ -152,11 +152,12 @@ describe("DashboardSidebar", () => {
 		const chips = wrapper.findAll(".dashboard-nav-chip").map((chip) => chip.text());
 		// The open section is not repeated as a shortcut.
 		expect(chips).toStrictEqual(["Honeypot"]);
-		// They follow the list, not open it.
+		// They sit right above the categories of the modules.
 		const recent = wrapper.get(".dashboard-nav-recent").element;
-		const lastGroup = wrapper.findAll(".mana-app-sidebar-group").at(-1)!.element;
+		expect(recent.nextElementSibling?.textContent).toContain("Moderation");
+		const firstGroup = wrapper.findAll(".mana-app-sidebar-group").at(0)!.element;
 		expect(
-			lastGroup.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING,
+			firstGroup.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy();
 	});
 

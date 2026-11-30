@@ -11,8 +11,6 @@
 			type="button"
 			class="command-every"
 			aria-haspopup="dialog"
-			:aria-label="ts('guild_settings.commands.every_aria')"
-			:aria-describedby="everyId"
 			@click="openEditor(EVERY_COMMAND, $event)"
 		>
 			<span class="command-every-tile" aria-hidden="true">
@@ -26,7 +24,7 @@
 					{{ ts("guild_settings.commands.every_hint") }}
 				</span>
 			</span>
-			<span :id="everyId" class="command-every-pills">
+			<span class="command-every-pills">
 				<span class="command-pill">
 					{{ tc("guild_settings.command_rules.editor.count", everyRuleCount) }}
 				</span>
@@ -97,12 +95,6 @@
 								class="command-tile"
 								:class="{ 'command-tile--off': !isOn(command) }"
 								aria-haspopup="dialog"
-								:aria-label="
-									ts('guild_settings.command_rules.editor.open_aria', {
-										name: command.label,
-									})
-								"
-								:aria-describedby="`${tileIdBase}-${command.name}`"
 								@click="openEditor(command, $event)"
 							>
 								<span class="min-w-0 flex-1">
@@ -115,10 +107,7 @@
 										{{ command.description }}
 									</span>
 								</span>
-								<span
-									:id="`${tileIdBase}-${command.name}`"
-									class="flex shrink-0 flex-col items-end gap-1"
-								>
+								<span class="flex shrink-0 flex-col items-end gap-1">
 									<span
 										class="command-state"
 										:class="
@@ -277,8 +266,6 @@ const {
 } = useSettingsForm({ many: ConfigurableCommandChannels.map((entry) => entry.key) });
 
 const expandedCategory = ref<string | undefined>(DEFAULT_CATEGORY);
-const tileIdBase = useId();
-const everyId = useId();
 
 const editorOpen = ref(false);
 const editedCommand = ref<DisableableCommand | typeof EVERY_COMMAND | null>(null);

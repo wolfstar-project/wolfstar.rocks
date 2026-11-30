@@ -52,8 +52,7 @@
 		},
 		"command": {
 			"label": "Slash command {command}",
-			"matched": "Slash command: {command}",
-			"suggestion": "{app} slash command: {command}"
+			"matched": "Slash command: {command}"
 		},
 		"composer": {
 			"close_apps": "Close apps and commands",
@@ -113,7 +112,6 @@
 		"message": {
 			"app_badge": "Application badge",
 			"dismiss": "Dismiss message",
-			"dismiss_aria": "Dismiss ephemeral message",
 			"ephemeral_notice": "Ephemeral message notice",
 			"from": "Message from {name}",
 			"only_you": "Only you can see this",

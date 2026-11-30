@@ -126,11 +126,11 @@
 						rel="noopener noreferrer"
 						external
 						size="sm"
-						:aria-label="ts('guild_logs.case.open_message_aria', { id: entry.caseId })"
 						icon="ic:round-open-in-new"
 						icon-position="end"
 					>
 						{{ ts("guild_logs.case.open_message") }}
+						<span class="sr-only">{{ ts("a11y.opens_new_tab") }}</span>
 					</ManaButton>
 				</dd>
 			</div>

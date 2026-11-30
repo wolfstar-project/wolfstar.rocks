@@ -98,7 +98,9 @@
 						:data-legacy="node.entry.id"
 					>
 						<div class="min-w-0 flex-1">
-							<p class="text-sm font-semibold">{{ node.name }}</p>
+							<p :id="legacyNameId(node)" class="text-sm font-semibold">
+								{{ node.name }}
+							</p>
 							<p class="font-mono text-xs text-muted">
 								{{ ts("guild_settings.access.legacy_allow") }}
 								{{ node.entry.allow.join(", ") || "—" }} ·
@@ -136,9 +138,7 @@
 							v-if="node.classification.kind === 'importable'"
 							size="sm"
 							:data-import="node.entry.id"
-							:aria-label="
-								ts('guild_settings.access.legacy_import_aria', { name: node.name })
-							"
+							:aria-describedby="legacyNameId(node)"
 							@click="importNode(node.column, node.entry.id)"
 						>
 							{{ ts("guild_settings.access.legacy_import") }}
@@ -231,6 +231,8 @@ const { discordUser } = useDiscordAccount();
 const rolesHeadingId = useId();
 const membersHeadingId = useId();
 const legacyHeadingId = useId();
+const legacyNameId = (node: { column: string; entry: { id: string } }) =>
+	`${legacyHeadingId}-${node.column}-${node.entry.id}`;
 
 const entrySchema = looseObject({ id: string() });
 const schema = object({

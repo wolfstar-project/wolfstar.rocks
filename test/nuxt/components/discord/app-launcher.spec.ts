@@ -271,9 +271,11 @@ describe("DiscordAppLauncher", () => {
 		// ACT
 		await searchInput(wrapper).setValue("warn");
 		const commands = section(wrapper, "discord-app-launcher-commands-heading");
-		await commands
-			.find('button[aria-label="/warn. Warn a member in the server"]')
-			.trigger("click");
+		const warnRow = commands
+			.findAll("button")
+			.find((button) => button.text().startsWith("/warn"));
+		if (!warnRow) throw new Error("the /warn row is missing");
+		await warnRow.trigger("click");
 
 		// ASSERT
 		expect(wrapper.find("#discord-app-launcher-commands-heading").text()).toBe("Commands");

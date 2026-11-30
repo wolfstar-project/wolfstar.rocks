@@ -252,7 +252,7 @@ describe("DashboardSidebar", () => {
 		// `useUserSession()` cannot be mocked in browser mode, so the card is
 		// found by its class and the session's name is not checked.
 		const account = wrapper.get("button.mana-user-dock-profile");
-		expect(account.attributes("aria-label")).toMatch(/^User settings for/);
+		expect(account.get(".sr-only").text()).toMatch(/^User settings for/);
 		await account.trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);

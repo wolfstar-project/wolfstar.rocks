@@ -55,7 +55,7 @@ describe("DiscordMessage", () => {
 		const footer = wrapper.find("[role='status']");
 		expect(footer.attributes("aria-label")).toBe("Ephemeral message notice");
 		expect(footer.text()).toContain("Only you can see this");
-		const dismiss = footer.find("button[aria-label='Dismiss ephemeral message']");
+		const dismiss = footer.find("button");
 		expect(dismiss.attributes("type")).toBe("button");
 		expect(dismiss.text()).toBe("Dismiss message");
 	});

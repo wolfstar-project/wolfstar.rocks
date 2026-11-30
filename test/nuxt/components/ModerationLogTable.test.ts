@@ -199,9 +199,10 @@ describe("ModerationLogTable", () => {
 			'a[href="https://discord.com/channels/123456789012345678/400000000000000004/500000000000000005"]',
 		);
 		expect(link?.getAttribute("target")).toBe("_blank");
-		expect(link?.getAttribute("aria-label")).toBe(
-			"Open the message of case 100 in Discord, opens in new tab",
-		);
+		// Named by its text (WCAG 2.5.3); the dialog's title gives the case.
+		expect(link?.getAttribute("aria-label")).toBeNull();
+		expect(link?.textContent).toContain("Open message in Discord");
+		expect(link?.querySelector(".sr-only")?.textContent).toBe("(opens in new tab)");
 
 		dialog?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 		await vi.waitFor(() => {

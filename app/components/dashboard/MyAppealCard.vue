@@ -69,13 +69,12 @@
 				variant="secondary"
 				size="sm"
 				:to="`https://discord.com/channels/${entry.guild.id}`"
-				:aria-label="
-					ts('dashboard.my_appeals.open_server_aria', { server: entry.guild.name })
-				"
+				:aria-describedby="headingId"
 				target="_blank"
 				rel="noopener"
 			>
 				{{ ts("dashboard.my_appeals.open_server") }}
+				<span class="sr-only">{{ ts("a11y.opens_new_tab") }}</span>
 			</ManaButton>
 		</div>
 	</article>

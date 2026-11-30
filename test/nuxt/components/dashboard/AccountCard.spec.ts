@@ -43,7 +43,8 @@ describe("DashboardAccountCard on a phone", () => {
 			expect(box.right).toBeLessThanOrEqual(dock.right);
 		}
 		expect(wrapper.get(".mana-user-dock").attributes("aria-label")).toBe("User area");
-		expect(wrapper.get(".mana-user-dock-profile").attributes("aria-label")).toBe(
+		// The name opens on the action, then holds the text the card shows (WCAG 2.5.3).
+		expect(wrapper.get(".mana-user-dock-profile .sr-only").text()).toBe(
 			"User settings for RedStar",
 		);
 		expect(wrapper.text()).toContain("redstar071");

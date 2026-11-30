@@ -47,13 +47,7 @@
 					<UIcon name="ic:round-close" class="size-3.5" aria-hidden="true" />
 				</button>
 			</span>
-			<button
-				type="button"
-				class="member-picker-add"
-				:disabled
-				:aria-label="ts('guild_member_picker.add_to', { name: label })"
-				@click="open = true"
-			>
+			<button type="button" class="member-picker-add" :disabled @click="open = true">
 				<UIcon name="ic:round-person-add" class="size-3.5" aria-hidden="true" />
 				{{ ts("guild_member_picker.add") }}
 			</button>

@@ -7,9 +7,10 @@
 				type="button"
 				class="mana-user-dock-profile"
 				:data-has-roll="hasRoll ? 'true' : undefined"
-				:aria-label="profileLabel"
 				@click="emit('profileClick')"
 			>
+				<!-- Before the text it shows, so the name holds that text (WCAG 2.5.3). -->
+				<span v-if="profileLabel" class="sr-only">{{ profileLabel }}</span>
 				<span class="mana-user-dock-avatar-wrap">
 					<slot name="avatar">
 						<span class="mana-user-dock-avatar" aria-hidden="true">

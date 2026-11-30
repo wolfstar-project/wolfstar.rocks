@@ -229,16 +229,19 @@ const open = ref(false)
               : 'max-h-80'
           "
         >
-          <!-- Typeahead matches the label, not the description. -->
+          <!--
+            Typeahead matches the label, not the description. An option names
+            itself with both, the text it shows (WCAG 2.5.3).
+          -->
           <SelectItem
             v-for="(option, index) of options"
             :key="option.value"
             :value="option.value"
             :disabled="option.disabled"
             :text-value="option.label"
-            :aria-describedby="
+            :aria-labelledby="
               option.description && !$slots.item
-                ? `${id}-description-${index}`
+                ? `${id}-label-${index} ${id}-description-${index}`
                 : undefined
             "
             :class="
@@ -276,7 +279,7 @@ const open = ref(false)
                 <template v-else>{{ option.emoji }}</template>
               </span>
               <span class="flex min-w-0 flex-col">
-                <SelectItemText class="truncate">
+                <SelectItemText :id="`${id}-label-${index}`" class="truncate">
                   {{ option.label }}
                 </SelectItemText>
                 <span

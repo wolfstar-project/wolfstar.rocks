@@ -16,4 +16,17 @@ describe("GuildAutomodDurationInput", () => {
 
 		wrapper.unmount();
 	});
+
+	it("keeps a duration off the whole unit when it is left unchanged", async () => {
+		const wrapper = await mountSuspended(DurationInput, {
+			props: { label: "For", modelValue: 1500 },
+		});
+		const amount = wrapper.get<HTMLInputElement>('input[aria-label="For"]');
+		expect(amount.element.value).toBe("1.5");
+
+		await amount.trigger("blur");
+		expect(amount.element.value).toBe("1.5");
+		expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+		wrapper.unmount();
+	});
 });

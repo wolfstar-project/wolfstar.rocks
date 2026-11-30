@@ -106,10 +106,16 @@ function clamp(value: number): number {
 const inRange = (value: number) =>
 	(min === undefined || value >= min) && (max === undefined || value <= max);
 
-// A value in range is the model at once; the rest waits for `commit`.
+// A value in range and on the step is the model at once; the rest waits for `commit`.
 watch(text, (value) => {
 	const parsed = parse(value);
-	if (parsed !== undefined && inRange(parsed) && parsed !== model.value) model.value = parsed;
+	if (
+		parsed !== undefined &&
+		inRange(parsed) &&
+		snap(parsed) === parsed &&
+		parsed !== model.value
+	)
+		model.value = parsed;
 });
 
 function hold(value: number) {
@@ -123,7 +129,13 @@ function hold(value: number) {
 }
 
 function commit() {
-	hold(parse(text.value) ?? min ?? 0);
+	const parsed = parse(text.value);
+	// A value left as it was, off the step or not, is not rewritten.
+	if (parsed !== undefined && parsed === model.value) {
+		text.value = String(parsed);
+		return;
+	}
+	hold(parsed ?? min ?? 0);
 }
 
 function stepBy(delta: number) {

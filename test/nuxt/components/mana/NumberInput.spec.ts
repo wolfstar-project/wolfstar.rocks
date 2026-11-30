@@ -80,10 +80,11 @@ describe("ManaNumberInput", () => {
 		await nextTick();
 		expect(input.element.value).toBe("15");
 
+		// Snapped to 14.5 on leaving, which the parent keeps as 15.
 		await input.setValue("14.4");
 		await input.trigger("blur");
 		await nextTick();
-		expect(input.element.value).toBe("14");
+		expect(input.element.value).toBe("15");
 		wrapper.unmount();
 	});
 

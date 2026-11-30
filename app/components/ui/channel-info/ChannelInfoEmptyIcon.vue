@@ -11,7 +11,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
     aria-hidden="true"
     :class="
       cn(
-        'flex h-14 w-14 items-center justify-center rounded-full bg-newt-bg-elevated text-newt-text-muted',
+        'flex h-14 w-14 items-center justify-center rounded-full bg-newt-bg-hover text-newt-text-muted',
         props.class
       )
     "

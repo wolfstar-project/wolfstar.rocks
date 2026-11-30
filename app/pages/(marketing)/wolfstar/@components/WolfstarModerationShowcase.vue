@@ -51,12 +51,18 @@
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_automod")
-										}}</span>
-										<span class="text-xs text-muted">{{
-											ts("marketing.wolfstar.showcase.server_suffix")
-										}}</span>
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_automod")
+											}}</span
+										>
+										<span
+											class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+											>{{
+												ts("marketing.wolfstar.showcase.server_suffix")
+											}}</span
+										>
 									</div>
 									<div class="showcase-card-body px-3 py-4 sm:p-5">
 										<DiscordMessages
@@ -463,12 +469,18 @@
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_logs")
-										}}</span>
-										<span class="text-xs text-muted">{{
-											ts("marketing.wolfstar.showcase.server_suffix")
-										}}</span>
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_logs")
+											}}</span
+										>
+										<span
+											class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+											>{{
+												ts("marketing.wolfstar.showcase.server_suffix")
+											}}</span
+										>
 									</div>
 									<div class="showcase-card-body px-3 py-4 sm:p-5">
 										<DiscordMessages
@@ -670,14 +682,17 @@
 												aria-hidden="true"
 											/>
 											<span
-												class="text-[15px] font-semibold text-base-content"
+												class="min-w-0 truncate text-[15px] font-semibold text-base-content"
 												>{{
 													ts("marketing.wolfstar.showcase.channel_modlog")
 												}}</span
 											>
-											<span class="text-xs text-muted">{{
-												ts("marketing.wolfstar.showcase.server_suffix")
-											}}</span>
+											<span
+												class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+												>{{
+													ts("marketing.wolfstar.showcase.server_suffix")
+												}}</span
+											>
 										</div>
 										<div class="showcase-card-body px-3 py-4 sm:p-5">
 											<DiscordMessages
@@ -1051,7 +1066,7 @@ onUnmounted(cleanup);
 }
 
 .showcase-channel-header {
-	@apply flex items-center gap-2.5 border-b px-5 py-3.5;
+	@apply flex items-center gap-2.5 border-b px-4 py-3.5 sm:px-5;
 	background-color: var(--discord-chrome);
 	border-color: var(--discord-chrome-border);
 	box-shadow: 0 1px 0 var(--discord-chrome-edge);

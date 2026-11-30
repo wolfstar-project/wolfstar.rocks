@@ -1,4 +1,4 @@
-import type { AsyncDataHandlerContext, NuxtApp } from "#app";
+import type { AsyncDataHandlerContext, AsyncDataOptions, KeysOf, NuxtApp } from "#app";
 import type { Ref, WatchSource } from "vue";
 
 type Handler<T> = (nuxtApp: NuxtApp, context: AsyncDataHandlerContext) => Promise<T>;
@@ -64,8 +64,18 @@ export function usePersistedAsyncData<T, DefaultT = undefined>(
 
 	let refreshBehind: (() => Promise<void>) | undefined;
 
-	const asyncData = useLazyAsyncData(key, handler, {
+	// Several components read the same key as the page mounts, and each one
+	// starts the first read. With Nuxt's default ("cancel") each drops the read
+	// on its way and sends another, but that read already reached the server:
+	// the account's list was asked for twice, each time for several seconds. So
+	// a component's first read joins the one on its way ("defer"). Nuxt keeps
+	// this object and reads `dedupe` again at each later read, so it is set back
+	// to "cancel" below: a refresh by hand, `refreshNuxtData()` or a new key
+	// asks for the newest answer, as after a write, and must not wait for an
+	// older read.
+	const asyncDataOptions: AsyncDataOptions<T, T, KeysOf<T>, DefaultT> = {
 		...options,
+		dedupe: "defer",
 		server: false,
 		getCachedData(dataKey, nuxt, { cause }) {
 			if (cause === "refresh:manual" || cause === "refresh:hook") return undefined;
@@ -91,8 +101,11 @@ export function usePersistedAsyncData<T, DefaultT = undefined>(
 			}
 			return answer;
 		},
-	});
-	refreshBehind = () => asyncData.refresh();
+	};
+	const asyncData = useLazyAsyncData(key, handler, asyncDataOptions);
+	asyncDataOptions.dedupe = "cancel";
+	// The fetch behind a kept answer joins a read already on its way.
+	refreshBehind = () => asyncData.refresh({ dedupe: "defer" });
 
 	// Only an answer the server gave is kept; the default a key change resets
 	// `data` to is not one.

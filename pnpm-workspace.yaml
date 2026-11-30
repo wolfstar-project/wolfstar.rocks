@@ -23,15 +23,15 @@ allowBuilds:
 
 catalogs:
     msw:
-        msw: ^3.0.5
+        msw: ^3.0.8
 
     storybook:
-        "@storybook-vue/nuxt": 10.0.3
-        "@storybook/addon-a11y": ^10.6.7
-        "@storybook/addon-docs": ^10.6.7
-        "@storybook/addon-themes": ^10.6.7
+        "@storybook-vue/nuxt": 10.0.4
+        "@storybook/addon-a11y": ^10.6.9
+        "@storybook/addon-docs": ^10.6.9
+        "@storybook/addon-themes": ^10.6.9
         msw-storybook-addon: ^3.0.3
-        storybook: ^10.6.7
+        storybook: ^10.6.9
 
     vite-plus:
         vite: npm:@voidzero-dev/vite-plus-core@0.3.3
@@ -72,9 +72,9 @@ overrides:
     "@nuxt/content>h3": ^2.0.8
     # Keep one unhead version (Nuxt 4.x still ships unhead/legacy) so Nitro cannot link the
     # server bundle to a different traced package copy that omits legacy.mjs.
-    "@unhead/vue": 3.4.3
-    "@unhead/bundler": 3.4.3
-    unhead: 3.4.3
+    "@unhead/vue": 3.5.3
+    "@unhead/bundler": 3.5.3
+    unhead: 3.5.3
     sharp: 0.35.5
     # prisma-orm-extension-typed-json is only published for rc.5: run it on the rc.13 packs the
     # contract needs, exactly as the bot does (wolfstar-project/wolfstar, V7).

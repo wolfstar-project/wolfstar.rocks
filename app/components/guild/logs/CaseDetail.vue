@@ -130,6 +130,7 @@
 						icon-position="end"
 					>
 						{{ ts("guild_logs.case.open_message") }}
+						<span class="sr-only">{{ ts("a11y.opens_new_tab") }}</span>
 					</ManaButton>
 				</dd>
 			</div>

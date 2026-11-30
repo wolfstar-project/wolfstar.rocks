@@ -1,6 +1,6 @@
 <template>
 	<!-- A container, so a narrow message can shrink the accessory and keep room for the text. -->
-	<Section class="@container @max-[18rem]:gap-3">
+	<Section class="@container">
 		<SectionContent><slot></slot></SectionContent>
 		<SectionAccessory v-if="$slots.accessory">
 			<slot name="accessory"></slot>

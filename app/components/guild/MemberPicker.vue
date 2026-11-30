@@ -31,6 +31,15 @@
 					height="16"
 					class="size-4 shrink-0 rounded-full object-cover"
 				/>
+				<template v-else-if="!resolving">
+					<UIcon
+						name="ic:round-person-off"
+						class="size-4 shrink-0"
+						:title="ts('guild_member_picker.not_in_server')"
+						aria-hidden="true"
+					/>
+					<span class="sr-only">{{ ts("guild_member_picker.not_in_server") }}</span>
+				</template>
 			</template>
 			<template #item-leading="{ item }">
 				<img
@@ -122,17 +131,16 @@ watch(
 	{ immediate: true },
 );
 
-// A member ticked from the results is kept, so their chip keeps its name.
+// Every member a search found is kept: their option shows their avatar, and
+// once ticked their chip keeps their name.
 watch(results, (found) => {
-	for (const member of found) if (ids.includes(member.id)) known.set(member.id, member);
+	for (const member of found) known.set(member.id, member);
 });
 
 const picked = computed<string | string[] | null>({
 	get: () => [...ids],
 	set: (value) => {
 		const next = Array.isArray(value) ? value : [];
-		for (const member of results.value)
-			if (next.includes(member.id)) known.set(member.id, member);
 		emit("update:ids", next);
 	},
 });

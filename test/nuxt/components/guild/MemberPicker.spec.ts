@@ -2,10 +2,12 @@ import { GuildMemberPicker } from "#components";
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { getQuery } from "h3";
 import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 const GUILD_ID = "123456789012345678";
 const KNOWN = "200000000000000001";
 const GONE = "200000000000000099";
+const FOUND = "200000000000000002";
 
 function member(id: string, username: string, globalName: string) {
 	return {
@@ -21,7 +23,9 @@ function member(id: string, username: string, globalName: string) {
 registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
 	method: "GET",
 	handler: (event) => {
-		const ids = String(getQuery(event)["ids"] ?? "").split(",");
+		const query = getQuery(event);
+		if (query["query"]) return [member(FOUND, "stella", "Stella")];
+		const ids = String(query["ids"] ?? "").split(",");
 		return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
 	},
 });
@@ -39,16 +43,35 @@ describe("GuildMemberPicker", () => {
 		const wrapper = await mountSuspended(GuildMemberPicker, {
 			props: { ids: [GONE], guildId: GUILD_ID, label: "Members" },
 		});
-		await vi.waitFor(() => expect(wrapper.text()).toContain(GONE));
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Not in the server"));
+		expect(wrapper.text()).toContain(GONE);
 	});
 
-	it("searches the members in Mana's combobox", async () => {
+	it("searches the members and adds the one picked to the earlier picks", async () => {
 		const wrapper = await mountSuspended(GuildMemberPicker, {
-			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+			attachTo: document.body,
+			props: { ids: [KNOWN], guildId: GUILD_ID, label: "Members" },
 		});
-		const input = wrapper.get('[data-mana-component="combobox"] input');
-		expect(input.attributes("placeholder")).toBe("Search members by name or ID");
+		const input = wrapper.get<HTMLInputElement>("input[role='combobox']");
 		expect(wrapper.get("label").attributes("for")).toBe(input.attributes("id"));
+
+		await userEvent.click(input.element);
+		await userEvent.type(input.element, "ste");
+		const option = await vi.waitFor(
+			() => {
+				const found = [...document.querySelectorAll<HTMLElement>("[role='option']")].find(
+					(entry) => entry.textContent?.includes("Stella"),
+				);
+				expect(found).toBeDefined();
+				return found!;
+			},
+			{ timeout: 4000 },
+		);
+		// A member found by the search shows their avatar, not the mark of one who left.
+		expect(option.querySelector("img")).not.toBeNull();
+		await userEvent.click(option);
+		expect(wrapper.emitted("update:ids")?.at(-1)).toEqual([[KNOWN, FOUND]]);
+		wrapper.unmount();
 	});
 
 	it("drops a member when their chip is removed", async () => {

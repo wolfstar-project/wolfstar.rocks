@@ -162,9 +162,6 @@
 						},
 						"matched": {
 							"type": "string"
-						},
-						"suggestion": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false
@@ -341,9 +338,6 @@
 							"type": "string"
 						},
 						"dismiss": {
-							"type": "string"
-						},
-						"dismiss_aria": {
 							"type": "string"
 						},
 						"ephemeral_notice": {

@@ -52,8 +52,7 @@
 		},
 		"command": {
 			"label": "Comando de barra diagonal {command}",
-			"matched": "Comando de barra diagonal: {command}",
-			"suggestion": "Comando de barra diagonal de {app}: {command}"
+			"matched": "Comando de barra diagonal: {command}"
 		},
 		"composer": {
 			"close_apps": "Cerrar aplicaciones y comandos",
@@ -113,7 +112,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "Descartar mensaje",
-			"dismiss_aria": "Descartar mensaje efímero",
 			"ephemeral_notice": "Aviso de mensaje efímero",
 			"from": "Mensaje de {name}",
 			"only_you": "Solo tú puedes ver esto",

@@ -21,7 +21,8 @@ describe("ManaNavigatorHeader", () => {
 		expect(header.find(".mana-nav-header-status-dot").exists()).toBe(true);
 
 		const back = header.get("button.mana-nav-header-action");
-		expect(back.attributes("aria-label")).toBe("Back");
+		// The name holds the badge the button shows (WCAG 2.5.3).
+		expect(back.attributes("aria-label")).toBe("Back 99");
 		expect(back.get(".mana-nav-header-badge").text()).toBe("99");
 		await back.trigger("click");
 		expect(header.emitted("back")).toHaveLength(1);

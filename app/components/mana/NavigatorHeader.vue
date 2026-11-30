@@ -12,7 +12,7 @@
 				v-if="back === 'button'"
 				type="button"
 				class="mana-nav-header-action"
-				:aria-label="backText"
+				:aria-label="backName"
 				@click="emit('back')"
 			>
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -143,6 +143,11 @@ const emit = defineEmits<{
 const { ts } = useI18n();
 const backText = computed(
 	() => backLabel ?? ts(leadingAction === "close" ? "mana.close" : "mana.back"),
+);
+
+// The badge shows on the button, so its name holds it too (WCAG 2.5.3).
+const backName = computed(() =>
+	backBadge == null ? backText.value : `${backText.value} ${backBadge}`,
 );
 
 const BACK_PATH =

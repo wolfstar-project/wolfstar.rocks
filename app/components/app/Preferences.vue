@@ -193,7 +193,7 @@
 						v-model="currentLocale"
 						:options="languageOptions"
 						class="w-full"
-						:aria-label="ts('profile.select_language')"
+						:aria-labelledby="languageLabelId"
 						:aria-describedby="languageHelpId"
 					/>
 					<template #fallback>

@@ -33,7 +33,7 @@
 			>
 				<UIcon name="ph:eye-duotone" aria-hidden="true" />
 				{{ ts("discord.message.only_you") }} •
-				<MessageGroupEphemeralAction :aria-label="ts('discord.message.dismiss_aria')">
+				<MessageGroupEphemeralAction>
 					{{ ts("discord.message.dismiss") }}
 				</MessageGroupEphemeralAction>
 			</MessageGroupEphemeralNotice>

@@ -126,7 +126,6 @@
 						rel="noopener noreferrer"
 						external
 						size="sm"
-						:aria-label="ts('guild_logs.case.open_message_aria', { id: entry.caseId })"
 						icon="ic:round-open-in-new"
 						icon-position="end"
 					>

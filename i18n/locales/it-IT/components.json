@@ -52,8 +52,7 @@
 		},
 		"command": {
 			"label": "Comando slash {command}",
-			"matched": "Comando slash: {command}",
-			"suggestion": "Comando slash di {app}: {command}"
+			"matched": "Comando slash: {command}"
 		},
 		"composer": {
 			"close_apps": "Chiudi app e comandi",
@@ -113,7 +112,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "Ignora messaggio",
-			"dismiss_aria": "Ignora il messaggio temporaneo",
 			"ephemeral_notice": "Avviso di messaggio temporaneo",
 			"from": "Messaggio di {name}",
 			"only_you": "Solo tu puoi vedere questo messaggio",

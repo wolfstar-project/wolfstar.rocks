@@ -52,8 +52,7 @@
 		},
 		"command": {
 			"label": "",
-			"matched": "",
-			"suggestion": ""
+			"matched": ""
 		},
 		"composer": {
 			"close_apps": "",
@@ -113,7 +112,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "",
-			"dismiss_aria": "",
 			"ephemeral_notice": "",
 			"from": "",
 			"only_you": "",

@@ -4,7 +4,6 @@
 		:description="description"
 		:promoted="promoted"
 		:promoted-label="ts('discord.launcher.promoted')"
-		:aria-label="ariaLabel"
 		@click="emit('select')"
 	>
 		<template #icon>
@@ -76,12 +75,4 @@ const emit = defineEmits<AppLauncherListItemEmits>();
 const { ts } = useI18n();
 
 const isWolfstarAvatar = computed(() => avatar === "/avatars/wolfstar.png");
-
-// Full stops between the parts make a screen reader pause between them.
-const ariaLabel = computed(() => {
-	const parts = [name];
-	if (promoted) parts.push(ts("discord.launcher.promoted"));
-	if (description) parts.push(description);
-	return parts.join(". ");
-});
 </script>

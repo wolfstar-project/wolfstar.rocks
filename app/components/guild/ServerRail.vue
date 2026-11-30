@@ -18,7 +18,11 @@
 						:title="ts('dashboard.dm.home_aria')"
 						@click="emit('home')"
 					>
-						<UIcon name="ic:round-home" class="size-6 text-neutral-content" aria-hidden="true" />
+						<UIcon
+							name="ic:round-home"
+							class="size-6 text-neutral-content"
+							aria-hidden="true"
+						/>
 					</button>
 					<span v-if="totalUnread > 0" class="guild-rail-unread">
 						<span aria-hidden="true">{{ totalUnread }}</span>

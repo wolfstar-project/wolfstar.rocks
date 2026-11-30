@@ -1,7 +1,7 @@
 <template>
 	<!-- A container, so a narrow message can shrink the accessory and keep room for the text. -->
-	<Section class="@container">
-		<SectionContent><slot></slot></SectionContent>
+	<Section class="@container flex-wrap">
+		<SectionContent class="flex-[1_1_8rem]"><slot></slot></SectionContent>
 		<SectionAccessory v-if="$slots.accessory">
 			<slot name="accessory"></slot>
 		</SectionAccessory>

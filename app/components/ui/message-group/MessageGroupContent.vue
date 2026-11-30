@@ -8,7 +8,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 
 <!-- No colour of its own: the content takes the colour of the row. -->
 <template>
-  <div :class="cn('text-[15px] leading-[1.5] [overflow-wrap:anywhere]', props.class)">
+  <div :class="cn('text-[15px] leading-[1.5]', props.class)">
     <slot />
   </div>
 </template>

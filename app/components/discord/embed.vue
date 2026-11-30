@@ -15,7 +15,7 @@
 
 		<EmbedTitle v-if="title">{{ title }}</EmbedTitle>
 
-		<EmbedDescription v-if="$slots.default">
+		<EmbedDescription v-if="$slots.default" class="[overflow-wrap:anywhere]">
 			<slot />
 		</EmbedDescription>
 

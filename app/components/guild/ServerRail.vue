@@ -18,7 +18,7 @@
 						:title="ts('dashboard.dm.home_aria')"
 						@click="emit('home')"
 					>
-						<IconsWolfstar class="size-7 text-neutral-content" aria-hidden="true" />
+						<UIcon name="ic:round-home" class="size-6 text-neutral-content" aria-hidden="true" />
 					</button>
 					<span v-if="totalUnread > 0" class="guild-rail-unread">
 						<span aria-hidden="true">{{ totalUnread }}</span>
@@ -164,7 +164,7 @@ const servers = computed(() => selectDashboardRailGuilds(guilds));
 	scale: 0.94;
 }
 
-/* The mark sits on a fixed dark tile in both themes, like the wordmark does. */
+/* The Home icon sits on a fixed dark tile in both themes. */
 .guild-rail-home {
 	@apply bg-neutral;
 }

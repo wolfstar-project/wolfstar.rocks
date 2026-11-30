@@ -597,6 +597,12 @@
 				},
 				"user_area": {
 					"type": "string"
+				},
+				"decrement": {
+					"type": "string"
+				},
+				"increment": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

@@ -197,6 +197,8 @@
 		"back": "Back",
 		"add_attachment": "Add attachment",
 		"send_message": "Send message",
-		"user_area": "User area"
+		"user_area": "User area",
+		"decrement": "Decrease",
+		"increment": "Increase"
 	}
 }

@@ -1,4 +1,5 @@
 import type { GuildData } from "#server/database";
+import { ManaNumberInput } from "#components";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { ChannelType } from "discord-api-types/v10";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,7 +114,7 @@ describe("GuildJoinguardCheckpoint", () => {
 		const hours = wrapper.get('input[aria-label="Hours before the kick"]');
 		expect((hours.element as HTMLInputElement).value).toBe("24");
 
-		const field = wrapper.findComponent({ name: "UInputNumber" });
+		const field = wrapper.findComponent(ManaNumberInput);
 		field.vm.$emit("update:modelValue", 2);
 		await nextTick();
 		await nextTick();

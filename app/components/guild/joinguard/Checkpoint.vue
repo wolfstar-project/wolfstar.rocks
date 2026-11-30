@@ -97,7 +97,7 @@
 						}"
 					>
 						<div class="flex items-center gap-2.5">
-							<UInputNumber
+							<ManaNumberInput
 								:model-value="hours"
 								:min="0"
 								:max="JoinGuardCheckpointTimeoutHours.maximum"

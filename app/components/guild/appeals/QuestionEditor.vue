@@ -99,7 +99,7 @@
 					:help="ts('guild_settings.appeals.editor.max_length_help')"
 					:error="problemText('range')"
 				>
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.maxLength"
 						:min="AppealFormLimits.answerLength.minimum"
 						:max="AppealFormLimits.answerLength.maximum"
@@ -180,7 +180,7 @@
 						:label="ts('guild_settings.appeals.editor.min_choices')"
 						:error="problemText('range')"
 					>
-						<UInputNumber
+						<ManaNumberInput
 							:model-value="question.min"
 							:min="1"
 							:max="question.options.length"
@@ -190,7 +190,7 @@
 						/>
 					</UFormField>
 					<UFormField :label="ts('guild_settings.appeals.editor.max_choices')">
-						<UInputNumber
+						<ManaNumberInput
 							:model-value="question.max"
 							:min="1"
 							:max="question.options.length"
@@ -213,7 +213,7 @@
 					:help="ts('guild_settings.appeals.editor.min_files_help')"
 					:error="problemText('range')"
 				>
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.min"
 						:min="0"
 						:max="AppealFormLimits.files.maximum"
@@ -223,7 +223,7 @@
 					/>
 				</UFormField>
 				<UFormField :label="ts('guild_settings.appeals.editor.max_files')">
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.max"
 						:min="1"
 						:max="AppealFormLimits.files.maximum"

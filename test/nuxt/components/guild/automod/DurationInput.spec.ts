@@ -3,22 +3,16 @@ import { describe, expect, it } from "vitest";
 import DurationInput from "~/components/guild/automod/DurationInput.vue";
 
 describe("GuildAutomodDurationInput", () => {
-	// The amount and the unit read as one field: square where they meet,
-	// rounded at both ends like the fields next to them.
-	it("rounds the outer corners of its two fields, and squares the inner ones", async () => {
+	it("reads the duration in its unit and writes the amount back in milliseconds", async () => {
 		const wrapper = await mountSuspended(DurationInput, {
-			attachTo: document.body,
 			props: { label: "For", modelValue: 1_800_000 },
 		});
+		const amount = wrapper.get<HTMLInputElement>('input[aria-label="For"]');
+		expect(amount.element.value).toBe("30");
+		expect(wrapper.get("button[role='combobox']").text()).toContain("Minutes");
 
-		const amount = getComputedStyle(wrapper.get("input").element);
-		const unit = getComputedStyle(wrapper.get("button[role='combobox']").element);
-
-		expect(amount.borderTopLeftRadius).toBe("6px");
-		expect(amount.borderTopRightRadius).toBe("0px");
-		expect(unit.borderTopLeftRadius).toBe("0px");
-		expect(unit.borderTopRightRadius).toBe("6px");
-		expect(unit.borderBottomRightRadius).toBe("6px");
+		await amount.setValue("45");
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([2_700_000]);
 
 		wrapper.unmount();
 	});

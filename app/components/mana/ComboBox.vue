@@ -2,7 +2,6 @@
 	<ComboboxRoot
 		:model-value="value"
 		v-model:open="open"
-		v-model:search-term="searchTerm"
 		:multiple
 		:disabled="isDisabled"
 		:ignore-filter
@@ -71,6 +70,7 @@
 							<slot name="leading" :item="first" :open="open" />
 						</span>
 						<ComboboxInput
+							v-model="searchTerm"
 							:id="id ?? field?.controlId ?? formField.id.value"
 							v-bind="inputAttrs"
 							class="mana-text-input-native mana-combobox-input"

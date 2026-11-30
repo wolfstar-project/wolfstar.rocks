@@ -48,7 +48,7 @@
  * minimum, or `0`. A value off the step is snapped to it then too. Other
  * attributes, the label among them, reach `ManaTextInput`.
  */
-import { useFormField } from "@nuxt/ui/composables/useFormField";
+import { formOptionsInjectionKey } from "@nuxt/ui/composables/useFormField";
 
 defineOptions({ inheritAttrs: false });
 
@@ -70,9 +70,10 @@ const { ts } = useI18n();
 
 // A disabled field or form around the input disables its buttons too.
 const field = useManaField();
-const formField = useFormField();
+// Not `useFormField()`, which would hide the `UFormField` from the input below.
+const formOptions = inject(formOptionsInjectionKey, undefined);
 const isDisabled = computed(
-	() => disabled || Boolean(field?.value.disabled) || Boolean(formField.disabled.value),
+	() => disabled || Boolean(field?.value.disabled) || Boolean(formOptions?.value.disabled),
 );
 
 const text = ref(String(model.value));

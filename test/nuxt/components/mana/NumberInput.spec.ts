@@ -1,4 +1,4 @@
-import { ManaField, ManaNumberInput } from "#components";
+import { ManaField, ManaNumberInput, UFormField } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -100,6 +100,19 @@ describe("ManaNumberInput", () => {
 			expect(button.attributes("disabled")).toBeDefined();
 		}
 		expect(wrapper.findAll("button")).toHaveLength(2);
+		wrapper.unmount();
+	});
+
+	it("leaves the form field around it to the input", async () => {
+		const wrapper = await mountSuspended(
+			defineComponent(
+				() => () =>
+					h(UFormField, { label: "Count", name: "count" }, () =>
+						h(ManaNumberInput, { modelValue: 10 }),
+					),
+			),
+		);
+		expect(wrapper.get("input").attributes("name")).toBe("count");
 		wrapper.unmount();
 	});
 });

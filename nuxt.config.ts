@@ -165,8 +165,6 @@ export default defineNuxtConfig({
 
 	app: {
 		head: {
-			charset: "utf-8",
-			htmlAttrs: { lang: "en-US" },
 			link: [
 				// Preconnect covers the DNS lookup too, so no dns-prefetch beside it.
 				{ href: "https://cdn.discordapp.com", rel: "preconnect", crossorigin: "anonymous" },
@@ -205,7 +203,6 @@ export default defineNuxtConfig({
 				siteName: "WolfStar",
 			},
 			titleTemplate: "%s %separator %siteName",
-			viewport: "width=device-width, initial-scale=1",
 		},
 	},
 
@@ -646,7 +643,6 @@ export default defineNuxtConfig({
 				"@tiptap/suggestion",
 				"@tiptap/vue-3",
 				"@tiptap/vue-3/menus",
-				"@vue/devtools-core",
 				"@vue/devtools-kit",
 				"@vueuse/integrations/useFuse",
 				"@vueuse/shared",
@@ -938,9 +934,6 @@ export default defineNuxtConfig({
 
 	sentry: {
 		...sentryBuild,
-		// A Worker gets the Cloudflare SDK from `server/cloudflare/sentry.ts`, so
-		// the Node one is not imported into its entry.
-		autoInjectServerSentry: isCloudflareBuild ? undefined : "top-level-import",
 		// Strips the SDK's debug logging from the bundles. Replay stays
 		// untouched on purpose: sentry.client.config.ts lazy-loads it.
 		bundleSizeOptimizations: { excludeDebugStatements: true },
@@ -964,15 +957,18 @@ export default defineNuxtConfig({
 			ogDescription:
 				"WolfStar gives Discord moderation teams configurable AutoMod, searchable moderation and command history, and one dashboard for server settings.",
 			ogLocale: "en",
-			ogSiteName: "WolfStar",
 			ogTitle: "WolfStar",
-			ogType: "website",
-			robots: "archive,follow,imageindex,index,odp,snippet,translate",
 			themeColor: [
 				{ content: "#121212", media: "(prefers-color-scheme: dark)" },
 				{ content: "#ffffff", media: "(prefers-color-scheme: light)" },
 			],
 		},
+	},
+
+	robots: {
+		// The tag value every indexable page renders; the robots module owns it, so
+		// it is not repeated in `seo.meta` (nuxt-seo-utils flags that as a conflict).
+		robotsEnabledValue: "archive,follow,imageindex,index,odp,snippet,translate",
 	},
 
 	sitemap: {

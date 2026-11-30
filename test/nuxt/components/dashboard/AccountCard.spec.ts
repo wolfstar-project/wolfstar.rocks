@@ -2,11 +2,14 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import AccountCard from "~/components/dashboard/AccountCard.vue";
+// The dashboard layout loads Mana's sheet, which draws the dock.
+import "~/assets/css/mana.css";
 
 mockNuxtImport("useDiscordAccount", () => () => ({
 	animate: ref(false),
 	avatar: ref(undefined),
-	decoration: ref(null),
+	// A frame is drawn a tenth past each side of the avatar, as on Discord.
+	decoration: ref("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"),
 	discordUser: ref(null),
 	name: ref("RedStar"),
 	nameStyles: ref(null),
@@ -31,11 +34,14 @@ describe("DashboardAccountCard on a phone", () => {
 		});
 
 		const dock = wrapper.get(".mana-user-dock").element.getBoundingClientRect();
-		const avatar = wrapper.get(".user-avatar").element.getBoundingClientRect();
-
-		expect(avatar.top).toBeGreaterThanOrEqual(dock.top);
-		expect(avatar.bottom).toBeLessThanOrEqual(dock.bottom);
-		expect(avatar.left).toBeGreaterThanOrEqual(dock.left);
+		for (const selector of [".user-avatar", ".user-avatar-decoration"]) {
+			const box = wrapper.get(selector).element.getBoundingClientRect();
+			expect(box.width).toBeGreaterThan(0);
+			expect(box.top).toBeGreaterThanOrEqual(dock.top);
+			expect(box.bottom).toBeLessThanOrEqual(dock.bottom);
+			expect(box.left).toBeGreaterThanOrEqual(dock.left);
+			expect(box.right).toBeLessThanOrEqual(dock.right);
+		}
 		expect(wrapper.get(".mana-user-dock").attributes("aria-label")).toBe("User area");
 		expect(wrapper.get(".mana-user-dock-profile").attributes("aria-label")).toBe(
 			"User settings for RedStar",

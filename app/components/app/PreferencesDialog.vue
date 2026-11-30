@@ -287,6 +287,7 @@
 				v-if="!isDesktop"
 				:initial-stack="phoneStack()"
 				root-action="close"
+				:screen-title="screenTitle"
 				class="settings-stack"
 				@close="isOpen = false"
 			>
@@ -507,6 +508,11 @@ const LIST_SCREEN = "list";
 function phoneStack(): [NavigationStackScreen, ...NavigationStackScreen[]] {
 	const list = { id: LIST_SCREEN, title: ts("profile.settings_title") };
 	return startOnPage.value ? [list, { id: section.value, title: current.value.label }] : [list];
+}
+
+/** Read on each render, so the headings follow a change of language. */
+function screenTitle(entry: NavigationStackScreen) {
+	return entry.id === LIST_SCREEN ? ts("profile.settings_title") : sectionOf(entry.id).label;
 }
 
 function openOnPhone(nav: NavigationStackContext, id: SettingsSection) {

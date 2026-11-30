@@ -26,10 +26,10 @@
 			:style="swipeStyle(index)"
 		>
 			<ManaNavigatorHeader
-				v-if="entry.title || entry.subtitle || index > 0 || rootAction"
+				v-if="titleOf(entry) || entry.subtitle || index > 0 || rootAction"
 				as="div"
 				:title-as="titleAs"
-				:title="entry.title"
+				:title="titleOf(entry)"
 				:subtitle="entry.subtitle"
 				bordered
 				:back="index > 0 || rootAction ? 'button' : undefined"
@@ -99,6 +99,7 @@ const {
 	gestureResponseDistance = 50,
 	rootAction,
 	titleAs = "h2",
+	screenTitle,
 } = defineProps<{
 	/** The root screen first, then any screens already open over it. */
 	initialStack: [NavigationStackScreen, ...NavigationStackScreen[]];
@@ -108,6 +109,8 @@ const {
 	/** A close control in the root's header. */
 	rootAction?: "close" | undefined;
 	titleAs?: "h1" | "h2" | "span" | undefined;
+	/** A screen's title, read on each render (a translation that follows the locale); else its own. */
+	screenTitle?: ((entry: NavigationStackEntry) => string | undefined) | undefined;
 }>();
 
 const emit = defineEmits<{ close: [] }>();
@@ -140,6 +143,8 @@ const openers = new Map<string, HTMLElement>();
 const topPresentation = computed<NavigationPresentation>(
 	() => stack.value.at(-1)?.presentation ?? "card",
 );
+
+const titleOf = (entry: NavigationStackEntry) => screenTitle?.(entry) ?? entry.title;
 
 const screens = computed(() =>
 	exiting.value ? [...stack.value, exiting.value.entry] : stack.value,

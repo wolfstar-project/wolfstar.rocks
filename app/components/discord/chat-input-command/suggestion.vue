@@ -7,7 +7,6 @@
 		:app-label="resolvedAppLabel"
 		:active
 		:disabled
-		:aria-label="ariaLabel"
 		:tabindex="disabled ? -1 : 0"
 		@click="select()"
 		@keydown.enter.prevent="select()"
@@ -39,7 +38,6 @@ interface SlashCommandSuggestionEmits {
 <script setup lang="ts">
 import { SlashCommandSuggestion } from "~/components/ui/slash-command-suggestions";
 
-const { ts } = useI18n();
 const {
 	active = false,
 	app = "wolfstar",
@@ -57,12 +55,4 @@ function select() {
 	if (disabled) return;
 	emit("select");
 }
-
-const ariaLabel = computed(() => {
-	const parts = [
-		ts("discord.command.suggestion", { app: resolvedAppLabel.value, command: `/${name}` }),
-	];
-	if (description) parts.push(description);
-	return parts.join(". ");
-});
 </script>

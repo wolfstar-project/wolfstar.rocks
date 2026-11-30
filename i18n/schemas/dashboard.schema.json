@@ -409,9 +409,6 @@
 						"open_server": {
 							"type": "string"
 						},
-						"open_server_aria": {
-							"type": "string"
-						},
 						"pending_line": {
 							"type": "string"
 						},
@@ -737,9 +734,6 @@
 							"type": "string"
 						},
 						"open_message": {
-							"type": "string"
-						},
-						"open_message_aria": {
 							"type": "string"
 						},
 						"previous_nickname": {

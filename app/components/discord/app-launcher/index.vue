@@ -149,7 +149,6 @@
 								:class="MOBILE_TILE_CLASS"
 								:name="entry.tileTitle ?? entry.name"
 								:description="entry.tileSubtitle"
-								:aria-label="recentTileLabel(entry)"
 								:avatar="entry.avatar"
 								:icon="entry.icon"
 								:icon-bg="entry.iconBg"

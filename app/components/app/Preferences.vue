@@ -189,11 +189,9 @@
 					{{ ts("profile.select_language_description") }}
 				</p>
 				<ClientOnly>
-					<SelectBase
+					<AppLanguageSelect
 						v-model="currentLocale"
 						:options="languageOptions"
-						:clearable="false"
-						variant="field"
 						class="w-full"
 						:aria-label="ts('profile.select_language')"
 						:aria-describedby="languageHelpId"
@@ -408,11 +406,9 @@ const languageOptions = computed<SelectOption[]>(() => {
 		};
 	});
 });
-const currentLocale = computed<string | string[] | null>({
+const currentLocale = computed<string>({
 	get: () => locale.value,
-	set: (code) => {
-		if (typeof code === "string") void selectLocale(code);
-	},
+	set: (code) => void selectLocale(code),
 });
 
 const timeFormat = useTimeFormat();

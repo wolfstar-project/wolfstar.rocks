@@ -12,6 +12,7 @@ import LogsSelectionBar from "~/components/guild/settings/LogsSelectionBar.vue";
 import SelectChannel from "~/components/select/Channel.vue";
 import { createMockChannel, createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
 const LOG_CHANNEL = "234567890123456789";
@@ -148,7 +149,7 @@ describe("channels guild settings", () => {
 		expect(state.logsMemberAdd).toBe(LOG_CHANNEL);
 		expect(state.logsIgnoreAll).toStrictEqual([IGNORED_CHANNEL]);
 		expect(state.logsMessageDelete).toBeNull();
-		expect(wrapper.text()).toContain("join-log");
+		expect(visibleText(wrapper.element)).toContain("join-log");
 	});
 
 	it("does not stage anything on first render", async () => {
@@ -205,12 +206,18 @@ describe("channels guild settings", () => {
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("mixed channels");
-			expect(findBulkPicker(wrapper, "All Messages logs").text()).toContain("not logged");
+			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
+				"mixed channels",
+			);
+			expect(visibleText(findBulkPicker(wrapper, "All Messages logs").element)).toContain(
+				"not logged",
+			);
 
 			await pickChannel(findBulkPicker(wrapper, "All Members logs"), LOG_CHANNEL);
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("join-log");
+			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
+				"join-log",
+			);
 		});
 
 		it("sets the channel of every log of its group, and stages it", async () => {

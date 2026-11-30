@@ -13,6 +13,7 @@ import {
 } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
 import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
+import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
 const MOD_LOG = "234567890123456789";
@@ -171,7 +172,7 @@ describe("GuildSettingsOnboarding", () => {
 		const wrapper = await mountSection();
 
 		await vi.waitFor(() => expect(wrapper.text()).toContain("WolfStar posted it in #verify."));
-		expect(wrapper.text()).toContain("mod-log");
+		expect(visibleText(wrapper.element)).toContain("mod-log");
 	});
 
 	it("says how to post the message when the bot posted none", async () => {
@@ -182,7 +183,7 @@ describe("GuildSettingsOnboarding", () => {
 				"WolfStar has not posted it. Run /settings onboarding in Discord and post it.",
 			),
 		);
-		expect(wrapper.text()).toContain("No log channel");
+		expect(visibleText(wrapper.element)).toContain("No log channel");
 		expect(wrapper.text()).toContain("No stage yet");
 	});
 

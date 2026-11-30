@@ -34,11 +34,21 @@ async function mountLayout(route: string) {
 }
 
 describe("the dashboard on a phone", () => {
+	// Chromium 159 (Playwright 1.65.1) closes Vitest's test page when a view
+	// transition runs over a navigation inside its iframe, so the navigations
+	// here run without one. The e2e tests still cover the transitions.
+
 	beforeAll(async () => {
 		await page.viewport(390, 844);
+		Object.defineProperty(document, "startViewTransition", {
+			configurable: true,
+			value: undefined,
+		});
 	});
 
 	afterAll(async () => {
+		// Drops the own property, so `Document.prototype`'s method is back.
+		Reflect.deleteProperty(document, "startViewTransition");
 		await page.viewport(1280, 900);
 	});
 

@@ -1,12 +1,12 @@
 <template>
 	<!-- On a phone one screen shows at a time: the list (servers and sections) or the page. -->
 	<!-- Mana's AppShell, laid out as its general-purpose example: a top bar, the server
-	     rail and the sidebar on the shell, the page in a rounded panel set into it,
-	     and a status bar. -->
+	     rail on the shell, the sidebar and the page in one rounded panel set into it,
+	     its edge running from the sidebar's corner as Discord's does, and a status bar. -->
 	<ManaAppShell
 		class="console"
 		:class="{ 'console--page': screen === 'page' }"
-		sidebar-style="outer"
+		sidebar-style="surface"
 		surface-style="inset"
 		content-as="div"
 	>
@@ -696,7 +696,7 @@ watch(guildId, (newGuildId, oldGuildId) => {
 		display: none;
 	}
 
-	.console :deep(.mana-shell-surface) {
+	.console :deep(:is(.mana-shell-surface, .mana-shell-nav-sidebar)) {
 		border: none;
 		border-radius: 0;
 	}

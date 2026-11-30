@@ -30,6 +30,12 @@ function box(selector: string) {
 	return element.getBoundingClientRect();
 }
 
+function style(selector: string) {
+	const element = document.querySelector<HTMLElement>(selector);
+	if (!element) throw new Error(`expected ${selector}`);
+	return getComputedStyle(element);
+}
+
 describe("the dashboard's Mana AppShell", () => {
 	beforeEach(() => {
 		clearNuxtState();
@@ -39,7 +45,7 @@ describe("the dashboard's Mana AppShell", () => {
 		await page.viewport(1280, 900);
 	});
 
-	it("lays out a top bar, the rail and the sidebar on the shell, the page in an inset panel and a status bar", async () => {
+	it("lays out a top bar, the rail on the shell, the sidebar and the page in one inset panel and a status bar", async () => {
 		await page.viewport(1280, 900);
 		const wrapper = await mountLayout();
 
@@ -49,7 +55,7 @@ describe("the dashboard's Mana AppShell", () => {
 			expect(shell?.getAttribute("data-surface-style")).toBe("inset");
 			expect(
 				document.querySelector(".mana-shell-nav")?.getAttribute("data-sidebar-style"),
-			).toBe("outer");
+			).toBe("surface");
 
 			// Mana's 46px top bar and 28px status bar frame the body.
 			const topBar = box(".mana-app-topbar");
@@ -70,6 +76,15 @@ describe("the dashboard's Mana AppShell", () => {
 			expect(surface.right).toBe(1280 - 8);
 			expect(surface.top).toBe(46);
 			expect(surface.bottom).toBe(900 - 28);
+
+			// As in Discord, the panel's edge starts at the sidebar's rounded corner
+			// and runs on over the page, which keeps no corner of its own there.
+			const sidebarStyle = style(".mana-shell-nav-sidebar");
+			expect(sidebar.top).toBe(surface.top);
+			expect(sidebarStyle.borderTopWidth).toBe("1px");
+			expect(sidebarStyle.borderLeftWidth).toBe("1px");
+			expect(sidebarStyle.borderTopLeftRadius).not.toBe("0px");
+			expect(style(".mana-shell-surface").borderTopLeftRadius).toBe("0px");
 		} finally {
 			wrapper.unmount();
 		}

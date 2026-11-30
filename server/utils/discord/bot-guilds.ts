@@ -73,17 +73,34 @@ async function fetchBotGuildList(): Promise<BotGuildList | null> {
 }
 
 /**
- * Reads the list from Discord and shares it with the other isolates. A list
- * read in more than {@linkcode ABSENT_GUILD_PROBE_SHARE_MAX_MS} may have
- * started before an invite whose refresh already wrote the newer list, so it
- * is not shared. A list too long to read holds no guild an invite could
- * change, and its pages always take longer than that, so it is shared.
+ * When this isolate last finished a refresh of the list, as `Date.now()`. A
+ * read that started before it may hold the list from before an invite.
  */
+let refreshedAt = 0;
+
+/**
+ * Whether a list read since `at` may be written over the shared one. A fast
+ * read finished before any refresh that follows an invite: the invite page
+ * waits 1.5 s before it. A slower read, as one of several pages, may have
+ * started before an invite whose refresh already wrote the newer list, so it
+ * is written only when this isolate saw no refresh since, and the shared list
+ * is not newer. A list too long to read holds no guild an invite could change.
+ */
+async function mayShare(list: BotGuildList, at: number): Promise<boolean> {
+	if (list.kind === "TooLong" || Date.now() - at < ABSENT_GUILD_PROBE_SHARE_MAX_MS) return true;
+	if (refreshedAt > at) return false;
+	const shared = await readSharedCache<BotGuildList>(
+		BOT_GUILD_LIST_KEY,
+		TOO_LONG_BOT_GUILD_LIST_TTL_MS,
+	);
+	return shared === null || shared.at <= at;
+}
+
+/** Reads the list from Discord and shares it with the other isolates. */
 async function fetchAndShare(): Promise<BotGuildList | null> {
 	const at = Date.now();
 	const list = await fetchBotGuildList();
-	if (list === null || !usesSharedCache()) return list;
-	if (list.kind === "TooLong" || Date.now() - at < ABSENT_GUILD_PROBE_SHARE_MAX_MS) {
+	if (list !== null && usesSharedCache() && (await mayShare(list, at))) {
 		writeSharedCache(BOT_GUILD_LIST_KEY, { at, value: list }, listTtl(list));
 	}
 	return list;
@@ -105,6 +122,9 @@ async function readBotGuildList(fresh: boolean): Promise<BotGuildList | null> {
 		// The read allows the longest answer; a list of guilds has a shorter window.
 		const shared = entry !== null && now - entry.at < listTtl(entry.value) ? entry : null;
 		const list = shared?.value ?? (await fetchAndShare());
+		if (fresh) refreshedAt = Date.now();
+		// A refresh finished while this read was out: its list is newer.
+		else if (refreshedAt > now) return remembered?.list ?? list;
 		if (list !== null) {
 			const until = (shared?.at ?? now) + listTtl(list);
 			// A refresh here cannot reach another isolate's list of guilds, but no
@@ -143,4 +163,5 @@ export async function readBotGuildIds(fresh = false): Promise<ReadonlySet<string
 /** Forgets the list this process read. For tests. */
 export function forgetBotGuildList() {
 	remembered = undefined;
+	refreshedAt = 0;
 }

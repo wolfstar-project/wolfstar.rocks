@@ -598,4 +598,77 @@ describe("the server list of a user", () => {
 
 		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
 	});
+
+	it("on Workers, keeps a refresh over a read that started before it", async () => {
+		onWorkers();
+		stored.set("discord:bot-guilds", { at: Date.now(), value: { kind: "Listed", ids: [] } });
+		let releaseOld: (() => void) | undefined;
+		const oldRead = new Promise<void>((resolve) => {
+			releaseOld = resolve;
+		});
+		let reads = 0;
+		vi.stubGlobal("useStorage", () => ({
+			getItem: async (key: string) => {
+				const value = stored.get(key) ?? null;
+				if (reads++ === 0) await oldRead;
+				return value;
+			},
+			hasItem: async (key: string) => stored.has(key),
+			setItem: async (key: string, value: unknown) => {
+				stored.set(key, value);
+			},
+			removeItem: async (key: string) => {
+				stored.delete(key);
+			},
+		}));
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+
+		const before = serverList();
+		await vi.waitFor(() => expect(reads).toBe(1));
+		await serverList(true);
+		releaseOld?.();
+		await before;
+		const after = await serverList();
+
+		expect(after.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+		]);
+	});
+
+	it("on Workers, shares a list of several pages that no refresh overtook", async () => {
+		onWorkers();
+		vi.useFakeTimers({ toFake: ["Date"] });
+		mockBotGuilds
+			.mockImplementationOnce(async () => {
+				vi.setSystemTime(Date.now() + 1_500);
+				return fullPage(1);
+			})
+			.mockResolvedValueOnce([botGuild("1005")]);
+
+		await serverList();
+		vi.useRealTimers();
+
+		await vi.waitFor(() =>
+			expect(stored.get("discord:bot-guilds")).toMatchObject({ value: { kind: "Listed" } }),
+		);
+	});
+
+	it("on Workers, does not share a slow list over a newer one", async () => {
+		onWorkers();
+		vi.useFakeTimers({ toFake: ["Date"] });
+		const newer = { at: Date.now() + 500, value: { kind: "Listed", ids: ["1003"] } };
+		mockBotGuilds
+			.mockImplementationOnce(async () => {
+				stored.set("discord:bot-guilds", newer);
+				vi.setSystemTime(Date.now() + 1_500);
+				return fullPage(1);
+			})
+			.mockResolvedValueOnce([botGuild("1005")]);
+
+		await serverList();
+		vi.useRealTimers();
+		await new Promise((resolve) => setTimeout(resolve, 10));
+
+		expect(stored.get("discord:bot-guilds")).toBe(newer);
+	});
 });

@@ -152,6 +152,14 @@
 		padding: var(--space-8);
 	}
 
+	/* Two groups without a heading in a row read as one list: a line parts
+	   them instead of Mana's wide gap, which looked like a missing row. */
+	.mana-app-sidebar-group:not([data-labelled]) + .mana-app-sidebar-group:not([data-labelled]) {
+		margin-top: var(--space-8);
+		padding-top: var(--space-8);
+		border-top: 1px solid var(--border-subtle);
+	}
+
 	/* `ManaSelect` runs on Reka UI's select, which marks the option under the
 	   pointer or the keyboard with `data-highlighted` and a disabled one with
 	   `data-disabled`, where Mana's list box uses `data-focus-visible` and

@@ -24,6 +24,7 @@
 				:key="group.id"
 				class="mana-app-sidebar-group"
 				:data-collapsed="isCollapsed(group) ? 'true' : undefined"
+				:data-labelled="group.label ? 'true' : undefined"
 			>
 				<div v-if="group.label" class="mana-app-sidebar-group-header">
 					<button
@@ -95,6 +96,7 @@
 					<slot name="empty">{{ ts("mana.no_results") }}</slot>
 				</ManaText>
 			</p>
+			<slot name="after"></slot>
 		</ManaScroller>
 
 		<div v-if="$slots.footer" class="mana-app-sidebar-footer"><slot name="footer"></slot></div>
@@ -112,6 +114,7 @@ import type { ManaSidebarGroup } from "~/utils/mana";
  * Unlike Mana's, a parent may own which groups are folded (`collapsed` with
  * `toggleGroup`), an item's badge is the `item-badge` slot, and the
  * `item-trailing` slot puts a control beside an item rather than inside it.
+ * The `before` and `after` slots scroll with the groups, above and below them.
  */
 const {
 	groups,

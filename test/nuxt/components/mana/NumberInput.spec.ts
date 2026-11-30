@@ -24,9 +24,11 @@ describe("ManaNumberInput", () => {
 		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([5]);
 		expect(input.element.value).toBe("5");
 
+		await input.setValue("7");
 		await input.setValue("");
 		await input.trigger("blur");
 		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([5]);
+		expect(input.element.value).toBe("5");
 		wrapper.unmount();
 	});
 

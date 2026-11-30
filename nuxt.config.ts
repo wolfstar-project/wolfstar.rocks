@@ -427,11 +427,6 @@ export default defineNuxtConfig({
 		"/account": { redirect: { to: "/app", status: 301 }, prerender: false, robots: false },
 		"/starly": { appLayout: "default", robots: true },
 		"/wolfstar-v7": { redirect: { status: 301, to: "/blog/wolfstar-v7" }, prerender: false },
-		// Nuxt Content's database dumps are served on the Worker from the ASSETS
-		// binding. The Nitro v3 build copies public assets after prerendering, so a
-		// prerendered dump finds no `/dump.<collection>.sql` and fails the build
-		// (nuxt/nuxt#37261).
-		"/__nuxt_content/**": { prerender: false },
 
 		// Static pages
 		// The beta bot's commands change with each image it runs, so its Worker
@@ -568,6 +563,12 @@ export default defineNuxtConfig({
 		},
 		prerender: {
 			crawlLinks: true,
+			// Nuxt Content's database dumps are served on the Worker from the ASSETS
+			// binding. The Nitro v3 build copies public assets after prerendering, so
+			// a prerendered dump finds no `/dump.<collection>.sql` and fails the
+			// build (nuxt/nuxt#37261). Content lists these routes itself, so a
+			// `prerender: false` route rule does not skip them.
+			ignore: ["/__nuxt_content/"],
 		},
 		publicAssets: [
 			{

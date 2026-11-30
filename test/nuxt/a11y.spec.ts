@@ -110,6 +110,7 @@ import {
 	ManaMobileChatInput,
 	ManaNavigationStack,
 	ManaNumberInput,
+	ManaRadioGroup,
 	ManaNavigatorHeader,
 	ManaUserDock,
 	ManaButton,
@@ -326,6 +327,18 @@ describe("component accessibility audits", () => {
 			const component = await mountSuspended({
 				components: { ManaNumberInput },
 				template: `<ManaNumberInput :model-value="20" :min="5" :max="20" label="Count" />`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaRadioGroup, as cards with a legend, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaRadioGroup },
+				template: `<ManaRadioGroup model-value="b" legend="Action" variant="card" orientation="horizontal" :items="[
+					{ value: 'a', label: 'Ban', description: 'Removes the member.' },
+					{ value: 'b', label: 'Kick' },
+					{ value: 'c', label: 'Mute', disabled: true },
+				]" />`,
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});

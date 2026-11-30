@@ -88,6 +88,53 @@
 }
 
 @layer mana {
+	/* `ManaRadioGroup`: a bare fieldset around Mana's `BaseRadioGroup`. */
+	[data-mana-component="radio-group"] {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.mana-radio-group-legend {
+		margin-bottom: var(--space-8);
+		padding: 0;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] {
+		flex-flow: row wrap;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] > .mana-radio-item {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.mana-radio-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	/* The framed radio that Nuxt UI's `variant="card"` drew, in Mana's tokens. */
+	.mana-radio-item[data-variant="card"] {
+		border-color: var(--border-subtle);
+	}
+
+	.mana-radio-item[data-variant="card"][data-selected="true"] {
+		border-color: var(--control-primary-background-default);
+	}
+
+	/* Mana draws no focus ring on its radio: the dot takes the ring Mana's buttons use. */
+	.mana-radio-item:has(> input:focus-visible) .mana-radio-indicator {
+		box-shadow: 0 0 0 3px var(--border-focus);
+		outline: 2px solid transparent;
+	}
+}
+
+@layer mana {
 	/* An `AppSidebar` entry with a control beside it (the dashboard's pin). */
 	.mana-app-sidebar-row {
 		display: flex;

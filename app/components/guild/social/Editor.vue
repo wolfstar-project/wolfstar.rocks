@@ -45,7 +45,7 @@
 					v-if="draft.source === 'TwitchLive'"
 					:label="ts('guild_settings.social.twitch.event')"
 				>
-					<URadioGroup
+					<ManaRadioGroup
 						v-model="draft.event"
 						:items="eventItems"
 						orientation="horizontal"

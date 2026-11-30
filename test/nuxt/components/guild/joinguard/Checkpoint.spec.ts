@@ -130,11 +130,11 @@ describe("GuildJoinguardCheckpoint", () => {
 	it("offers the three minimums as a radio group, the saved one picked", async () => {
 		const wrapper = await mountCard();
 
-		const radios = wrapper.findAll('[role="radio"]');
+		const radios = wrapper.findAll('input[type="radio"]');
 		expect(radios).toHaveLength(3);
 		expect(wrapper.text()).toContain("Low Trust");
 		expect(wrapper.text()).toContain("Very Trusted");
-		const picked = radios.filter((radio) => radio.attributes("aria-checked") === "true");
+		const picked = radios.filter((radio) => (radio.element as HTMLInputElement).checked);
 		expect(picked).toHaveLength(1);
 		expect(radios.indexOf(picked[0]!)).toBe(1);
 	});

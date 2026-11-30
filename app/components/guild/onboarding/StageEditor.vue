@@ -29,22 +29,22 @@
 					</div>
 				</div>
 
-				<URadioGroup
+				<ManaRadioGroup
 					v-model="draft.trigger"
 					variant="card"
 					orientation="horizontal"
 					:legend="ts('guild_settings.onboarding.editor.trigger')"
 					:items="triggerItems"
-					:ui="{ fieldset: 'ob-cards' }"
+					items-class="ob-cards"
 				/>
 
-				<URadioGroup
+				<ManaRadioGroup
 					v-model="draft.challenge"
 					variant="card"
 					orientation="horizontal"
 					:legend="ts('guild_settings.onboarding.editor.challenge')"
 					:items="challengeItems"
-					:ui="{ fieldset: 'ob-cards' }"
+					items-class="ob-cards"
 				/>
 
 				<template v-if="draft.challenge === 'Question'">
@@ -146,13 +146,13 @@
 					:empty-label="ts('guild_settings.onboarding.editor.pick_role')"
 				/>
 
-				<URadioGroup
+				<ManaRadioGroup
 					v-model="draft.failureAction"
 					variant="card"
 					orientation="horizontal"
 					:legend="ts('guild_settings.onboarding.editor.failure')"
 					:items="failureItems"
-					:ui="{ fieldset: 'ob-cards' }"
+					items-class="ob-cards"
 				/>
 
 				<UFormField

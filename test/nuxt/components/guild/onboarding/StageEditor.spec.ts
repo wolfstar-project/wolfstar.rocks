@@ -30,8 +30,8 @@ function button(text: string): HTMLButtonElement {
 
 /** The card of a choice, found by the start of its label. */
 async function pick(label: string) {
-	const found = [...dialog().querySelectorAll<HTMLElement>('[role="radio"]')].find((element) =>
-		element.closest("label")?.textContent?.trim().startsWith(label),
+	const found = [...dialog().querySelectorAll<HTMLElement>('input[type="radio"]')].find(
+		(element) => element.closest("label")?.textContent?.trim().startsWith(label),
 	);
 	if (!found) throw new Error(`expected a "${label}" choice`);
 	found.click();
@@ -179,8 +179,8 @@ describe("GuildOnboardingStageEditor", () => {
 	it("offers the captcha when the site checks one", async () => {
 		await mountEditor({ captchaAvailable: true });
 
-		const captcha = Array.from(dialog().querySelectorAll('[role="radio"]')).find((element) =>
-			element.closest("label")?.textContent?.trim().startsWith("Captcha"),
+		const captcha = Array.from(dialog().querySelectorAll('input[type="radio"]')).find(
+			(element) => element.closest("label")?.textContent?.trim().startsWith("Captcha"),
 		);
 		expect(captcha).toBeDefined();
 		expect(captcha?.matches("[disabled], [data-disabled]")).toBe(false);
@@ -189,7 +189,7 @@ describe("GuildOnboardingStageEditor", () => {
 	it("offers no captcha for a new stage when the site cannot check one", async () => {
 		await mountEditor();
 
-		const choices = Array.from(dialog().querySelectorAll('[role="radio"]'), (element) =>
+		const choices = Array.from(dialog().querySelectorAll('input[type="radio"]'), (element) =>
 			element.closest("label")?.textContent?.trim(),
 		);
 		expect(choices.some((label) => label?.startsWith("Captcha"))).toBe(false);

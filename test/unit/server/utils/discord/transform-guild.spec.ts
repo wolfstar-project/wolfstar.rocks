@@ -567,4 +567,35 @@ describe("the server list of a user", () => {
 		expect(mockBotGuilds).toHaveBeenCalledTimes(1);
 		expect(guilds.some((guild) => guild.wolfstarIsIn)).toBe(true);
 	});
+
+	it("does not read a list too long again for an hour", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		mockBotGuilds.mockImplementation(async ({ after }: { after?: string }) =>
+			fullPage(Number(after ?? 0) + 1),
+		);
+
+		await serverList();
+		vi.setSystemTime(Date.now() + 30 * 60_000);
+		await serverList();
+		vi.useRealTimers();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
+		expect(mockGuildsGet).toHaveBeenCalledTimes(80);
+	});
+
+	it("on Workers, shares a list too long for an hour", async () => {
+		onWorkers();
+		mockBotGuilds.mockImplementation(async ({ after }: { after?: string }) =>
+			fullPage(Number(after ?? 0) + 1),
+		);
+
+		await serverList();
+		await vi.waitFor(() => expect(stored.has("discord:bot-guilds")).toBe(true));
+		forgetBotGuildList();
+		const entry = stored.get("discord:bot-guilds") as { at: number };
+		entry.at -= 30 * 60_000;
+		await serverList();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
+	});
 });

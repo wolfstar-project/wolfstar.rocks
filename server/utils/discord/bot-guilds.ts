@@ -26,6 +26,17 @@ const BOT_GUILD_LIST_MAX_PAGES = 3;
  */
 const BOT_GUILD_LIST_TTL_MS = 60_000;
 /**
+ * How long a list too long to read answers. Its pages take two seconds and
+ * spare nothing, and a bot's guild count does not fall below the cap in an
+ * hour, so the server lists of that hour probe each guild at once.
+ */
+const TOO_LONG_BOT_GUILD_LIST_TTL_MS = 60 * 60_000;
+
+/** How long a read of the list answers, by what it found. */
+function listTtl(list: BotGuildList): number {
+	return list.kind === "TooLong" ? TOO_LONG_BOT_GUILD_LIST_TTL_MS : BOT_GUILD_LIST_TTL_MS;
+}
+/**
  * How long an isolate of the Worker keeps the list it read. A refresh reaches
  * only its own isolate: the others read the list again within this time.
  */
@@ -62,16 +73,18 @@ async function fetchBotGuildList(): Promise<BotGuildList | null> {
 }
 
 /**
- * Reads the list from Discord and shares it with the other isolates. A read
- * that took longer than {@linkcode ABSENT_GUILD_PROBE_SHARE_MAX_MS} may have
+ * Reads the list from Discord and shares it with the other isolates. A list
+ * read in more than {@linkcode ABSENT_GUILD_PROBE_SHARE_MAX_MS} may have
  * started before an invite whose refresh already wrote the newer list, so it
- * is not shared.
+ * is not shared. A list too long to read holds no guild an invite could
+ * change, and its pages always take longer than that, so it is shared.
  */
 async function fetchAndShare(): Promise<BotGuildList | null> {
 	const at = Date.now();
 	const list = await fetchBotGuildList();
-	if (list !== null && usesSharedCache() && Date.now() - at < ABSENT_GUILD_PROBE_SHARE_MAX_MS) {
-		writeSharedCache(BOT_GUILD_LIST_KEY, { at, value: list }, BOT_GUILD_LIST_TTL_MS);
+	if (list === null || !usesSharedCache()) return list;
+	if (list.kind === "TooLong" || Date.now() - at < ABSENT_GUILD_PROBE_SHARE_MAX_MS) {
+		writeSharedCache(BOT_GUILD_LIST_KEY, { at, value: list }, listTtl(list));
 	}
 	return list;
 }
@@ -83,15 +96,23 @@ async function readBotGuildList(fresh: boolean): Promise<BotGuildList | null> {
 	// On Workers a request may not wait on a promise another request started:
 	// an isolate keeps the list it read as a value, for a shorter time.
 	if (usesSharedCache()) {
-		const shared = fresh
+		const entry = fresh
 			? null
-			: await readSharedCache<BotGuildList>(BOT_GUILD_LIST_KEY, BOT_GUILD_LIST_TTL_MS);
+			: await readSharedCache<BotGuildList>(
+					BOT_GUILD_LIST_KEY,
+					TOO_LONG_BOT_GUILD_LIST_TTL_MS,
+				);
+		// The read allows the longest answer; a list of guilds has a shorter window.
+		const shared = entry !== null && now - entry.at < listTtl(entry.value) ? entry : null;
 		const list = shared?.value ?? (await fetchAndShare());
 		if (list !== null) {
-			const expires = Math.min(
-				(shared?.at ?? now) + BOT_GUILD_LIST_TTL_MS,
-				now + SETTLED_BOT_GUILD_LIST_TTL_MS,
-			);
+			const until = (shared?.at ?? now) + listTtl(list);
+			// A refresh here cannot reach another isolate's list of guilds, but no
+			// invite changes a list too long to read.
+			const expires =
+				list.kind === "TooLong"
+					? until
+					: Math.min(until, now + SETTLED_BOT_GUILD_LIST_TTL_MS);
 			remembered = { expires, list: Promise.resolve(list) };
 		}
 		return list;
@@ -100,9 +121,11 @@ async function readBotGuildList(fresh: boolean): Promise<BotGuildList | null> {
 	const list = fetchAndShare();
 	const entry = { expires: now + BOT_GUILD_LIST_TTL_MS, list };
 	remembered = entry;
-	// A failed read is asked again by the next server list.
 	void list.then((value) => {
-		if (value === null && remembered === entry) remembered = undefined;
+		if (remembered !== entry) return;
+		// A failed read is asked again by the next server list.
+		if (value === null) remembered = undefined;
+		else entry.expires = now + listTtl(value);
 	});
 	return list;
 }

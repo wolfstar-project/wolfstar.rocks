@@ -7,7 +7,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 </script>
 
 <template>
-  <div :class="cn('mt-2 flex flex-wrap items-center gap-x-4 gap-y-3', props.class)">
+  <div :class="cn('mt-2 flex items-center gap-4', props.class)">
     <slot />
   </div>
 </template>

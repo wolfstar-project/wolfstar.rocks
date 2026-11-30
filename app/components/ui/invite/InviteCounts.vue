@@ -10,7 +10,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
   <div
     :class="
       cn(
-        'mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-newt-text-muted',
+        'mt-0.5 flex items-center gap-3 text-sm text-newt-text-muted',
         props.class
       )
     "

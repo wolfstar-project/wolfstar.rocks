@@ -9,7 +9,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 <template>
   <div
     :class="
-      cn('text-[14px] leading-[20px] text-newt-text-secondary [overflow-wrap:anywhere]', props.class)
+      cn('text-[14px] leading-[20px] text-newt-text-secondary', props.class)
     "
   >
     <slot />

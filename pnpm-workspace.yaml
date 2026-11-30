@@ -107,6 +107,6 @@ patchedDependencies:
     "@nuxt/test-utils@4.4.0": patches/@nuxt__test-utils@4.4.0.patch
     nuxt-studio@1.8.2: patches/nuxt-studio@1.8.2.patch
     "@i18n-micro/path-strategy@2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
-    nuxt-i18n-micro@4.1.3: patches/nuxt-i18n-micro@4.1.3.patch
+    nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
     ocache@0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch

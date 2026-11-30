@@ -27,7 +27,12 @@
 					>
 						{{ section.label }} — {{ section.members.length }}
 					</MemberListHeading>
-					<MemberList :class="mobile && 'overflow-hidden rounded-2xl bg-newt-bg-hover'">
+					<MemberList
+						:class="
+							mobile &&
+							'overflow-hidden rounded-2xl bg-newt-bg-hover [--newt-status-ring:var(--newt-bg-hover)]'
+						"
+					>
 						<MemberListItem
 							v-for="member of section.members"
 							:key="member.id"

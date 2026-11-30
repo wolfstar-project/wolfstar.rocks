@@ -222,7 +222,9 @@ const collapsedGroups = computed(() =>
 );
 
 // The recent modules sit above the categories of the modules.
-const firstCategoryId = computed(() => groups.value.find((group) => isModuleGroup(group.id))?.id);
+const firstCategoryId = computed(
+	() => groups.value.find((group) => DASHBOARD_MODULE_GROUPS.some((id) => id === group.id))?.id,
+);
 
 function groupHasCurrent(id: string) {
 	return rows.value.some((item) => item.group === id && item.id === section.value);

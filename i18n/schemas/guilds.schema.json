@@ -16,18 +16,6 @@
 		"guild_member_picker": {
 			"type": "object",
 			"properties": {
-				"add_member": {
-					"type": "string"
-				},
-				"added": {
-					"type": "string"
-				},
-				"dialog_description": {
-					"type": "string"
-				},
-				"dialog_title": {
-					"type": "string"
-				},
 				"not_in_server": {
 					"type": "string"
 				},

@@ -105,6 +105,7 @@ import {
 	IconsWolfstar,
 	ManaAppShell,
 	ManaAppSidebar,
+	ManaComboBox,
 	ManaHeaderBar,
 	ManaSelect,
 	ManaMobileChatInput,
@@ -327,6 +328,23 @@ describe("component accessibility audits", () => {
 			const component = await mountSuspended({
 				components: { ManaNumberInput },
 				template: `<ManaNumberInput :model-value="20" :min="5" :max="20" label="Count" />`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaComboBox, single and multiple, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaComboBox },
+				template: `<div>
+					<ManaComboBox model-value="a" aria-label="Channel" clearable :items="[
+						{ value: 'a', label: 'general', group: 'Text' },
+						{ value: 'b', label: 'stage', group: 'Voice' },
+					]" />
+					<ManaComboBox :model-value="['a', 'b']" multiple aria-label="Ignored channels" :items="[
+						{ value: 'a', label: 'general' },
+						{ value: 'b', label: 'stage' },
+					]" />
+				</div>`,
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});

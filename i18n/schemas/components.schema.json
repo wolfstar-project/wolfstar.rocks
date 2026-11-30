@@ -574,6 +574,9 @@
 				"clear": {
 					"type": "string"
 				},
+				"remove": {
+					"type": "string"
+				},
 				"resize_sidebar": {
 					"type": "string"
 				},

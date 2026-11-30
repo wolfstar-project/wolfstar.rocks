@@ -11,6 +11,7 @@ import {
 	createMockOauthFlattenedGuild,
 	createMockRole,
 } from "~~/test/mocks/discord";
+import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
 const APP_ID = "500000000000000009";
@@ -276,8 +277,8 @@ describe("GuildCommandsRuleEditor", () => {
 	it("says there is no rule, with the fields empty", async () => {
 		await mount();
 		expect(dialog().textContent).toContain("No rules");
-		expect(dialog().textContent).toContain("Select Channel");
-		expect(dialog().textContent).toContain("Select Role");
+		expect(visibleText(dialog())).toContain("Select Channel");
+		expect(visibleText(dialog())).toContain("Select Role");
 		expect(dialog().textContent).toContain("Add member");
 	});
 

@@ -1,4 +1,5 @@
 import type { GuildData } from "#server/database";
+import { ManaNumberInput } from "#components";
 import { ConfigurableModerationToggles } from "#shared/utils/settingsDataEntries";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -226,7 +227,7 @@ describe("moderation guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		const input = wrapper.findComponent(NumberField).findComponent({ name: "UInputNumber" });
+		const input = wrapper.findComponent(NumberField).findComponent(ManaNumberInput);
 		input.vm.$emit("update:modelValue", 99);
 		await nextTick();
 		await nextTick();

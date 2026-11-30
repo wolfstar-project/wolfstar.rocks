@@ -78,7 +78,7 @@
 								:label="field.label"
 								:class="field.kind === 'list' ? 'sm:col-span-2' : undefined"
 							>
-								<UInputNumber
+								<ManaNumberInput
 									v-if="field.kind === 'number'"
 									:model-value="numberOption(field.key)"
 									:min="field.minimum"
@@ -144,7 +144,7 @@
 						<UFormField
 							:label="ts('guild_settings.automod.rules.editor.threshold_maximum')"
 						>
-							<UInputNumber
+							<ManaNumberInput
 								v-model="draft.thresholdMaximum"
 								:min="AutoModerationRuleLimits.thresholdMaximum.minimum"
 								:max="AutoModerationRuleLimits.thresholdMaximum.maximum"

@@ -25,7 +25,7 @@
 				:label="ts('guild_settings.warn_thresholds.fields.count')"
 				:name="`${formId}-count`"
 			>
-				<UInputNumber
+				<ManaNumberInput
 					v-model="draft.count"
 					:min="WARN_THRESHOLD_COUNT.minimum"
 					:max="WARN_THRESHOLD_COUNT.maximum"
@@ -283,7 +283,7 @@ const isLoading = computed(() => status.value === "pending" && thresholds.value.
 // The fields work in milliseconds; the API keeps whole seconds.
 const draft = reactive({
 	action: "Mute" as WarnThresholdAction,
-	count: 3 as number | null,
+	count: 3,
 	duration: 30 * 60 * 1000,
 	period: 0,
 });
@@ -318,7 +318,6 @@ const toSeconds = (milliseconds: number) => Math.round(milliseconds / 1000);
 const clientError = computed(() => {
 	const count = draft.count;
 	if (
-		count === null ||
 		!Number.isInteger(count) ||
 		count < WARN_THRESHOLD_COUNT.minimum ||
 		count > WARN_THRESHOLD_COUNT.maximum
@@ -366,7 +365,7 @@ const SERVER_ERRORS = {
 
 async function submit() {
 	submitted.value = true;
-	if (clientError.value || draft.count === null || atLimit.value) return;
+	if (clientError.value || atLimit.value) return;
 
 	const count = draft.count;
 	const seconds = toSeconds(draft.duration);

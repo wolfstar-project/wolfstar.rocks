@@ -109,6 +109,7 @@ import {
 	ManaSelect,
 	ManaMobileChatInput,
 	ManaNavigationStack,
+	ManaNumberInput,
 	ManaNavigatorHeader,
 	ManaUserDock,
 	ManaButton,
@@ -317,6 +318,14 @@ describe("component accessibility audits", () => {
 				template: `<div style="height: 400px"><ManaNavigationStack :initial-stack="stack" root-action="close">
 					<template #screen="{ entry }"><p>{{ entry.id }}</p></template>
 				</ManaNavigationStack></div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaNumberInput, labelled and at the end of its range, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaNumberInput },
+				template: `<ManaNumberInput :model-value="20" :min="5" :max="20" label="Count" />`,
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});

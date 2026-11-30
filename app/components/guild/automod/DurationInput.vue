@@ -1,9 +1,6 @@
 <template>
-	<!-- The select renders a hidden native `<select>` after its trigger, so the
-	     group does not see the trigger as its last field and squares its outer
-	     corners too: they are rounded back here. -->
-	<UFieldGroup class="w-full">
-		<UInputNumber
+	<div class="flex w-full gap-2">
+		<ManaNumberInput
 			v-model="amount"
 			:min="0"
 			:step="1"
@@ -11,14 +8,14 @@
 			:aria-label="label"
 			class="min-w-0 flex-1"
 		/>
-		<USelect
+		<ManaSelect
 			v-model="unit"
 			:items="unitItems"
 			:disabled="disabled"
 			:aria-label="ts('guild_settings.automod.rules.editor.duration_unit_aria', { label })"
-			class="w-32 rounded-e-[6px]!"
+			class="w-32 shrink-0"
 		/>
-	</UFieldGroup>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -52,11 +49,11 @@ const amount = ref(initial.value);
 const unit = ref<DurationUnit>(initial.unit);
 
 watch([amount, unit], ([value, currentUnit]) => {
-	milliseconds.value = joinDuration({ unit: currentUnit, value: value ?? 0 });
+	milliseconds.value = joinDuration({ unit: currentUnit, value });
 });
 
 watch(milliseconds, (value) => {
-	if (value === joinDuration({ unit: unit.value, value: amount.value ?? 0 })) return;
+	if (value === joinDuration({ unit: unit.value, value: amount.value })) return;
 	const parts = splitDuration(value, unit.value);
 	amount.value = parts.value;
 	unit.value = parts.unit;

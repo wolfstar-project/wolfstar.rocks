@@ -117,7 +117,7 @@
 						:label="ts('guild_settings.onboarding.editor.attempts')"
 						:help="ts('guild_settings.onboarding.editor.attempts_help')"
 					>
-						<UInputNumber
+						<ManaNumberInput
 							v-model="draft.maxAttempts"
 							:min="OnboardingAttempts.minimum"
 							:max="OnboardingAttempts.maximum"

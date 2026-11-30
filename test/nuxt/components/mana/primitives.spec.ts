@@ -316,6 +316,19 @@ describe("Mana primitives", () => {
 			await input.get(".mana-text-input-clear").trigger("click");
 			expect(input.emitted("update:modelValue")?.at(-1)).toEqual([""]);
 		});
+
+		it("writes a composition (an IME) once, when it ends, as v-model does", async () => {
+			const input = await mountSuspended(ManaTextInput, { attrs: { "aria-label": "Name" } });
+			const element = input.get<HTMLInputElement>("input").element;
+
+			element.value = "ｗ";
+			element.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+			expect(input.emitted("update:modelValue")).toBeUndefined();
+
+			element.value = "わ";
+			element.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+			expect(input.emitted("update:modelValue")?.at(-1)).toEqual(["わ"]);
+		});
 	});
 
 	// The dashboard's forms are still Nuxt UI's: a click on the field's label

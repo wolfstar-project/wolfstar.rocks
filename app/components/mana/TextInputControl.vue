@@ -18,7 +18,7 @@
 			<input
 				:id="id ?? field?.controlId ?? formField.id.value"
 				ref="input"
-				v-model="value"
+				:value="value"
 				v-bind="inputAttrs"
 				:name="formField.name.value"
 				:type="type"
@@ -30,7 +30,8 @@
 					field?.describedById ?? formField.ariaAttrs.value?.['aria-describedby']
 				"
 				class="mana-text-input-native"
-				@input="formField.emitFormInput()"
+				@input="onInput"
+				@compositionend="onInput"
 				@change="formField.emitFormChange()"
 				@blur="formField.emitFormBlur()"
 				@focus="formField.emitFormFocus()"
@@ -117,6 +118,14 @@ const hasError = computed(
 );
 
 defineExpose({ inputRef: input });
+
+// Not `v-model`: on a number field Vue would hand the text over as a number.
+// As `v-model` does, a composition (an IME) is written once, when it ends.
+function onInput(event: Event) {
+	if (event instanceof InputEvent && event.isComposing) return;
+	value.value = (event.target as HTMLInputElement).value;
+	formField.emitFormInput();
+}
 
 function clear() {
 	value.value = "";

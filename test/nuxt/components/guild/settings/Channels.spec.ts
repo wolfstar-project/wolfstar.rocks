@@ -343,8 +343,9 @@ describe("channels guild settings", () => {
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
-				delivery.find('[role="radio"][value="Separate"]').attributes("aria-checked"),
-			).toBe("true");
+				delivery.find<HTMLInputElement>('input[type="radio"][value="Separate"]').element
+					.checked,
+			).toBe(true);
 			expect(delivery.text()).toContain(
 				"One text: what was removed struck through, what was added in bold.",
 			);
@@ -353,7 +354,7 @@ describe("channels guild settings", () => {
 		it("stages the style of edited messages that is picked", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="Separate"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="Separate"]').setValue(true);
 			await flushPromises();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

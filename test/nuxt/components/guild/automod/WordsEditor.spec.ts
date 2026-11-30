@@ -43,7 +43,7 @@ describe("GuildAutomodWordsEditor", () => {
 		const { wrapper, updates } = await mountEditor([]);
 
 		await wordInput(wrapper).setValue("parola");
-		await wrapper.findAll('[role="radio"]')[1]!.trigger("click");
+		await wrapper.findAll('input[type="radio"]')[1]!.setValue(true);
 		await submitWord(wrapper);
 
 		expect(updates.at(-1)).toStrictEqual(["parola*"]);

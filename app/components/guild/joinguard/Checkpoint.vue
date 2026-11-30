@@ -117,17 +117,13 @@
 					<p :id="trustLabelId" class="mb-1.5 text-sm font-medium">
 						{{ ts("guild_settings.joinguard.checkpoint.minimum_trust") }}
 					</p>
-					<URadioGroup
+					<ManaRadioGroup
 						:model-value="String(state.joinGuardMinimumTrust)"
 						:items="trustItems"
 						variant="card"
 						orientation="horizontal"
 						:aria-labelledby="trustLabelId"
-						:ui="{
-							fieldset: 'grid gap-2.5 md:grid-cols-3',
-							item: 'rounded-lg',
-							description: 'text-[0.8125rem] leading-snug',
-						}"
+						items-class="grid gap-2.5 md:grid-cols-3"
 						@update:model-value="setTrust"
 					/>
 					<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">

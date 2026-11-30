@@ -87,7 +87,7 @@ describe("appeals guild settings", () => {
 		it("stages the kind of thread picked for the staff", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="private"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="private"]').setValue(true);
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

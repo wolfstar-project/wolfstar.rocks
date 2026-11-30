@@ -33,7 +33,7 @@
 			/>
 		</UFormField>
 
-		<URadioGroup
+		<ManaRadioGroup
 			v-model="mode"
 			:legend="ts('guild_settings.automod.words_editor.mode.legend')"
 			:items="modeItems"

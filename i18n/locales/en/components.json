@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "Back to channel",
 			"create_thread": "Create Thread",
+			"invite_members": "Invite Members",
 			"label": "Channel information for #{name}",
 			"members_in": "Members in #{name}",
 			"no_results": "We searched far and wide.",

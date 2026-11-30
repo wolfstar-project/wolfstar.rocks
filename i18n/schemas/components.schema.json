@@ -94,6 +94,9 @@
 						"create_thread": {
 							"type": "string"
 						},
+						"invite_members": {
+							"type": "string"
+						},
 						"label": {
 							"type": "string"
 						},

@@ -766,14 +766,6 @@ const onlineMemberFixtures = [
 		flags: 0,
 		presence: {
 			status: "dnd",
-			activities: [
-				{
-					name: "Custom Status",
-					type: ActivityType.Custom,
-					// Emoji kept in `state` so the secondary line matches the live server copy.
-					state: "🎮+1 • Am I stuck in a rut, doi...",
-				},
-			],
 		},
 		showcase: {
 			avatarUrl: "/avatars/redstar.png",

@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "Volver al canal",
 			"create_thread": "Crear hilo",
+			"invite_members": "",
 			"label": "Información del canal #{name}",
 			"members_in": "Miembros en #{name}",
 			"no_results": "",

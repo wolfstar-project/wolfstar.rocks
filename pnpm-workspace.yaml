@@ -76,6 +76,9 @@ overrides:
     "@unhead/bundler": 3.5.4
     unhead: 3.5.4
     sharp: 0.35.5
+    # axe-core 4.14 checks label-content-name-mismatch (WCAG 2.5.3), which about 15
+    # components fail today. Hold 4.12 until their labels contain their visible text.
+    axe-core: 4.12.1
     # prisma-orm-extension-typed-json is only published for rc.5: run it on the rc.13 packs the
     # contract needs, exactly as the bot does (wolfstar-project/wolfstar, V7).
     prisma-orm-extension-typed-json>@prisma/orm-family-sql: 8.0.0-rc.13

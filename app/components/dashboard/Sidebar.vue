@@ -5,8 +5,6 @@
 			:active-id="section"
 			:collapsed="collapsedGroups"
 			:label="ts('dashboard.nav_aria')"
-			:search-placeholder="ts('dashboard.nav_filter')"
-			searchable
 			@select="open"
 			@toggle-group="toggleGroup"
 		>
@@ -30,7 +28,7 @@
 				</div>
 			</template>
 
-			<template #before>
+			<template #after>
 				<div v-if="recentChips.length > 0" class="dashboard-nav-recent">
 					<UIcon
 						name="ic:round-access-time"
@@ -247,7 +245,7 @@ function groupHasCurrent(id: string) {
 }
 
 .dashboard-nav-recent {
-	@apply mb-3 flex flex-wrap items-center gap-1.5 px-2;
+	@apply mt-4 flex flex-wrap items-center gap-1.5 px-2;
 }
 
 .dashboard-nav-chip {

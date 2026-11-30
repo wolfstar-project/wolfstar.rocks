@@ -152,6 +152,19 @@ describe("DashboardSidebar", () => {
 		const chips = wrapper.findAll(".dashboard-nav-chip").map((chip) => chip.text());
 		// The open section is not repeated as a shortcut.
 		expect(chips).toStrictEqual(["Honeypot"]);
+		// They follow the list, not open it.
+		const recent = wrapper.get(".dashboard-nav-recent").element;
+		const lastGroup = wrapper.findAll(".mana-app-sidebar-group").at(-1)!.element;
+		expect(
+			lastGroup.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+	});
+
+	it("has no filter above the list", async () => {
+		const wrapper = await mountSidebar();
+
+		expect(wrapper.find(".mana-app-sidebar-search").exists()).toBe(false);
+		expect(wrapper.find('input[type="search"]').exists()).toBe(false);
 	});
 
 	it("folds a category away and leaves the others, Commands and Logs", async () => {

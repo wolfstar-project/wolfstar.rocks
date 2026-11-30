@@ -586,9 +586,6 @@
 				"nav_module_off": {
 					"type": "string"
 				},
-				"nav_filter": {
-					"type": "string"
-				},
 				"nav_pin": {
 					"type": "string"
 				},

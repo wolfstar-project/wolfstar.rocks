@@ -130,19 +130,23 @@ function unknownLabel(value: string): string {
 <style scoped>
 @reference "@/assets/css/main.css";
 
-.select-base--sm :deep(.mana-input-field-wrapper) {
-	min-height: 32px;
-}
-
-.select-base--field :deep(.mana-input-field-wrapper) {
-	min-height: 48px;
-}
-
 .select-flag {
 	@apply h-3.75 w-5.5 shrink-0 rounded-[3px] object-cover ring-1 ring-base-content/14;
 }
 
 .select-flag--field {
 	@apply h-4.75 w-7 rounded-[4px];
+}
+</style>
+
+<style>
+/* Not scoped: the size classes land on an element inside ManaComboBox, which
+   carries no scope id of this component. */
+.select-base--sm .mana-input-field-wrapper {
+	min-height: 32px;
+}
+
+.select-base--field .mana-input-field-wrapper {
+	min-height: 48px;
 }
 </style>

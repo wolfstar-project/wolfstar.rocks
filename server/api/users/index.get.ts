@@ -9,18 +9,19 @@ export default defineWrappedResponseHandler(
 		const log = useLogger(event);
 
 		const { user, guilds } = await getCurrentUser(event);
+		const fresh = shouldRefreshCurrentUserCache(event);
 
-		if (shouldRefreshCurrentUserCache(event)) {
+		if (fresh) {
 			await Promise.all(guilds.map((guild) => invalidateGuildCache(guild.id)));
 		}
 
 		log.set({ user: { id: user.id } });
 		log.set({ result: { guildCount: guilds.length } });
 
-		const transformedData = await transformOauthGuildsAndUser({
-			guilds,
-			user,
-		}).catch((error) => {
+		const transformedData = await transformOauthGuildsAndUser(
+			{ guilds, user },
+			{ fresh },
+		).catch((error) => {
 			throw createError({
 				why: "Failed to transform guilds and user data",
 				message: "An error occurred while processing your data",

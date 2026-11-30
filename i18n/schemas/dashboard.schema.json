@@ -556,6 +556,9 @@
 					},
 					"additionalProperties": false
 				},
+				"build_commit": {
+					"type": "string"
+				},
 				"nav_aria": {
 					"type": "string"
 				},
@@ -580,7 +583,10 @@
 					},
 					"additionalProperties": false
 				},
-				"nav_module_off": {
+				"nav_badge_beta": {
+					"type": "string"
+				},
+				"nav_badge_new": {
 					"type": "string"
 				},
 				"nav_pin": {

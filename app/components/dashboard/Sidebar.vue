@@ -28,8 +28,11 @@
 				</div>
 			</template>
 
-			<template #after>
-				<div v-if="recentChips.length > 0" class="dashboard-nav-recent">
+			<template #group-before="{ group }">
+				<div
+					v-if="group.id === firstCategoryId && recentChips.length > 0"
+					class="dashboard-nav-recent"
+				>
 					<UIcon
 						name="ic:round-access-time"
 						class="size-3.5 shrink-0 text-muted"
@@ -218,6 +221,11 @@ const collapsedGroups = computed(() =>
 	Object.fromEntries(SECTION_GROUPS.map((id) => [id, !isGroupOpen(id)])),
 );
 
+// The recent modules sit above the categories of the modules.
+const firstCategoryId = computed(
+	() => groups.value.find((group) => DASHBOARD_MODULE_GROUPS.some((id) => id === group.id))?.id,
+);
+
 function groupHasCurrent(id: string) {
 	return rows.value.some((item) => item.group === id && item.id === section.value);
 }
@@ -245,7 +253,7 @@ function groupHasCurrent(id: string) {
 }
 
 .dashboard-nav-recent {
-	@apply mt-4 flex flex-wrap items-center gap-1.5 px-2;
+	@apply my-4 flex flex-wrap items-center gap-1.5 px-2;
 }
 
 .dashboard-nav-chip {

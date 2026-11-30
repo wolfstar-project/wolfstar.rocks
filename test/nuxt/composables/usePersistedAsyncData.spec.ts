@@ -75,13 +75,20 @@ describe("usePersistedAsyncData", () => {
 
 	it("asks again when refreshed by hand while a read is on its way", async () => {
 		let refresh: (() => Promise<void>) | undefined;
+		// The first read waits until the test lets it go, so the refresh is
+		// sure to start while it is still on its way.
+		let releaseFirst: (() => void) | undefined;
+		const firstHeld = new Promise<void>((resolve) => {
+			releaseFirst = resolve;
+		});
 		const Refreshable = defineComponent({
 			setup() {
 				const asyncData = usePersistedAsyncData(
 					() => "probe",
 					async () => {
-						await new Promise((resolve) => setTimeout(resolve, 80));
-						return { answer: ++answers };
+						const answer = ++answers;
+						if (answer === 1) await firstHeld;
+						return { answer };
 					},
 				);
 				refresh = () => asyncData.refresh();
@@ -90,8 +97,11 @@ describe("usePersistedAsyncData", () => {
 			},
 		});
 		const wrapper = await mountSuspended(Refreshable);
+		await vi.waitFor(() => expect(answers).toBe(1));
 
-		await refresh?.();
+		const refreshed = refresh?.();
+		releaseFirst?.();
+		await refreshed;
 
 		expect(wrapper.text()).toBe("2");
 		expect(answers).toBe(2);

@@ -1,7 +1,7 @@
 <template>
 	<ManaTextInput
 		v-model="text"
-		:disabled="disabled"
+		:disabled="isDisabled"
 		type="number"
 		:min="min"
 		:max="max"
@@ -20,7 +20,7 @@
 					icon="ph:minus-bold"
 					tabindex="-1"
 					:aria-label="ts('mana.decrement')"
-					:disabled="disabled || (min !== undefined && model <= min)"
+					:disabled="isDisabled || (min !== undefined && model <= min)"
 					@click="stepBy(-step)"
 				/>
 				<ManaButton
@@ -29,7 +29,7 @@
 					icon="ph:plus-bold"
 					tabindex="-1"
 					:aria-label="ts('mana.increment')"
-					:disabled="disabled || (max !== undefined && model >= max)"
+					:disabled="isDisabled || (max !== undefined && model >= max)"
 					@click="stepBy(step)"
 				/>
 			</span>
@@ -45,8 +45,11 @@
  * Unlike Mana's, which clamps on every keystroke, a value outside the range
  * is held only when the field is left (or on Enter), so `1` can be typed on
  * the way to `15` when the minimum is `5`; an empty field then reads as the
- * minimum, or `0`. Other attributes, the label among them, reach `ManaTextInput`.
+ * minimum, or `0`. A value off the step is snapped to it then too. Other
+ * attributes, the label among them, reach `ManaTextInput`.
  */
+import { useFormField } from "@nuxt/ui/composables/useFormField";
+
 defineOptions({ inheritAttrs: false });
 
 const model = defineModel<number>({ required: true });
@@ -65,6 +68,13 @@ const {
 
 const { ts } = useI18n();
 
+// A disabled field or form around the input disables its buttons too.
+const field = useManaField();
+const formField = useFormField();
+const isDisabled = computed(
+	() => disabled || Boolean(field?.value.disabled) || Boolean(formField.disabled.value),
+);
+
 const text = ref(String(model.value));
 watch(model, (value) => {
 	if (parse(text.value) !== value) text.value = String(value);
@@ -76,8 +86,17 @@ function parse(value: string): number | undefined {
 	return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+// The decimals of the step, so `0.1 * 3` is held as `0.3`.
+const stepDecimals = computed(() => String(step).split(".")[1]?.length ?? 0);
+
+function snap(value: number): number {
+	const base = min ?? 0;
+	const snapped = base + Math.round((value - base) / step) * step;
+	return Number(snapped.toFixed(stepDecimals.value));
+}
+
 function clamp(value: number): number {
-	let held = value;
+	let held = snap(value);
 	if (min !== undefined) held = Math.max(min, held);
 	if (max !== undefined) held = Math.min(max, held);
 	return held;
@@ -92,16 +111,22 @@ watch(text, (value) => {
 	if (parsed !== undefined && inRange(parsed) && parsed !== model.value) model.value = parsed;
 });
 
-function commit() {
-	const held = clamp(parse(text.value) ?? min ?? 0);
+function hold(value: number) {
+	const held = clamp(value);
 	model.value = held;
 	text.value = String(held);
+	// The parent may round or refuse the value: show the one it kept.
+	void nextTick(() => {
+		if (parse(text.value) !== model.value) text.value = String(model.value);
+	});
+}
+
+function commit() {
+	hold(parse(text.value) ?? min ?? 0);
 }
 
 function stepBy(delta: number) {
-	const held = clamp((parse(text.value) ?? model.value) + delta);
-	model.value = held;
-	text.value = String(held);
+	hold((parse(text.value) ?? model.value) + delta);
 }
 </script>
 

@@ -592,10 +592,18 @@ describe("disabledCommands", () => {
 			props: { commands: mockCommands },
 		});
 
-		const kick = wrapper.get("button.command-tile");
-		expect(kick.attributes("aria-haspopup")).toBe("dialog");
-		expect(kick.attributes("aria-label")).toBeUndefined();
-		expect(kick.attributes("aria-describedby")).toBeUndefined();
+		const kick = getCommandCard(wrapper, "kick");
+		expect(kick.getAttribute("aria-haspopup")).toBe("dialog");
+		expect(kick.hasAttribute("aria-label")).toBe(false);
+		expect(kick.hasAttribute("aria-describedby")).toBe(false);
+
+		// Without a label, the name is the text a screen reader is not told to skip.
+		const named = kick.cloneNode(true) as HTMLElement;
+		for (const hidden of named.querySelectorAll("[aria-hidden='true']")) hidden.remove();
+		const name = named.textContent.replaceAll(/\s+/g, " ");
+		expect(name).toContain("kick");
+		expect(name).toContain("On");
+		expect(name).toContain("1 rule");
 	});
 
 	describe("with the rules and the disabled names of a group", () => {

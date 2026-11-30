@@ -33,7 +33,7 @@
 							:key="member.id"
 							:class="
 								mobile
-									? 'min-h-16 gap-4 rounded-none px-4 py-2 not-last:after:pointer-events-none not-last:after:absolute not-last:after:inset-x-0 not-last:after:bottom-0 not-last:after:ms-[4.25rem] not-last:after:h-px not-last:after:bg-newt-border not-last:after:content-[\'\']'
+									? 'min-h-16 gap-4 rounded-none px-4 py-2 not-last:after:pointer-events-none not-last:after:absolute not-last:after:inset-x-0 not-last:after:bottom-0 not-last:after:ms-[4.5rem] not-last:after:h-px not-last:after:bg-newt-border not-last:after:content-[\'\']'
 									: 'min-h-10 gap-3 py-0.5'
 							"
 						>
@@ -56,7 +56,7 @@
 								</Avatar>
 								<StatusDot
 									v-if="showPresence(member, section.offline)"
-									class="after:hidden"
+									:class="memberPresence(member) === 'online' && 'after:hidden'"
 									:status="memberPresence(member)"
 									:label="ts(PresenceLabelKeys[memberPresence(member)])"
 								/>

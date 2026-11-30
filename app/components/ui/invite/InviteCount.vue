@@ -14,7 +14,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <span :class="cn('inline-flex items-center gap-1.5', props.class)">
+  <span :class="cn('inline-flex items-center gap-1.5 whitespace-nowrap', props.class)">
     <span
       aria-hidden="true"
       :class="

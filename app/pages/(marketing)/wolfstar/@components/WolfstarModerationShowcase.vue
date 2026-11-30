@@ -47,18 +47,21 @@
 								>
 									<div class="showcase-channel-header">
 										<UIcon
-											name="ph:folder-fill"
+											name="ph:hash-bold"
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_automod")
-										}}</span>
-										<span class="text-xs text-muted">{{
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_automod")
+											}}</span
+										>
+										<span class="showcase-channel-server">{{
 											ts("marketing.wolfstar.showcase.server_suffix")
 										}}</span>
 									</div>
-									<div class="showcase-card-body p-5">
+									<div class="showcase-card-body">
 										<DiscordMessages
 											class="showcase-discord-feed w-full text-left"
 										>
@@ -327,13 +330,13 @@
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="size-6 text-primary"
+										class="size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.act_on"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -459,18 +462,21 @@
 								>
 									<div class="showcase-channel-header">
 										<UIcon
-											name="ph:folder-fill"
+											name="ph:hash-bold"
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_logs")
-										}}</span>
-										<span class="text-xs text-muted">{{
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_logs")
+											}}</span
+										>
+										<span class="showcase-channel-server">{{
 											ts("marketing.wolfstar.showcase.server_suffix")
 										}}</span>
 									</div>
-									<div class="showcase-card-body p-5">
+									<div class="showcase-card-body">
 										<DiscordMessages
 											class="showcase-discord-feed w-full text-left"
 										>
@@ -595,13 +601,13 @@
 											loggingEvents[loggingIndex]!.icon ??
 											'ph:binoculars-duotone'
 										"
-										class="size-6 text-primary"
+										class="size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.keep_track_of"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -665,21 +671,21 @@
 									>
 										<div class="showcase-channel-header">
 											<UIcon
-												name="ph:folder-fill"
+												name="ph:hash-bold"
 												class="size-4.5 shrink-0 text-muted"
 												aria-hidden="true"
 											/>
 											<span
-												class="text-[15px] font-semibold text-base-content"
+												class="min-w-0 truncate text-[15px] font-semibold text-base-content"
 												>{{
 													ts("marketing.wolfstar.showcase.channel_modlog")
 												}}</span
 											>
-											<span class="text-xs text-muted">{{
+											<span class="showcase-channel-server">{{
 												ts("marketing.wolfstar.showcase.server_suffix")
 											}}</span>
 										</div>
-										<div class="showcase-card-body p-5">
+										<div class="showcase-card-body">
 											<DiscordMessages
 												class="showcase-discord-feed w-full text-left"
 											>
@@ -825,13 +831,13 @@
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="size-6 text-primary"
+										class="size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.suite_for"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -1051,14 +1057,21 @@ onUnmounted(cleanup);
 }
 
 .showcase-channel-header {
-	@apply flex items-center gap-2.5 border-b px-5 py-3.5;
+	@apply flex min-w-0 items-center gap-2.5 border-b px-4 py-3.5 sm:px-5;
 	background-color: var(--discord-chrome);
 	border-color: var(--discord-chrome-border);
 	box-shadow: 0 1px 0 var(--discord-chrome-edge);
 	color: var(--discord-chrome-text);
 }
 
+/* The server's name gives way first when the channel's name needs the room. */
+.showcase-channel-server {
+	@apply min-w-0 shrink-[9999] truncate text-xs text-muted;
+}
+
+/* A phone has no room to spare beside the avatar, as in Discord's own app. */
 .showcase-card-body {
+	@apply p-3 sm:p-5;
 	--discord-surface: var(--discord-chrome);
 	background-color: var(--discord-chrome);
 }

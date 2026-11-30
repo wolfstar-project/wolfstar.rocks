@@ -169,7 +169,12 @@ const emit = defineEmits<MessageComposerEmits>();
 
 // It stays false until the component mounts, so the server and the first
 // client render agree, and a phone switches to the narrow bar after hydration.
-const isPhone = useMediaQuery("(max-width: 767.98px)");
+// `useMediaQuery` alone already matches on the first client render: hydration
+// then meets the wide bar's element and keeps it, with the narrow bar's
+// children and none of its attributes, so the bar shows unstyled.
+const isMounted = useMounted();
+const matchesPhone = useMediaQuery("(max-width: 767.98px)");
+const isPhone = computed(() => isMounted.value && matchesPhone.value);
 const resolvedLayout = computed(() => layout ?? (isPhone.value ? "narrow" : "default"));
 const narrow = computed(() => resolvedLayout.value === "narrow");
 

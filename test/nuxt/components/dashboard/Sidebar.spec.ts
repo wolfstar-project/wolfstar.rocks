@@ -114,7 +114,7 @@ describe("DashboardSidebar", () => {
 		usePreferencesDialog().isOpen.value = false;
 		const wrapper = await mountSidebar();
 
-		await wrapper.get("button.account-user").trigger("click");
+		await wrapper.get("button.mana-user-dock-profile").trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);
 		expect(wrapper.emitted("navigate")).toBeUndefined();
@@ -198,7 +198,7 @@ describe("DashboardSidebar", () => {
 		expect(rowFor(wrapper, "Events").find('[title="Module is off"]').exists()).toBe(true);
 	});
 
-	it("sorts the modules under Moderation, Utility and Engagement, and Commands and Logs in a group of their own", async () => {
+	it("sorts the modules under Moderation, Utility and Engagement, and puts Commands, Dashboard access and Logs at the top", async () => {
 		const wrapper = await mountSidebar();
 
 		// Only the categories have a title and fold; the tools are a group with none.
@@ -206,9 +206,12 @@ describe("DashboardSidebar", () => {
 			.findAll(".mana-app-sidebar-group-toggle")
 			.map((toggle) => toggle.text());
 		expect(titles).toStrictEqual(["Moderation", "Utility", "Engagement"]);
-		const lastGroup = wrapper.findAll(".mana-app-sidebar-group").at(-1);
-		expect(lastGroup?.find(".mana-app-sidebar-group-header").exists()).toBe(false);
-		expect(lastGroup?.text()).toContain("Commands");
+		// As in Mana's AppShell, the general entries come first: Home's group, then the tools.
+		const [, tools] = wrapper.findAll(".mana-app-sidebar-group");
+		expect(tools?.find(".mana-app-sidebar-group-header").exists()).toBe(false);
+		expect(tools?.text()).toContain("Commands");
+		expect(tools?.text()).toContain("Dashboard access");
+		expect(tools?.text()).toContain("Logs");
 
 		// The events are a module, so they can be pinned.
 		expect(rowFor(wrapper, "Events").find(".dashboard-nav-pin").exists()).toBe(true);
@@ -234,7 +237,7 @@ describe("DashboardSidebar", () => {
 
 		// `useUserSession()` cannot be mocked in browser mode, so the card is
 		// found by its class and the session's name is not checked.
-		const account = wrapper.get("button.account-user");
+		const account = wrapper.get("button.mana-user-dock-profile");
 		expect(account.attributes("aria-label")).toMatch(/^User settings for/);
 		await account.trigger("click");
 

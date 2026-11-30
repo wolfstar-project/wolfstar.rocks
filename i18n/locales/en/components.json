@@ -196,6 +196,7 @@
 		"select_placeholder": "Select an option",
 		"back": "Back",
 		"add_attachment": "Add attachment",
-		"send_message": "Send message"
+		"send_message": "Send message",
+		"user_area": "User area"
 	}
 }

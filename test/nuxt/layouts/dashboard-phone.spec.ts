@@ -81,7 +81,7 @@ describe("the dashboard on a phone", () => {
 		// Opening the page pushes `?screen=page` within the click itself.
 		const push = vi.spyOn(useRouter(), "push");
 
-		await wrapper.get("button.account-user").trigger("click");
+		await wrapper.get("button.mana-user-dock-profile").trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);
 		expect(push).not.toHaveBeenCalled();

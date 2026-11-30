@@ -16,6 +16,9 @@ describe("ManaRadioGroup", () => {
 		});
 		const radios = wrapper.findAll<HTMLInputElement>('input[type="radio"]');
 		expect(wrapper.get("legend").text()).toBe("Action");
+		// The legend names the radio group too, not only the fieldset.
+		const labelledBy = wrapper.get('[role="radiogroup"]').attributes("aria-labelledby")!;
+		expect(wrapper.get(`[id="${labelledBy}"]`).text()).toBe("Action");
 		expect(radios.map((radio) => radio.element.checked)).toEqual([true, false, false]);
 		expect(radios[2]!.element.disabled).toBe(true);
 		// One name, so the arrow keys move the choice between them.

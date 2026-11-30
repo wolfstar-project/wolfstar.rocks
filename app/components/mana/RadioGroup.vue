@@ -3,7 +3,7 @@
 		data-mana-component="radio-group"
 		:aria-describedby="formField.ariaAttrs.value?.['aria-describedby']"
 	>
-		<legend v-if="legend" class="mana-radio-group-legend">
+		<legend v-if="legend" :id="`${idPrefix}-legend`" class="mana-radio-group-legend">
 			<ManaText as="span" variant="body-sm/medium" color="text-default">
 				{{ legend }}
 			</ManaText>
@@ -14,7 +14,7 @@
 			:class="itemsClass"
 			:data-orientation="orientation"
 			:aria-label="ariaLabel"
-			:aria-labelledby="ariaLabel ? undefined : (ariaLabelledby ?? formField.labelId.value)"
+			:aria-labelledby="ariaLabel ? undefined : labelledBy"
 		>
 			<label
 				v-for="item in items"
@@ -108,6 +108,10 @@ const formField = useFormField({}, { bind: false });
 const idPrefix = useId();
 const groupName = computed(() => formField.name.value ?? idPrefix);
 const isDisabled = computed(() => disabled || Boolean(formField.disabled.value));
+// The legend names the fieldset; the radio group needs the name too.
+const labelledBy = computed(
+	() => ariaLabelledby ?? (legend ? `${idPrefix}-legend` : formField.labelId.value),
+);
 const radios = useTemplateRef<HTMLInputElement[]>("radios");
 
 function select(next: T) {

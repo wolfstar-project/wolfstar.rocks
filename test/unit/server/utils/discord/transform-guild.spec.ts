@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // All Nuxt server auto-import globals that discord.ts uses at module-init time
 // (defineCachedFunction / hours) must be present before the module is evaluated.
 // vi.hoisted() runs before any static import is resolved.
-const { mockGetChannels, mockGuildsGet, guildCache } = vi.hoisted(() => {
+const { mockGetChannels, mockGuildsGet, mockBotGuilds, guildCache } = vi.hoisted(() => {
 	const mockGetChannels = vi.fn();
 	const mockGuildsGet = vi.fn();
+	const mockBotGuilds = vi.fn();
 	const guildCache = new Map<string, unknown>();
 
 	(globalThis as Record<string, unknown>).defineCachedFunction = (
@@ -36,7 +37,7 @@ const { mockGetChannels, mockGuildsGet, guildCache } = vi.hoisted(() => {
 		},
 		users: {
 			getCurrent: vi.fn(),
-			getGuilds: vi.fn(),
+			getGuilds: mockBotGuilds,
 			getGuildMember: vi.fn(),
 		},
 	});
@@ -71,7 +72,7 @@ const { mockGetChannels, mockGuildsGet, guildCache } = vi.hoisted(() => {
 		debug: vi.fn(),
 	};
 
-	return { mockGetChannels, mockGuildsGet, guildCache };
+	return { mockGetChannels, mockGuildsGet, mockBotGuilds, guildCache };
 });
 
 vi.mock("@sentry/nuxt", () => ({
@@ -95,7 +96,8 @@ vi.mock("#server/utils/discord/cache", async (importOriginal) => ({
 }));
 
 import type { RESTAPIPartialCurrentUserGuild } from "discord-api-types/v10";
-import { transformGuild } from "#server/utils/discord";
+import { transformGuild, transformOauthGuildsAndUser } from "#server/utils/discord";
+import { forgetBotGuildList } from "#server/utils/discord/bot-guilds";
 import { invalidateGuildCache } from "#server/utils/discord/cache";
 
 const userId = "user-123";
@@ -385,3 +387,338 @@ vi.mock("#server/utils/guildNameToAcronym", () => ({
 	guildNameToAcronym: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "guildNameToAcronym") as (...args: unknown[]) => unknown)(...args),
 }));
+
+describe("the server list of a user", () => {
+	const user = {
+		id: userId,
+		username: "user",
+		discriminator: "0",
+		avatar: null,
+		global_name: null,
+	};
+	const userGuild = (id: string): RESTAPIPartialCurrentUserGuild => ({
+		id,
+		name: `Guild ${id}`,
+		icon: null,
+		owner: true,
+		permissions: "8",
+		features: [],
+	});
+	// More servers than one round of probes, so the bot's own list is worth reading.
+	const userGuilds = Array.from({ length: 40 }, (_, index) => userGuild(String(1000 + index)));
+	const botGuild = (id: string) => ({ id, name: `Guild ${id}` });
+	const fullPage = (from: number) =>
+		Array.from({ length: 200 }, (_, index) => botGuild(String(from + index)));
+
+	const stored = new Map<string, unknown>();
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		guildCache.clear();
+		forgetBotGuildList();
+		stored.clear();
+		mockGuildsGet.mockImplementation(async (id: string) => ({ ...mockApiGuild, id }));
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	async function serverList(fresh = false) {
+		const result = await transformOauthGuildsAndUser({ user, guilds: userGuilds } as never, {
+			fresh,
+		});
+		return result.transformedGuilds ?? [];
+	}
+
+	function onWorkers() {
+		vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+		vi.stubGlobal("useStorage", () => ({
+			getItem: async (key: string) => stored.get(key) ?? null,
+			hasItem: async (key: string) => stored.has(key),
+			setItem: async (key: string, value: unknown) => {
+				stored.set(key, value);
+			},
+			removeItem: async (key: string) => {
+				stored.delete(key);
+			},
+		}));
+	}
+
+	it("asks Discord only for the servers the bot is in", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003"), botGuild("1017"), botGuild("9999")]);
+
+		const guilds = await serverList();
+
+		expect(mockGuildsGet.mock.calls.map(([id]) => id)).toEqual(["1003", "1017"]);
+		expect(guilds.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+			"1017",
+		]);
+		expect(guilds).toHaveLength(40);
+	});
+
+	it("reads the bot's list page after page", async () => {
+		mockBotGuilds.mockResolvedValueOnce(fullPage(1)).mockResolvedValueOnce([botGuild("1005")]);
+
+		const guilds = await serverList();
+
+		expect(mockBotGuilds).toHaveBeenNthCalledWith(2, { limit: 200, after: "200" });
+		expect(guilds.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1005",
+		]);
+	});
+
+	it("asks for every server when the bot's list is longer than the probes it saves", async () => {
+		mockBotGuilds.mockImplementation(async ({ after }: { after?: string }) =>
+			fullPage(Number(after ?? 0) + 1),
+		);
+
+		const guilds = await serverList();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
+		expect(mockGuildsGet).toHaveBeenCalledTimes(40);
+		expect(guilds.every((guild) => guild.wolfstarIsIn)).toBe(true);
+	});
+
+	it("asks for every server when Discord does not list the bot's servers", async () => {
+		mockBotGuilds.mockRejectedValue(
+			Object.assign(new Error("Service unavailable"), { status: 503 }),
+		);
+
+		await serverList();
+
+		expect(mockGuildsGet).toHaveBeenCalledTimes(40);
+	});
+
+	it("asks for each server without the bot's list when there are few", async () => {
+		await transformOauthGuildsAndUser({ user, guilds: userGuilds.slice(0, 3) } as never);
+
+		expect(mockBotGuilds).not.toHaveBeenCalled();
+		expect(mockGuildsGet).toHaveBeenCalledTimes(3);
+	});
+
+	it("reads the bot's list once for the server lists of a minute", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+
+		await serverList();
+		await serverList();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(1);
+	});
+
+	it("reads the bot's list again on a refresh", async () => {
+		mockBotGuilds.mockResolvedValueOnce([]).mockResolvedValueOnce([botGuild("1003")]);
+
+		await serverList();
+		const guilds = await serverList(true);
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(2);
+		expect(guilds.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+		]);
+	});
+
+	it("reads the bot's list again after Discord failed", async () => {
+		mockBotGuilds
+			.mockRejectedValueOnce(Object.assign(new Error("Service unavailable"), { status: 503 }))
+			.mockResolvedValueOnce([botGuild("1003")]);
+
+		await serverList();
+		await serverList();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(2);
+	});
+
+	it("on Workers, answers with the list another isolate shared", async () => {
+		onWorkers();
+		stored.set("discord:bot-guilds", {
+			at: Date.now() - 30_000,
+			value: { kind: "Listed", ids: ["1003"] },
+		});
+
+		const guilds = await serverList();
+
+		expect(mockBotGuilds).not.toHaveBeenCalled();
+		expect(guilds.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+		]);
+	});
+
+	it("on Workers, shares the list it read", async () => {
+		onWorkers();
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+
+		await serverList();
+		await vi.waitFor(() => expect(stored.has("discord:bot-guilds")).toBe(true));
+
+		expect(stored.get("discord:bot-guilds")).toMatchObject({
+			value: { kind: "Listed", ids: ["1003"] },
+		});
+	});
+
+	it("on Workers, reads the bot's list from Discord on a refresh", async () => {
+		onWorkers();
+		stored.set("discord:bot-guilds", { at: Date.now(), value: { kind: "Listed", ids: [] } });
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+
+		const guilds = await serverList(true);
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(1);
+		expect(guilds.some((guild) => guild.wolfstarIsIn)).toBe(true);
+	});
+
+	it("does not read a list too long again for an hour", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		mockBotGuilds.mockImplementation(async ({ after }: { after?: string }) =>
+			fullPage(Number(after ?? 0) + 1),
+		);
+
+		await serverList();
+		vi.setSystemTime(Date.now() + 30 * 60_000);
+		await serverList();
+		vi.useRealTimers();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
+		expect(mockGuildsGet).toHaveBeenCalledTimes(80);
+	});
+
+	it("on Workers, shares a list too long for an hour", async () => {
+		onWorkers();
+		mockBotGuilds.mockImplementation(async ({ after }: { after?: string }) =>
+			fullPage(Number(after ?? 0) + 1),
+		);
+
+		await serverList();
+		await vi.waitFor(() => expect(stored.has("discord:bot-guilds")).toBe(true));
+		forgetBotGuildList();
+		const entry = stored.get("discord:bot-guilds") as { at: number };
+		entry.at -= 30 * 60_000;
+		await serverList();
+
+		expect(mockBotGuilds).toHaveBeenCalledTimes(3);
+	});
+
+	it("on Workers, keeps a refresh over a read that started before it", async () => {
+		onWorkers();
+		stored.set("discord:bot-guilds", { at: Date.now(), value: { kind: "Listed", ids: [] } });
+		let releaseOld: (() => void) | undefined;
+		const oldRead = new Promise<void>((resolve) => {
+			releaseOld = resolve;
+		});
+		let reads = 0;
+		vi.stubGlobal("useStorage", () => ({
+			getItem: async (key: string) => {
+				const value = stored.get(key) ?? null;
+				if (reads++ === 0) await oldRead;
+				return value;
+			},
+			hasItem: async (key: string) => stored.has(key),
+			setItem: async (key: string, value: unknown) => {
+				stored.set(key, value);
+			},
+			removeItem: async (key: string) => {
+				stored.delete(key);
+			},
+		}));
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+
+		const before = serverList();
+		await vi.waitFor(() => expect(reads).toBe(1));
+		await serverList(true);
+		releaseOld?.();
+		await before;
+		const after = await serverList();
+
+		expect(after.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+		]);
+	});
+
+	it("on Workers, shares a list of several pages that no refresh overtook", async () => {
+		onWorkers();
+		vi.useFakeTimers({ toFake: ["Date"] });
+		mockBotGuilds
+			.mockImplementationOnce(async () => {
+				vi.setSystemTime(Date.now() + 1_500);
+				return fullPage(1);
+			})
+			.mockResolvedValueOnce([botGuild("1005")]);
+
+		await serverList();
+		vi.useRealTimers();
+
+		await vi.waitFor(() =>
+			expect(stored.get("discord:bot-guilds")).toMatchObject({ value: { kind: "Listed" } }),
+		);
+	});
+
+	it("on Workers, does not share a slow list over a newer one", async () => {
+		onWorkers();
+		vi.useFakeTimers({ toFake: ["Date"] });
+		const newer = { at: Date.now() + 500, value: { kind: "Listed", ids: ["1003"] } };
+		mockBotGuilds
+			.mockImplementationOnce(async () => {
+				stored.set("discord:bot-guilds", newer);
+				vi.setSystemTime(Date.now() + 1_500);
+				return fullPage(1);
+			})
+			.mockResolvedValueOnce([botGuild("1005")]);
+
+		await serverList();
+		vi.useRealTimers();
+		await new Promise((resolve) => setTimeout(resolve, 10));
+
+		expect(stored.get("discord:bot-guilds")).toBe(newer);
+	});
+
+	it("on Workers, answers with its own read when a refresh failed meanwhile", async () => {
+		onWorkers();
+		vi.useFakeTimers({ toFake: ["Date"] });
+		mockBotGuilds.mockResolvedValueOnce([]);
+		await serverList();
+		vi.setSystemTime(Date.now() + 20_000);
+
+		stored.set("discord:bot-guilds", {
+			at: Date.now(),
+			value: { kind: "Listed", ids: ["1003"] },
+		});
+		let releaseOld: (() => void) | undefined;
+		const oldRead = new Promise<void>((resolve) => {
+			releaseOld = resolve;
+		});
+		let held = false;
+		vi.stubGlobal("useStorage", () => ({
+			getItem: async (key: string) => {
+				const value = stored.get(key) ?? null;
+				if (!held) {
+					held = true;
+					await oldRead;
+				}
+				return value;
+			},
+			hasItem: async (key: string) => stored.has(key),
+			setItem: async (key: string, value: unknown) => {
+				stored.set(key, value);
+			},
+			removeItem: async (key: string) => {
+				stored.delete(key);
+			},
+		}));
+		mockBotGuilds.mockRejectedValueOnce(
+			Object.assign(new Error("Service unavailable"), { status: 503 }),
+		);
+
+		const before = serverList();
+		await vi.waitFor(() => expect(held).toBe(true));
+		vi.setSystemTime(Date.now() + 5);
+		await serverList(true);
+		releaseOld?.();
+		const guilds = await before;
+		vi.useRealTimers();
+
+		expect(guilds.filter((guild) => guild.wolfstarIsIn).map((guild) => guild.id)).toEqual([
+			"1003",
+		]);
+	});
+});

@@ -23,6 +23,7 @@ import {
 import { flattenGuild } from "#server/utils/ApiTransformers";
 import { accessSubject } from "#server/utils/dashboard-access";
 import { hasAdminPermissions } from "#server/utils/discord/admin";
+import { readBotGuildIds } from "#server/utils/discord/bot-guilds";
 import {
 	buildGuildProbeKey,
 	CURRENT_USER_CACHE_NAME,
@@ -231,29 +232,39 @@ export async function transformGuild(
 	};
 }
 
-export async function transformOauthGuildsAndUser({
-	user,
-	guilds,
-}: LoginData): Promise<TransformedLoginData> {
+/** How many guilds of a user's list are probed at once. */
+const GUILD_PROBE_CONCURRENCY = 16;
+/**
+ * @param options.fresh Read the bot's guild list from Discord, as the refresh
+ * after an invite does, instead of the copy another server list read.
+ */
+export async function transformOauthGuildsAndUser(
+	{ user, guilds }: LoginData,
+	{ fresh = false }: { fresh?: boolean } = {},
+): Promise<TransformedLoginData> {
 	if (!user || !guilds) {
 		return { guilds, user };
 	}
 
 	const userId = user.id;
 
-	// Phase 1: Live bot-membership probe for every guild. Cached getGuild can stay
-	// positive for up to an hour after the bot leaves, which caused stale profile lists.
-	const guildData = await mapWithConcurrency(
-		guilds,
-		16,
-		async (g) => (await probeBotGuildMembership(g.id)).guild,
+	// Phase 1: Live bot-membership probe for the guilds the bot is in. Cached getGuild
+	// can stay positive for up to an hour after the bot leaves, which caused stale
+	// profile lists. The bot's own list, read live, spares a probe for each guild
+	// without it, which are most of a user's guilds.
+	const botGuildIds =
+		guilds.length > GUILD_PROBE_CONCURRENCY ? await readBotGuildIds(fresh) : null;
+	const guildData = await mapWithConcurrency(guilds, GUILD_PROBE_CONCURRENCY, async (g) =>
+		botGuildIds !== null && !botGuildIds.has(g.id)
+			? null
+			: (await probeBotGuildMembership(g.id)).guild,
 	);
 
 	// Phase 2: Fetch member data only for bot-present guilds where the user is not owner.
 	// Separates the sequential getGuild→getMember chain into two independent parallel phases.
 	const memberData = await mapWithConcurrency(
 		guilds.map((oauthGuild, i) => ({ oauthGuild, guild: guildData[i] ?? null })),
-		16,
+		GUILD_PROBE_CONCURRENCY,
 		async ({ oauthGuild, guild }) => {
 			if (isNullOrUndefined(guild) || oauthGuild.owner) return null;
 			return getMember(guild.id, userId).catch(() => null);

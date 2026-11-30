@@ -184,6 +184,7 @@
 			"social": "",
 			"support_server": ""
 		},
+		"build_commit": "",
 		"nav_aria": "",
 		"nav_current_group": "",
 		"nav_groups": {
@@ -192,7 +193,8 @@
 			"resources": "",
 			"utility": ""
 		},
-		"nav_module_off": "",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "",
 		"nav_pinned": "",
 		"nav_recent": "",

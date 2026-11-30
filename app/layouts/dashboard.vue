@@ -18,12 +18,8 @@
 						class="console-brand"
 						:aria-label="ts('header.home', { name: ts('header.brand') })"
 					>
-						<AppLogoMark class="h-8 w-18 fill-current" />
+						<AppLogoMark class="h-9 w-36 fill-current" />
 					</NuxtLink>
-					<span class="console-topbar-divider" aria-hidden="true"></span>
-					<ManaText as="span" variant="body-sm/semibold" color="text-strong">
-						{{ ts("header.dashboard") }}
-					</ManaText>
 				</template>
 			</ManaAppTopBar>
 		</template>
@@ -118,6 +114,7 @@
 					{{ guildId ? (guildData?.name ?? "") : ts("dashboard.dm.title") }}
 				</ManaText>
 				<template #trailing>
+					<DashboardBuildInfo />
 					<span
 						class="console-status"
 						:data-unsaved="isReadyToSubmit ? 'true' : undefined"
@@ -609,11 +606,6 @@ watch(guildId, (newGuildId, oldGuildId) => {
 .console-brand:focus-visible {
 	outline: 2px solid var(--border-focus);
 	outline-offset: 2px;
-}
-
-.console-topbar-divider {
-	@apply h-4.5 w-px;
-	background-color: var(--border-subtle);
 }
 
 .console-status {

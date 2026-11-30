@@ -184,6 +184,7 @@
 			"social": "Social",
 			"support_server": "Support Server"
 		},
+		"build_commit": "Commit {commit} on GitHub",
 		"nav_aria": "Server settings",
 		"nav_current_group": "The open page is in this group",
 		"nav_groups": {
@@ -192,7 +193,8 @@
 			"resources": "Resources",
 			"utility": "Utility"
 		},
-		"nav_module_off": "Module is off",
+		"nav_badge_beta": "Beta",
+		"nav_badge_new": "New",
 		"nav_pin": "Pin {name}",
 		"nav_pinned": "Pinned",
 		"nav_recent": "Recently opened",

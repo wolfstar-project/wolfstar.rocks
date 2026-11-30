@@ -40,7 +40,20 @@ export interface DashboardNavItem {
 	comingSoon?: boolean;
 	/** What the section will do, for its placeholder page. */
 	descriptionKey?: string;
+	/**
+	 * A tag the sidebar shows beside the entry: `new` for a module just added
+	 * (a red NEW), `beta` for one still being tried out (a blurple BETA).
+	 */
+	badge?: DashboardNavBadge;
 }
+
+export type DashboardNavBadge = "new" | "beta";
+
+/** The Mana badge each tag is drawn with: red for NEW, blurple for BETA. */
+export const DASHBOARD_NAV_BADGE_VARIANTS = {
+	beta: "primary",
+	new: "critical",
+} as const satisfies Record<DashboardNavBadge, string>;
 
 /**
  * Every section of `/app`, in sidebar order. The sidebar, the phone tab bar and

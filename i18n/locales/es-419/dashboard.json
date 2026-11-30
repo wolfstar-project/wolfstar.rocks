@@ -184,6 +184,7 @@
 			"social": "",
 			"support_server": "Servidor de soporte"
 		},
+		"build_commit": "",
 		"nav_aria": "Configuración del servidor",
 		"nav_current_group": "La página abierta está en este grupo",
 		"nav_groups": {
@@ -192,7 +193,8 @@
 			"resources": "Recursos",
 			"utility": ""
 		},
-		"nav_module_off": "El módulo está desactivado",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "Fijar {name}",
 		"nav_pinned": "Fijado",
 		"nav_recent": "Abiertos recientemente",

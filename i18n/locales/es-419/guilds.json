@@ -4,12 +4,6 @@
 		"invite_bot_aria": "Invita al bot de WolfStar a {name}"
 	},
 	"guild_member_picker": {
-		"add": "Agregar miembro",
-		"add_member": "Agregar a {name}",
-		"add_to": "Agregar un miembro a {name}",
-		"added": "Agregado",
-		"dialog_description": "Busca miembros de este servidor por nombre o pega un ID de usuario.",
-		"dialog_title": "Agregar un miembro a {name}",
 		"not_in_server": "No está en el servidor",
 		"search_placeholder": "Buscar miembros por nombre o ID",
 		"type_to_search": "Escribe un nombre o pega un ID de usuario para buscar."

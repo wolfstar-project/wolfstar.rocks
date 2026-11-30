@@ -325,21 +325,15 @@
 		padding-inline-start: var(--space-8);
 	}
 
-	/* The tick of a multiple choice, drawn as Mana's checkbox. */
-	.mana-combobox-check {
-		display: inline-flex;
-		flex-shrink: 0;
-		align-items: center;
-		justify-content: center;
-		width: 16px;
-		height: 16px;
-		border: 2px solid var(--border-strong);
-		border-radius: var(--radius-xs, 4px);
-		color: var(--white);
+	/* The tick of a multiple choice is Mana's checkbox; the option, not the box,
+	   takes the hover and the pointer. */
+	[data-mana-component="checkbox"].mana-combobox-check {
+		--custom-checkbox-size: 18px;
+		cursor: inherit;
 	}
 
-	.mana-combobox-check[data-checked="true"] {
-		border-color: var(--control-primary-background-default);
-		background-color: var(--control-primary-background-default);
+	/* The tick and the option's mark (a channel's #, a role's dot) sit apart. */
+	.mana-combobox-content .mana-listbox-option-leading {
+		gap: var(--space-8);
 	}
 }

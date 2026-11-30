@@ -39,8 +39,16 @@ describe("GuildMemberPicker", () => {
 		const wrapper = await mountSuspended(GuildMemberPicker, {
 			props: { ids: [GONE], guildId: GUILD_ID, label: "Members" },
 		});
-		await vi.waitFor(() => expect(wrapper.text()).toContain("Not in the server"));
-		expect(wrapper.text()).toContain(GONE);
+		await vi.waitFor(() => expect(wrapper.text()).toContain(GONE));
+	});
+
+	it("searches the members in Mana's combobox", async () => {
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		const input = wrapper.get('[data-mana-component="combobox"] input');
+		expect(input.attributes("placeholder")).toBe("Search members by name or ID");
+		expect(wrapper.get("label").attributes("for")).toBe(input.attributes("id"));
 	});
 
 	it("drops a member when their chip is removed", async () => {
@@ -48,7 +56,7 @@ describe("GuildMemberPicker", () => {
 			props: { ids: [KNOWN, GONE], guildId: GUILD_ID, label: "Members" },
 		});
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Helpful Person"));
-		await wrapper.get(`button[data-remove="${KNOWN}"]`).trigger("click");
+		await wrapper.get('button[aria-label="Remove Helpful Person"]').trigger("click");
 		expect(wrapper.emitted("update:ids")?.at(-1)).toEqual([[GONE]]);
 	});
 });

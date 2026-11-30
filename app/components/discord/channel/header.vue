@@ -105,8 +105,8 @@ const DecorativeToolbarIcons = [
 	"discord:pins",
 ] as const;
 
-/** Discord mobile's channel header: voice and search, both decoration here. */
-const MobileDecorativeIcons = ["ph:speaker-high-fill", "ph:magnifying-glass-bold"] as const;
+/** Discord mobile's channel header: search, decoration here. */
+const MobileDecorativeIcons = ["ph:magnifying-glass-bold"] as const;
 
 interface ChannelHeaderEmits {
 	"update:membersOpen": [value: boolean];

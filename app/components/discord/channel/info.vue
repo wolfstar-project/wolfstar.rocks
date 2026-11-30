@@ -22,7 +22,7 @@
 		</ChannelInfoToolbar>
 
 		<ChannelInfoIdentity>
-			<ChannelInfoIcon>
+			<ChannelInfoIcon class="bg-newt-bg-hover">
 				<UIcon name="discord:text-channel" class="block size-5" />
 			</ChannelInfoIcon>
 			<div class="min-w-0">
@@ -59,7 +59,7 @@
 
 				<ChannelInfoPanel v-else-if="tab.id === 'threads'">
 					<ChannelInfoEmpty>
-						<ChannelInfoEmptyIcon>
+						<ChannelInfoEmptyIcon class="bg-newt-bg-hover">
 							<UIcon name="discord:threads" class="size-8" />
 						</ChannelInfoEmptyIcon>
 						<ChannelInfoEmptyTitle>

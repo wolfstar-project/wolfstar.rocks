@@ -87,27 +87,26 @@ jobs:
       - name: 🧪 Unit tests
         run: vp test --project unit --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
-      - parallel:
-          - name: ⬆︎ Upload test results to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: test-report.junit.xml
-              flags: unit
-              report_type: test_results
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: test-report.junit.xml
+          flags: unit
+          report_type: test_results
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-          - name: ⬆︎ Upload coverage reports to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: coverage/clover.xml
-              flags: unit
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload coverage reports to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: coverage/clover.xml
+          flags: unit
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   test:
     name: 🧪 Component tests
@@ -166,27 +165,26 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8192
 
-      - parallel:
-          - name: ⬆︎ Upload test results to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: test-report.junit.xml
-              flags: component
-              report_type: test_results
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: test-report.junit.xml
+          flags: component
+          report_type: test_results
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-          - name: ⬆︎ Upload coverage reports to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: coverage/clover.xml
-              flags: component
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload coverage reports to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: coverage/clover.xml
+          flags: component
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   browser:
     name: 🖥️ Browser tests
@@ -321,6 +319,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
           NUXT_BETTER_AUTH_SECRET: only-for-the-prerender-of-this-check
           NUXT_OAUTH_DISCORD_CLIENT_ID: "0"
+
+      - name: 🔍 Check the Worker bundle has no Node-only module
+        run: node scripts/check-worker-bundle.ts
 
       - name: ☁️ Check the Worker can be deployed
         run: npx --yes wrangler@4.156.0 deploy --dry-run -c .output/server/wrangler.json --autoconfig=false

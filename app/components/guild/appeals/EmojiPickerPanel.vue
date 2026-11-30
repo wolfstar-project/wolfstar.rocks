@@ -110,9 +110,9 @@
 				</p>
 				<div v-else-if="status === 'error'" class="emoji-note" role="alert">
 					<p>{{ ts("guild_settings.appeals.emoji.load_failed") }}</p>
-					<UButton color="neutral" variant="outline" size="sm" class="mt-2" @click="load">
+					<ManaButton variant="secondary" size="sm" class="mt-2" @click="load">
 						{{ ts("guild_settings.appeals.emoji.retry") }}
-					</UButton>
+					</ManaButton>
 				</div>
 
 				<section

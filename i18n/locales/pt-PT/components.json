@@ -185,5 +185,21 @@
 		"seconds": "",
 		"unknown_channel": "",
 		"unknown_role": ""
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": "",
+		"remove": "",
+		"resize_sidebar": "",
+		"resize_aside": "",
+		"no_results": "",
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": "",
+		"user_area": "",
+		"decrement": "",
+		"increment": ""
 	}
 }

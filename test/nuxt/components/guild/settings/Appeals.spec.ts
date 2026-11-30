@@ -1,4 +1,5 @@
 import type { GuildData } from "#server/database";
+import { ManaNumberInput } from "#components";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -86,7 +87,7 @@ describe("appeals guild settings", () => {
 		it("stages the kind of thread picked for the staff", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="private"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="private"]').setValue(true);
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
@@ -107,7 +108,7 @@ describe("appeals guild settings", () => {
 			expect(field!.text()).toContain("days");
 			expect(field!.find("input").element.value).toBe("14");
 
-			field!.findComponent({ name: "UInputNumber" }).vm.$emit("update:modelValue", 400);
+			field!.findComponent(ManaNumberInput).vm.$emit("update:modelValue", 400);
 			await nextTick();
 			await nextTick();
 

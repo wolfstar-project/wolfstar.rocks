@@ -1,0 +1,316 @@
+/*
+ * Mana UI, Discord's design system as `discord-mana-ui` ships it
+ * (github.com/mufarodev/discord-mana, branch `mana-plus`): tokens, the
+ * dark, light and midnight themes, and the `mana-*` component styles, all in
+ * the `mana` cascade layer that `main.css` orders before Tailwind's utilities.
+ *
+ * The themes follow the page on their own: Mana keys them on
+ * `[data-theme="light" | "dark" | "midnight"]`, the same attribute
+ * @nuxtjs/color-mode writes on <html>. The Vue components that use these
+ * classes are in `app/components/mana/`.
+ *
+ * The blocks (messages, embeds, dividers, tags) ship in a stylesheet of their
+ * own, in the same layer: their rules are scoped to Mana's hashed classes.
+ */
+@import "discord-mana-ui/css/layered";
+@import "discord-mana-ui/blocks/layered.css";
+
+@layer mana {
+	:root {
+		/* Mana's text follows the app's typeface, as newt/ui's does. */
+		--font-primary: var(--default-font-family);
+	}
+}
+
+@layer mana {
+	/*
+	 * Nuxt UI's menus, selects, popovers and tooltips open in a portal on
+	 * <body> with no z-index, which Mana's modal backdrop (z-index 1100) would
+	 * paint over. Reka writes the wrapper's z-index inline, hence `!important`.
+	 */
+	[data-reka-popper-content-wrapper] {
+		z-index: 1200 !important;
+	}
+}
+
+@layer mana {
+	/* Mana draws no focus ring on its checkbox: the box takes the ring Mana's buttons use. */
+	[data-mana-component="checkbox"]:has(> input:focus-visible) .mana-checkbox-box {
+		box-shadow: 0 0 0 3px var(--border-focus);
+		/* Forced colours drop the shadow; the outline then draws in the system colour. */
+		outline: 2px solid transparent;
+	}
+
+	.mana-checkbox-dash {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		color: var(--checkbox-icon-active);
+		opacity: 0;
+	}
+
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-dash {
+		opacity: 1;
+	}
+
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-stroke,
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-dot-svg {
+		opacity: 0;
+	}
+
+	.mana-checkbox-text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.mana-checkbox-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	/* The framed checkbox that Nuxt UI's `variant="card"` drew, in Mana's tokens. */
+	[data-mana-component="checkbox"][data-variant="card"] {
+		display: flex;
+		width: 100%;
+		padding: var(--space-12);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		transition: border-color 120ms ease;
+	}
+
+	[data-mana-component="checkbox"][data-variant="card"][data-selected="true"] {
+		border-color: var(--checkbox-border-selected-default);
+	}
+}
+
+@layer mana {
+	/* `ManaRadioGroup`: a bare fieldset around Mana's `BaseRadioGroup`. */
+	[data-mana-component="radio-group"] {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.mana-radio-group-legend {
+		margin-bottom: var(--space-8);
+		padding: 0;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] {
+		flex-flow: row wrap;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] > .mana-radio-item {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.mana-radio-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	/* The framed radio that Nuxt UI's `variant="card"` drew, in Mana's tokens. */
+	.mana-radio-item[data-variant="card"] {
+		border-color: var(--border-subtle);
+	}
+
+	.mana-radio-item[data-variant="card"][data-selected="true"] {
+		border-color: var(--control-primary-background-default);
+	}
+
+	/* Mana draws no focus ring on its radio: the dot takes the ring Mana's buttons use. */
+	.mana-radio-item:has(> input:focus-visible) .mana-radio-indicator {
+		box-shadow: 0 0 0 3px var(--border-focus);
+		outline: 2px solid transparent;
+	}
+}
+
+@layer mana {
+	/* An `AppSidebar` entry with a control beside it (the dashboard's pin). */
+	.mana-app-sidebar-row {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	.mana-app-sidebar-row > .mana-app-sidebar-item {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.mana-app-sidebar-empty {
+		margin: 0;
+		padding: var(--space-8);
+	}
+
+	/* Two groups without a heading in a row read as one list: a line parts
+	   them instead of Mana's wide gap, which looked like a missing row. */
+	.mana-app-sidebar-group:not([data-labelled]) + .mana-app-sidebar-group:not([data-labelled]) {
+		margin-top: var(--space-8);
+		padding-top: var(--space-8);
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	/* `ManaSelect` runs on Reka UI's select, which marks the option under the
+	   pointer or the keyboard with `data-highlighted` and a disabled one with
+	   `data-disabled`, where Mana's list box uses `data-focus-visible` and
+	   `aria-disabled`. */
+	.mana-select-content {
+		min-width: var(--reka-select-trigger-width);
+		max-height: var(--reka-select-content-available-height);
+	}
+
+	.mana-select-content .mana-listbox-option,
+	.mana-combobox-content .mana-listbox-option {
+		outline: none;
+	}
+
+	.mana-select-content .mana-listbox-option[data-highlighted]:not([data-disabled]),
+	.mana-combobox-content .mana-listbox-option[data-highlighted]:not([data-disabled]) {
+		background-color: var(--background-mod-normal);
+		transition: background-color 0.15s ease-out;
+	}
+
+	[data-mana-component="select-input-field"] {
+		background: transparent;
+		border: 0;
+		color: inherit;
+		font: inherit;
+		padding: 0;
+	}
+
+	[data-mana-component="select-input-field"]:focus-visible {
+		outline: 2px solid var(--custom-input-focus-border-color, var(--input-border-active));
+		outline-offset: -2px;
+	}
+}
+
+@layer mana {
+	/* `ManaComboBox`: Mana's combobox field and list, on Reka UI's combobox. */
+	.mana-combobox-anchor {
+		display: flex;
+		min-width: 0;
+	}
+
+	[data-mana-component="combobox"][data-full-width="true"] .mana-combobox-anchor {
+		width: 100%;
+	}
+
+	.mana-combobox-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: 100%;
+		min-width: 0;
+		padding-inline-end: var(--space-4);
+	}
+
+	[data-mana-component="combobox"][data-multiple="true"] .mana-combobox-row {
+		flex-wrap: wrap;
+		padding-block: var(--space-4);
+	}
+
+	.mana-combobox-tags {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		min-width: 0;
+		margin: 0;
+		padding: 0 0 0 var(--space-8);
+		list-style: none;
+	}
+
+	.mana-combobox-tags [data-mana-component="tag"] {
+		max-width: 100%;
+	}
+
+	.mana-combobox-more {
+		padding-inline: var(--space-4);
+	}
+
+	.mana-combobox-input {
+		flex: 1 1 4rem;
+		min-width: 4rem;
+	}
+
+	.mana-combobox-aside:empty,
+	[data-mana-component="combobox"] .mana-combobox-leading:empty {
+		display: none;
+	}
+
+	.mana-combobox-aside {
+		max-width: 40%;
+		overflow: hidden;
+		padding-inline: var(--space-8);
+		color: var(--text-subtle);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.mana-combobox-clear,
+	[data-mana-component="combobox"] .mana-select-chevron-btn {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--icon-subtle);
+		cursor: pointer;
+	}
+
+	.mana-combobox-clear:hover {
+		color: var(--icon-strong, var(--text-strong));
+	}
+
+	.mana-combobox-clear:focus-visible {
+		border-radius: var(--radius-round);
+		outline: 2px solid var(--border-focus);
+	}
+
+	.mana-combobox-spinner {
+		flex-shrink: 0;
+		width: 16px;
+		height: 16px;
+	}
+
+	.mana-combobox-content {
+		min-width: var(--reka-combobox-trigger-width);
+		max-height: var(--reka-combobox-content-available-height);
+	}
+
+	.mana-combobox-trailing {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		padding-inline-start: var(--space-8);
+	}
+
+	/* The tick of a multiple choice, drawn as Mana's checkbox. */
+	.mana-combobox-check {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 16px;
+		height: 16px;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-xs, 4px);
+		color: var(--white);
+	}
+
+	.mana-combobox-check[data-checked="true"] {
+		border-color: var(--control-primary-background-default);
+		background-color: var(--control-primary-background-default);
+	}
+}

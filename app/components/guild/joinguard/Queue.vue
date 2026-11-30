@@ -3,14 +3,13 @@
 		<div class="jg-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.joinguard.queue.title") }}</h2>
 			<span class="jg-heading-rule" aria-hidden="true"></span>
-			<UButton
-				color="neutral"
-				variant="ghost"
-				icon="ic:round-refresh"
+			<ManaButton
+				variant="icon-only"
 				size="xs"
 				:loading="queue.status.value === 'pending'"
 				:aria-label="ts('guild_settings.joinguard.queue.refresh')"
 				@click="queue.refresh()"
+				icon="ic:round-refresh"
 			/>
 		</div>
 		<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">
@@ -46,9 +45,9 @@
 			<p class="text-[0.8125rem] text-toned">
 				{{ ts("guild_settings.joinguard.queue.load_failed") }}
 			</p>
-			<UButton color="neutral" variant="outline" size="sm" @click="queue.refresh()">
+			<ManaButton variant="secondary" size="sm" @click="queue.refresh()">
 				{{ ts("guild_settings.joinguard.rules.retry") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<p v-else-if="rows.length === 0" class="mt-2.5 text-[0.8125rem] leading-normal text-muted">
@@ -105,8 +104,8 @@
 					</p>
 					<template v-else>
 						<div class="flex flex-col gap-2 sm:flex-row">
-							<UButton
-								color="success"
+							<ManaButton
+								variant="primary"
 								size="sm"
 								class="justify-center"
 								:aria-label="
@@ -117,10 +116,9 @@
 								@click="verify(row.entry)"
 							>
 								{{ ts("guild_settings.joinguard.queue.verify") }}
-							</UButton>
-							<UButton
-								color="error"
-								variant="outline"
+							</ManaButton>
+							<ManaButton
+								variant="critical-secondary"
 								size="sm"
 								class="justify-center"
 								:aria-label="
@@ -131,7 +129,7 @@
 								@click="openKick(row.entry)"
 							>
 								{{ ts("guild_settings.joinguard.queue.kick") }}
-							</UButton>
+							</ManaButton>
 						</div>
 						<p v-if="row.requestMessage" class="text-[0.8125rem] text-error">
 							{{ row.requestMessage }}
@@ -143,31 +141,29 @@
 		</ul>
 
 		<div v-if="queue.hasMore.value && rows.length > 0" class="mt-3">
-			<UButton
-				color="neutral"
-				variant="outline"
+			<ManaButton
+				variant="secondary"
 				size="sm"
 				:loading="queue.loadingMore.value"
 				@click="loadMore"
 			>
 				{{ ts("guild_settings.joinguard.queue.load_more") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
-		<UModal
+		<ManaModal
 			:open="kickTarget !== null"
 			:title="ts('guild_settings.joinguard.queue.kick_title', { name: kickName })"
-			:description="ts('guild_settings.joinguard.queue.kick_description')"
+			:subtitle="ts('guild_settings.joinguard.queue.kick_description')"
 			@update:open="!$event && (kickTarget = null)"
 		>
-			<template #body>
+			<template #default>
 				<form :id="kickFormId" novalidate @submit.prevent="confirmKick">
 					<UFormField :label="ts('guild_settings.joinguard.queue.reason')">
-						<UTextarea
+						<ManaTextArea
 							v-model="kickReason"
 							:rows="3"
-							autoresize
-							class="w-full"
+							autosize
 							:maxlength="JoinGuardLimits.reason"
 							:placeholder="ts('guild_settings.joinguard.queue.reason_placeholder')"
 						/>
@@ -186,20 +182,15 @@
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						class="dialog-cancel"
-						@click="kickTarget = null"
-					>
+					<ManaButton variant="secondary" @click="kickTarget = null">
 						{{ ts("guild_settings.joinguard.editor.cancel") }}
-					</UButton>
-					<UButton type="submit" :form="kickFormId" color="error">
+					</ManaButton>
+					<ManaButton variant="critical-primary" type="submit" :form="kickFormId">
 						{{ ts("guild_settings.joinguard.queue.kick_confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

@@ -25,7 +25,7 @@
 				:label="ts('guild_settings.warn_thresholds.fields.count')"
 				:name="`${formId}-count`"
 			>
-				<UInputNumber
+				<ManaNumberInput
 					v-model="draft.count"
 					:min="WARN_THRESHOLD_COUNT.minimum"
 					:max="WARN_THRESHOLD_COUNT.maximum"
@@ -37,7 +37,7 @@
 				:label="ts('guild_settings.warn_thresholds.fields.action')"
 				:name="`${formId}-action`"
 			>
-				<USelect v-model="draft.action" :items="actionItems" class="w-full" />
+				<ManaSelect v-model="draft.action" :items="actionItems" class="w-full" />
 			</UFormField>
 			<UFormField
 				:label="ts('guild_settings.warn_thresholds.fields.duration')"
@@ -63,19 +63,19 @@
 			</UFormField>
 
 			<div class="thresholds-submit">
-				<UButton
+				<ManaButton
+					variant="primary"
 					type="submit"
-					color="primary"
-					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 					:loading="saving"
 					:disabled="atLimit"
+					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 				>
 					{{
 						replacing
 							? ts("guild_settings.warn_thresholds.replace")
 							: ts("guild_settings.warn_thresholds.add")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</form>
 
@@ -164,29 +164,27 @@
 								</td>
 								<td v-if="!usingDefaults">
 									<span class="flex justify-end gap-1">
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-edit"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.edit_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="edit(threshold)"
+											icon="ic:round-edit"
 										/>
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-close"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.remove_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="askRemove(threshold)"
+											icon="ic:round-close"
 										/>
 									</span>
 								</td>
@@ -197,38 +195,41 @@
 			</template>
 		</template>
 
-		<UModal
+		<ManaModal
 			:open="removeOpen"
 			:title="
 				ts('guild_settings.warn_thresholds.remove_title', { count: removing?.count ?? 0 })
 			"
-			:description="
+			:subtitle="
 				ts(
 					removingLast
 						? 'guild_settings.warn_thresholds.remove_last_description'
 						: 'guild_settings.warn_thresholds.remove_description',
 				)
 			"
-			:dismissible="removingCount === null"
+			:dismissable="removingCount === null"
 			@update:open="!$event && closeRemove()"
-			@after:leave="removing = null"
+			@after-leave="removing = null"
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						:disabled="removingCount !== null"
 						@click="closeRemove()"
 					>
 						{{ ts("guild_settings.auto.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="removingCount !== null" @click="confirmRemove">
+					</ManaButton>
+					<ManaButton
+						variant="critical-primary"
+						:loading="removingCount !== null"
+						@click="confirmRemove"
+					>
 						{{ ts("guild_settings.warn_thresholds.remove") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 
@@ -282,7 +283,7 @@ const isLoading = computed(() => status.value === "pending" && thresholds.value.
 // The fields work in milliseconds; the API keeps whole seconds.
 const draft = reactive({
 	action: "Mute" as WarnThresholdAction,
-	count: 3 as number | null,
+	count: 3,
 	duration: 30 * 60 * 1000,
 	period: 0,
 });
@@ -317,7 +318,6 @@ const toSeconds = (milliseconds: number) => Math.round(milliseconds / 1000);
 const clientError = computed(() => {
 	const count = draft.count;
 	if (
-		count === null ||
 		!Number.isInteger(count) ||
 		count < WARN_THRESHOLD_COUNT.minimum ||
 		count > WARN_THRESHOLD_COUNT.maximum
@@ -365,7 +365,7 @@ const SERVER_ERRORS = {
 
 async function submit() {
 	submitted.value = true;
-	if (clientError.value || draft.count === null || atLimit.value) return;
+	if (clientError.value || atLimit.value) return;
 
 	const count = draft.count;
 	const seconds = toSeconds(draft.duration);

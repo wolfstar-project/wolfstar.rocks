@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="title"
-		:description="ts('guild_settings.joinguard.editor.description')"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-150' }"
+		:subtitle="ts('guild_settings.joinguard.editor.description')"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="flex flex-col gap-4.5" novalidate @submit.prevent="submit">
 				<div class="flex items-end gap-3">
 					<UFormField
@@ -14,19 +14,18 @@
 						:label="ts('guild_settings.joinguard.editor.name')"
 						required
 					>
-						<UInput
+						<ManaTextInput
 							v-model="draft.name"
 							:maxlength="JoinGuardLimits.ruleName"
 							:placeholder="ts('guild_settings.joinguard.editor.name_placeholder')"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 					<div class="flex shrink-0 flex-col items-center gap-1.5 pb-1">
 						<span :id="enabledId" class="text-xs font-semibold text-muted">
 							{{ ts("guild_settings.joinguard.editor.enabled") }}
 						</span>
-						<USwitch v-model="draft.enabled" :aria-labelledby="enabledId" />
+						<ManaSwitch v-model="draft.enabled" :aria-labelledby="enabledId" />
 					</div>
 				</div>
 
@@ -36,7 +35,7 @@
 					</legend>
 					<div class="jg-options">
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.accountAge"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.account_age')"
@@ -45,10 +44,11 @@
 								"
 							/>
 							<div v-if="draft.accountAge" class="jg-option-field">
-								<UInput
+								<ManaTextInput
 									:model-value="String(draft.accountAgeDays ?? '')"
 									inputmode="numeric"
 									class="w-22"
+									:full-width="false"
 									:aria-label="ts('guild_settings.joinguard.editor.days_aria')"
 									@update:model-value="
 										draft.accountAgeDays = parseJoinGuardDays($event)
@@ -60,7 +60,7 @@
 							</div>
 						</div>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.nameContains"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.name_contains')"
@@ -69,7 +69,7 @@
 								"
 							/>
 							<div v-if="draft.nameContains" class="jg-option-field">
-								<UInput
+								<ManaTextInput
 									:model-value="draft.nameContainsText"
 									:maxlength="JoinGuardLimits.nameContains"
 									:placeholder="
@@ -80,7 +80,6 @@
 									:aria-label="
 										ts('guild_settings.joinguard.editor.name_contains_aria')
 									"
-									class="w-full"
 									@update:model-value="
 										draft.nameContainsText = clampJoinGuardNameText(
 											String($event),
@@ -89,19 +88,19 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.defaultAvatar"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.default_avatar')"
 							:description="ts('guild_settings.joinguard.editor.default_avatar_help')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.generatedName"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.generated_name')"
 							:description="ts('guild_settings.joinguard.editor.generated_name_help')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.unverifiedBot"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.unverified_bot')"
@@ -115,7 +114,7 @@
 						{{ ts("guild_settings.joinguard.editor.actions") }}
 					</legend>
 					<div class="jg-options">
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.sendToCheckpoint"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.checkpoint')"
@@ -123,7 +122,7 @@
 							@update:model-value="draft = toggleJoinGuardCheckpoint(draft)"
 						/>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								:model-value="draft.giveRole"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.role')"
@@ -141,14 +140,14 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							v-model="draft.directMessage"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.direct_message')"
 							:description="ts('guild_settings.joinguard.editor.direct_message_help')"
 						/>
 						<div class="flex flex-col gap-1.5">
-							<UCheckbox
+							<ManaCheckbox
 								v-model="draft.alert"
 								variant="card"
 								:label="ts('guild_settings.joinguard.editor.alert')"
@@ -167,14 +166,14 @@
 								/>
 							</div>
 						</div>
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.hardAction === 'Kick'"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.kick')"
 							:description="ts('guild_settings.joinguard.editor.kick_help')"
 							@update:model-value="draft = toggleJoinGuardHardAction(draft, 'Kick')"
 						/>
-						<UCheckbox
+						<ManaCheckbox
 							:model-value="draft.hardAction === 'Ban'"
 							variant="card"
 							:label="ts('guild_settings.joinguard.editor.ban')"
@@ -216,35 +215,28 @@
 
 		<template #footer>
 			<div class="flex w-full items-center gap-2">
-				<UButton
+				<ManaButton
+					variant="critical-secondary"
 					v-if="rule"
-					color="error"
-					variant="ghost"
 					:disabled="saving"
 					@click="emit('delete')"
 				>
 					{{ ts("guild_settings.joinguard.editor.delete") }}
-				</UButton>
+				</ManaButton>
 				<span class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.joinguard.editor.cancel") }}
-				</UButton>
-				<UButton type="submit" :form="formId" color="primary" :loading="saving">
+				</ManaButton>
+				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">
 					{{
 						rule
 							? ts("guild_settings.joinguard.editor.save")
 							: ts("guild_settings.joinguard.editor.create")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">
@@ -339,7 +331,7 @@ async function submit() {
 
 /* The field of a ticked box sits under its label, past the box. */
 .jg-option-field {
-	@apply flex items-center gap-2.5 pb-0.5 pl-7.5;
+	@apply flex items-center gap-2.5 pb-0.5 pl-11;
 }
 
 .jg-note {

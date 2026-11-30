@@ -14,28 +14,6 @@
 		"search_placeholder": "Buscar miembros por nombre o ID",
 		"type_to_search": "Escribe un nombre o pega un ID de usuario para buscar."
 	},
-	"guild_member_select": {
-		"app": "Aplicación",
-		"every_member": "Todos los miembros",
-		"group_by_id": "Por ID",
-		"group_members": "Miembros — {count}",
-		"group_roles": "Roles — {count}",
-		"hint_members": "Escribe un nombre, un @nombredeusuario o pega un ID de usuario.",
-		"hint_mentionables": "Escribe un nombre, un rol, un @nombredeusuario o pega un ID.",
-		"label_member": "Miembro",
-		"label_mentionable": "Miembros y roles",
-		"managed": "Administrado por una aplicación",
-		"pick_member": "Selecciona un miembro",
-		"pick_members": "Selecciona miembros",
-		"pick_mentionable": "Selecciona un miembro o rol",
-		"pick_mentionables": "Selecciona miembros o roles",
-		"role": "Rol",
-		"search_mentionables": "Buscar miembros y roles",
-		"show": "Mostrar",
-		"tab_all": "Todos",
-		"tab_members": "Miembros",
-		"tab_roles": "Roles"
-	},
 	"guild_settings": {
 		"access": {
 			"allow_note": "Abre el panel sin Gestionar servidor. Elige solo a personas de confianza para acceder a todos los ajustes.",
@@ -459,6 +437,7 @@
 			"mentions_on": "Las menciones notifican",
 			"mentions_saved_off": "Las menciones del mensaje en {channel} ya no envían notificaciones.",
 			"mentions_saved_on": "Las menciones del mensaje en {channel} notifican a quienes se menciona.",
+			"messages_title": "",
 			"next": "siguiente {when}",
 			"remove": "Dejar de enviar",
 			"remove_aria": "Dejar de enviar el mensaje de {channel}",
@@ -1415,6 +1394,7 @@
 				"honeypot": "Un canal en el que ningún miembro tiene motivos para escribir: WolfStar toma medidas contra los bots de spam que sí lo hacen.",
 				"joinguard": "Revisa las cuentas que se unen y retén, expulsa o bloquea a las que parezcan sospechosas.",
 				"moderation": "Acciones de moderación manual y su historial de casos.",
+				"onboarding": "",
 				"roles": "Automatización de roles: roles iniciales y roles persistentes.",
 				"social": ""
 			},
@@ -1445,6 +1425,190 @@
 		"mute": {
 			"as_role": "Con esta duración, el silenciamiento asigna el rol de silenciado.",
 			"as_timeout": "Con esta duración, el silenciamiento es un tiempo de espera de Discord."
+		},
+		"onboarding": {
+			"blockers": {
+				"captcha_fix": "",
+				"captcha_title": "",
+				"community_fix": "",
+				"community_title": "",
+				"log_missing_fix": "",
+				"log_missing_title": "",
+				"log_permissions_fix": "",
+				"log_permissions_title": "",
+				"message_fix": "",
+				"message_title": "",
+				"native_fix": "",
+				"native_title": "",
+				"permission_fix": "",
+				"permission_title": "",
+				"role_missing_fix": "",
+				"role_missing_title": "",
+				"role_unmanageable_fix": "",
+				"role_unmanageable_title": "",
+				"stage": "",
+				"title": ""
+			},
+			"chips": {
+				"challenge": {
+					"Button": "",
+					"Captcha": "",
+					"Emoji": "",
+					"Question": ""
+				},
+				"failure_kick": "",
+				"failure_none": "",
+				"failure_timeout": "",
+				"role": "",
+				"trigger": {
+					"Join": "",
+					"NativeOnboarding": ""
+				}
+			},
+			"conflict": {
+				"body": "",
+				"reload": "",
+				"title": ""
+			},
+			"duration": {
+				"days": "",
+				"hours": "",
+				"minutes": ""
+			},
+			"editor": {
+				"add_answer": "",
+				"answer_aria": "",
+				"answer_placeholder": "",
+				"answers": "",
+				"answers_help": "",
+				"attempts": "",
+				"attempts_help": "",
+				"cancel": "",
+				"challenge": "",
+				"challenge_button_help": "",
+				"challenge_captcha_help": "",
+				"challenge_emoji_help": "",
+				"challenge_question_help": "",
+				"create": "",
+				"delete": "",
+				"description": "",
+				"edit_title": "",
+				"enabled": "",
+				"failure": "",
+				"failure_kick": "",
+				"failure_kick_help": "",
+				"failure_none": "",
+				"failure_none_help": "",
+				"failure_timeout": "",
+				"failure_timeout_help": "",
+				"failure_timeout_length": "",
+				"name": "",
+				"name_placeholder": "",
+				"new_title": "",
+				"pick_role": "",
+				"question": "",
+				"question_placeholder": "",
+				"remove_answer_aria": "",
+				"role": "",
+				"role_help": "",
+				"save": "",
+				"time_limit": "",
+				"time_limit_help": "",
+				"trigger": "",
+				"trigger_join_help": "",
+				"trigger_native_help": ""
+			},
+			"errors": {
+				"conflict": "",
+				"generic": "",
+				"invalid": "",
+				"limit": "",
+				"logChannel": "",
+				"logPermissions": "",
+				"nameTaken": "",
+				"role": "",
+				"unknown": ""
+			},
+			"form_aria": "",
+			"load_failed": "",
+			"loading_aria": "",
+			"log": {
+				"channel": "",
+				"help": "",
+				"none": "",
+				"removed_description": "",
+				"save": "",
+				"saved_description": "",
+				"saved_title": "",
+				"title": ""
+			},
+			"message": {
+				"missing": "",
+				"posted": "",
+				"title": ""
+			},
+			"passed_badge": "",
+			"permissions": {
+				"EmbedLinks": "",
+				"KickMembers": "",
+				"ManageRoles": "",
+				"ModerateMembers": "",
+				"SendMessages": "",
+				"ViewChannel": ""
+			},
+			"problems": {
+				"answers": "",
+				"attempts": "",
+				"captcha": "",
+				"failureTimeout": "",
+				"name": "",
+				"question": "",
+				"timeLimit": ""
+			},
+			"retry": "",
+			"stages": {
+				"cancel": "",
+				"count": "",
+				"delete_confirm": "",
+				"delete_description": "",
+				"delete_title": "",
+				"edit": "",
+				"edit_aria": "",
+				"empty_description": "",
+				"empty_title": "",
+				"help": "",
+				"move_down_aria": "",
+				"move_up_aria": "",
+				"new": "",
+				"stats": "",
+				"stats_waiting": "",
+				"status": {
+					"blocked": "",
+					"off": "",
+					"ready": ""
+				},
+				"title": "",
+				"toasts": {
+					"applies": "",
+					"created": "",
+					"deleted": "",
+					"moved": "",
+					"saved": ""
+				},
+				"toggle_aria": ""
+			},
+			"stages_badge": "",
+			"subtitle": "",
+			"switch_aria": "",
+			"title": "",
+			"unknown_channel": "",
+			"unknown_role": "",
+			"verdict": {
+				"blocked": "",
+				"empty": "",
+				"off": "",
+				"ready": ""
+			}
 		},
 		"please_try_again": "Inténtalo de nuevo.",
 		"reports": {
@@ -2159,6 +2323,23 @@
 		"load_failed_body": "Revisa tu conexión e inténtalo de nuevo.",
 		"load_failed_title": "No se pudo cargar esta página",
 		"loading": "Cargando la página de verificación",
+		"onboarding": {
+			"body": "",
+			"deadline": "",
+			"done_body": "",
+			"done_title": "",
+			"failures": {
+				"expired": "",
+				"failed": "",
+				"not_member": "",
+				"off": "",
+				"role_refused": "",
+				"stale": ""
+			},
+			"not_waiting": "",
+			"timeout": "",
+			"title": ""
+		},
 		"open_discord": "Abrir Discord",
 		"reads": "WolfStar consulta tu cuenta de Discord: su antigüedad, avatar e insignias, y las cuentas vinculadas a ella cuando el servidor lo solicita. Nada de esto consulta direcciones IP ni cookies.",
 		"result": {

@@ -8,14 +8,10 @@
 			:aria-busy="status === 'pending'"
 		>
 			<div class="flex flex-col items-start gap-1.5 pt-2 pb-5">
-				<Avatar size="lg" class="size-18">
-					<AvatarImage :src="thread.avatar" />
-				</Avatar>
+				<ManaAvatar :src="thread.avatar" :size="72" />
 				<div class="mt-1.5 flex items-center gap-2">
 					<h2 class="text-[1.625rem] leading-tight font-bold">{{ thread.name }}</h2>
-					<MessageGroupBotTag class="dm-app-tag" :aria-label="ts('dashboard.dm.bot_tag')">
-						{{ ts("dashboard.dm.bot_tag") }}
-					</MessageGroupBotTag>
+					<ManaAppTag :label="ts('dashboard.dm.bot_tag')" />
 				</div>
 				<p class="max-w-130 text-sm leading-normal text-toned">
 					{{ ts("dashboard.dm.intro", { name: thread.name }) }}
@@ -50,168 +46,101 @@
 			/>
 
 			<template v-for="group of days" v-else :key="group.day">
-				<Divider>{{ formatDay(group.day) }}</Divider>
-				<MessageGroup
-					v-for="(item, index) of group.news"
-					:key="item.id"
-					as="article"
-					class="group/post relative rounded-[4px] px-1 max-sm:px-0 max-sm:[--newt-message-group-gap:12px]"
-					:class="[
-						compact && 'gap-2 py-0.5',
-						isContinued(group.news, index) ? 'py-0.5' : !compact && index > 0 && 'mt-3',
-					]"
-				>
-					<!-- Compact, as Discord's: no avatar, the time ahead of the name. -->
-					<template v-if="!compact">
-						<!-- A post that joins the one before it: its time in the margin. -->
-						<MessageGroupTime
-							v-if="isContinued(group.news, index)"
-							:datetime="item.at"
-							class="dm-margin-time"
-						>
-							{{ formatClock(item.at) }}
-						</MessageGroupTime>
-						<MessageGroupAvatar v-else>
-							<Avatar>
-								<AvatarImage :src="thread.avatar" />
-							</Avatar>
-						</MessageGroupAvatar>
-					</template>
-					<MessageGroupBody class="min-w-0 grow">
-						<MessageGroupHeader
-							v-if="!isContinued(group.news, index)"
-							:class="compact && 'mb-0'"
-						>
-							<MessageGroupAuthor class="min-w-0 truncate text-base font-medium">
-								{{ thread.author ?? thread.name }}
-							</MessageGroupAuthor>
-							<MessageGroupBotTag
-								class="dm-app-tag"
-								:aria-label="ts('dashboard.dm.bot_tag')"
-							>
-								{{ ts("dashboard.dm.bot_tag") }}
-							</MessageGroupBotTag>
-							<MessageGroupTime
-								:datetime="item.at"
-								class="shrink-0 text-xs whitespace-nowrap"
-								:class="compact && 'order-first'"
-							>
-								{{ formatActivityTime(item.at, now, timeLocale) }}
-							</MessageGroupTime>
-						</MessageGroupHeader>
-						<Button
-							:href="item.url"
-							target="_blank"
-							rel="noopener noreferrer"
-							variant="link"
-							size="sm"
-							class="dm-open"
-						>
-							{{ ts("dashboard.dm.open_in_discord") }}
-						</Button>
-						<MessageGroupContent v-if="item.content" class="text-base leading-[1.375]">
-							<DashboardPostMarkdown :source="item.content" />
-						</MessageGroupContent>
-						<template v-for="(part, index) of item.components" :key="index">
-							<DiscordV2Container
-								v-if="part.kind === 'container'"
-								:accent-color="part.accent"
-							>
-								<DashboardPostBlock
-									v-for="(block, blockIndex) of part.components"
-									:key="blockIndex"
-									:block
-								/>
-							</DiscordV2Container>
-							<DashboardPostBlock v-else :block="part" class="mt-1.5" />
+				<ManaMessageDivider :label="formatDay(group.day)" />
+				<div role="list" class="dm-day">
+					<ManaMessageItem
+						v-for="(item, index) of group.news"
+						:key="item.id"
+						:author="thread.author ?? thread.name"
+						:avatar-src="thread.avatar"
+						:timestamp="formatActivityTime(item.at, now, timeLocale)"
+						:iso-timestamp="item.at"
+						:compact-timestamp="formatClock(item.at)"
+						:grouped="isContinued(group.news, index)"
+						:compact
+						:reactions="reactionsOf(item)"
+						:reactions-label="ts('dashboard.dm.reactions')"
+						:actions-label="ts('dashboard.dm.actions')"
+					>
+						<template #badges>
+							<ManaAppTag :label="ts('dashboard.dm.bot_tag')" />
 						</template>
-						<Embed
-							v-for="(embed, index) of item.embeds"
-							:key="index"
-							:color="embed.color"
-							class="mt-1.5"
-						>
-							<EmbedTitle v-if="embed.title">
-								<a
-									v-if="embed.url"
-									:href="embed.url"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="hover:underline"
-									>{{ embed.title }}</a
+						<template v-if="item.content" #default>
+							<DashboardPostMarkdown :source="item.content" />
+						</template>
+						<template v-if="hasAccessory(item)" #accessory>
+							<template v-for="(part, partIndex) of item.components" :key="partIndex">
+								<DiscordV2Container
+									v-if="part.kind === 'container'"
+									:accent-color="part.accent"
 								>
-								<template v-else>{{ embed.title }}</template>
-							</EmbedTitle>
-							<EmbedDescription v-if="embed.description">
-								<DashboardPostMarkdown :source="embed.description" />
-							</EmbedDescription>
+									<DashboardPostBlock
+										v-for="(block, blockIndex) of part.components"
+										:key="blockIndex"
+										:block
+									/>
+								</DiscordV2Container>
+								<DashboardPostBlock v-else :block="part" />
+							</template>
+							<ManaEmbed
+								v-for="(embed, embedIndex) of item.embeds"
+								:key="embedIndex"
+								:title="embed.title"
+								:url="embed.url"
+								:color="embed.color"
+								:image="embed.image"
+							>
+								<template v-if="embed.description" #default>
+									<DashboardPostMarkdown :source="embed.description" />
+								</template>
+							</ManaEmbed>
+							<AppInvite v-for="app of item.apps" :key="app.id">
+								<AppInviteBanner v-if="app.cover" :src="app.cover" />
+								<AppInviteBody>
+									<AppInviteHeader>
+										<AppInviteIcon v-if="app.icon" :src="app.icon" />
+										<AppInviteInfo>
+											<AppInviteName>{{ app.name }}</AppInviteName>
+											<AppInviteDescription v-if="app.description">
+												{{ app.description }}
+											</AppInviteDescription>
+										</AppInviteInfo>
+									</AppInviteHeader>
+									<ManaButton
+										:to="app.url"
+										target="_blank"
+										rel="noopener noreferrer"
+										variant="secondary"
+										full-width
+										:text="ts('dashboard.dm.app_invite', { name: app.name })"
+									/>
+								</AppInviteBody>
+							</AppInvite>
 							<img
-								v-if="embed.image"
-								:src="embed.image.url"
-								:width="embed.image.width"
-								:height="embed.image.height"
+								v-for="image of item.images"
+								:key="image.url"
+								:src="image.url"
+								:width="image.width"
+								:height="image.height"
 								alt=""
 								loading="lazy"
-								class="max-h-75 w-auto max-w-full rounded-[4px]"
+								class="max-h-87.5 w-auto max-w-full rounded-md"
 							/>
-						</Embed>
-						<AppInvite v-for="app of item.apps" :key="app.id" class="mt-1.5">
-							<AppInviteBanner v-if="app.cover" :src="app.cover" />
-							<AppInviteBody>
-								<AppInviteHeader>
-									<AppInviteIcon v-if="app.icon" :src="app.icon" />
-									<AppInviteInfo>
-										<AppInviteName>{{ app.name }}</AppInviteName>
-										<AppInviteDescription v-if="app.description">
-											{{ app.description }}
-										</AppInviteDescription>
-									</AppInviteInfo>
-								</AppInviteHeader>
-								<Button
-									:href="app.url"
-									target="_blank"
-									rel="noopener noreferrer"
-									variant="secondary"
-									class="w-full justify-center"
-								>
-									{{ ts("dashboard.dm.app_invite", { name: app.name }) }}
-								</Button>
-							</AppInviteBody>
-						</AppInvite>
-						<img
-							v-for="image of item.images"
-							:key="image.url"
-							:src="image.url"
-							:width="image.width"
-							:height="image.height"
-							alt=""
-							loading="lazy"
-							class="mt-1.5 max-h-87.5 w-auto max-w-full rounded-md"
-						/>
-						<MessageGroupReactions
-							v-if="item.reactions.length > 0"
-							role="group"
-							:aria-label="ts('dashboard.dm.reactions')"
-						>
-							<!-- Discord's counts, read-only: the dashboard cannot react as the reader. -->
-							<Reaction
-								v-for="reaction of item.reactions"
-								:key="reaction.image ?? reaction.name"
-								readonly
-								:emoji="reaction.image ? undefined : reaction.name"
-								:emoji-src="reaction.image"
-								:emoji-alt="reaction.name"
-								:count="reaction.count"
-								:aria-label="
-									tc('dashboard.dm.reaction', {
-										count: reaction.count,
-										emoji: reaction.name,
-									})
-								"
-							/>
-						</MessageGroupReactions>
-					</MessageGroupBody>
-				</MessageGroup>
+						</template>
+						<template #actions>
+							<a
+								:href="item.url"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="cv-message-action dm-open"
+								:aria-label="ts('dashboard.dm.open_in_discord')"
+								:title="ts('dashboard.dm.open_in_discord')"
+							>
+								<Icon name="ic:round-open-in-new" :size="16" aria-hidden="true" />
+							</a>
+						</template>
+					</ManaMessageItem>
+				</div>
 			</template>
 		</div>
 
@@ -240,27 +169,14 @@ import {
 	AppInviteInfo,
 	AppInviteName,
 } from "~/components/ui/app-invite";
-import { Avatar, AvatarImage } from "~/components/ui/avatar";
-import { Button } from "~/components/ui/button";
-import { Divider } from "~/components/ui/divider";
-import { Embed, EmbedDescription, EmbedTitle } from "~/components/ui/embed";
-import {
-	MessageGroup,
-	MessageGroupAuthor,
-	MessageGroupAvatar,
-	MessageGroupBody,
-	MessageGroupBotTag,
-	MessageGroupContent,
-	MessageGroupHeader,
-	MessageGroupReactions,
-	MessageGroupTime,
-} from "~/components/ui/message-group";
-import { Reaction } from "~/components/ui/reaction";
 import { Skeleton } from "~/components/ui/skeleton";
 
 /**
- * The open thread of the Home: a bot's posts, read-only, drawn with newt/ui's
- * Discord message parts. Opening it marks them read.
+ * The open thread of the Home: a bot's posts, read-only, drawn with Mana's
+ * message blocks. The markdown, the app invites, the Components V2 layouts
+ * and the loading placeholders stay newt/ui's: Mana has no Vue-safe markdown
+ * (its parser is fetched from Discord) and none of the others. Opening the
+ * thread marks its posts read.
  */
 const { ts, tc } = useI18n();
 const { locale, timeLocale } = useAppLocale();
@@ -290,6 +206,26 @@ function formatClock(at: string): string {
 function isContinued(news: readonly Announcement[], index: number): boolean {
 	const item = news[index];
 	return !compact.value && item !== undefined && continuesPost(news[index - 1], item);
+}
+
+function hasAccessory(item: Announcement): boolean {
+	return (
+		item.components.length > 0 ||
+		item.embeds.length > 0 ||
+		item.apps.length > 0 ||
+		item.images.length > 0
+	);
+}
+
+/** Discord's counts, read-only: the dashboard cannot react as the reader. */
+function reactionsOf(item: Announcement) {
+	return item.reactions.map((reaction) => ({
+		id: reaction.image ?? reaction.name,
+		count: reaction.count,
+		emoji: reaction.image ? undefined : reaction.name,
+		emojiSrc: reaction.image,
+		label: tc("dashboard.dm.reaction", { count: reaction.count, emoji: reaction.name }),
+	}));
 }
 
 const log = useTemplateRef<HTMLElement>("log");
@@ -324,25 +260,25 @@ watch(
 	@apply min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6;
 }
 
-/* The link floats over the post's top edge, where Discord puts a message's
-   actions, and shows on the post the pointer or focus is on. Out of the flow,
-   it takes no room from the name and time, so a phone's thread never scrolls
-   sideways. Hidden, it takes no clicks either: it overlaps the post above. */
-.dm-open {
-	@apply pointer-events-none absolute end-2 -top-3 z-1 rounded-md border border-solid border-newt-border bg-newt-bg-floating px-2 opacity-0 shadow-sm group-hover/post:pointer-events-auto group-hover/post:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100;
+/* A day's posts, under its divider. */
+.dm-day {
+	@apply flex flex-col pb-4;
 }
 
-/* The time of a joined post, in the avatar's column, shown as the link is.
-   The column keeps the avatar's width so the text stays aligned; a 12-hour
-   time ("12:04 PM") is wider, so it stays on one line and spills evenly to
-   both sides, as Discord's does. */
-.dm-margin-time {
-	@apply flex w-10 shrink-0 justify-center pt-1 leading-5.5 whitespace-nowrap opacity-0 group-focus-within/post:opacity-100 group-hover/post:opacity-100;
+/* Mana's actions bar is `display: none` until the post is hovered or holds
+   focus, so its link could never take focus from the keyboard. It is hidden
+   with opacity instead, and takes no clicks while hidden: it floats over the
+   post above. */
+.dm-log :deep(.cv-message-actions) {
+	display: flex;
+	opacity: 0;
+	pointer-events: none;
 }
 
-/* Discord's tag: a little taller than the registry's, its corners rounder. */
-.dm-app-tag {
-	@apply h-4.5 shrink-0 self-center rounded-[4px] px-1.25 py-0 text-xs leading-none font-bold;
+.dm-log :deep(.cv-message:hover .cv-message-actions),
+.dm-log :deep(.cv-message:focus-within .cv-message-actions) {
+	opacity: 1;
+	pointer-events: auto;
 }
 
 /* A Components V2 container as Discord draws it in a channel: a raised

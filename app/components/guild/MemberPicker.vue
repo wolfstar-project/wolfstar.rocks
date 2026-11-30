@@ -66,24 +66,28 @@
 			{{ description }}
 		</p>
 
-		<UModal
+		<ManaModal
 			v-model:open="open"
 			:title="ts('guild_member_picker.dialog_title', { name: label })"
-			:description="ts('guild_member_picker.dialog_description')"
-			:ui="{ content: 'sm:max-w-130', body: 'p-0 sm:p-0' }"
+			:subtitle="ts('guild_member_picker.dialog_description')"
 		>
-			<template #body>
-				<div class="px-5 pt-1 pb-3">
-					<UInput
+			<template #default>
+				<div class="pt-1 pb-3">
+					<ManaTextInput
 						v-model="query"
-						icon="ic:round-search"
+						type="search"
 						:placeholder="ts('guild_member_picker.search_placeholder')"
 						:aria-label="ts('guild_member_picker.search_placeholder')"
-						:loading="pending"
-						class="w-full"
-					/>
+					>
+						<template #leading>
+							<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+						</template>
+						<template v-if="pending" #trailing>
+							<ManaSpinner type="spinningCircleSimple" class="size-4" />
+						</template>
+					</ManaTextInput>
 				</div>
-				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto px-5 pb-4" aria-live="polite">
+				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto pb-4" aria-live="polite">
 					<li v-if="query.trim().length === 0" class="py-3 text-[0.8125rem] text-muted">
 						{{ ts("guild_member_picker.type_to_search") }}
 					</li>
@@ -103,9 +107,9 @@
 								>@{{ member.user.username }}</span
 							>
 						</span>
-						<UButton
+						<ManaButton
+							variant="secondary"
 							size="sm"
-							variant="soft"
 							:disabled="ids.includes(member.id)"
 							:aria-label="
 								ts('guild_member_picker.add_member', { name: nameOf(member) })
@@ -117,11 +121,11 @@
 									? ts("guild_member_picker.added")
 									: ts("guild_member_picker.add")
 							}}
-						</UButton>
+						</ManaButton>
 					</li>
 				</ul>
 			</template>
-		</UModal>
+		</ManaModal>
 	</div>
 </template>
 

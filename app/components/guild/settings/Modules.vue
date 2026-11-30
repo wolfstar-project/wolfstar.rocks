@@ -11,12 +11,12 @@
 				})
 			}}
 		</UBadge>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(true)">
+		<ManaButton variant="secondary" size="sm" @click="setAll(true)">
 			{{ ts("guild_settings.modules.enable_all") }}
-		</UButton>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(false)">
+		</ManaButton>
+		<ManaButton variant="secondary" size="sm" @click="setAll(false)">
 			{{ ts("guild_settings.modules.disable_all") }}
-		</UButton>
+		</ManaButton>
 	</DashboardPageHeader>
 
 	<GuildSettingsForm
@@ -31,12 +31,12 @@
 				v-for="module in moduleCards"
 				:key="module.section"
 				:name="module.key"
-				class="console-card flex flex-col transition-opacity"
+				class="console-card flex flex-col"
 				:ui="{ container: 'flex h-full flex-1 flex-col' }"
 			>
 				<div class="flex items-start justify-between gap-3">
 					<span
-						class="flex size-11 shrink-0 items-center justify-center rounded-lg"
+						class="flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-(--motion-base) ease-console"
 						:class="
 							isOn(module)
 								? 'bg-primary/15 text-primary'
@@ -55,7 +55,7 @@
 						>
 							{{ statusLabel(module) }}
 						</UBadge>
-						<USwitch
+						<ManaSwitch
 							v-model="state[module.key]"
 							class="shrink-0"
 							:aria-label="
@@ -66,7 +66,10 @@
 						/>
 					</div>
 				</div>
-				<div class="mt-3 min-w-0 flex-1" :class="{ 'opacity-60': !state[module.key] }">
+				<div
+					class="mt-3 min-w-0 flex-1 transition-opacity duration-(--motion-base) ease-console"
+					:class="{ 'opacity-60': !state[module.key] }"
+				>
 					<p class="text-base font-bold">{{ ts(module.labelKey) }}</p>
 					<p class="mt-1 text-[0.8125rem] leading-snug text-muted">
 						{{ ts(module.descriptionKey) }}
@@ -84,9 +87,8 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						:disabled="module.kind === 'switch' && !isOn(module)"
 						@click="goToSection(module.section)"
@@ -96,7 +98,7 @@
 								? ts("guild_settings.modules.enable_first")
 								: ts("guild_settings.modules.configure")
 						}}
-					</UButton>
+					</ManaButton>
 				</div>
 			</UFormField>
 
@@ -127,14 +129,9 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
-						size="sm"
-						@click="goToSection(module.slug)"
-					>
+					<ManaButton variant="secondary" size="sm" @click="goToSection(module.slug)">
 						{{ ts("dashboard.coming_soon.learn_more") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</section>
 		</div>
@@ -242,6 +239,14 @@ const moduleCards: AnyModuleCard[] = [
 		kind: "switch",
 		labelKey: "dashboard.nav.joinguard",
 		section: "joinguard",
+	},
+	{
+		descriptionKey: "guild_settings.modules.descriptions.onboarding",
+		icon: "lucide:list-checks",
+		key: "onboardingEnabled",
+		kind: "switch",
+		labelKey: "dashboard.nav.onboarding",
+		section: "onboarding",
 	},
 	{
 		descriptionKey: "guild_settings.modules.descriptions.appeals",

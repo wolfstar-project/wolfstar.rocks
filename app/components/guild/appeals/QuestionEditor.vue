@@ -10,33 +10,30 @@
 					· {{ ts(APPEAL_QUESTION_KIND_NAME_KEYS[question.kind]) }}
 				</span>
 			</p>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-upward"
 				:disabled="index === 0"
 				:aria-label="ts('guild_settings.appeals.editor.move_up_aria', { index: index + 1 })"
 				@click="emit('move', -1)"
+				icon="ic:round-arrow-upward"
 			/>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="ic:round-arrow-downward"
 				:disabled="last"
 				:aria-label="
 					ts('guild_settings.appeals.editor.move_down_aria', { index: index + 1 })
 				"
 				@click="emit('move', 1)"
+				icon="ic:round-arrow-downward"
 			/>
-			<UButton
-				color="error"
-				variant="ghost"
+			<ManaButton
+				variant="icon-only"
 				size="sm"
-				icon="heroicons:trash"
 				:aria-label="ts('guild_settings.appeals.editor.remove_aria', { index: index + 1 })"
 				@click="emit('remove')"
+				icon="heroicons:trash"
 			/>
 		</div>
 
@@ -48,12 +45,11 @@
 			:hint="`${question.content.trim().length}/${AppealFormLimits.content}`"
 			required
 		>
-			<UTextarea
+			<ManaTextArea
 				:model-value="question.content"
 				:maxlength="AppealFormLimits.content"
 				:rows="3"
-				autoresize
-				class="w-full"
+				autosize
 				@update:model-value="update({ content: String($event ?? '') })"
 			/>
 		</UFormField>
@@ -65,11 +61,10 @@
 					:error="problemText('label')"
 					required
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.label"
 						:maxlength="AppealFormLimits.label"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ label: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -78,11 +73,10 @@
 					:help="ts('guild_settings.appeals.editor.help_help')"
 					:error="problemText('help')"
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.help ?? ''"
 						:maxlength="AppealFormLimits.help"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ help: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -93,11 +87,10 @@
 					:label="ts('guild_settings.appeals.editor.placeholder')"
 					:error="problemText('placeholder')"
 				>
-					<UInput
+					<ManaTextInput
 						:model-value="question.placeholder ?? ''"
 						:maxlength="AppealFormLimits.placeholder"
 						autocomplete="off"
-						class="w-full"
 						@update:model-value="update({ placeholder: String($event ?? '') })"
 					/>
 				</UFormField>
@@ -106,7 +99,7 @@
 					:help="ts('guild_settings.appeals.editor.max_length_help')"
 					:error="problemText('range')"
 				>
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.maxLength"
 						:min="AppealFormLimits.answerLength.minimum"
 						:max="AppealFormLimits.answerLength.maximum"
@@ -117,13 +110,13 @@
 						"
 					/>
 				</UFormField>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.long"
 					:label="ts('guild_settings.appeals.editor.long')"
 					:description="ts('guild_settings.appeals.editor.long_help')"
 					@update:model-value="update({ long: $event })"
 				/>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.required"
 					:label="ts('guild_settings.appeals.editor.required')"
 					@update:model-value="update({ required: $event })"
@@ -142,7 +135,7 @@
 							:key="option.value"
 							class="flex items-center gap-2"
 						>
-							<UInput
+							<ManaTextInput
 								:model-value="option.label"
 								:maxlength="AppealFormLimits.optionLabel"
 								:aria-label="
@@ -156,11 +149,9 @@
 									setOptionLabel(optionIndex, String($event ?? ''))
 								"
 							/>
-							<UButton
-								color="neutral"
-								variant="ghost"
+							<ManaButton
+								variant="icon-only"
 								size="sm"
-								icon="ic:round-close"
 								:disabled="
 									question.options.length <= AppealFormLimits.options.minimum
 								"
@@ -170,6 +161,7 @@
 									})
 								"
 								@click="removeOption(optionIndex)"
+								icon="ic:round-close"
 							/>
 						</li>
 					</ol>
@@ -188,7 +180,7 @@
 						:label="ts('guild_settings.appeals.editor.min_choices')"
 						:error="problemText('range')"
 					>
-						<UInputNumber
+						<ManaNumberInput
 							:model-value="question.min"
 							:min="1"
 							:max="question.options.length"
@@ -198,7 +190,7 @@
 						/>
 					</UFormField>
 					<UFormField :label="ts('guild_settings.appeals.editor.max_choices')">
-						<UInputNumber
+						<ManaNumberInput
 							:model-value="question.max"
 							:min="1"
 							:max="question.options.length"
@@ -208,7 +200,7 @@
 						/>
 					</UFormField>
 				</div>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.required"
 					:label="ts('guild_settings.appeals.editor.required')"
 					@update:model-value="update({ required: $event })"
@@ -221,7 +213,7 @@
 					:help="ts('guild_settings.appeals.editor.min_files_help')"
 					:error="problemText('range')"
 				>
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.min"
 						:min="0"
 						:max="AppealFormLimits.files.maximum"
@@ -231,7 +223,7 @@
 					/>
 				</UFormField>
 				<UFormField :label="ts('guild_settings.appeals.editor.max_files')">
-					<UInputNumber
+					<ManaNumberInput
 						:model-value="question.max"
 						:min="1"
 						:max="AppealFormLimits.files.maximum"
@@ -240,7 +232,7 @@
 						@update:model-value="update({ max: $event ?? 1 })"
 					/>
 				</UFormField>
-				<USwitch
+				<ManaSwitch
 					:model-value="question.imagesOnly"
 					:label="ts('guild_settings.appeals.editor.images_only')"
 					@update:model-value="update({ imagesOnly: $event })"

@@ -12,6 +12,7 @@ import LogsSelectionBar from "~/components/guild/settings/LogsSelectionBar.vue";
 import SelectChannel from "~/components/select/Channel.vue";
 import { createMockChannel, createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
 const LOG_CHANNEL = "234567890123456789";
@@ -110,7 +111,10 @@ async function startSelecting(wrapper: Wrapper) {
 }
 
 async function tick(wrapper: Wrapper, ariaLabel: string) {
-	await wrapper.find(`[aria-label="${ariaLabel}"]`).trigger("click");
+	// The box is a native checkbox, and the section is not in the document, where
+	// a click would not fire its change: tick it as `setValue` does.
+	const box = wrapper.get<HTMLInputElement>(`[aria-label="${ariaLabel}"]`);
+	await box.setValue(!box.element.checked);
 	await flushPromises();
 }
 
@@ -145,7 +149,7 @@ describe("channels guild settings", () => {
 		expect(state.logsMemberAdd).toBe(LOG_CHANNEL);
 		expect(state.logsIgnoreAll).toStrictEqual([IGNORED_CHANNEL]);
 		expect(state.logsMessageDelete).toBeNull();
-		expect(wrapper.text()).toContain("join-log");
+		expect(visibleText(wrapper.element)).toContain("join-log");
 	});
 
 	it("does not stage anything on first render", async () => {
@@ -202,12 +206,18 @@ describe("channels guild settings", () => {
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("mixed channels");
-			expect(findBulkPicker(wrapper, "All Messages logs").text()).toContain("not logged");
+			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
+				"mixed channels",
+			);
+			expect(visibleText(findBulkPicker(wrapper, "All Messages logs").element)).toContain(
+				"not logged",
+			);
 
 			await pickChannel(findBulkPicker(wrapper, "All Members logs"), LOG_CHANNEL);
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("join-log");
+			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
+				"join-log",
+			);
 		});
 
 		it("sets the channel of every log of its group, and stages it", async () => {
@@ -293,15 +303,14 @@ describe("channels guild settings", () => {
 			await tick(wrapper, "Select every log in Roles");
 
 			expect(wrapper.find('[role="status"]').text()).toBe("3 logs selected");
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("true");
+			const group = () =>
+				wrapper.get<HTMLInputElement>('[aria-label="Select every log in Roles"]').element;
+			expect(group().checked).toBe(true);
+			expect(group().indeterminate).toBe(false);
 
 			await tick(wrapper, "Select Role Update Logs");
 
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("mixed");
+			expect(group().indeterminate).toBe(true);
 			expect(wrapper.find('[role="status"]').text()).toBe("2 logs selected");
 		});
 
@@ -341,8 +350,9 @@ describe("channels guild settings", () => {
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
-				delivery.find('[role="radio"][value="Separate"]').attributes("aria-checked"),
-			).toBe("true");
+				delivery.find<HTMLInputElement>('input[type="radio"][value="Separate"]').element
+					.checked,
+			).toBe(true);
 			expect(delivery.text()).toContain(
 				"One text: what was removed struck through, what was added in bold.",
 			);
@@ -351,7 +361,7 @@ describe("channels guild settings", () => {
 		it("stages the style of edited messages that is picked", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="Separate"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="Separate"]').setValue(true);
 			await flushPromises();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

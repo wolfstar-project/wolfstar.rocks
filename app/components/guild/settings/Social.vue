@@ -12,15 +12,15 @@
 					)
 				}}
 			</UBadge>
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="canAdd"
-				color="primary"
 				size="sm"
-				icon="ic:round-add"
 				@click="openEditor"
+				icon="ic:round-add"
 			>
 				{{ ts("guild_settings.social.add") }}
-			</UButton>
+			</ManaButton>
 		</template>
 	</DashboardPageHeader>
 
@@ -47,16 +47,16 @@
 		<p class="max-w-lg text-[0.8125rem] leading-normal text-muted">
 			{{ ts("guild_settings.social.not_installed_body") }}
 		</p>
-		<UButton
+		<ManaButton
+			variant="primary"
 			class="mt-2"
-			color="primary"
 			size="sm"
 			:to="invites.Staryl"
 			target="_blank"
 			external
 		>
 			{{ ts("guild_settings.social.invite") }}
-		</UButton>
+		</ManaButton>
 	</section>
 
 	<template v-else>
@@ -66,7 +66,7 @@
 			:hint="ts('guild_settings.social.module_hint')"
 			:on="status.state.enabled"
 		>
-			<USwitch
+			<ManaSwitch
 				:model-value="status.state.enabled"
 				:disabled="switching"
 				:aria-label="
@@ -87,16 +87,16 @@
 			<p class="max-w-lg text-[0.8125rem] leading-normal text-muted">
 				{{ ts("guild_settings.social.empty_body") }}
 			</p>
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="canAdd"
 				class="mt-2"
-				color="primary"
 				size="sm"
-				icon="ic:round-add"
 				@click="openEditor"
+				icon="ic:round-add"
 			>
 				{{ ts("guild_settings.social.add") }}
-			</UButton>
+			</ManaButton>
 		</section>
 
 		<section
@@ -173,12 +173,10 @@
 							</td>
 							<td>
 								<span class="flex items-center justify-end gap-1">
-									<UButton
+									<ManaButton
+										variant="icon-only"
 										v-if="subscription.manageable"
-										color="neutral"
-										variant="ghost"
 										size="sm"
-										icon="ic:round-edit"
 										:aria-label="
 											ts('guild_settings.social.edit.aria', {
 												channel: channelName(subscription.channelId),
@@ -186,13 +184,12 @@
 											})
 										"
 										@click="openEdit(socialEditTarget(subscription))"
+										icon="ic:round-edit"
 									/>
-									<UButton
+									<ManaButton
+										variant="icon-only"
 										v-if="subscription.manageable"
-										color="neutral"
-										variant="ghost"
 										size="sm"
-										icon="ic:round-close"
 										:aria-label="
 											ts('guild_settings.social.remove_aria', {
 												channel: channelName(subscription.channelId),
@@ -200,6 +197,7 @@
 											})
 										"
 										@click="askRemove(subscription)"
+										icon="ic:round-close"
 									/>
 									<span v-else class="text-xs whitespace-nowrap text-muted">
 										{{ ts("guild_settings.social.managed_in_discord") }}
@@ -283,12 +281,10 @@
 							</td>
 							<td>
 								<span class="flex items-center justify-end gap-1">
-									<UButton
+									<ManaButton
+										variant="icon-only"
 										v-if="entry.subscriptionId"
-										color="neutral"
-										variant="ghost"
 										size="sm"
-										icon="ic:round-edit"
 										:aria-label="
 											ts('guild_settings.social.edit.aria', {
 												channel: channelName(entry.channelId),
@@ -296,13 +292,12 @@
 											})
 										"
 										@click="openEditTwitch(entry)"
+										icon="ic:round-edit"
 									/>
-									<UButton
+									<ManaButton
+										variant="icon-only"
 										v-if="entry.subscriptionId"
-										color="neutral"
-										variant="ghost"
 										size="sm"
-										icon="ic:round-close"
 										:aria-label="
 											ts('guild_settings.social.remove_aria', {
 												channel: channelName(entry.channelId),
@@ -310,6 +305,7 @@
 											})
 										"
 										@click="askRemoveTwitch(entry)"
+										icon="ic:round-close"
 									/>
 								</span>
 							</td>
@@ -341,35 +337,29 @@
 		/>
 	</template>
 
-	<UModal
+	<ManaModal
 		:open="removing !== null"
 		:title="ts('guild_settings.social.remove_title')"
-		:description="
+		:subtitle="
 			ts('guild_settings.social.remove_description', {
 				channel: removing ? channelName(removing.channelId) : '',
 				name: removing?.name ?? '',
 			})
 		"
-		:dismissible="!saving"
+		:dismissable="!saving"
 		@update:open="!$event && closeRemove()"
 	>
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="closeRemove()"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="closeRemove()">
 					{{ ts("guild_settings.social.editor.cancel") }}
-				</UButton>
-				<UButton color="error" :loading="saving" @click="confirmRemove">
+				</ManaButton>
+				<ManaButton variant="critical-primary" :loading="saving" @click="confirmRemove">
 					{{ ts("guild_settings.social.remove") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

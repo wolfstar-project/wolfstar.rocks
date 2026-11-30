@@ -15,33 +15,35 @@
 		@refresh="refresh()"
 	>
 		<template #filter>
-			<USelect
+			<ManaSelect
 				v-if="!warningsOnly"
 				v-model="selectedTypeCode"
 				:items="actionTypeItems"
 				:aria-label="ts('guild_logs.filter_action')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
-			<USelect
+			<ManaSelect
 				v-model="selectedStatus"
 				:items="statusItems"
 				:aria-label="ts('guild_logs.filter_case_status')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
 			<div ref="memberFiltersRoot" class="contents">
-				<UButton
+				<ManaButton
+					variant="secondary"
 					v-for="chip in memberChips"
 					:key="chip.key"
-					color="neutral"
-					variant="outline"
 					size="sm"
-					trailing-icon="ic:round-close"
 					class="h-10 rounded-[6px]"
 					:aria-label="ts('guild_logs.remove_filter', { filter: chip.label })"
 					@click="clearMemberFilter(chip.key)"
+					icon="ic:round-close"
+					icon-position="end"
 				>
 					{{ chip.label }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 

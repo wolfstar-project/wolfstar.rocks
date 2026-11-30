@@ -50,9 +50,9 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2.5">
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="entry.status === 'open'"
-				color="primary"
 				size="sm"
 				class="rounded-[5px]"
 				:aria-label="
@@ -64,10 +64,9 @@
 				@click="emit('appeal', entry)"
 			>
 				{{ ts("dashboard.my_appeals.appeal") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				size="sm"
 				:to="`https://discord.com/channels/${entry.guild.id}`"
 				:aria-label="
@@ -77,7 +76,7 @@
 				rel="noopener"
 			>
 				{{ ts("dashboard.my_appeals.open_server") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</article>
 </template>

@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Elimina modifiche",
 		"dm": {
+			"actions": "",
 			"app_invite": "Invita {name}",
 			"bot_tag": "APP",
 			"direct_message": "Messaggio diretto",
@@ -178,6 +179,7 @@
 			"logs": "Log",
 			"moderation": "Moderazione",
 			"modules": "Moduli",
+			"onboarding": "",
 			"overview": "Panoramica",
 			"roles": "Ruoli",
 			"social": "",
@@ -186,8 +188,10 @@
 		"nav_aria": "Impostazioni del server",
 		"nav_current_group": "La pagina aperta è in questo gruppo",
 		"nav_groups": {
-			"modules": "Moduli",
-			"resources": "Risorse"
+			"engagement": "",
+			"moderation": "",
+			"resources": "Risorse",
+			"utility": ""
 		},
 		"nav_module_off": "Il modulo è disattivato",
 		"nav_pin": "Fissa {name}",
@@ -217,6 +221,7 @@
 		"unsaved_bar": "Attenzione, hai modifiche non salvate.",
 		"unsaved_description": "Hai modifiche non salvate che andranno perse se lasci questa pagina.",
 		"unsaved_short": "Non salvato",
+		"status_saved": "",
 		"unsaved_title": "Modifiche non salvate",
 		"update_failed_fix": "Riprova più tardi. Se il problema persiste, contatta il supporto.",
 		"update_failed_message": "Impossibile aggiornare le impostazioni del server",

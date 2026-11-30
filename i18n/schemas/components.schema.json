@@ -562,6 +562,54 @@
 			},
 			"additionalProperties": false
 		},
+		"mana": {
+			"type": "object",
+			"properties": {
+				"loading": {
+					"type": "string"
+				},
+				"close": {
+					"type": "string"
+				},
+				"clear": {
+					"type": "string"
+				},
+				"remove": {
+					"type": "string"
+				},
+				"resize_sidebar": {
+					"type": "string"
+				},
+				"resize_aside": {
+					"type": "string"
+				},
+				"no_results": {
+					"type": "string"
+				},
+				"select_placeholder": {
+					"type": "string"
+				},
+				"back": {
+					"type": "string"
+				},
+				"add_attachment": {
+					"type": "string"
+				},
+				"send_message": {
+					"type": "string"
+				},
+				"user_area": {
+					"type": "string"
+				},
+				"decrement": {
+					"type": "string"
+				},
+				"increment": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false
+		},
 		"$schema": {
 			"type": "string"
 		}

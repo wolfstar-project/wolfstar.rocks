@@ -1,42 +1,48 @@
 <template>
-	<ChannelHeader
-		class="discord-channel-header min-h-14 gap-2 px-2 font-whitney md:min-h-12 md:gap-3 md:ps-4 md:pe-3"
+	<!--
+		Narrow layout: Mana's NavigatorHeader, as Discord mobile draws a channel.
+		The showcase has no channel list and no search, so back and search are decoration.
+	-->
+	<ManaNavigatorHeader
+		as="div"
+		title-as="span"
+		class="discord-channel-header font-whitney md:hidden"
+		back="decoration"
+		:back-badge="notificationCount > 0 ? notificationCount : undefined"
+		:title="name"
+		title-chevron
+		:title-label="ts('discord.header.open_info', { name })"
+		:subtitle="
+			onlineCount === undefined
+				? undefined
+				: ts('discord.header.online_count', { count: onlineCount })
+		"
+		:status-dot="onlineCount !== undefined"
+		@title-click="emit('open-channel-info')"
 	>
-		<!--
-			Narrow layout (Discord mobile): back + badge, #channel / Online, search.
-			The showcase has no channel list and no search, so back and search are decoration.
-		-->
-		<ChannelHeaderBack
-			as="span"
-			:badge="notificationCount > 0 ? notificationCount : undefined"
-			class="h-10 min-w-10 md:hidden"
-		/>
-
-		<div class="me-auto flex min-w-0 flex-col md:hidden">
-			<ChannelHeaderTitle
-				class="py-0.5"
-				:aria-label="ts('discord.header.open_info', { name })"
-				@click="emit('open-channel-info')"
+		<template #avatar>
+			<span class="discord-channel-header-avatar" aria-hidden="true">
+				<UIcon :name="typeIcon" class="size-5" />
+			</span>
+		</template>
+		<template #trailing>
+			<span
+				v-for="icon of MobileDecorativeIcons"
+				:key="icon"
+				class="mana-nav-header-action"
+				data-decoration="true"
+				aria-hidden="true"
 			>
-				<ChannelHeaderIcon>
-					<UIcon :name="typeIcon" class="block size-4" />
-				</ChannelHeaderIcon>
-				<ChannelHeaderName>{{ name }}</ChannelHeaderName>
-			</ChannelHeaderTitle>
-			<ChannelHeaderOnline v-if="onlineCount !== undefined" class="ps-1.5">
-				{{ ts("discord.header.online_count", { count: onlineCount }) }}
-			</ChannelHeaderOnline>
-		</div>
+				<UIcon :name="icon" class="size-5" />
+			</span>
+		</template>
+	</ManaNavigatorHeader>
 
-		<ChannelHeaderSearch
-			as="span"
-			compact
-			:placeholder="searchPlaceholderText"
-			class="size-10 md:hidden"
-		/>
-
-		<!-- Desktop layout. -->
-		<ChannelHeaderInfo class="hidden md:flex">
+	<!-- Desktop layout. -->
+	<ChannelHeader
+		class="discord-channel-header hidden min-h-12 gap-3 ps-4 pe-3 font-whitney md:flex"
+	>
+		<ChannelHeaderInfo>
 			<ChannelHeaderIcon>
 				<UIcon :name="typeIcon" class="block size-5" />
 			</ChannelHeaderIcon>
@@ -47,7 +53,7 @@
 			</template>
 		</ChannelHeaderInfo>
 
-		<ChannelHeaderToolbar class="hidden md:flex">
+		<ChannelHeaderToolbar>
 			<!-- Only the member list toggle works in the showcase; the rest is decoration. -->
 			<ChannelHeaderAction v-for="icon of DecorativeToolbarIcons" :key="icon" as="span">
 				<UIcon :name="icon" class="size-6" />
@@ -99,6 +105,9 @@ const DecorativeToolbarIcons = [
 	"discord:pins",
 ] as const;
 
+/** Discord mobile's channel header: voice and search, both decoration here. */
+const MobileDecorativeIcons = ["ph:speaker-high-fill", "ph:magnifying-glass-bold"] as const;
+
 interface ChannelHeaderEmits {
 	"update:membersOpen": [value: boolean];
 	"toggle-members": [];
@@ -111,14 +120,11 @@ interface ChannelHeaderEmits {
 import {
 	ChannelHeader,
 	ChannelHeaderAction,
-	ChannelHeaderBack,
 	ChannelHeaderDivider,
 	ChannelHeaderIcon,
 	ChannelHeaderInfo,
 	ChannelHeaderName,
-	ChannelHeaderOnline,
 	ChannelHeaderSearch,
-	ChannelHeaderTitle,
 	ChannelHeaderToolbar,
 	ChannelHeaderTopic,
 } from "~/components/ui/channel-header";
@@ -151,3 +157,15 @@ function toggleMembers() {
 	emit("update:membersOpen", !membersOpen);
 }
 </script>
+
+<style scoped>
+/* The channel's type glyph sits where Mana's header puts an avatar. */
+.discord-channel-header-avatar {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	margin-inline-end: -6px;
+	color: var(--newt-text-muted);
+}
+</style>

@@ -18,7 +18,7 @@
 				:hint="ts('guild_settings.moderation.module_hint')"
 				:on="state.modulesModeration === true"
 			>
-				<USwitch
+				<ManaSwitch
 					v-model="state.modulesModeration"
 					:aria-label="
 						ts('guild_settings.modules.toggle_aria', {
@@ -130,11 +130,10 @@
 						:description="translateEntry(config, 'description')"
 						:hint="`${state[config.key].trim().length}/${SETTING_TEXT_LIMITS[config.key]}`"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="state[config.key]"
 							:maxlength="SETTING_TEXT_LIMITS[config.key]"
 							autocomplete="off"
-							class="w-full"
 						/>
 					</UFormField>
 				</div>

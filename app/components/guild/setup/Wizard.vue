@@ -81,13 +81,12 @@
 						</p>
 						<p class="setup-eyebrow hidden lg:block">{{ stepOf }}</p>
 						<span class="hidden grow lg:block"></span>
-						<UButton
-							color="neutral"
-							variant="ghost"
+						<ManaButton
+							variant="icon-only"
 							size="md"
-							icon="ic:round-close"
 							:aria-label="ts('guild_settings.setup.close_aria')"
 							@click="skip"
+							icon="ic:round-close"
 						/>
 					</header>
 					<div class="setup-bars" aria-hidden="true">
@@ -115,36 +114,35 @@
 					</div>
 
 					<footer class="setup-footer">
-						<UButton
+						<ManaButton
+							variant="secondary"
 							v-if="previous"
-							color="neutral"
-							variant="ghost"
 							@click="goTo(draft.step - 1)"
 						>
 							{{ ts("guild_settings.setup.back", { step: previous }) }}
-						</UButton>
+						</ManaButton>
 						<span class="grow"></span>
-						<UButton v-if="following" color="neutral" variant="ghost" @click="skip">
+						<ManaButton variant="secondary" v-if="following" @click="skip">
 							{{ ts("guild_settings.setup.skip") }}
-						</UButton>
-						<UButton
+						</ManaButton>
+						<ManaButton
+							variant="primary"
 							v-if="following"
-							color="primary"
 							class="w-full justify-center sm:w-auto"
 							@click="goTo(draft.step + 1)"
 						>
 							{{ ts("guild_settings.setup.next", { step: following }) }}
-						</UButton>
-						<UButton
+						</ManaButton>
+						<ManaButton
+							variant="primary"
 							v-else
-							color="primary"
 							class="w-full justify-center sm:w-auto"
-							icon="ic:round-check"
 							:loading="saving"
 							@click="finish"
+							icon="ic:round-check"
 						>
 							{{ ts("guild_settings.setup.finish") }}
-						</UButton>
+						</ManaButton>
 					</footer>
 				</div>
 			</div>

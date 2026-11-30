@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Discard Changes",
 		"dm": {
+			"actions": "",
 			"app_invite": "",
 			"bot_tag": "",
 			"direct_message": "",
@@ -178,6 +179,7 @@
 			"logs": "Logs",
 			"moderation": "Moderation",
 			"modules": "",
+			"onboarding": "",
 			"overview": "",
 			"roles": "Roles",
 			"social": "",
@@ -186,8 +188,10 @@
 		"nav_aria": "",
 		"nav_current_group": "",
 		"nav_groups": {
-			"modules": "",
-			"resources": ""
+			"engagement": "",
+			"moderation": "",
+			"resources": "",
+			"utility": ""
 		},
 		"nav_module_off": "",
 		"nav_pin": "",
@@ -217,6 +221,7 @@
 		"unsaved_bar": "",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
 		"unsaved_short": "",
+		"status_saved": "",
 		"unsaved_title": "Unsaved Changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",

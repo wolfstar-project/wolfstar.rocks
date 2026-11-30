@@ -1,63 +1,68 @@
 <template>
-	<footer ref="card" class="account-card" :class="{ 'account-card--floating': floating }">
-		<!-- The nameplate the account bought on Discord, painted behind it the way
-		     Discord does: over its palette's gradient, faded under the name. -->
-		<div v-if="nameplate" class="account-nameplate" :style="nameplateStyle" aria-hidden="true">
-			<video
-				v-if="animate"
-				:src="nameplate.clip"
-				:poster="nameplate.still"
-				class="account-nameplate-art"
-				:style="nameplateArtStyle"
-				autoplay
-				loop
-				muted
-				playsinline
-			></video>
-			<img
-				v-else
-				:src="nameplate.still"
-				alt=""
-				class="account-nameplate-art"
-				:style="nameplateArtStyle"
-			/>
-		</div>
-		<button
-			type="button"
-			class="account-user"
-			:aria-label="ts('dashboard.user_settings_for', { name })"
-			@click="openPreferences()"
+	<div ref="card" class="account-card" :class="{ 'account-card--floating': floating }">
+		<ManaUserDock
+			:name
+			:username="username ?? undefined"
+			:avatar-src="avatar"
+			:profile-label="ts('dashboard.user_settings_for', { name })"
+			class="account-dock"
+			@profile-click="openPreferences()"
 		>
-			<span ref="nameBlock" class="flex min-w-0 items-center gap-2.5">
+			<!-- The nameplate the account bought on Discord, painted behind it the way
+			     Discord does: over its palette's gradient, faded under the name. -->
+			<template v-if="nameplate" #backdrop>
+				<div class="account-nameplate" :style="nameplateStyle" aria-hidden="true">
+					<video
+						v-if="animate"
+						:src="nameplate.clip"
+						:poster="nameplate.still"
+						class="account-nameplate-art"
+						:style="nameplateArtStyle"
+						autoplay
+						loop
+						muted
+						playsinline
+					></video>
+					<img
+						v-else
+						:src="nameplate.still"
+						alt=""
+						class="account-nameplate-art"
+						:style="nameplateArtStyle"
+					/>
+				</div>
+			</template>
+			<template #avatar>
 				<AppUserAvatar :src="avatar" :decoration size="md" avatar-class="account-avatar" />
-				<span class="account-text">
+			</template>
+			<template #name>
+				<span ref="nameBlock" class="account-name">
 					<AppDisplayName :name :styles="nameStyles" class="min-w-0" />
-					<!-- The phone's card is taller and says whose account it is. -->
-					<span v-if="username" class="account-username">{{ username }}</span>
 				</span>
-			</span>
-		</button>
-		<UButton
-			color="neutral"
-			variant="ghost"
-			size="md"
-			class="account-action"
-			icon="ic:round-settings"
-			:aria-label="ts('dashboard.user_preferences')"
-			:title="ts('dashboard.user_preferences')"
-			@click="openPreferences()"
-		/>
-		<UButton
-			color="neutral"
-			variant="ghost"
-			size="md"
-			class="account-action"
-			icon="ic:round-logout"
-			:aria-label="ts('dashboard.user_sign_out')"
-			:title="ts('dashboard.user_sign_out')"
-			@click="signOut()"
-		/>
-	</footer>
+			</template>
+			<template #controls>
+				<button
+					type="button"
+					class="mana-user-dock-ctrl-btn"
+					data-spin-hover="true"
+					:aria-label="ts('dashboard.user_preferences')"
+					:title="ts('dashboard.user_preferences')"
+					@click="openPreferences()"
+				>
+					<UIcon name="ic:round-settings" class="size-5" aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					class="mana-user-dock-ctrl-btn"
+					:aria-label="ts('dashboard.user_sign_out')"
+					:title="ts('dashboard.user_sign_out')"
+					@click="signOut()"
+				>
+					<UIcon name="ic:round-logout" class="size-5" aria-hidden="true" />
+				</button>
+			</template>
+		</ManaUserDock>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -104,15 +109,10 @@ const { open: openPreferences } = usePreferencesDialog();
 <style scoped>
 @reference "@/assets/css/main.css";
 
-/* The account sits in a card of its own, held off the sidebar's edges, so it
-   reads as the person using the dashboard rather than part of the server or
-   the conversation beside it. */
+/* Mana's UserDock, held off the sidebar's edges, so it reads as the person
+   using the dashboard rather than part of the server beside it. */
 .account-card {
-	@apply relative m-2 flex shrink-0 items-center gap-1 overflow-hidden rounded-[10px] p-1.5;
-	/* Solid: the card floats over the rail and the sidebar, which must not show through it. */
-	background-color: var(--console-solid);
-	border: 1px solid var(--console-border);
-	box-shadow: var(--console-shadow-low);
+	@apply relative m-2 shrink-0;
 }
 
 /* Over the rail and the sidebar's foot, as wide as both less the margins. The
@@ -120,7 +120,6 @@ const { open: openPreferences } = usePreferencesDialog();
 .account-card--floating {
 	@apply absolute bottom-2 left-2 z-30 m-0;
 	width: calc(var(--console-rail-width) + var(--console-sidebar-width) - 1rem);
-	box-shadow: var(--popover-shadow);
 }
 
 /* The phone's list gives the sidebar the whole width the rail leaves: the card spans it. */
@@ -130,87 +129,32 @@ const { open: openPreferences } = usePreferencesDialog();
 	}
 }
 
-.account-text {
-	@apply flex min-w-0 flex-col;
+/* Solid: the card floats over the rail and the sidebar, which must not show through it. */
+.account-card :deep(.account-dock) {
+	@apply relative;
+	background-color: var(--console-solid);
+	border-color: var(--console-border);
 }
 
-/* The username only shows on the phone, where the card has the room for a second line. */
-.account-username {
-	@apply hidden truncate text-sm font-normal;
-	color: var(--ui-text-muted);
+.account-card--floating :deep(.account-dock) {
+	box-shadow: var(--popover-shadow);
+}
+
+/* The row sits over the nameplate. */
+.account-card :deep(.mana-user-dock-main) {
+	@apply relative;
+}
+
+.account-name {
+	@apply flex min-w-0;
 }
 
 .account-nameplate {
-	@apply pointer-events-none absolute inset-0;
+	@apply pointer-events-none absolute inset-0 overflow-hidden;
+	border-radius: inherit;
 }
 
 .account-nameplate-art {
 	@apply h-full w-full object-cover object-right;
-}
-
-.account-card > :not(.account-nameplate) {
-	@apply relative;
-}
-
-.account-user {
-	@apply flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-[6px] border-0 bg-transparent px-1.5 py-1 text-left text-sm font-semibold;
-	color: var(--ui-text-highlighted);
-}
-
-.account-user:hover {
-	background-color: var(--console-hover);
-}
-
-.account-user:focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: -2px;
-}
-
-/* The phone's card is taller, as Discord's own: an avatar larger than the card,
-   which it stands out of at the top and the left, the name over the username,
-   and the two actions as tinted tiles that read over the nameplate. */
-@variant max-sm {
-	.account-card--floating {
-		@apply gap-2 overflow-visible rounded-2xl p-1.5;
-	}
-
-	/* The card no longer clips, for the avatar: the nameplate clips itself. */
-	.account-nameplate {
-		@apply overflow-hidden;
-		border-radius: inherit;
-	}
-
-	.account-user {
-		@apply min-h-11 px-1 py-0 text-base;
-	}
-
-	/* The name sits in the card; only the avatar leaves it, so the row's hover
-	   tint would draw a box around the overhang. */
-	.account-user:hover {
-		background-color: transparent;
-	}
-
-	.account-user :deep(.account-avatar) {
-		@apply size-[4.5rem];
-	}
-
-	/* On the avatar's wrapper, so the decoration stays around the avatar. */
-	.account-user :deep(.user-avatar) {
-		@apply -my-4 -ms-4;
-	}
-
-	.account-text {
-		@apply gap-0.5;
-	}
-
-	.account-username {
-		@apply block;
-	}
-
-	.account-card :deep(.account-action) {
-		@apply size-11 shrink-0 justify-center rounded-[12px];
-		background-color: color-mix(in oklab, var(--console-solid) 70%, transparent);
-		backdrop-filter: blur(8px);
-	}
 }
 </style>

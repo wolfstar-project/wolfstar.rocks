@@ -185,5 +185,21 @@
 		"seconds": "Secondi",
 		"unknown_channel": "Canale sconosciuto",
 		"unknown_role": "Ruolo sconosciuto"
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": "",
+		"remove": "",
+		"resize_sidebar": "",
+		"resize_aside": "",
+		"no_results": "",
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": "",
+		"user_area": "",
+		"decrement": "",
+		"increment": ""
 	}
 }

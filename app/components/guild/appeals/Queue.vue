@@ -36,9 +36,9 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("guild_settings.appeals.queue.load_failed") }}</p>
-				<UButton color="neutral" variant="outline" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("guild_settings.appeals.queue.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="entries.length === 0" class="queue-empty" role="status">
@@ -102,10 +102,8 @@
 								v-if="row.entry.status === 'pending' && canReview"
 								class="queue-actions"
 							>
-								<UButton
-									color="neutral"
-									variant="solid"
-									class="queue-action"
+								<ManaButton
+									variant="primary"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Approve')"
 									:aria-label="
@@ -116,11 +114,9 @@
 									@click="ask(row.entry, 'Approve')"
 								>
 									{{ ts("guild_settings.appeals.queue.accept") }}
-								</UButton>
-								<UButton
-									color="primary"
-									variant="outline"
-									class="queue-action"
+								</ManaButton>
+								<ManaButton
+									variant="critical-secondary"
 									:disabled="busyId !== null"
 									:loading="isBusy(row.entry, 'Deny')"
 									:aria-label="
@@ -131,7 +127,7 @@
 									@click="ask(row.entry, 'Deny')"
 								>
 									{{ ts("guild_settings.appeals.queue.deny") }}
-								</UButton>
+								</ManaButton>
 							</div>
 							<template v-else-if="row.entry.status !== 'pending'">
 								<p class="queue-decided">{{ row.decidedLine }}</p>
@@ -156,16 +152,14 @@
 							})
 						}}
 					</p>
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						size="sm"
-						class="dialog-cancel"
 						:loading="isLoadingMore"
 						@click="loadMore()"
 					>
 						{{ ts("guild_settings.appeals.queue.show_more") }}
-					</UButton>
+					</ManaButton>
 				</div>
 				<p v-if="loadMoreFailed" class="mt-2 text-[0.8125rem] text-error" role="alert">
 					{{ ts("guild_settings.appeals.queue.more_failed") }}
@@ -460,10 +454,6 @@ async function submit(reason: string) {
 
 .queue-actions {
 	@apply flex flex-wrap gap-2 pt-1;
-}
-
-.queue-action {
-	@apply h-8 rounded-[5px] px-3.5 text-[0.8125rem] font-medium;
 }
 
 .queue-decided {

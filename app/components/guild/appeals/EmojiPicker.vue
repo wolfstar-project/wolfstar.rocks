@@ -35,14 +35,13 @@
 			</template>
 		</UPopover>
 
-		<UButton
+		<ManaButton
+			variant="icon-only"
 			v-if="icon"
-			color="neutral"
-			variant="ghost"
 			size="sm"
-			icon="ic:round-close"
 			:aria-label="ts('guild_settings.appeals.emoji.remove')"
 			@click="icon = ''"
+			icon="ic:round-close"
 		/>
 	</div>
 </template>

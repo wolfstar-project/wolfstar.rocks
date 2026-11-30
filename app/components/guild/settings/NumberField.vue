@@ -9,7 +9,7 @@
 		}"
 	>
 		<div class="flex items-center gap-2">
-			<UInputNumber
+			<ManaNumberInput
 				:model-value="value"
 				:min="range.minimum"
 				:max="range.maximum"

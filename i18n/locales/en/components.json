@@ -185,5 +185,21 @@
 		"seconds": "Seconds",
 		"unknown_channel": "Unknown channel",
 		"unknown_role": "Unknown role"
+	},
+	"mana": {
+		"loading": "Loading",
+		"close": "Close",
+		"clear": "Clear",
+		"remove": "Remove {name}",
+		"resize_sidebar": "Resize the sidebar",
+		"resize_aside": "Resize the side panel",
+		"no_results": "Nothing matches",
+		"select_placeholder": "Select an option",
+		"back": "Back",
+		"add_attachment": "Add attachment",
+		"send_message": "Send message",
+		"user_area": "User area",
+		"decrement": "Decrease",
+		"increment": "Increase"
 	}
 }

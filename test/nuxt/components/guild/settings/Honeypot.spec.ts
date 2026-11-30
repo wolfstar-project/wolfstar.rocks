@@ -178,7 +178,7 @@ describe("honeypot guild settings", () => {
 		it("stages the action and the warning like the other settings", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="Kick"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="Kick"]').setValue(true);
 			await nextTick();
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
 				honeypotAction: "Kick",

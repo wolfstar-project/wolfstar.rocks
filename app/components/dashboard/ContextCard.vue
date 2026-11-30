@@ -9,20 +9,19 @@
 			</p>
 			<p class="truncate text-xs leading-tight text-muted">{{ summary }}</p>
 		</div>
-		<USwitch
+		<ManaSwitch
 			v-if="moduleKey && isLoaded"
 			:model-value="moduleOn"
 			:aria-label="ts('guild_settings.modules.toggle_aria', { title: label })"
 			@update:model-value="setModule"
 		/>
-		<UButton
+		<ManaButton
+			variant="icon-only"
 			v-else-if="!moduleKey"
 			data-testid="context-card-list"
-			color="neutral"
-			variant="soft"
-			icon="ic:round-format-list-bulleted"
 			:aria-label="ts('dashboard.phone.back')"
 			@click="openList"
+			icon="ic:round-format-list-bulleted"
 		/>
 	</div>
 </template>

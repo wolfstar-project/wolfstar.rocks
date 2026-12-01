@@ -26,7 +26,7 @@ import { SlashCommandAppIcon } from "~/components/ui/slash-command-suggestions";
 const Dimensions = {
 	header: 16,
 	rail: 32,
-	row: 24,
+	row: 32,
 } as const satisfies Record<SlashCommandAppIconSize, number>;
 
 const { app, size = "row" } = defineProps<SlashCommandAppIconProps>();

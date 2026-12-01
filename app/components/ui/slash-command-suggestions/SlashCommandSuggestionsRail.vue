@@ -13,14 +13,14 @@ const props = defineProps<{
 }>()
 
 const railOrientations = {
-  vertical: "col-start-1 row-start-1 flex-col overflow-y-auto border-e",
+  vertical: "col-start-1 row-start-1 flex-col overflow-y-auto",
   horizontal:
     "col-span-full row-start-3 flex-row overflow-x-auto overflow-y-hidden border-t",
 }
 
 /* The horizontal layout again, for a picker narrower than 480px. */
 const railNarrow =
-  "[@container_(max-width:480px)]:col-span-full [@container_(max-width:480px)]:row-start-3 [@container_(max-width:480px)]:flex-row [@container_(max-width:480px)]:overflow-x-auto [@container_(max-width:480px)]:overflow-y-hidden [@container_(max-width:480px)]:border-e-0 [@container_(max-width:480px)]:border-t"
+  "[@container_(max-width:480px)]:col-span-full [@container_(max-width:480px)]:row-start-3 [@container_(max-width:480px)]:flex-row [@container_(max-width:480px)]:overflow-x-auto [@container_(max-width:480px)]:overflow-y-hidden [@container_(max-width:480px)]:border-t"
 </script>
 
 <template>

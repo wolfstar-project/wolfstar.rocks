@@ -1540,6 +1540,20 @@ describe("component accessibility audits", () => {
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
+
+		it("should have no accessibility violations with the appeals off", async () => {
+			const GUILD_ID = "123456789012345678";
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(
+				createMockGuildData(GUILD_ID, { appealsEnabled: false }),
+			);
+			const component = await mountSuspended(GuildSettingsAppeals, {
+				global: { stubs: { GuildAppealsForms: true, GuildAppealsQueue: true } },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
 	});
 
 	describe("Join Guard", () => {

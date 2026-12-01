@@ -631,13 +631,7 @@
 						"limits_title": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {

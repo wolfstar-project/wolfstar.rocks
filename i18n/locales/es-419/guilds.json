@@ -209,9 +209,7 @@
 				"text_help": "Una línea o un párrafo que escribe el miembro."
 			},
 			"limits_title": "Límites",
-			"off_body": "Actívalas y el mensaje directo de un bloqueo, un silenciamiento o una suspensión temporal incluirá un enlace a la página de apelaciones de este servidor.",
 			"off_summary": "Nadie puede apelar un caso.",
-			"off_title": "Las apelaciones están desactivadas",
 			"on_summary": "Los miembros pueden apelar los casos seleccionados a continuación.",
 			"per_member": "por miembro",
 			"queue": {

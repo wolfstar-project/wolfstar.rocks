@@ -82,6 +82,7 @@ async function readRecord(orm: Orm, guildId: Snowflake): Promise<OnboardingRecor
 		logChannelId: toSnowflake(row?.logChannelId ?? null),
 		// The channel counts only with the message the bot posted in it.
 		messageChannelId: row && row.messageId !== null ? toSnowflake(row.channelId) : null,
+		messageId: toSnowflake(row?.messageId ?? null),
 		revision: row?.revision ?? 0,
 		stages: stages
 			.map((stage) => toStage(stage))
@@ -113,6 +114,12 @@ function writesOf(orm: Orm, guildId: Snowflake): OnboardingStoreWrites {
 		setLogChannel: async (channelId) => {
 			await orm.public.GuildOnboarding.where({ id }).updateAndCount({
 				logChannelId: toBigInt(channelId),
+			});
+		},
+		setMessage: async (channelId, messageId) => {
+			await orm.public.GuildOnboarding.where({ id }).updateAndCount({
+				channelId: toBigInt(channelId),
+				messageId: toBigInt(messageId),
 			});
 		},
 		setOrder: async (order) => {
@@ -243,8 +250,8 @@ async function countWeek(guildId: Snowflake, now: number): Promise<OnboardingWee
 
 /**
  * The onboarding of a guild in the database the bot shares. The bot owns the
- * tables; the dashboard writes the log channel and the stages, and never the
- * verification message or a verification.
+ * tables; the dashboard writes the log channel, the stages and where the
+ * verification message is, and never a verification.
  */
 export const onboardingStore: OnboardingStore = {
 	change,

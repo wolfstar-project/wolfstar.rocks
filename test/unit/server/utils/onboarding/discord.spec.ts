@@ -110,6 +110,7 @@ function makeRecord(overrides: Partial<OnboardingRecord> = {}): OnboardingRecord
 		enabled: true,
 		logChannelId: null,
 		messageChannelId: VERIFY,
+		messageId: "500000000000000001",
 		revision: 1,
 		stages: [makeStage()],
 		...overrides,

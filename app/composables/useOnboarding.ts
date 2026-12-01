@@ -1,4 +1,5 @@
 import type {
+	OnboardingMessageBody,
 	OnboardingSettingsBody,
 	OnboardingStageCreateBody,
 	OnboardingStageOrderBody,
@@ -114,6 +115,14 @@ export function useOnboarding(guildId: MaybeRefOrGetter<string | null | undefine
 		return write(() => $fetch<OnboardingState>(base.value, { body, method: "PATCH" }));
 	}
 
+	/** Posts the verification message in a channel, or moves it there. */
+	function publishMessage(channelId: string) {
+		const body: OnboardingMessageBody = { channelId, revision: revision() };
+		return write(() =>
+			$fetch<OnboardingState>(`${base.value}/message`, { body, method: "PUT" }),
+		);
+	}
+
 	/** Reads the onboarding again after a conflict, and ends the conflict when the read went through. */
 	async function reload(): Promise<void> {
 		await asyncData.refresh();
@@ -125,6 +134,7 @@ export function useOnboarding(guildId: MaybeRefOrGetter<string | null | undefine
 		createStage,
 		deleteStage,
 		error: asyncData.error,
+		publishMessage,
 		refresh: asyncData.refresh,
 		reload,
 		reorderStages,

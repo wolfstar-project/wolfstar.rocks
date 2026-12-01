@@ -1420,7 +1420,7 @@
 				"log_missing_title": "The log channel no longer exists.",
 				"log_permissions_fix": "Give WolfStar those permissions in that channel, or pick another one.",
 				"log_permissions_title": "WolfStar cannot post in {channel}: it lacks {permissions}.",
-				"message_fix": "Run /settings onboarding in Discord and post it. Members press its button to start a stage.",
+				"message_fix": "Pick a channel in the Verification message card below and post it. Members press its button to start a stage.",
 				"message_title": "WolfStar has no verification message in this server.",
 				"native_fix": "In Discord, open Server Settings, then Onboarding, and turn it on.",
 				"native_title": "{stages} waits for Discord's onboarding, which is off in this server. | {stages} waits for Discord's onboarding, which is off in this server. | {stages} wait for Discord's onboarding, which is off in this server.",
@@ -1509,6 +1509,8 @@
 				"limit": "A server has 5 stages at most. Delete one to add another.",
 				"logChannel": "That channel is not a text channel of this server. Pick another one.",
 				"logPermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The log channel was not changed.",
+				"messageChannel": "That channel is not a text channel of this server. Pick another one.",
+				"messagePermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The verification message was not posted.",
 				"nameTaken": "Another stage has that name, whatever its case. Pick another name.",
 				"role": "WolfStar cannot give that role: it is above its own, or another app manages it. Pick another role.",
 				"unknown": "This stage no longer exists. Reload the onboarding."
@@ -1527,8 +1529,15 @@
 				"title": "Log channel"
 			},
 			"message": {
-				"missing": "WolfStar has not posted it. Run /settings onboarding in Discord and post it.",
-				"posted": "WolfStar posted it in {channel}. To move it, run /settings onboarding in Discord.",
+				"channel": "Channel",
+				"missing": "Not posted yet. Pick a channel and post it: members press its button to start a stage.",
+				"move": "Move message",
+				"moved_title": "Verification message moved",
+				"pick": "Pick a channel",
+				"post": "Post message",
+				"posted": "Posted in {channel}. Pick another channel to move it.",
+				"posted_description": "Members press its button in {channel} to start a stage.",
+				"posted_title": "Verification message posted",
 				"title": "Verification message"
 			},
 			"passed_badge": "{count} passed this week | 1 passed this week | {count} passed this week",

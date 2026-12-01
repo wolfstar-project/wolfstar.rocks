@@ -298,9 +298,9 @@ export function onboardingChannelName(
  */
 export type OnboardingWriteError =
 	| { code: "conflict" | "limit" | "nameTaken" | "unknown" | "invalid" | "generic" }
-	| { code: "logChannel" | "role" }
+	| { code: "logChannel" | "messageChannel" | "role" }
 	| { code: "stage"; problem: OnboardingStageProblem }
-	| { code: "logPermissions"; missing: string[] };
+	| { code: "logPermissions" | "messagePermissions"; missing: string[] };
 
 const PLAIN_ERROR_CODES = new Set([
 	"conflict",
@@ -309,6 +309,7 @@ const PLAIN_ERROR_CODES = new Set([
 	"unknown",
 	"invalid",
 	"logChannel",
+	"messageChannel",
 	"role",
 ] as const);
 
@@ -336,9 +337,12 @@ export function readOnboardingWriteError(error: unknown): OnboardingWriteError {
 	if (code === "stage" && isStageProblem(data?.problem)) {
 		return { code: "stage", problem: data.problem };
 	}
-	if (code === "logPermissions" && Array.isArray(data?.missing)) {
+	if (
+		(code === "logPermissions" || code === "messagePermissions") &&
+		Array.isArray(data?.missing)
+	) {
 		return {
-			code: "logPermissions",
+			code,
 			missing: data.missing.filter((name): name is string => typeof name === "string"),
 		};
 	}
@@ -348,7 +352,7 @@ export function readOnboardingWriteError(error: unknown): OnboardingWriteError {
 /** A refused write in a sentence the administrator can act on. */
 export function onboardingWriteErrorMessage(
 	error: OnboardingWriteError,
-	context: { logChannelId: string | null },
+	context: { logChannelId?: string | null; messageChannelId?: string | null },
 	text: OnboardingText,
 	names: OnboardingNames,
 ): string {
@@ -367,6 +371,8 @@ export function onboardingWriteErrorMessage(
 			return text.ts("guild_settings.onboarding.errors.generic");
 		case "logChannel":
 			return text.ts("guild_settings.onboarding.errors.logChannel");
+		case "messageChannel":
+			return text.ts("guild_settings.onboarding.errors.messageChannel");
 		case "role":
 			return text.ts("guild_settings.onboarding.errors.role");
 		case "stage":
@@ -374,9 +380,19 @@ export function onboardingWriteErrorMessage(
 		case "logPermissions":
 			return text.ts("guild_settings.onboarding.errors.logPermissions", {
 				channel:
-					context.logChannelId === null
+					context.logChannelId == null
 						? text.ts("guild_settings.onboarding.unknown_channel")
 						: channelName(context.logChannelId, text, names),
+				permissions: text.list(
+					error.missing.map((permission) => permissionName(permission, text)),
+				),
+			});
+		case "messagePermissions":
+			return text.ts("guild_settings.onboarding.errors.messagePermissions", {
+				channel:
+					context.messageChannelId == null
+						? text.ts("guild_settings.onboarding.unknown_channel")
+						: channelName(context.messageChannelId, text, names),
 				permissions: text.list(
 					error.missing.map((permission) => permissionName(permission, text)),
 				),

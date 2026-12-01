@@ -217,8 +217,8 @@ captcha on WolfStar.rocks.
 
 ### verification message
 
-**Is:** the message WolfStar posts in a channel, with the button a member presses to start a stage. WolfStar
-owns it: only its panel in Discord, `/settings onboarding`, posts or moves it.
+**Is:** the message WolfStar posts in a channel, with the button a member presses to start a stage. The
+administrator posts or moves it from the Onboarding section, which posts it as WolfStar.
 
 **Use for:** "Verification message" in the Onboarding section.
 

@@ -224,7 +224,7 @@ export interface OnboardingReadinessInput {
 	stages: readonly ReadinessStage[];
 	/** Whether the site checks a captcha: its Turnstile keys are set. */
 	captchaAvailable: boolean;
-	/** Whether the bot's verification message is in a channel of the guild. */
+	/** Whether the verification message is in a channel of the guild. */
 	messagePosted: boolean;
 	/** Whether the guild has Discord's Community. */
 	community: boolean;
@@ -399,7 +399,7 @@ export interface OnboardingState {
 	/** The module's switch, the `onboardingEnabled` setting. */
 	enabled: boolean;
 	logChannelId: Snowflake | null;
-	/** Where the bot posted its verification message; `null` when it posted none. */
+	/** Where the verification message is posted; `null` when none is. */
 	messageChannelId: Snowflake | null;
 	/** In `position` order. */
 	stages: OnboardingStage[];

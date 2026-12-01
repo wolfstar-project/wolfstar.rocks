@@ -117,6 +117,13 @@ export const OnboardingSettingsBodySchema = object({
 });
 export type OnboardingSettingsBody = InferOutput<typeof OnboardingSettingsBodySchema>;
 
+/** The body of `PUT /api/guilds/:guild/onboarding/message`: the channel to post the verification message in. */
+export const OnboardingMessageBodySchema = object({
+	revision: RevisionSchema,
+	channelId: SnowflakeSchema,
+});
+export type OnboardingMessageBody = InferOutput<typeof OnboardingMessageBodySchema>;
+
 /** The query of `DELETE /api/guilds/:guild/onboarding/stages/:stage`, which has no body. */
 export const OnboardingRevisionQuerySchema = object({
 	revision: pipe(

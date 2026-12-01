@@ -1452,6 +1452,7 @@ describe("component accessibility audits", () => {
 		it.each([
 			["set up", { honeypotChannel: "234567890123456789" }],
 			["not set up", {}],
+			["switched off", { modulesHoneypot: false }],
 		])("should have no accessibility violations while %s", async (_state, settings) => {
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));

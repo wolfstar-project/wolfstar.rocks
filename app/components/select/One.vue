@@ -1,19 +1,21 @@
 <template>
 	<div :class="layout === 'row' ? 'select-row' : 'select-field'">
 		<label :for="fieldId" :class="layout === 'row' ? 'select-row-label' : 'select-field-label'">
-			{{ formattedLabel }}
+			{{ label }}
 		</label>
-		<SelectBase
-			:id="fieldId"
-			v-model="selected"
-			:options
-			:kind
-			:disabled
-			:size="layout === 'row' ? 'sm' : 'md'"
-			:placeholder="emptyLabel ?? ts('select.none')"
-			:aria-describedby="tooltipTitle ? `${fieldId}-help` : undefined"
-			:class="layout === 'row' ? 'select-row-control' : 'w-full'"
-		/>
+		<div :class="layout === 'row' ? 'select-row-control' : 'w-full'">
+			<SelectBase
+				:id="fieldId"
+				v-model="selected"
+				:options
+				:kind
+				:disabled
+				:size="layout === 'row' ? 'sm' : 'md'"
+				:placeholder="emptyLabel ?? ts('select.none')"
+				:aria-describedby="tooltipTitle ? `${fieldId}-help` : undefined"
+				class="w-full"
+			/>
+		</div>
 		<p
 			v-if="tooltipTitle"
 			:id="`${fieldId}-help`"
@@ -51,8 +53,6 @@ interface SelectOneProps {
 </script>
 
 <script setup lang="ts">
-import { toTitleCase } from "@sapphire/utilities";
-
 const {
 	label,
 	options,
@@ -71,7 +71,6 @@ const emit = defineEmits<{
 
 const { ts } = useI18n();
 const fieldId = useId();
-const formattedLabel = computed(() => toTitleCase(label));
 
 const selected = computed<string | string[] | null>({
 	get: () => modelValue,
@@ -87,16 +86,18 @@ const selected = computed<string | string[] | null>({
 @reference "@/assets/css/main.css";
 
 .select-row {
-	@apply flex min-h-9 items-center justify-between gap-4;
+	@apply flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1.5;
 }
 
 .select-row-label {
-	@apply min-w-0 text-sm;
+	@apply min-w-0 flex-[1_1_8rem] text-sm;
 }
 
-/* A fixed width, so a column of rows lines up. */
-.select-row :deep(.select-row-control) {
-	@apply w-46 max-w-[60%] shrink-0;
+/* The same width in every row, so a column of rows lines up. It is a box of
+   its own because the combobox sizes itself to the wrapper Reka puts around
+   it: a percentage on the combobox would be a percentage of its own content. */
+.select-row-control {
+	@apply min-w-0 flex-[0_1_11rem];
 }
 
 .select-field {

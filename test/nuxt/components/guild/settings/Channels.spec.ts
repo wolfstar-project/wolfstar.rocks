@@ -206,16 +206,16 @@ describe("channels guild settings", () => {
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
-				"mixed channels",
+			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+				"Mixed",
 			);
-			expect(visibleText(findBulkPicker(wrapper, "All Messages logs").element)).toContain(
-				"not logged",
+			expect(visibleText(findBulkPicker(wrapper, "All Messages Logs").element)).toContain(
+				"Not logged",
 			);
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), LOG_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), LOG_CHANNEL);
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
 				"join-log",
 			);
 		});
@@ -223,7 +223,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log of its group, and stages it", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -236,8 +236,8 @@ describe("channels guild settings", () => {
 		it("removes the channel of every log of its group when cleared", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), OTHER_CHANNEL);
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), null);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), null);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBeNull();
@@ -246,7 +246,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log at once", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "Every log"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Every Log"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const entry of ConfigurableLoggingChannels) {

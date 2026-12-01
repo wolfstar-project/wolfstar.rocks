@@ -1,5 +1,5 @@
 <template>
-	<ul>
+	<ul class="@container">
 		<li v-for="row in rows" :key="row.target" class="rule-row">
 			<p class="flex flex-wrap items-center gap-2">
 				<span class="text-sm font-bold">{{ row.name }}</span>

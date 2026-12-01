@@ -1,6 +1,7 @@
 import { SelectChips } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 // Only the dashboard layout loads Mana's stylesheet, where the checkbox's
 // hidden input gets its position.
 import "~/assets/css/mana.css";
@@ -42,4 +43,131 @@ it("keeps the dialog in place when a row near the end of a long list is ticked",
 	expect(inputBox.top).toBeGreaterThanOrEqual(rowBox.top - 1);
 	expect(inputBox.bottom).toBeLessThanOrEqual(rowBox.bottom + 1);
 	wrapper.unmount();
+});
+
+const channels = [
+	{ label: "rules", value: "1" },
+	{ group: "Information", label: "welcome", value: "2" },
+	{ group: "Information", label: "announcements", value: "3" },
+	{ group: "Logging", label: "mod-log", value: "4" },
+];
+
+async function openPicker(props: { modelValue?: string[] } = {}) {
+	const wrapper = await mountSuspended(SelectChips, {
+		props: {
+			"label": "Ignored channels",
+			"options": channels,
+			"kind": "channel" as const,
+			"modelValue": [],
+			"onUpdate:modelValue": (value: string[]) => wrapper.setProps({ modelValue: value }),
+			...props,
+		},
+		attachTo: document.body,
+	});
+	await wrapper.find(".select-chips-add").trigger("click");
+	await vi.waitFor(() =>
+		expect(document.querySelectorAll("[role=dialog] input[type=checkbox]")).toHaveLength(4),
+	);
+	const dialog = document.querySelector<HTMLElement>("[role=dialog]");
+	const search = dialog?.querySelector<HTMLInputElement>("input[type=search]");
+	if (!dialog || !search) throw new Error("The dialog did not render");
+	return { wrapper, dialog, search };
+}
+
+async function type(input: HTMLInputElement, text: string) {
+	input.value = text;
+	input.dispatchEvent(new Event("input"));
+	await nextTick();
+}
+
+function key(element: Element, name: string) {
+	element.dispatchEvent(
+		new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }),
+	);
+}
+
+describe("the picker dialog", () => {
+	it("explains the list under its title instead of repeating the label", async () => {
+		const { wrapper, dialog } = await openPicker();
+		expect(dialog.textContent).toContain("Tick each channel this applies to.");
+		wrapper.unmount();
+	});
+
+	it("counts the selection in words and lists it as chips", async () => {
+		const { wrapper, dialog } = await openPicker({ modelValue: ["2", "4"] });
+		expect(dialog.textContent).toContain("2 selected");
+		const picked = dialog.querySelector("[role=group]");
+		expect(picked?.textContent).toContain("#welcome");
+		expect(picked?.textContent).toContain("#mod-log");
+		wrapper.unmount();
+	});
+
+	it("finds a channel by its category and ignores a leading #", async () => {
+		const { wrapper, dialog, search } = await openPicker();
+		await type(search, "#logging");
+		const rows = Array.from(dialog.querySelectorAll("[data-mana-component=checkbox]"), (row) =>
+			row.textContent?.trim(),
+		);
+		expect(rows).toEqual(["mod-log"]);
+		wrapper.unmount();
+	});
+
+	it("says what found nothing and offers to clear the search", async () => {
+		const { wrapper, dialog, search } = await openPicker();
+		await type(search, "zzz");
+		expect(dialog.querySelector("[role=status]")?.textContent).toContain(
+			"No channel matches “zzz”.",
+		);
+		const clear = [...dialog.querySelectorAll("button")].find(
+			(button) => button.textContent?.trim() === "Clear search",
+		);
+		clear?.click();
+		await nextTick();
+		expect(search.value).toBe("");
+		expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(4);
+		wrapper.unmount();
+	});
+
+	it("ticks the first match on Enter", async () => {
+		const { wrapper, search } = await openPicker();
+		await type(search, "announce");
+		key(search, "Enter");
+		await nextTick();
+		expect(wrapper.props("modelValue")).toEqual(["3"]);
+		wrapper.unmount();
+	});
+
+	it("folds a category and shows it again while searching", async () => {
+		const { wrapper, dialog, search } = await openPicker();
+		const heading = dialog.querySelector<HTMLButtonElement>("button[aria-expanded]");
+		expect(heading?.textContent).toContain("Information");
+		heading?.click();
+		await nextTick();
+		expect(heading?.getAttribute("aria-expanded")).toBe("false");
+		const rows = document.getElementById(heading?.getAttribute("aria-controls") ?? "");
+		expect(rows?.style.display).toBe("none");
+		await type(search, "wel");
+		expect(dialog.querySelector("button[aria-expanded]")?.getAttribute("aria-expanded")).toBe(
+			"true",
+		);
+		wrapper.unmount();
+	});
+
+	it("moves between the search, the rows and the headings with the arrow keys", async () => {
+		const { wrapper, dialog, search } = await openPicker();
+		search.focus();
+		key(search, "ArrowDown");
+		const boxes = [...dialog.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+		expect(document.activeElement).toBe(boxes[0]);
+		key(boxes[0]!, "ArrowDown");
+		expect(document.activeElement?.closest("button[aria-expanded]")).not.toBeNull();
+		key(document.activeElement!, "ArrowDown");
+		expect(document.activeElement).toBe(boxes[1]);
+		key(boxes[1]!, "End");
+		expect(document.activeElement).toBe(boxes.at(-1));
+		key(document.activeElement!, "Home");
+		key(document.activeElement!, "ArrowUp");
+		expect(document.activeElement).toBe(search);
+		wrapper.unmount();
+	});
 });

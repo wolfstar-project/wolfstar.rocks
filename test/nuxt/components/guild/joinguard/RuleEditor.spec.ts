@@ -230,23 +230,65 @@ describe("GuildJoinguardRuleEditor", () => {
 		expect(box("Ban").checked).toBe(false);
 	});
 
-	it("refuses the checkpoint while it is off, and says where to turn it on", async () => {
+	it("disables the checkpoint while it is off, and says where to turn it on in its card", async () => {
 		const wrapper = await mountEditor({ checkpointOn: false });
 
-		expect(box("Send to the checkpoint").checked).toBe(false);
-		expect(dialog().textContent).toContain(
+		const checkpoint = box("Send to the checkpoint");
+		expect(checkpoint.checked).toBe(false);
+		expect(checkpoint.disabled).toBe(true);
+		expect(checkpoint.closest(".jg-option")?.textContent).toContain(
 			"The checkpoint is off: turn it on in the Verification checkpoint card",
 		);
 
+		// Every other row stays open to be ticked.
+		expect(box("Kick").disabled).toBe(false);
+
 		await typeName("Fresh");
-		await tick("Send to the checkpoint");
 		button("Create rule").click();
+		await vi.waitFor(() =>
+			expect(lastSaved(wrapper)).toMatchObject({ sendToCheckpoint: false }),
+		);
+	});
+
+	it("lets a rule that was sent to the checkpoint drop it once the checkpoint is off", async () => {
+		const wrapper = await mountEditor({ checkpointOn: false, rule: makeRule() });
+
+		expect(box("Send to the checkpoint").checked).toBe(true);
+		expect(box("Send to the checkpoint").disabled).toBe(false);
+
+		button("Save rule").click();
 		await vi.waitFor(() =>
 			expect(dialog().querySelector('[role="alert"]')?.textContent).toContain(
 				"Turn the checkpoint on before sending members to it.",
 			),
 		);
 		expect(wrapper.emitted("save")).toBeUndefined();
+
+		await tick("Send to the checkpoint");
+		expect(box("Send to the checkpoint").checked).toBe(false);
+	});
+
+	it("shows the field of a ticked row inside its own frame, and none while it is unticked", async () => {
+		await mountEditor();
+
+		const ageRow = box("Account younger than").closest(".jg-option");
+		expect(ageRow?.querySelector(".jg-option-field input")).not.toBeNull();
+		expect(
+			box("Name contains").closest(".jg-option")?.querySelector(".jg-option-field"),
+		).toBeNull();
+
+		await tick("Name contains");
+		expect(
+			box("Name contains").closest(".jg-option")?.querySelector(".jg-option-field input"),
+		).not.toBeNull();
+
+		await tick("Alert a channel");
+		const alertRow = box("Alert a channel").closest(".jg-option");
+		expect(
+			alertRow?.querySelector(".jg-option-field [role='combobox'], .jg-option-field input"),
+		).not.toBeNull();
+		// The picker's label is read out, not drawn a second time.
+		expect(alertRow?.querySelector("label.sr-only")?.textContent).toBe("Channel To Alert");
 	});
 
 	it("edits a rule it was given and offers to delete it", async () => {

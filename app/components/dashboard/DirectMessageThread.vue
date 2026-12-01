@@ -265,6 +265,39 @@ watch(
 	@apply flex flex-col pb-4;
 }
 
+/* Mana zeroes the gap above a list's first post, which is right at the top of
+   a channel but, under a day's divider, sets the post against the date. */
+.dm-day > :deep(.cv-message[data-group-start="true"]:first-child) {
+	margin-top: 1.0625rem;
+}
+
+/* A post's name keeps one line with its tag and time: a long name is cut with
+   an ellipsis rather than pushing them under it. */
+.dm-log :deep(.cozy_2i8Bfm .header_2i8Bfm) {
+	@apply flex items-center;
+}
+
+.dm-log :deep(.cozy_2i8Bfm .headerText_2i8Bfm) {
+	@apply flex min-w-0 items-center;
+}
+
+.dm-log :deep(.cozy_2i8Bfm .username_2i8Bfm) {
+	@apply min-w-0 truncate;
+}
+
+.dm-log :deep(.cozy_2i8Bfm .timestampInline_2i8Bfm) {
+	@apply shrink-0 whitespace-nowrap;
+}
+
+/* A phone has no room for Discord's wide gutters: the avatar sits at the
+   screen's padding and the text a little right of it, as on Discord's phone. */
+@variant max-sm {
+	.dm-log {
+		--custom-message-margin-horizontal: 0px;
+		--custom-message-margin-left-content-cozy: calc(var(--custom-message-avatar-size) + 12px);
+	}
+}
+
 /* Mana's actions bar is `display: none` until the post is hovered or holds
    focus, so its link could never take focus from the keyboard. It is hidden
    with opacity instead, and takes no clicks while hidden: it floats over the

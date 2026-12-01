@@ -1,6 +1,6 @@
 <template>
 	<SlashCommandSuggestionGroup class="discord-slash-command-suggestion-group" :aria-label="label">
-		<SlashCommandSuggestionsHeader>
+		<SlashCommandSuggestionsHeader class="text-newt-text-secondary">
 			<DiscordChatInputCommandAppIcon :app size="header" />
 			{{ label }}
 		</SlashCommandSuggestionsHeader>

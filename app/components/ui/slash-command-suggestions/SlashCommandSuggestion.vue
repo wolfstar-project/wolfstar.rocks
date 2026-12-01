@@ -31,7 +31,7 @@ const props = withDefaults(
     :data-state="props.active ? 'active' : 'inactive'"
     :class="
       cn(
-        'grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--newt-radius-md)] px-2 py-1.5',
+        'grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--newt-radius-md)] px-2 py-1.5',
         '[@container_(max-width:480px)]:gap-x-2 [@container_(max-width:480px)]:gap-y-0.5',
         props.disabled
           ? 'cursor-default opacity-60'
@@ -46,10 +46,9 @@ const props = withDefaults(
       class="flex min-w-0 flex-col gap-0.5 [@container_(max-width:480px)]:contents"
     >
       <span
-        class="text-[15px] font-semibold leading-tight text-newt-text-primary [@container_(max-width:480px)]:col-start-2 [@container_(max-width:480px)]:row-start-1"
+        class="text-base font-semibold leading-tight text-newt-text-primary [@container_(max-width:480px)]:col-start-2 [@container_(max-width:480px)]:row-start-1"
       >
-        <!-- The slash stands off the command path. A margin keeps the text `/ban`. -->
-        <span class="me-1">/</span>{{ props.name }}
+        /{{ props.name }}
       </span>
       <span
         v-if="props.description"
@@ -60,7 +59,7 @@ const props = withDefaults(
     </div>
     <span
       v-if="props.appLabel"
-      class="shrink-0 text-[13px] text-newt-text-secondary [@container_(max-width:480px)]:col-start-3 [@container_(max-width:480px)]:row-start-1"
+      class="shrink-0 text-xs text-newt-text-secondary [@container_(max-width:480px)]:col-start-3 [@container_(max-width:480px)]:row-start-1"
     >
       {{ props.appLabel }}
     </span>

@@ -9,8 +9,12 @@
 		:aria-label="ariaLabel"
 	>
 		<template v-if="slots['frequently-used']">
-			<SlashCommandSuggestionsRail class="no-scrollbar" :aria-label="railText">
+			<SlashCommandSuggestionsRail
+				class="no-scrollbar gap-0.5 border-e-0"
+				:aria-label="railText"
+			>
 				<SlashCommandSuggestionsRailItem
+					class="size-10"
 					:active="selectedApp === null"
 					:title="ts('discord.suggestions.frequently_used')"
 					:aria-label="ts('discord.suggestions.frequently_used')"
@@ -21,6 +25,7 @@
 				<SlashCommandSuggestionsRailItem
 					v-for="app in SlashCommandRailApps"
 					:key="app"
+					class="size-10"
 					:active="selectedApp === app"
 					:title="SlashCommandApps[app].label"
 					:aria-label="
@@ -35,11 +40,13 @@
 			<!-- Keyed by the app so a filter change starts at the top of the list. -->
 			<SlashCommandSuggestionsList
 				:key="selectedApp ?? 'frequently-used'"
-				class="overscroll-contain"
+				class="overscroll-contain px-2 pt-0 pb-2"
 				:aria-label="listboxText"
 			>
 				<section v-if="selectedApp === null">
-					<SlashCommandSuggestionsHeader class="discord-slash-command-suggestions-header">
+					<SlashCommandSuggestionsHeader
+						class="discord-slash-command-suggestions-header gap-2 pt-3 pb-1.5 text-[13px] leading-4"
+					>
 						<UIcon
 							name="discord:recently-used"
 							class="size-4 shrink-0"
@@ -71,7 +78,11 @@
 			<slot name="matched" />
 		</SlashCommandSuggestionsList>
 
-		<SlashCommandSuggestionsList v-else class="overscroll-contain" :aria-label="listboxText">
+		<SlashCommandSuggestionsList
+			v-else
+			class="overscroll-contain px-2 pt-0 pb-2"
+			:aria-label="listboxText"
+		>
 			<slot />
 		</SlashCommandSuggestionsList>
 	</SlashCommandSuggestions>

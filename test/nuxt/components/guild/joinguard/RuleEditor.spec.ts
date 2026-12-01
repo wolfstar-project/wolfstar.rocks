@@ -236,9 +236,12 @@ describe("GuildJoinguardRuleEditor", () => {
 		const checkpoint = box("Send to the checkpoint");
 		expect(checkpoint.checked).toBe(false);
 		expect(checkpoint.disabled).toBe(true);
-		expect(checkpoint.closest(".jg-option")?.textContent).toContain(
+		const note = checkpoint.closest(".jg-option")?.querySelector(".jg-option-note");
+		expect(note?.textContent).toContain(
 			"The checkpoint is off: turn it on in the Verification checkpoint card",
 		);
+		// The reason is read out with the dimmed box.
+		expect(checkpoint.getAttribute("aria-describedby")).toContain(note?.id);
 
 		// Every other row stays open to be ticked.
 		expect(box("Kick").disabled).toBe(false);

@@ -6,11 +6,12 @@
 			:label="label"
 			:description="description"
 			:disabled="disabled"
+			:aria-describedby="note ? noteId : undefined"
 		/>
 		<div v-if="checked && $slots.default" class="jg-option-field">
 			<slot></slot>
 		</div>
-		<p v-if="note" class="jg-option-note">
+		<p v-if="note" :id="noteId" class="jg-option-note">
 			<UIcon name="ic:round-info" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
 			<span>{{ note }}</span>
 		</p>
@@ -26,7 +27,14 @@
  */
 const checked = defineModel<boolean>({ default: false });
 
-defineProps<{
+const noteId = useId();
+
+const {
+	label,
+	description,
+	disabled = false,
+	note,
+} = defineProps<{
 	label: string;
 	description: string;
 	disabled?: boolean;

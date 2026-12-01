@@ -19,7 +19,7 @@ import {
 const VERIFY_HANDLER = "onboardingVerify";
 
 /** The accent of the message, the bot's `Colors.Green`. */
-const MESSAGE_ACCENT = 0x4C_AF_50;
+const MESSAGE_ACCENT = 0x4c_af_50;
 
 /**
  * The copy of the message. The bot writes it in the language of the server;

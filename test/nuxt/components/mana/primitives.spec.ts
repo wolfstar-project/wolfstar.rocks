@@ -232,6 +232,18 @@ describe("Mana primitives", () => {
 			expect(toggle.emitted("update:modelValue")?.[0]).toEqual([true]);
 		});
 
+		it("sits before its label, as the dashboard's switches did before Mana", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: { modelValue: true, label: "Log it" },
+			});
+			expect(toggle.get(".mana-field-container").attributes("data-layout")).toBe("inline");
+
+			const stacked = await mountSuspended(ManaSwitch, {
+				props: { modelValue: true, label: "Log it", layout: "vertical" },
+			});
+			expect(stacked.get(".mana-field-container").attributes("data-layout")).toBe("vertical");
+		});
+
 		it("keeps a hint given alone, tied to the switch", async () => {
 			const toggle = await mountSuspended(ManaSwitch, {
 				props: {

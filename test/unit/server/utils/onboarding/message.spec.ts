@@ -66,7 +66,12 @@ describe("postOnboardingMessage()", () => {
 
 		expect(result).toStrictEqual({
 			ok: true,
-			value: { edited: false, previousChannelId: null },
+			value: {
+				edited: false,
+				messageId: NEW_MESSAGE,
+				previousChannelId: null,
+				previousMessageId: null,
+			},
 		});
 		expect(channels.createMessage).toHaveBeenCalledWith(VERIFY, renderOnboardingMessage(GUILD));
 		expect(channels.deleteMessage).not.toHaveBeenCalled();
@@ -87,7 +92,12 @@ describe("postOnboardingMessage()", () => {
 
 		expect(result).toStrictEqual({
 			ok: true,
-			value: { edited: false, previousChannelId: VERIFY },
+			value: {
+				edited: false,
+				messageId: NEW_MESSAGE,
+				previousChannelId: VERIFY,
+				previousMessageId: OLD_MESSAGE,
+			},
 		});
 		expect(channels.deleteMessage).toHaveBeenCalledExactlyOnceWith(VERIFY, OLD_MESSAGE);
 		expect(memory.record()).toMatchObject({ messageChannelId: RULES, messageId: NEW_MESSAGE });
@@ -104,7 +114,12 @@ describe("postOnboardingMessage()", () => {
 
 		expect(result).toStrictEqual({
 			ok: true,
-			value: { edited: true, previousChannelId: null },
+			value: {
+				edited: true,
+				messageId: OLD_MESSAGE,
+				previousChannelId: null,
+				previousMessageId: null,
+			},
 		});
 		expect(channels.editMessage).toHaveBeenCalledWith(
 			VERIFY,
@@ -168,6 +183,35 @@ describe("postOnboardingMessage()", () => {
 
 		expect(result.ok).toBe(true);
 		expect(memory.record().messageChannelId).toBe(RULES);
+	});
+
+	it("keeps the move when the old message cannot be deleted", async () => {
+		channels.deleteMessage.mockRejectedValue(new Error("Discord is busy"));
+		const memory = createMemoryOnboardingStore({
+			messageChannelId: VERIFY,
+			messageId: OLD_MESSAGE,
+		});
+
+		const result = await post(memory, RULES, 0);
+
+		expect(result.ok).toBe(true);
+		expect(memory.record()).toMatchObject({ messageChannelId: RULES, messageId: NEW_MESSAGE });
+	});
+
+	it("answers the conflict when the new message cannot be deleted either", async () => {
+		const memory = createMemoryOnboardingStore({ messageId: null, revision: 1 });
+		channels.createMessage.mockImplementation(async () => {
+			await memory.store.change(GUILD, 1, async (writes) => {
+				await writes.setLogChannel("400000000000000001");
+				return { ok: true, value: undefined };
+			});
+			return { id: NEW_MESSAGE };
+		});
+		channels.deleteMessage.mockRejectedValue(new Error("Discord is busy"));
+
+		const result = await post(memory, VERIFY, 1);
+
+		expect(result).toStrictEqual({ error: { code: "conflict" }, ok: false });
 	});
 
 	it("lets a failed post through, and writes nothing", async () => {

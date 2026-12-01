@@ -209,14 +209,29 @@ export function auditOnboardingOrderChange(
 	auditGuildChange(event, { "onboarding.order": before }, { "onboarding.order": after });
 }
 
-/** Records where the verification message was posted under `onboarding.message`. */
+/** Where the verification message stands: the channel and the message in it. */
+interface OnboardingMessagePlace {
+	channelId: string;
+	messageId: string;
+}
+
+/**
+ * Records the verification message that was posted, or moved, under
+ * `onboarding.message`, as `<channel>/<message>`: a message posted again in the
+ * same channel is a change too, and its ID tells it apart.
+ */
 export function auditOnboardingMessageChange(
 	event: H3Event,
-	before: string | null,
-	after: string,
+	before: OnboardingMessagePlace | null,
+	after: OnboardingMessagePlace,
 ): void {
-	if (before === after) return;
-	auditGuildChange(event, { "onboarding.message": before }, { "onboarding.message": after });
+	const place = (value: OnboardingMessagePlace | null) =>
+		value === null ? null : `${value.channelId}/${value.messageId}`;
+	auditGuildChange(
+		event,
+		{ "onboarding.message": place(before) },
+		{ "onboarding.message": place(after) },
+	);
 }
 
 /** Records a change of the log channel under `onboarding.logChannel`. */

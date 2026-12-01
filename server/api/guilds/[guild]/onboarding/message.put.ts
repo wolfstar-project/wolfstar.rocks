@@ -50,12 +50,17 @@ export default defineWrappedResponseHandler(
 			}),
 		);
 
-		// An update in place moves nothing, so there is no change to record.
-		auditOnboardingMessageChange(
-			event,
-			posted.edited ? body.channelId : posted.previousChannelId,
-			body.channelId,
-		);
+		// An update in place writes nothing, so there is no change to record. A message
+		// posted again in the same channel is one: it is a new message.
+		if (!posted.edited) {
+			auditOnboardingMessageChange(
+				event,
+				posted.previousChannelId === null || posted.previousMessageId === null
+					? null
+					: { channelId: posted.previousChannelId, messageId: posted.previousMessageId },
+				{ channelId: body.channelId, messageId: posted.messageId },
+			);
+		}
 		return readOnboardingState(onboardingStore, guild, { facts });
 	},
 	{

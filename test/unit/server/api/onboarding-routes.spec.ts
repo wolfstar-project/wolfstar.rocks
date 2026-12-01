@@ -3,6 +3,7 @@ import type { OnboardingStore } from "#server/utils/onboarding/store";
 import type { OnboardingStage, OnboardingState } from "#shared/utils/onboarding";
 import type { APIGuild, APIGuildMember } from "discord-api-types/v10";
 import type { H3Event } from "h3";
+import { DiscordAPIError } from "@discordjs/rest";
 import { GuildFeature, PermissionFlagsBits } from "discord-api-types/v10";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryOnboardingStore } from "../utils/onboarding/memory-store";
@@ -518,11 +519,16 @@ describe("PUT …/onboarding/message", () => {
 		expect(state).toMatchObject({ messageChannelId: VERIFY, revision: 2 });
 		expect(memory.record().messageId).toBe("500000000000000002");
 		expect(audited()).toStrictEqual([
-			{ from: null, op: "replace", path: "/onboarding.message", value: VERIFY },
+			{
+				from: null,
+				op: "replace",
+				path: "/onboarding.message",
+				value: `${VERIFY}/500000000000000002`,
+			},
 		]);
 	});
 
-	it("moves the message, and audits the channel it left", async () => {
+	it("moves the message, and audits the place it left", async () => {
 		open({ messageChannelId: LOGS, messageId: "500000000000000001", revision: 1 });
 		const { handler } = await load(ROUTES.message);
 		mocks.body = { channelId: VERIFY, revision: 1 };
@@ -531,7 +537,32 @@ describe("PUT …/onboarding/message", () => {
 
 		expect(mocks.channels.deleteMessage).toHaveBeenCalledWith(LOGS, "500000000000000001");
 		expect(audited()).toStrictEqual([
-			{ from: LOGS, op: "replace", path: "/onboarding.message", value: VERIFY },
+			{
+				from: `${LOGS}/500000000000000001`,
+				op: "replace",
+				path: "/onboarding.message",
+				value: `${VERIFY}/500000000000000002`,
+			},
+		]);
+	});
+
+	it("audits a message posted again in the same channel", async () => {
+		open({ messageChannelId: VERIFY, messageId: "500000000000000001", revision: 1 });
+		mocks.channels.getMessage.mockRejectedValue(
+			new DiscordAPIError({ code: 10_008, message: "gone" }, 10_008, 404, "GET", "", {}),
+		);
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 1 };
+
+		await handler(eventWith());
+
+		expect(audited()).toStrictEqual([
+			{
+				from: `${VERIFY}/500000000000000001`,
+				op: "replace",
+				path: "/onboarding.message",
+				value: `${VERIFY}/500000000000000002`,
+			},
 		]);
 	});
 

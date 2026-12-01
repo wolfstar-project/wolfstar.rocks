@@ -95,8 +95,12 @@ async function orGone<Value>(call: Promise<Value>): Promise<Value | null> {
 interface PostedOnboardingMessage {
 	/** `true` when the message stood in this channel already and was updated in place. */
 	edited: boolean;
+	/** The message that stands now. */
+	messageId: Snowflake;
 	/** Where the message was before, `null` when there was none or it was updated in place. */
 	previousChannelId: Snowflake | null;
+	/** The message that stood before, `null` when there was none or it was updated in place. */
+	previousMessageId: Snowflake | null;
 }
 
 type PostChange = OnboardingChange<PostedOnboardingMessage, { code: "conflict" }>;
@@ -128,15 +132,20 @@ export async function postOnboardingMessage(input: {
 		const standing = await orGone(api.channels.getMessage(channelId, before.messageId));
 		if (standing !== null) {
 			await api.channels.editMessage(channelId, before.messageId, message);
-			return { ok: true, value: { edited: true, previousChannelId: null } };
+			return {
+				ok: true,
+				value: {
+					edited: true,
+					messageId: before.messageId,
+					previousChannelId: null,
+					previousMessageId: null,
+				},
+			};
 		}
 	}
 
 	const posted = await api.channels.createMessage(channelId, message);
-	let remembered: OnboardingChange<
-		PostedOnboardingMessage & { previousMessageId: Snowflake | null },
-		{ code: "conflict" }
-	>;
+	let remembered: PostChange;
 	try {
 		remembered = await store.change(guildId, revision, async (writes, current) => {
 			await writes.setMessage(channelId, posted.id);
@@ -144,6 +153,7 @@ export async function postOnboardingMessage(input: {
 				ok: true,
 				value: {
 					edited: false,
+					messageId: posted.id,
 					previousChannelId: current.messageChannelId,
 					previousMessageId: current.messageId,
 				},
@@ -155,15 +165,19 @@ export async function postOnboardingMessage(input: {
 		throw error;
 	}
 
+	// A cleanup that fails must not hide the conflict, nor the write that went through:
+	// the worst it leaves is a message that nothing points to.
 	if (!remembered.ok) {
-		await orGone(api.channels.deleteMessage(channelId, posted.id));
+		await orGone(api.channels.deleteMessage(channelId, posted.id)).catch(() => null);
 		return remembered;
 	}
 
 	// The old message goes last. One the bot cannot reach any more is nothing to delete.
 	const { previousChannelId, previousMessageId } = remembered.value;
 	if (previousChannelId !== null && previousMessageId !== null) {
-		await orGone(api.channels.deleteMessage(previousChannelId, previousMessageId));
+		await orGone(api.channels.deleteMessage(previousChannelId, previousMessageId)).catch(
+			() => null,
+		);
 	}
-	return { ok: true, value: { edited: false, previousChannelId } };
+	return remembered;
 }

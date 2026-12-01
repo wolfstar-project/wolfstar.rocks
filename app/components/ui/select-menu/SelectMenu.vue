@@ -10,7 +10,7 @@ import {
   SelectViewport,
 } from "reka-ui"
 import type { HTMLAttributes, VNode } from "vue"
-import { computed, ref, useId } from "vue"
+import { computed, ref } from "vue"
 
 import { cn } from "@/lib/utils"
 
@@ -95,8 +95,6 @@ const options = computed(() =>
     ? props.options.slice(0, SELECT_MENU_MAX_OPTIONS)
     : props.options
 )
-
-const id = useId()
 
 const emit = defineEmits<{ select: [value: string] }>()
 
@@ -231,7 +229,9 @@ const open = ref(false)
         >
           <!--
             Typeahead matches the label, not the description. An option names
-            itself with both, the text it shows (WCAG 2.5.3).
+            itself with both, the text it shows (WCAG 2.5.3): Reka points the
+            option's aria-labelledby at its SelectItemText, so that wraps the
+            label and the description together.
           -->
           <SelectItem
             v-for="(option, index) of options"
@@ -239,11 +239,6 @@ const open = ref(false)
             :value="option.value"
             :disabled="option.disabled"
             :text-value="option.label"
-            :aria-labelledby="
-              option.description && !$slots.item
-                ? `${id}-label-${index} ${id}-description-${index}`
-                : undefined
-            "
             :class="
               cn(
                 'group/item flex cursor-pointer select-none items-center gap-2.5 rounded-[var(--newt-radius-sm)] px-2.5 py-2 text-sm text-newt-text-secondary outline-none',
@@ -278,13 +273,10 @@ const open = ref(false)
                 <component :is="option.icon" v-if="option.icon" />
                 <template v-else>{{ option.emoji }}</template>
               </span>
-              <span class="flex min-w-0 flex-col">
-                <SelectItemText :id="`${id}-label-${index}`" class="truncate">
-                  {{ option.label }}
-                </SelectItemText>
+              <SelectItemText class="flex min-w-0 flex-col">
+                <span class="truncate">{{ option.label }}</span>
                 <span
                   v-if="option.description"
-                  :id="`${id}-description-${index}`"
                   class="truncate text-xs text-newt-text-muted group-data-[highlighted]/item:text-newt-on-accent"
                 >
                   <slot
@@ -296,7 +288,7 @@ const open = ref(false)
                     {{ option.description }}
                   </slot>
                 </span>
-              </span>
+              </SelectItemText>
             </template>
             <!--
               Only the settings menu ticks a row. In a message the choice is

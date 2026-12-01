@@ -16,7 +16,7 @@
 		:helper-text="props.helperText"
 		:error-message="props.errorMessage"
 		:success-message="props.successMessage"
-		:layout="props.layout ?? 'horizontal'"
+		:layout="props.layout ?? 'inline'"
 	>
 		<ManaSwitchControl
 			v-model="checked"
@@ -40,8 +40,9 @@ import type { ManaFieldProps } from "~/composables/useManaField";
 
 /**
  * Mana's `Switch`. With a label, a description or a status message it lays
- * out its own field, label first; without one it reads the ids of the
- * `ManaField` around it, or needs an `aria-label`.
+ * out its own field, the switch first and its label beside it, as the
+ * dashboard drew its switches before Mana; without one it reads the ids of
+ * the `ManaField` around it, or needs an `aria-label`.
  */
 const checked = defineModel<boolean>({ default: false });
 

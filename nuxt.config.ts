@@ -563,6 +563,12 @@ export default defineNuxtConfig({
 		},
 		prerender: {
 			crawlLinks: true,
+			// Nuxt Content's database dumps are served on the Worker from the ASSETS
+			// binding. The Nitro v3 build copies public assets after prerendering, so
+			// a prerendered dump finds no `/dump.<collection>.sql` and fails the
+			// build (nuxt/nuxt#37261). Content lists these routes itself, so a
+			// `prerender: false` route rule does not skip them.
+			ignore: ["/__nuxt_content/"],
 		},
 		publicAssets: [
 			{

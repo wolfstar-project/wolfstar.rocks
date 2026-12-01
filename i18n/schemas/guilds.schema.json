@@ -4567,6 +4567,12 @@
 								"logPermissions": {
 									"type": "string"
 								},
+								"messageChannel": {
+									"type": "string"
+								},
+								"messagePermissions": {
+									"type": "string"
+								},
 								"nameTaken": {
 									"type": "string"
 								},
@@ -4621,10 +4627,31 @@
 						"message": {
 							"type": "object",
 							"properties": {
+								"channel": {
+									"type": "string"
+								},
 								"missing": {
 									"type": "string"
 								},
+								"move": {
+									"type": "string"
+								},
+								"moved_title": {
+									"type": "string"
+								},
+								"pick": {
+									"type": "string"
+								},
+								"post": {
+									"type": "string"
+								},
 								"posted": {
+									"type": "string"
+								},
+								"posted_description": {
+									"type": "string"
+								},
+								"posted_title": {
 									"type": "string"
 								},
 								"title": {

@@ -1521,6 +1521,8 @@
 				"limit": "",
 				"logChannel": "",
 				"logPermissions": "",
+				"messageChannel": "",
+				"messagePermissions": "",
 				"nameTaken": "",
 				"role": "",
 				"unknown": ""
@@ -1539,8 +1541,15 @@
 				"title": ""
 			},
 			"message": {
+				"channel": "",
 				"missing": "",
+				"move": "",
+				"moved_title": "",
+				"pick": "",
+				"post": "",
 				"posted": "",
+				"posted_description": "",
+				"posted_title": "",
 				"title": ""
 			},
 			"passed_badge": "",

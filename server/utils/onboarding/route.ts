@@ -100,6 +100,22 @@ export function throwOnboardingLogChannelFailure(failure: OnboardingLogChannelFa
 	throw onboardingError(422, "WolfStar cannot report in this channel", { ...failure });
 }
 
+/**
+ * Answers a channel the verification message cannot go in with 422 and what
+ * is wrong: `{ code: "messageChannel" }` for a channel that is no text channel
+ * of the server, `{ code: "messagePermissions", missing }` for one WolfStar
+ * cannot post in.
+ */
+export function throwOnboardingMessageChannelFailure(failure: OnboardingLogChannelFailure): never {
+	throw onboardingError(
+		422,
+		"WolfStar cannot post the verification message in this channel",
+		failure.code === "logChannel"
+			? { code: "messageChannel" }
+			: { code: "messagePermissions", missing: failure.missing },
+	);
+}
+
 /** Answers a role the bot cannot give with 422 `{ code: "role" }`. */
 export function throwOnboardingRoleFailure(): never {
 	throw onboardingError(422, "WolfStar cannot give this role", { code: "role" });
@@ -191,6 +207,31 @@ export function auditOnboardingOrderChange(
 	after: readonly string[],
 ): void {
 	auditGuildChange(event, { "onboarding.order": before }, { "onboarding.order": after });
+}
+
+/** Where the verification message stands: the channel and the message in it. */
+interface OnboardingMessagePlace {
+	channelId: string;
+	messageId: string;
+}
+
+/**
+ * Records the verification message that was posted, or moved, under
+ * `onboarding.message`, as `<channel>/<message>`: a message posted again in the
+ * same channel is a change too, and its ID tells it apart.
+ */
+export function auditOnboardingMessageChange(
+	event: H3Event,
+	before: OnboardingMessagePlace | null,
+	after: OnboardingMessagePlace,
+): void {
+	const place = (value: OnboardingMessagePlace | null) =>
+		value === null ? null : `${value.channelId}/${value.messageId}`;
+	auditGuildChange(
+		event,
+		{ "onboarding.message": place(before) },
+		{ "onboarding.message": place(after) },
+	);
 }
 
 /** Records a change of the log channel under `onboarding.logChannel`. */

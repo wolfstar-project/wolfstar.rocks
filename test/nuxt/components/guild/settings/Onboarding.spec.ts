@@ -1,10 +1,11 @@
 import type { OnboardingState } from "#shared/utils/onboarding";
 import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { ChannelType } from "discord-api-types/v10";
-import { createError } from "h3";
+import { createError, readBody } from "h3";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import LogChannel from "~/components/guild/onboarding/LogChannel.vue";
+import Message from "~/components/guild/onboarding/Message.vue";
 import OnboardingSection from "~/components/guild/settings/Onboarding.vue";
 import {
 	createMockChannel,
@@ -165,22 +166,22 @@ describe("GuildSettingsOnboarding", () => {
 		expect(wrapper.text()).not.toContain("What is blocked");
 	});
 
-	it("says where the bot posted its message and where it logs", async () => {
+	it("says where the message is posted and where it logs", async () => {
 		answer = () =>
 			createMockOnboardingState({ logChannelId: MOD_LOG, messageChannelId: VERIFY });
 
 		const wrapper = await mountSection();
 
-		await vi.waitFor(() => expect(wrapper.text()).toContain("WolfStar posted it in #verify."));
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Posted in #verify."));
 		expect(visibleText(wrapper.element)).toContain("mod-log");
 	});
 
-	it("says how to post the message when the bot posted none", async () => {
+	it("says how to post the message when none is posted", async () => {
 		const wrapper = await mountSection();
 
 		await vi.waitFor(() =>
 			expect(wrapper.text()).toContain(
-				"WolfStar has not posted it. Run /settings onboarding in Discord and post it.",
+				"Not posted yet. Pick a channel and post it: members press its button to start a stage.",
 			),
 		);
 		expect(visibleText(wrapper.element)).toContain("No log channel");
@@ -353,6 +354,59 @@ describe("GuildSettingsOnboarding", () => {
 		await vi.waitFor(() =>
 			expect(card.text()).toContain(
 				"WolfStar cannot post in #mod-log: it lacks View Channel and Send Messages. The log channel was not changed.",
+			),
+		);
+	});
+
+	it("posts the verification message in the picked channel and shows where it went", async () => {
+		let state = createMockOnboardingState({ messageChannelId: null, revision: 4 });
+		answer = () => state;
+		const bodies: unknown[] = [];
+		registerEndpoint(`/api/guilds/${guildId}/onboarding/message`, {
+			handler: async (event) => {
+				bodies.push(await readBody(event));
+				state = createMockOnboardingState({ messageChannelId: VERIFY, revision: 5 });
+				return state;
+			},
+			method: "PUT",
+		});
+
+		const wrapper = await mountSection();
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Not posted yet."));
+		const card = wrapper.findComponent(Message);
+		card.findComponent({ name: "SelectChannel" }).vm.$emit("update:modelValue", VERIFY);
+		await nextTick();
+
+		await card.get("form").trigger("submit");
+
+		await vi.waitFor(() => expect(card.text()).toContain("Posted in #verify."));
+		expect(bodies).toStrictEqual([{ channelId: VERIFY, revision: 4 }]);
+		expect(card.find("button[type=submit]").text()).toBe("Move message");
+	});
+
+	it("names the permissions WolfStar lacks when the message is refused", async () => {
+		answer = () => createMockOnboardingState({ messageChannelId: null });
+		registerEndpoint(`/api/guilds/${guildId}/onboarding/message`, {
+			handler: () => {
+				throw createError({
+					data: { code: "messagePermissions", missing: ["SendMessages"] },
+					statusCode: 422,
+				});
+			},
+			method: "PUT",
+		});
+
+		const wrapper = await mountSection();
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Not posted yet."));
+		const card = wrapper.findComponent(Message);
+		card.findComponent({ name: "SelectChannel" }).vm.$emit("update:modelValue", VERIFY);
+		await nextTick();
+
+		await card.get("form").trigger("submit");
+
+		await vi.waitFor(() =>
+			expect(card.text()).toContain(
+				"WolfStar cannot post in #verify: it lacks Send Messages. The verification message was not posted.",
 			),
 		);
 	});

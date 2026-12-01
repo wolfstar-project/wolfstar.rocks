@@ -61,7 +61,7 @@
 		<GuildOnboardingStages :state="state" :onboarding="onboarding" />
 
 		<div class="grid grid-cols-1 gap-5 @3xl:grid-cols-2">
-			<GuildOnboardingMessage :channel-id="state.messageChannelId" />
+			<GuildOnboardingMessage :channel-id="state.messageChannelId" :onboarding="onboarding" />
 			<GuildOnboardingLogChannel :channel-id="state.logChannelId" :onboarding="onboarding" />
 		</div>
 	</template>

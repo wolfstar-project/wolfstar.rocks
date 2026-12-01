@@ -412,8 +412,6 @@
 			"remove_description": "WolfStar stops deleting the messages of {channel}. The messages it already deleted stay deleted.",
 			"remove_title": "Stop deleting the messages of this channel?",
 			"removed_description": "The messages of {channel} are no longer deleted.",
-			"restart_body": "WolfStar reads these channels when it starts, and when /autodelete changes them in Discord. A change made here applies once WolfStar restarts.",
-			"restart_title": "Changes apply after a restart of WolfStar",
 			"saved_description": "WolfStar deletes the messages of {channel}.",
 			"subtitle": "Messages in these channels are deleted after a delay.",
 			"table_aria": "Channels whose messages are deleted"

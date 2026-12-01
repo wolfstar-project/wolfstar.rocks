@@ -2872,6 +2872,12 @@
 						"copy_server_id": {
 							"type": "string"
 						},
+						"ephemeral_responses": {
+							"type": "string"
+						},
+						"ephemeral_responses_description": {
+							"type": "string"
+						},
 						"form_aria": {
 							"type": "string"
 						},
@@ -2976,6 +2982,36 @@
 						},
 						"subtitle": {
 							"type": "string"
+						},
+						"time_format": {
+							"type": "string"
+						},
+						"time_format_description": {
+							"type": "string"
+						},
+						"time_format_options": {
+							"type": "object",
+							"properties": {
+								"long_date": {
+									"type": "string"
+								},
+								"long_date_time": {
+									"type": "string"
+								},
+								"long_time": {
+									"type": "string"
+								},
+								"short_date": {
+									"type": "string"
+								},
+								"short_date_time": {
+									"type": "string"
+								},
+								"short_time": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
 						},
 						"time_zone": {
 							"type": "string"

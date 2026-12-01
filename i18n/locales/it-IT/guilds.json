@@ -956,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copia ID server",
+			"ephemeral_responses": "",
+			"ephemeral_responses_description": "",
 			"form_aria": "Modulo impostazioni generali del server",
 			"language": "Lingua",
 			"language_aria": "Lingua del bot",
@@ -991,6 +993,16 @@
 			"stat_open_reports_note": "",
 			"stat_roles": "Ruoli",
 			"subtitle": "Configura le impostazioni di base del server per WolfStar.",
+			"time_format": "",
+			"time_format_description": "",
+			"time_format_options": {
+				"long_date": "",
+				"long_date_time": "",
+				"long_time": "",
+				"short_date": "",
+				"short_date_time": "",
+				"short_time": ""
+			},
 			"time_zone": "",
 			"time_zone_description": "",
 			"time_zone_now": "",

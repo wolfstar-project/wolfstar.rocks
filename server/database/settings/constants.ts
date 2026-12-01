@@ -13,6 +13,8 @@ export function getDefaultGuildSettings(): DefaultGuildData {
 		{
 			language: "en-US",
 			timezone: "UTC",
+			timeFormat: "ShortDateTime",
+			ephemeralResponses: false,
 			updatesChannel: null,
 			modulesAutomod: true,
 			modulesModeration: true,

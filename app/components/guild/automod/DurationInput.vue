@@ -9,10 +9,16 @@
 			:step="1"
 			:disabled="disabled"
 			:aria-label="label"
+			color="neutral"
+			:ui="MANA_FIELD_UI"
+			:increment="{ color: 'neutral' }"
+			:decrement="{ color: 'neutral' }"
 			class="min-w-0 flex-1"
 		/>
 		<USelect
 			v-model="unit"
+			color="neutral"
+			:ui="MANA_FIELD_UI"
 			:items="unitItems"
 			:disabled="disabled"
 			:aria-label="ts('guild_settings.automod.rules.editor.duration_unit_aria', { label })"

@@ -27,6 +27,10 @@
 			>
 				<UInputNumber
 					v-model="draft.count"
+					color="neutral"
+					:ui="MANA_FIELD_UI"
+					:increment="{ color: 'neutral' }"
+					:decrement="{ color: 'neutral' }"
 					:min="WARN_THRESHOLD_COUNT.minimum"
 					:max="WARN_THRESHOLD_COUNT.maximum"
 					:step="1"
@@ -48,7 +52,13 @@
 				:label="ts('guild_settings.warn_thresholds.fields.action')"
 				:name="`${formId}-action`"
 			>
-				<USelect v-model="draft.action" :items="actionItems" class="w-full" />
+				<USelect
+					v-model="draft.action"
+					:items="actionItems"
+					color="neutral"
+					:ui="MANA_FIELD_UI"
+					class="w-full"
+				/>
 			</UFormField>
 			<UFormField
 				:label="ts('guild_settings.warn_thresholds.fields.duration')"

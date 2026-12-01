@@ -15,7 +15,7 @@ const appIconVariants = cva(
     variants: {
       size: {
         header: "h-4 w-4",
-        row: "h-8 w-8",
+        row: "h-6 w-6",
         rail: "h-8 w-8",
       },
     },

@@ -1,5 +1,5 @@
 <template>
-	<SlashCommandAppIcon :size>
+	<SlashCommandAppIcon :size :class="size === 'row' ? 'size-8' : undefined">
 		<NuxtImg
 			v-if="resolvedApp.avatar"
 			:src="resolvedApp.avatar"

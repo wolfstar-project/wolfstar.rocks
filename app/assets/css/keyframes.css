@@ -155,10 +155,3 @@
 		transform: translateY(6px);
 	}
 }
-
-@keyframes console-pop-in {
-	from {
-		opacity: 0;
-		scale: 0.94;
-	}
-}

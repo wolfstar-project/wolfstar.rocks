@@ -667,9 +667,6 @@
 				"unsaved_description": {
 					"type": "string"
 				},
-				"unsaved_short": {
-					"type": "string"
-				},
 				"status_saved": {
 					"type": "string"
 				},

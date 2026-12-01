@@ -35,6 +35,20 @@
 
 @layer mana {
 	/*
+	 * Nuxt UI's modals, slideovers and drawers open in a portal on <body> with
+	 * no z-index too, so one opened from inside a Mana modal, such as the role
+	 * and channel picker, opened behind it. They take the backdrop's own
+	 * z-index: dialogs then stack in the order they opened, the later portal
+	 * painting over the earlier one, whichever library drew each.
+	 */
+	[data-slot="overlay"],
+	[data-slot="content"]:is([role="dialog"], [role="alertdialog"]) {
+		z-index: 1100;
+	}
+}
+
+@layer mana {
+	/*
 	 * A field laid out `inline`: the control first, its label and description
 	 * beside it. Mana only lays a field out label first, with the control at
 	 * the far end of the row, which strands a switch in a grid of options.

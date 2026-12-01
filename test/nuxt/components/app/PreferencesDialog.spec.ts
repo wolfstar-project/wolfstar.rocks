@@ -45,10 +45,9 @@ describe("AppPreferencesDialog on a phone", () => {
 
 		const pageScreen = topScreen()!;
 		pageScreen.querySelector<HTMLButtonElement>(".mana-nav-header-action")!.click();
-		// The page leaves on its own DOM, not on a second copy of it.
-		await vi.waitFor(() => expect(pageScreen.dataset.layer).toBe("exiting"));
-		expect(pageScreen.isConnected).toBe(true);
+		// The page goes at once: it does not slide out, so no copy of it stays behind.
 		await vi.waitFor(() => {
+			expect(pageScreen.isConnected).toBe(false);
 			expect(screens()).toHaveLength(1);
 			expect(document.activeElement).toBe(appearance);
 		});

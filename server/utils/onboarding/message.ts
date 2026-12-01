@@ -18,8 +18,8 @@ import {
  */
 const VERIFY_HANDLER = "onboardingVerify";
 
-/** The accent of the message, the bot's `Colors.Green`. */
-const MESSAGE_ACCENT = 0x4C_AF_50;
+/** The accent of the message, the bot's `Colors.Green` (`0x4caf50`). Written in decimal: the linter and the formatter disagree on the case of hex digits. */
+const MESSAGE_ACCENT = 5_025_616;
 
 /**
  * The copy of the message. The bot writes it in the language of the server;

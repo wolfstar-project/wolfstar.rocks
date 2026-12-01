@@ -29,161 +29,132 @@
 					</div>
 				</div>
 
-				<fieldset>
+				<fieldset class="min-w-0">
 					<legend class="mb-1.5 text-sm font-medium">
 						{{ ts("guild_settings.joinguard.editor.conditions") }}
 					</legend>
 					<div class="jg-options">
-						<div class="flex flex-col gap-1.5">
-							<ManaCheckbox
-								v-model="draft.accountAge"
-								variant="card"
-								:label="ts('guild_settings.joinguard.editor.account_age')"
-								:description="
-									ts('guild_settings.joinguard.editor.account_age_help')
+						<GuildJoinguardOption
+							v-model="draft.accountAge"
+							:label="ts('guild_settings.joinguard.editor.account_age')"
+							:description="ts('guild_settings.joinguard.editor.account_age_help')"
+						>
+							<ManaTextInput
+								:model-value="String(draft.accountAgeDays ?? '')"
+								inputmode="numeric"
+								class="w-22"
+								:full-width="false"
+								:aria-label="ts('guild_settings.joinguard.editor.days_aria')"
+								@update:model-value="
+									draft.accountAgeDays = parseJoinGuardDays($event)
 								"
 							/>
-							<div v-if="draft.accountAge" class="jg-option-field">
-								<ManaTextInput
-									:model-value="String(draft.accountAgeDays ?? '')"
-									inputmode="numeric"
-									class="w-22"
-									:full-width="false"
-									:aria-label="ts('guild_settings.joinguard.editor.days_aria')"
-									@update:model-value="
-										draft.accountAgeDays = parseJoinGuardDays($event)
-									"
-								/>
-								<span class="text-[0.8125rem] text-muted">
-									{{ ts("guild_settings.joinguard.editor.days") }}
-								</span>
-							</div>
-						</div>
-						<div class="flex flex-col gap-1.5">
-							<ManaCheckbox
-								v-model="draft.nameContains"
-								variant="card"
-								:label="ts('guild_settings.joinguard.editor.name_contains')"
-								:description="
-									ts('guild_settings.joinguard.editor.name_contains_help')
+							<span class="text-[0.8125rem] text-muted">
+								{{ ts("guild_settings.joinguard.editor.days") }}
+							</span>
+						</GuildJoinguardOption>
+						<GuildJoinguardOption
+							v-model="draft.nameContains"
+							:label="ts('guild_settings.joinguard.editor.name_contains')"
+							:description="ts('guild_settings.joinguard.editor.name_contains_help')"
+						>
+							<ManaTextInput
+								:model-value="draft.nameContainsText"
+								:maxlength="JoinGuardLimits.nameContains"
+								:placeholder="
+									ts('guild_settings.joinguard.editor.name_contains_placeholder')
+								"
+								:aria-label="
+									ts('guild_settings.joinguard.editor.name_contains_aria')
+								"
+								@update:model-value="
+									draft.nameContainsText = clampJoinGuardNameText(String($event))
 								"
 							/>
-							<div v-if="draft.nameContains" class="jg-option-field">
-								<ManaTextInput
-									:model-value="draft.nameContainsText"
-									:maxlength="JoinGuardLimits.nameContains"
-									:placeholder="
-										ts(
-											'guild_settings.joinguard.editor.name_contains_placeholder',
-										)
-									"
-									:aria-label="
-										ts('guild_settings.joinguard.editor.name_contains_aria')
-									"
-									@update:model-value="
-										draft.nameContainsText = clampJoinGuardNameText(
-											String($event),
-										)
-									"
-								/>
-							</div>
-						</div>
-						<ManaCheckbox
+						</GuildJoinguardOption>
+						<GuildJoinguardOption
 							v-model="draft.defaultAvatar"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.default_avatar')"
 							:description="ts('guild_settings.joinguard.editor.default_avatar_help')"
 						/>
-						<ManaCheckbox
+						<GuildJoinguardOption
 							v-model="draft.generatedName"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.generated_name')"
 							:description="ts('guild_settings.joinguard.editor.generated_name_help')"
 						/>
-						<ManaCheckbox
+						<GuildJoinguardOption
 							v-model="draft.unverifiedBot"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.unverified_bot')"
 							:description="ts('guild_settings.joinguard.editor.unverified_bot_help')"
 						/>
 					</div>
 				</fieldset>
 
-				<fieldset>
+				<fieldset class="min-w-0">
 					<legend class="mb-1.5 text-sm font-medium">
 						{{ ts("guild_settings.joinguard.editor.actions") }}
 					</legend>
 					<div class="jg-options">
-						<ManaCheckbox
+						<!-- A rule saved while the checkpoint was on can still be unticked. -->
+						<GuildJoinguardOption
 							:model-value="draft.sendToCheckpoint"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.checkpoint')"
 							:description="ts('guild_settings.joinguard.editor.checkpoint_help')"
+							:disabled="!checkpointOn && !draft.sendToCheckpoint"
+							:note="
+								checkpointOn
+									? undefined
+									: ts('guild_settings.joinguard.editor.checkpoint_off')
+							"
 							@update:model-value="draft = toggleJoinGuardCheckpoint(draft)"
 						/>
-						<div class="flex flex-col gap-1.5">
-							<ManaCheckbox
-								:model-value="draft.giveRole"
-								variant="card"
-								:label="ts('guild_settings.joinguard.editor.role')"
-								:description="ts('guild_settings.joinguard.editor.role_help')"
-								@update:model-value="draft = toggleJoinGuardRole(draft)"
+						<GuildJoinguardOption
+							:model-value="draft.giveRole"
+							:label="ts('guild_settings.joinguard.editor.role')"
+							:description="ts('guild_settings.joinguard.editor.role_help')"
+							@update:model-value="draft = toggleJoinGuardRole(draft)"
+						>
+							<SelectRole
+								v-model="draft.roleId"
+								class="min-w-0 flex-auto"
+								hide-label
+								:guild="guild"
+								:label="ts('guild_settings.joinguard.editor.role_aria')"
+								:empty-label="ts('guild_settings.joinguard.editor.pick_role')"
 							/>
-							<div v-if="draft.giveRole" class="jg-option-field">
-								<SelectRole
-									v-model="draft.roleId"
-									class="w-full"
-									layout="field"
-									:guild="guild"
-									:label="ts('guild_settings.joinguard.editor.role_aria')"
-									:empty-label="ts('guild_settings.joinguard.editor.pick_role')"
-								/>
-							</div>
-						</div>
-						<ManaCheckbox
+						</GuildJoinguardOption>
+						<GuildJoinguardOption
 							v-model="draft.directMessage"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.direct_message')"
 							:description="ts('guild_settings.joinguard.editor.direct_message_help')"
 						/>
-						<div class="flex flex-col gap-1.5">
-							<ManaCheckbox
-								v-model="draft.alert"
-								variant="card"
-								:label="ts('guild_settings.joinguard.editor.alert')"
-								:description="ts('guild_settings.joinguard.editor.alert_help')"
+						<GuildJoinguardOption
+							v-model="draft.alert"
+							:label="ts('guild_settings.joinguard.editor.alert')"
+							:description="ts('guild_settings.joinguard.editor.alert_help')"
+						>
+							<SelectChannel
+								v-model="draft.alertChannelId"
+								class="min-w-0 flex-auto"
+								hide-label
+								:guild="guild"
+								:label="ts('guild_settings.joinguard.editor.alert_aria')"
+								:empty-label="ts('guild_settings.joinguard.editor.pick_channel')"
 							/>
-							<div v-if="draft.alert" class="jg-option-field">
-								<SelectChannel
-									v-model="draft.alertChannelId"
-									class="w-full"
-									layout="field"
-									:guild="guild"
-									:label="ts('guild_settings.joinguard.editor.alert_aria')"
-									:empty-label="
-										ts('guild_settings.joinguard.editor.pick_channel')
-									"
-								/>
-							</div>
-						</div>
-						<ManaCheckbox
+						</GuildJoinguardOption>
+						<GuildJoinguardOption
 							:model-value="draft.hardAction === 'Kick'"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.kick')"
 							:description="ts('guild_settings.joinguard.editor.kick_help')"
 							@update:model-value="draft = toggleJoinGuardHardAction(draft, 'Kick')"
 						/>
-						<ManaCheckbox
+						<GuildJoinguardOption
 							:model-value="draft.hardAction === 'Ban'"
-							variant="card"
 							:label="ts('guild_settings.joinguard.editor.ban')"
 							:description="ts('guild_settings.joinguard.editor.ban_help')"
 							@update:model-value="draft = toggleJoinGuardHardAction(draft, 'Ban')"
 						/>
 					</div>
-					<p v-if="!checkpointOn" class="mt-2 text-xs text-muted">
-						{{ ts("guild_settings.joinguard.editor.checkpoint_off") }}
-					</p>
 				</fieldset>
 
 				<div class="flex flex-col gap-2">
@@ -214,16 +185,16 @@
 		</template>
 
 		<template #footer>
-			<div class="flex w-full items-center gap-2">
+			<div class="flex w-full flex-wrap items-center justify-end gap-2">
 				<ManaButton
 					variant="critical-secondary"
 					v-if="rule"
+					class="mr-auto"
 					:disabled="saving"
 					@click="emit('delete')"
 				>
 					{{ ts("guild_settings.joinguard.editor.delete") }}
 				</ManaButton>
-				<span class="grow"></span>
 				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.joinguard.editor.cancel") }}
 				</ManaButton>
@@ -325,13 +296,9 @@ async function submit() {
 <style scoped>
 @reference "@/assets/css/main.css";
 
+/* One column: every row is as wide as the dialog, so the field of a ticked one never floats. */
 .jg-options {
-	@apply grid grid-cols-1 items-start gap-2 sm:grid-cols-2;
-}
-
-/* The field of a ticked box sits under its label, past the box. */
-.jg-option-field {
-	@apply flex items-center gap-2.5 pb-0.5 pl-11;
+	@apply flex flex-col gap-2;
 }
 
 .jg-note {

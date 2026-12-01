@@ -1,6 +1,11 @@
 <template>
 	<div :class="layout === 'row' ? 'select-row' : 'select-field'">
-		<label :for="fieldId" :class="layout === 'row' ? 'select-row-label' : 'select-field-label'">
+		<label
+			:for="fieldId"
+			:class="
+				hideLabel ? 'sr-only' : layout === 'row' ? 'select-row-label' : 'select-field-label'
+			"
+		>
 			{{ formattedLabel }}
 		</label>
 		<SelectBase
@@ -47,6 +52,8 @@ interface SelectOneProps {
 	layout?: "field" | "row";
 	/** Text shown while nothing is selected */
 	emptyLabel?: string;
+	/** Keeps the label for screen readers only, for a field a row around it already names. */
+	hideLabel?: boolean;
 }
 </script>
 
@@ -62,6 +69,7 @@ const {
 	disabled = false,
 	layout = "field",
 	emptyLabel,
+	hideLabel = false,
 } = defineProps<SelectOneProps>();
 
 const emit = defineEmits<{

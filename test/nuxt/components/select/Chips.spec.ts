@@ -215,3 +215,21 @@ it("keeps the focus among the chosen chips when one is removed", async () => {
 	await vi.waitFor(() => expect(document.activeElement).toBe(search));
 	wrapper.unmount();
 });
+
+it("does not tick the last search's first match on Enter while the next search is under way", async () => {
+	const { wrapper, search } = await openPicker({
+		kind: "member",
+		remote: true,
+		loading: true,
+		options: [{ label: "Stella", value: "1" }],
+	} as never);
+	await type(search, "ste");
+	key(search, "Enter");
+	await nextTick();
+	expect(wrapper.props("modelValue")).toEqual([]);
+	await wrapper.setProps({ loading: false });
+	key(search, "Enter");
+	await nextTick();
+	expect(wrapper.props("modelValue")).toEqual(["1"]);
+	wrapper.unmount();
+});

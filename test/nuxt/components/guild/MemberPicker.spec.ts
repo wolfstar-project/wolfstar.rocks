@@ -24,7 +24,7 @@ registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
 	method: "GET",
 	handler: (event) => {
 		const query = getQuery(event);
-		if (query["query"] === "zzz") return [];
+		if (query["query"] === "zzz" || String(query["query"]).startsWith("@")) return [];
 		if (query["query"]) return [member(FOUND, "stella", "Stella")];
 		const ids = String(query["ids"] ?? "").split(",");
 		return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
@@ -87,6 +87,28 @@ describe("GuildMemberPicker", () => {
 
 		await userEvent.click(row);
 		expect(wrapper.emitted("update:ids")?.at(-1)).toEqual([[KNOWN, FOUND]]);
+		wrapper.unmount();
+	});
+
+	it("searches a name typed with the @ Discord writes before it", async () => {
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			attachTo: document.body,
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		await wrapper.get(".select-chips-add").trigger("click");
+		const search = await vi.waitFor(() => {
+			const found = document.querySelector<HTMLInputElement>(
+				"[role=dialog] input[type=search]",
+			);
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		await userEvent.type(search, "@ste");
+		await vi.waitFor(
+			() =>
+				expect(document.querySelector("[role=dialog] input[type=checkbox]")).not.toBeNull(),
+			{ timeout: 4000 },
+		);
 		wrapper.unmount();
 	});
 

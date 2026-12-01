@@ -47,7 +47,9 @@ const emit = defineEmits<{ "update:ids": [value: string[]] }>();
 const { ts } = useI18n();
 
 const query = ref("");
-const { results, settled } = useGuildMemberSearch(() => guildId, query);
+// What one types is searched without the `@` Discord writes before a name, which each row shows.
+const searched = computed(() => query.value.trim().replace(/^@/, "").trim());
+const { results, settled } = useGuildMemberSearch(() => guildId, searched);
 
 // The members whose names were resolved or found, kept as more come in.
 const known = reactive(new Map<string, FlattenedMember>());
@@ -82,7 +84,7 @@ const picked = computed<string[]>({
 
 // Nothing is listed before something is typed, whatever the last search found.
 const options = computed<SelectOption[]>(() =>
-	query.value.trim().length === 0 ? [] : results.value.map(memberOption),
+	searched.value.length === 0 ? [] : results.value.map(memberOption),
 );
 
 // How the picked members read: by name, or by id once they left the server.

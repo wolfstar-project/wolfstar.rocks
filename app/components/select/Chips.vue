@@ -416,6 +416,8 @@ function onSearchKeydown(event: KeyboardEvent) {
 		// Enter ticks the first match, as Discord's own pickers do. It never
 		// unticks one: the administrator did not point at it.
 		event.preventDefault();
+		// A remote list still holds the last search's matches while the next one is under way.
+		if (remote && loading) return;
 		const first = groups.value[0]?.options[0];
 		if (first && !chosenSet.value.has(first.value)) toggle(first.value, true);
 	}

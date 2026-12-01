@@ -24,6 +24,7 @@ registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
 	method: "GET",
 	handler: (event) => {
 		const query = getQuery(event);
+		if (query["query"] === "zzz" || String(query["query"]).startsWith("@")) return [];
 		if (query["query"]) return [member(FOUND, "stella", "Stella")];
 		const ids = String(query["ids"] ?? "").split(",");
 		return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
@@ -47,30 +48,88 @@ describe("GuildMemberPicker", () => {
 		expect(wrapper.text()).toContain(GONE);
 	});
 
-	it("searches the members and adds the one picked to the earlier picks", async () => {
+	it("searches the members in a dialog and adds the one ticked to the earlier picks", async () => {
 		const wrapper = await mountSuspended(GuildMemberPicker, {
 			attachTo: document.body,
-			props: { ids: [KNOWN], guildId: GUILD_ID, label: "Members" },
+			props: {
+				"ids": [KNOWN],
+				"guildId": GUILD_ID,
+				"label": "Members",
+				"onUpdate:ids": (value: string[]) => wrapper.setProps({ ids: value }),
+			},
 		});
-		const input = wrapper.get<HTMLInputElement>("input[role='combobox']");
-		expect(wrapper.get("label").attributes("for")).toBe(input.attributes("id"));
+		await wrapper.get(".select-chips-add").trigger("click");
+		const dialog = await vi.waitFor(() => {
+			const found = document.querySelector<HTMLElement>("[role=dialog]");
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		// Nothing is listed, and no search is made, before something is typed.
+		expect(dialog.textContent).toContain("Type a name or paste a user ID to search.");
+		expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(0);
 
-		await userEvent.click(input.element);
-		await userEvent.type(input.element, "ste");
-		const option = await vi.waitFor(
+		const search = dialog.querySelector<HTMLInputElement>("input[type=search]");
+		if (!search) throw new Error("The dialog has no search");
+		await userEvent.type(search, "ste");
+		const row = await vi.waitFor(
 			() => {
-				const found = [...document.querySelectorAll<HTMLElement>("[role='option']")].find(
-					(entry) => entry.textContent?.includes("Stella"),
-				);
-				expect(found).toBeDefined();
+				const found = dialog.querySelector<HTMLInputElement>("input[type=checkbox]");
+				expect(found).not.toBeNull();
 				return found!;
 			},
 			{ timeout: 4000 },
 		);
+		const label = row.closest("label");
+		expect(label?.textContent).toContain("Stella");
+		expect(label?.textContent).toContain("@stella");
 		// A member found by the search shows their avatar, not the mark of one who left.
-		expect(option.querySelector("img")).not.toBeNull();
-		await userEvent.click(option);
+		expect(label?.querySelector("img")).not.toBeNull();
+
+		await userEvent.click(row);
 		expect(wrapper.emitted("update:ids")?.at(-1)).toEqual([[KNOWN, FOUND]]);
+		wrapper.unmount();
+	});
+
+	it("searches a name typed with the @ Discord writes before it", async () => {
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			attachTo: document.body,
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		await wrapper.get(".select-chips-add").trigger("click");
+		const search = await vi.waitFor(() => {
+			const found = document.querySelector<HTMLInputElement>(
+				"[role=dialog] input[type=search]",
+			);
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		await userEvent.type(search, "@ste");
+		await vi.waitFor(
+			() =>
+				expect(document.querySelector("[role=dialog] input[type=checkbox]")).not.toBeNull(),
+			{ timeout: 4000 },
+		);
+		wrapper.unmount();
+	});
+
+	it("says so when no member matches the search", async () => {
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			attachTo: document.body,
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		await wrapper.get(".select-chips-add").trigger("click");
+		const search = await vi.waitFor(() => {
+			const found = document.querySelector<HTMLInputElement>(
+				"[role=dialog] input[type=search]",
+			);
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		await userEvent.type(search, "zzz");
+		await vi.waitFor(
+			() => expect(document.body.textContent).toContain("No member matches “zzz”."),
+			{ timeout: 4000 },
+		);
 		wrapper.unmount();
 	});
 

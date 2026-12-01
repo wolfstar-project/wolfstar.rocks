@@ -123,7 +123,6 @@
 					<div class="rule-pair">
 						<GuildMemberPicker
 							class="rule-allowed"
-							field
 							:ids="draft.allowedUsers"
 							:guild-id="guildId"
 							:disabled="saving"
@@ -135,7 +134,6 @@
 						/>
 						<GuildMemberPicker
 							class="rule-ignored"
-							field
 							:ids="draft.ignoredUsers"
 							:guild-id="guildId"
 							:disabled="saving"
@@ -770,11 +768,11 @@ function returnFocus(event: Event) {
 }
 
 /* What the command allows and what it ignores read apart. */
-.rule-allowed :deep(:is(.select-chip, .member-picker-chip)) {
+.rule-allowed :deep(.select-chip) {
 	background-color: oklch(from var(--color-primary) l c h / 0.16);
 }
 
-.rule-ignored :deep(:is(.select-chip, .member-picker-chip)) {
+.rule-ignored :deep(.select-chip) {
 	background-color: oklch(from var(--color-error) l c h / 0.16);
 }
 </style>

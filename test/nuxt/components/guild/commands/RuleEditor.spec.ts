@@ -279,8 +279,9 @@ describe("GuildCommandsRuleEditor", () => {
 		expect(dialog().textContent).toContain("No rules");
 		expect(visibleText(dialog())).toContain("Select Channel");
 		expect(visibleText(dialog())).toContain("Select Role");
+		// Members are picked like roles and channels, in a dialog the button opens.
 		expect(
-			dialog().querySelector('input[placeholder="Search members by name or ID"]'),
+			dialog().querySelector('button[aria-label^="Add to"][aria-label*="Members"]'),
 		).not.toBeNull();
 	});
 

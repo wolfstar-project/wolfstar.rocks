@@ -517,6 +517,9 @@
 				"dialog_help_channel": {
 					"type": "string"
 				},
+				"dialog_help_member": {
+					"type": "string"
+				},
 				"dialog_help_role": {
 					"type": "string"
 				},
@@ -544,6 +547,9 @@
 				"no_channel_matches": {
 					"type": "string"
 				},
+				"no_member_matches": {
+					"type": "string"
+				},
 				"no_role_matches": {
 					"type": "string"
 				},
@@ -566,6 +572,9 @@
 					"type": "string"
 				},
 				"search": {
+					"type": "string"
+				},
+				"searching": {
 					"type": "string"
 				},
 				"seconds": {

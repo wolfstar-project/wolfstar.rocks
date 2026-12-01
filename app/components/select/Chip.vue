@@ -1,7 +1,9 @@
 <template>
-	<span class="select-chip" :class="{ 'select-chip--channel': kind === 'channel' }">
+	<span class="select-chip" :class="{ 'select-chip--channel': kind === 'channel' }" :title="note">
 		<SelectOptionMark v-if="kind === 'role'" kind="role" :color />
+		<SelectOptionMark v-else-if="kind === 'member'" kind="member" :avatar compact />
 		<span class="truncate">{{ kind === "channel" ? `#${label}` : label }}</span>
+		<span v-if="note" class="sr-only">{{ note }}</span>
 		<button
 			type="button"
 			class="select-chip-remove"
@@ -17,17 +19,23 @@
 <script setup lang="ts">
 import type { SelectKind } from "./Base.vue";
 
-/** A chosen channel or role, with a button that removes it. */
+/** A chosen channel, role or member, with a button that removes it. */
 const {
 	label,
 	kind,
 	color,
+	avatar,
+	note,
 	disabled = false,
 } = defineProps<{
 	label: string;
 	kind: SelectKind;
 	/** CSS colour of a role's icon. */
 	color?: string;
+	/** Picture of a member. */
+	avatar?: string;
+	/** What to know of it, such as a member no longer in the server. */
+	note?: string;
 	disabled?: boolean;
 }>();
 

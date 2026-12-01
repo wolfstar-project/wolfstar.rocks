@@ -7,7 +7,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 </script>
 
 <template>
-  <section role="group" :class="cn('min-w-0 [&:not(:first-child)]:mt-2', props.class)">
+  <section role="group" :class="cn('min-w-0 [&:not(:first-child)]:mt-4', props.class)">
     <slot />
   </section>
 </template>

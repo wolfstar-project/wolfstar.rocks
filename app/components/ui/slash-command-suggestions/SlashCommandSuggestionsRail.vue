@@ -29,7 +29,7 @@ const railNarrow =
     :data-orientation="props.orientation"
     :class="
       cn(
-        'flex items-center gap-2 border-newt-border bg-newt-bg-base p-2',
+        'flex items-center gap-0.5 border-newt-border bg-newt-bg-base p-2',
         railOrientations[props.orientation ?? 'vertical'],
         props.orientation === undefined && railNarrow,
         props.class

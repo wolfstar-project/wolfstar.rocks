@@ -42,7 +42,7 @@
 					<SlashCommandSuggestionsHeader class="discord-slash-command-suggestions-header">
 						<UIcon
 							name="discord:recently-used"
-							class="size-3.5 shrink-0"
+							class="size-4 shrink-0"
 							aria-hidden="true"
 						/>
 						{{ ts("discord.suggestions.frequently_used") }}

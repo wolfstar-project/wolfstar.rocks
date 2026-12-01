@@ -12,7 +12,7 @@
 		@keydown.enter.prevent="select()"
 		@keydown.space.prevent="select()"
 	>
-		<template #icon>
+		<template v-if="icon" #icon>
 			<DiscordChatInputCommandAppIcon :app size="row" />
 		</template>
 	</SlashCommandSuggestion>
@@ -25,6 +25,8 @@ interface SlashCommandSuggestionProps {
 	/** Overrides the registry label, e.g. "WolfStar Beta" for a beta build. */
 	appLabel?: string;
 	description?: string;
+	/** Draws the app's icon. Rows under the app's own heading leave it out, as Discord does. */
+	icon?: boolean;
 	/** Renders the row as a non-selectable listbox option (third-party apps in the mock menu). */
 	disabled?: boolean;
 	name: string;
@@ -44,6 +46,7 @@ const {
 	appLabel,
 	description,
 	disabled = false,
+	icon = true,
 	name,
 } = defineProps<SlashCommandSuggestionProps>();
 

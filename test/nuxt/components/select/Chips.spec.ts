@@ -52,7 +52,7 @@ const channels = [
 	{ group: "Logging", label: "mod-log", value: "4" },
 ];
 
-async function openPicker(props: { modelValue?: string[] } = {}) {
+async function openPicker(props: { modelValue?: string[]; options?: typeof channels } = {}) {
 	const wrapper = await mountSuspended(SelectChips, {
 		props: {
 			"label": "Ignored channels",
@@ -66,7 +66,9 @@ async function openPicker(props: { modelValue?: string[] } = {}) {
 	});
 	await wrapper.find(".select-chips-add").trigger("click");
 	await vi.waitFor(() =>
-		expect(document.querySelectorAll("[role=dialog] input[type=checkbox]")).toHaveLength(4),
+		expect(document.querySelectorAll("[role=dialog] input[type=checkbox]")).toHaveLength(
+			props.options?.length ?? channels.length,
+		),
 	);
 	const dialog = document.querySelector<HTMLElement>("[role=dialog]");
 	const search = dialog?.querySelector<HTMLInputElement>("input[type=search]");
@@ -170,4 +172,18 @@ describe("the picker dialog", () => {
 		expect(document.activeElement).toBe(search);
 		wrapper.unmount();
 	});
+});
+
+it("reaches the first heading from the search when every category is folded", async () => {
+	const { wrapper, dialog, search } = await openPicker({
+		options: channels.filter((option) => option.group),
+	});
+	for (const heading of dialog.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")) {
+		heading.click();
+	}
+	await nextTick();
+	search.focus();
+	key(search, "ArrowDown");
+	expect(document.activeElement).toBe(dialog.querySelector("button[aria-expanded]"));
+	wrapper.unmount();
 });

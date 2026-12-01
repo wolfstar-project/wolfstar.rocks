@@ -351,9 +351,9 @@ function navigable(): HTMLElement[] {
 function onSearchKeydown(event: KeyboardEvent) {
 	if (event.key === "ArrowDown") {
 		event.preventDefault();
-		navigable()
-			.find((element) => element.matches("input"))
-			?.focus();
+		// The first row, or the first heading when every category is folded.
+		const items = navigable();
+		(items.find((element) => element.matches("input")) ?? items[0])?.focus();
 	} else if (event.key === "Enter" && needle.value) {
 		// Enter picks the first match, as Discord's own pickers do.
 		event.preventDefault();

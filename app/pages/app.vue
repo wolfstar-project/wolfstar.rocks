@@ -48,10 +48,12 @@
 		</ClientOnly>
 		<div v-else class="console-content">
 			<ClientOnly>
-				<!-- Keyed, so each section that opens rises in; its skeleton does not. -->
+				<!-- Keyed, so each section that opens rises in; its skeleton does not. A container, so
+				     a section lays itself out by the width of the page, which the sidebar narrows, and
+				     not by the window's. -->
 				<div
 					:key="sectionKey"
-					class="flex flex-col gap-5"
+					class="@container flex flex-col gap-5"
 					:class="{ 'console-section': isGuildLoaded }"
 				>
 					<DashboardSkeleton v-if="!isGuildLoaded" :kind="skeletonKind" />

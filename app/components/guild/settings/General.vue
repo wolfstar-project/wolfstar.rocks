@@ -71,7 +71,7 @@
 		</dl>
 	</div>
 
-	<div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+	<div class="grid gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 		<section class="console-card flex flex-col" :aria-labelledby="chartHeadingId">
 			<div class="mb-4.5 flex items-baseline justify-between gap-3">
 				<h3 :id="chartHeadingId" class="text-base font-semibold">
@@ -115,7 +115,7 @@
 			:schema="schema"
 			:state="state"
 			:map-to-guild-data="mapToGuildData"
-			class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2"
+			class="mt-4 grid grid-cols-1 gap-5 @xl:grid-cols-2"
 			:aria-label="ts('guild_settings.general.form_aria')"
 			@error="onError"
 		>

@@ -11,7 +11,7 @@
 		</p>
 
 		<!-- Stacked on a phone, in a row from `sm` up. -->
-		<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+		<div class="flex flex-col gap-2.5 @lg:flex-row @lg:items-center">
 			<ManaButton
 				variant="primary"
 				class="justify-center"
@@ -31,7 +31,7 @@
 			>
 				{{ ts("guild_settings.appeals.forms.new") }}
 			</ManaButton>
-			<span class="forms-count self-start sm:ml-auto sm:self-auto">
+			<span class="forms-count self-start @lg:ml-auto @lg:self-auto">
 				{{
 					ts("guild_settings.appeals.forms.count", {
 						count: forms.length,
@@ -43,7 +43,7 @@
 
 		<div
 			v-if="isLoading"
-			class="grid grid-cols-1 gap-4 md:grid-cols-2"
+			class="grid grid-cols-1 gap-4 @xl:grid-cols-2"
 			role="status"
 			:aria-label="ts('guild_settings.appeals.forms.loading_aria')"
 		>
@@ -79,7 +79,7 @@
 			</p>
 		</div>
 
-		<ol v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
+		<ol v-else class="grid grid-cols-1 gap-4 @xl:grid-cols-2">
 			<li
 				v-for="(form, index) in forms"
 				:key="form.id"

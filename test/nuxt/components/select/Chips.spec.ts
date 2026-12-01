@@ -187,3 +187,31 @@ it("reaches the first heading from the search when every category is folded", as
 	expect(document.activeElement).toBe(dialog.querySelector("button[aria-expanded]"));
 	wrapper.unmount();
 });
+
+it("never unticks the first match on Enter, nor acts while an input method composes", async () => {
+	const { wrapper, search } = await openPicker({ modelValue: ["3"] });
+	await type(search, "announce");
+	key(search, "Enter");
+	await nextTick();
+	expect(wrapper.props("modelValue")).toEqual(["3"]);
+	await type(search, "welcome");
+	search.dispatchEvent(
+		new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
+	);
+	await nextTick();
+	expect(wrapper.props("modelValue")).toEqual(["3"]);
+	wrapper.unmount();
+});
+
+it("keeps the focus among the chosen chips when one is removed", async () => {
+	const { wrapper, dialog, search } = await openPicker({ modelValue: ["2", "4"] });
+	const chips = () => [
+		...(dialog.querySelector("[role=group]")?.querySelectorAll("button") ?? []),
+	];
+	chips()[0]?.click();
+	await vi.waitFor(() => expect(chips()).toHaveLength(1));
+	await vi.waitFor(() => expect(document.activeElement).toBe(chips()[0]));
+	chips()[0]?.click();
+	await vi.waitFor(() => expect(document.activeElement).toBe(search));
+	wrapper.unmount();
+});

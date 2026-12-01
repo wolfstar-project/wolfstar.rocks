@@ -83,17 +83,18 @@
 				</div>
 				<div
 					v-if="chosen.length > 0"
+					ref="pickedChips"
 					class="select-chips-picked"
 					role="group"
 					:aria-label="ts('select.selected')"
 				>
 					<SelectChip
-						v-for="option in chosen"
+						v-for="(option, index) in chosen"
 						:key="option.value"
 						:label="option.label"
 						:kind
 						:color="option.color"
-						@remove="remove(option.value)"
+						@remove="removeInDialog(option.value, index)"
 					/>
 				</div>
 				<div ref="list" class="select-chips-list" @keydown="onListKeydown">
@@ -330,6 +331,19 @@ function remove(value: string) {
 	model.value = model.value.filter((entry) => entry !== value);
 }
 
+const pickedChipsRef = useTemplateRef<HTMLElement>("pickedChips");
+
+// The removed chip's button had the focus: it goes to the chip that takes its
+// place, or to the search once no chip is left.
+async function removeInDialog(value: string, index: number) {
+	remove(value);
+	await nextTick();
+	const buttons = pickedChipsRef.value?.querySelectorAll<HTMLElement>("button") ?? [];
+	const next = buttons[Math.min(index, buttons.length - 1)];
+	if (next) next.focus();
+	else focusSearch();
+}
+
 function focusSearch() {
 	searchRef.value?.querySelector("input")?.focus();
 }
@@ -349,16 +363,19 @@ function navigable(): HTMLElement[] {
 }
 
 function onSearchKeydown(event: KeyboardEvent) {
+	// Enter or an arrow that confirms an input method's text is not a command.
+	if (event.isComposing) return;
 	if (event.key === "ArrowDown") {
 		event.preventDefault();
 		// The first row, or the first heading when every category is folded.
 		const items = navigable();
 		(items.find((element) => element.matches("input")) ?? items[0])?.focus();
 	} else if (event.key === "Enter" && needle.value) {
-		// Enter picks the first match, as Discord's own pickers do.
+		// Enter ticks the first match, as Discord's own pickers do. It never
+		// unticks one: the administrator did not point at it.
 		event.preventDefault();
 		const first = groups.value[0]?.options[0];
-		if (first) toggle(first.value, !chosenSet.value.has(first.value));
+		if (first && !chosenSet.value.has(first.value)) toggle(first.value, true);
 	}
 }
 

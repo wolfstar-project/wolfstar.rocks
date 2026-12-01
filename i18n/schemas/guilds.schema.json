@@ -3640,13 +3640,7 @@
 							},
 							"additionalProperties": false
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {

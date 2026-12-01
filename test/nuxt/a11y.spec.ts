@@ -1665,6 +1665,9 @@ describe("component accessibility audits", () => {
 		it("GuildSettingsJoinGuard has no accessibility violations while off", async () => {
 			openGuild({ joinGuardEnabled: false });
 			const component = await mountSuspended(GuildSettingsJoinGuard);
+			// Switched off, the rules, the checkpoint and the queue stay on view.
+			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
+			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

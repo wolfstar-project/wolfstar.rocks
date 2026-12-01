@@ -1212,9 +1212,7 @@
 				"not_logged": "Not logged",
 				"title": "Log and notices"
 			},
-			"off_body": "Turn it on and every account that joins is checked against the rules; the ones that match are held at the checkpoint, kicked or banned, as each rule says.",
 			"off_summary": "Every account gets in as it joins.",
-			"off_title": "Join Guard is off",
 			"on_summary": "{stopped} this week, {waiting} waiting at the checkpoint.",
 			"problems": {
 				"account_age": "The account age is a number of days, at least 1.",

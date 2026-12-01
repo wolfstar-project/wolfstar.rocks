@@ -98,7 +98,25 @@
 						@remove="removeInDialog(option.value, index)"
 					/>
 				</div>
-				<div ref="list" class="select-chips-list" @keydown="onListKeydown">
+				<div
+					ref="list"
+					class="select-chips-list"
+					:aria-busy="searching"
+					@keydown="onListKeydown"
+				>
+					<!-- The matches of the last search stay until the next one answers. -->
+					<p
+						v-if="searching && groups.length > 0"
+						class="select-chips-searching"
+						role="status"
+					>
+						<UIcon
+							name="ic:round-autorenew"
+							class="size-4 animate-spin motion-reduce:animate-none"
+							aria-hidden="true"
+						/>
+						{{ ts("select.searching") }}
+					</p>
 					<div v-if="groups.length === 0" class="select-chips-empty" role="status">
 						<UIcon
 							:name="emptyIcon"
@@ -495,6 +513,10 @@ function addPicked() {
 .select-chips-list {
 	@apply max-h-[min(60vh,32rem)] overflow-y-auto border-t px-3 pb-3;
 	border-color: var(--home-border-subtle);
+}
+
+.select-chips-searching {
+	@apply flex items-center gap-2 px-2 pt-2 text-[0.8125rem] text-muted;
 }
 
 .select-chips-group + .select-chips-group {

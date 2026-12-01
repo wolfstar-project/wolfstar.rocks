@@ -233,3 +233,18 @@ it("does not tick the last search's first match on Enter while the next search i
 	expect(wrapper.props("modelValue")).toEqual(["1"]);
 	wrapper.unmount();
 });
+
+it("says a search is under way while the last one's matches are still listed", async () => {
+	const { wrapper, dialog, search } = await openPicker({
+		kind: "member",
+		remote: true,
+		loading: true,
+		options: [{ label: "Stella", value: "1" }],
+	} as never);
+	await type(search, "ste");
+	expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(1);
+	expect(dialog.textContent).toContain("Searching…");
+	await wrapper.setProps({ loading: false });
+	expect(dialog.textContent).not.toContain("Searching…");
+	wrapper.unmount();
+});

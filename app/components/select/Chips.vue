@@ -38,6 +38,8 @@
 				:label="option.label"
 				:kind
 				:color="option.color"
+				:avatar="option.avatar"
+				:note="option.chipNote"
 				:disabled
 				@remove="remove(option.value)"
 			/>
@@ -61,10 +63,7 @@
 			v-if="!oneAtATime"
 			v-model:open="open"
 			:title="dialogTitle ?? label"
-			:description="
-				description ??
-				ts(kind === 'role' ? 'select.dialog_help_role' : 'select.dialog_help_channel')
-			"
+			:description="description ?? dialogHelp"
 			:ui="{ content: 'sm:max-w-130', body: 'p-0 sm:p-0' }"
 		>
 			<template #body>
@@ -94,30 +93,22 @@
 						:label="option.label"
 						:kind
 						:color="option.color"
+						:avatar="option.avatar"
+						:note="option.chipNote"
 						@remove="removeInDialog(option.value, index)"
 					/>
 				</div>
 				<div ref="list" class="select-chips-list" @keydown="onListKeydown">
 					<div v-if="groups.length === 0" class="select-chips-empty" role="status">
 						<UIcon
-							name="ic:round-search-off"
+							:name="emptyIcon"
 							class="size-8 text-dimmed"
+							:class="{ 'animate-spin motion-reduce:animate-none': searching }"
 							aria-hidden="true"
 						/>
-						<p class="text-sm text-muted">
-							{{
-								needle
-									? ts(
-											kind === "role"
-												? "select.no_role_matches"
-												: "select.no_channel_matches",
-											{ query: query.trim() },
-										)
-									: ts("select.nothing_matches")
-							}}
-						</p>
+						<p class="text-sm text-muted">{{ emptyText }}</p>
 						<UButton
-							v-if="needle"
+							v-if="needle && !searching"
 							color="neutral"
 							variant="soft"
 							size="sm"
@@ -170,7 +161,11 @@
 								@update:model-value="toggle(option.value, $event)"
 							>
 								<span class="select-chips-row-label">
-									<SelectOptionMark :kind :color="option.color" />
+									<SelectOptionMark
+										:kind
+										:color="option.color"
+										:avatar="option.avatar"
+									/>
 									<span class="min-w-0 truncate">{{ option.label }}</span>
 									<span
 										v-if="option.note"
@@ -219,6 +214,8 @@ import type { SelectKind, SelectOption } from "./Base.vue";
  * channels a log or a rule leaves alone.
  */
 const model = defineModel<string[]>({ required: true });
+/** What is typed in the dialog's search. Bind it to follow the search from outside. */
+const query = defineModel<string>("query", { default: "" });
 
 const {
 	label,
@@ -231,6 +228,10 @@ const {
 	searchPlaceholder,
 	countLabel,
 	oneAtATime = false,
+	remote = false,
+	loading = false,
+	resolved = [],
+	idleText,
 } = defineProps<{
 	label: string;
 	description?: string;
@@ -248,6 +249,18 @@ const {
 	 * where a heading already names the list.
 	 */
 	oneAtATime?: boolean;
+	/**
+	 * The list is too long to hold, so the parent searches it: `options` are the
+	 * matches of `v-model:query` and are listed as they come, and nothing is
+	 * listed before something is typed.
+	 */
+	remote?: boolean;
+	/** For `remote`: a search is under way. */
+	loading?: boolean;
+	/** For `remote`: how the chosen values read, since they need not be among `options`. */
+	resolved?: readonly SelectOption[];
+	/** For `remote`: shown in the dialog before something is typed. */
+	idleText?: string;
 }>();
 
 const { ts, tc } = useI18n();
@@ -255,7 +268,6 @@ const labelId = useId();
 const listId = useId();
 const hintId = useId();
 const open = ref(false);
-const query = ref("");
 // Category headings the administrator folded, by name.
 const collapsed = ref(new Set<string>());
 const searchRef = useTemplateRef<HTMLElement>("search");
@@ -267,25 +279,39 @@ watch(open, (isOpen) => {
 	collapsed.value = new Set();
 });
 
-const byValue = computed(() => new Map(options.map((option) => [option.value, option])));
+const byValue = computed(
+	() => new Map([...resolved, ...options].map((option) => [option.value, option])),
+);
 const chosenSet = computed(() => new Set(model.value));
 
-// A stored id whose channel or role is gone still shows, so it can be removed.
+function unknownLabel(value: string): string {
+	if (kind === "member") return value;
+	return ts(kind === "role" ? "select.unknown_role" : "select.unknown_channel");
+}
+
+// A stored id whose channel, role or member is gone still shows, so it can be removed.
 const chosen = computed<SelectOption[]>(() =>
 	model.value.map(
 		(value) =>
 			byValue.value.get(value) ?? {
-				label: ts(kind === "role" ? "select.unknown_role" : "select.unknown_channel"),
+				label: unknownLabel(value),
 				value,
 			},
 	),
 );
 
+const dialogHelp = computed(() => {
+	if (kind === "role") return ts("select.dialog_help_role");
+	if (kind === "member") return ts("select.dialog_help_member");
+	return ts("select.dialog_help_channel");
+});
+
 // What one types is matched without the `#` or `@` Discord writes before a name.
 const needle = computed(() => query.value.trim().replace(/^[#@]/, "").toLowerCase());
 
 function matches(option: SelectOption): boolean {
-	if (!needle.value) return true;
+	// A remote list holds the matches already.
+	if (remote || !needle.value) return true;
 	return (
 		option.label.toLowerCase().includes(needle.value) ||
 		(option.group?.toLowerCase().includes(needle.value) ?? false)
@@ -308,6 +334,22 @@ const groups = computed(() => {
 		total: group.all.length,
 		picked: group.all.filter((option) => chosenSet.value.has(option.value)).length,
 	})).filter((group) => group.options.length > 0);
+});
+
+// A remote list is empty until something is typed; a local one is empty when nothing matches.
+const searching = computed(() => remote && loading && needle.value !== "");
+const emptyIcon = computed(() => {
+	if (searching.value) return "ic:round-autorenew";
+	return remote && !needle.value ? "ic:round-search" : "ic:round-search-off";
+});
+const emptyText = computed(() => {
+	if (searching.value) return ts("select.searching");
+	if (remote && !needle.value) return idleText ?? ts("select.nothing_matches");
+	if (!needle.value) return ts("select.nothing_matches");
+	const values = { query: query.value.trim() };
+	if (kind === "role") return ts("select.no_role_matches", values);
+	if (kind === "member") return ts("select.no_member_matches", values);
+	return ts("select.no_channel_matches", values);
 });
 
 // A search shows every match, folded category or not.

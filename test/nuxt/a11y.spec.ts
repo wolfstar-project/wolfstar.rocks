@@ -465,6 +465,34 @@ describe("component accessibility audits", () => {
 			expect(results.violations).toEqual([]);
 			component.unmount();
 		});
+
+		it("SelectChips' member dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Members",
+					kind: "member",
+					remote: true,
+					query: "st",
+					modelValue: ["1"],
+					resolved: [{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" }],
+					options: [
+						{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" },
+						{ label: "Stan", value: "2", note: "@stan", avatar: "/b.png" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(2),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
 	});
 
 	describe("Discord components", () => {

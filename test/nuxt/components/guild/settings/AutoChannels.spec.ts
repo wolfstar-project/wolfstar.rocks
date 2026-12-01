@@ -100,12 +100,12 @@ describe("automatic channel sections", () => {
 	});
 
 	describe("Auto-Delete", () => {
-		it("says there is no channel yet, and that a change waits for a restart", async () => {
+		it("says there is no channel yet", async () => {
 			const wrapper = await mountAttached(AutoDeleteSection);
 
 			expect(wrapper.text()).toContain("No channel yet");
 			expect(wrapper.text()).toContain("0 / 25");
-			expect(wrapper.text()).toContain("Changes apply after a restart of WolfStar");
+			expect(wrapper.text()).not.toContain("restart");
 		});
 
 		it("lists each channel with its delay, its bots and what it keeps", async () => {

@@ -410,8 +410,6 @@
 			"remove_description": "WolfStar deja de eliminar los mensajes de {channel}. Los mensajes que ya eliminó permanecen eliminados.",
 			"remove_title": "¿Dejar de eliminar los mensajes de este canal?",
 			"removed_description": "Los mensajes de {channel} ya no se eliminan.",
-			"restart_body": "WolfStar lee estos canales cuando se inicia y cuando /autodelete los cambia en Discord. Los cambios realizados aquí se aplican una vez que WolfStar se reinicia.",
-			"restart_title": "Los cambios se aplican después de reiniciar WolfStar",
 			"saved_description": "WolfStar elimina los mensajes de {channel}.",
 			"subtitle": "Los mensajes de estos canales se eliminan después de un tiempo.",
 			"table_aria": "Canales cuyos mensajes se eliminan"

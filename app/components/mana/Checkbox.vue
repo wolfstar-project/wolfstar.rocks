@@ -88,6 +88,7 @@ const {
 	description,
 	value,
 	ariaLabel,
+	ariaDescribedby,
 	labelType = "primary",
 	variant = "default",
 } = defineProps<{
@@ -100,6 +101,8 @@ const {
 	value?: string;
 	/** Names a checkbox that has no label of its own. */
 	ariaLabel?: string;
+	/** Ids of text outside the checkbox that describes it, such as a note under the row. */
+	ariaDescribedby?: string;
 	labelType?: "primary" | "secondary";
 	variant?: "default" | "card";
 }>();
@@ -116,7 +119,11 @@ const descriptionId = useId();
 const isDisabled = computed(() => disabled || Boolean(formField.disabled.value));
 const describedBy = computed(
 	() =>
-		[description ? descriptionId : undefined, formField.ariaAttrs.value?.["aria-describedby"]]
+		[
+			description ? descriptionId : undefined,
+			ariaDescribedby,
+			formField.ariaAttrs.value?.["aria-describedby"],
+		]
 			.filter(Boolean)
 			.join(" ") || undefined,
 );

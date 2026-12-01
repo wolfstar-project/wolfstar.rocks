@@ -8,6 +8,7 @@
 		:disabled
 		:layout
 		:empty-label="emptyLabel"
+		:hide-label="hideLabel"
 		@update:model-value="emit('update:modelValue', $event)"
 		@change="emit('change', $event)"
 	/>
@@ -24,6 +25,7 @@ const {
 	disabled = false,
 	layout = "field",
 	emptyLabel,
+	hideLabel = false,
 } = defineProps<{
 	/** The label of the field */
 	label: string;
@@ -39,6 +41,8 @@ const {
 	layout?: "field" | "row";
 	/** Text shown while nothing is selected */
 	emptyLabel?: string;
+	/** Keeps the label for screen readers only. */
+	hideLabel?: boolean;
 }>();
 
 const emit = defineEmits<{

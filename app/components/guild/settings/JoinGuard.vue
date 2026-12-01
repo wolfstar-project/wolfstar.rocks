@@ -31,25 +31,11 @@
 		</GuildModuleBanner>
 	</GuildSettingsForm>
 
-	<template v-if="state.joinGuardEnabled">
-		<GuildJoinguardRules />
-		<GuildJoinguardCheckpoint :posting="queue.postingButton.value" @post-button="postButton" />
-		<GuildJoinguardAllowList />
-		<GuildJoinguardNotices />
-		<GuildJoinguardQueue v-model:filter="filter" :queue="queue" />
-	</template>
-
-	<section v-else class="jg-off" :aria-labelledby="offHeadingId">
-		<span class="jg-off-icon" aria-hidden="true">
-			<UIcon name="ic:round-verified-user" class="size-6 text-muted" />
-		</span>
-		<h2 :id="offHeadingId" class="text-base font-bold">
-			{{ ts("guild_settings.joinguard.off_title") }}
-		</h2>
-		<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
-			{{ ts("guild_settings.joinguard.off_body") }}
-		</p>
-	</section>
+	<GuildJoinguardRules />
+	<GuildJoinguardCheckpoint :posting="queue.postingButton.value" @post-button="postButton" />
+	<GuildJoinguardAllowList />
+	<GuildJoinguardNotices />
+	<GuildJoinguardQueue v-model:filter="filter" :queue="queue" />
 </template>
 
 <script setup lang="ts">
@@ -65,8 +51,6 @@ const toast = useToast();
 const { activeGuildId } = useActiveGuild();
 const { originalGuildSettings } = useGuildSettings();
 const names = useJoinGuardNames();
-
-const offHeadingId = useId();
 
 const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	toggles: ["joinGuardEnabled"],
@@ -142,15 +126,5 @@ async function postButton() {
 /* The design system's soft badge: a blurple tint, the count in monospace. */
 .jg-badge {
 	@apply inline-flex h-6.5 items-center rounded-full bg-primary/15 px-2.5 font-mono text-xs font-semibold text-primary theme-light:text-default;
-}
-
-.jg-off {
-	@apply flex flex-col items-center gap-2.5 rounded-[10px] px-6 py-8 text-center;
-	border: 1px dashed var(--console-border);
-}
-
-.jg-off-icon {
-	@apply flex size-13 items-center justify-center rounded-full;
-	background-color: var(--console-active, oklch(50% 0 0 / 0.12));
 }
 </style>

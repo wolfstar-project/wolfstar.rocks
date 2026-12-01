@@ -1066,10 +1066,9 @@
 			"form_aria": "Formulario de configuración de Honeypot",
 			"module_off_summary": "Nadie es atrapado mientras está desactivado.",
 			"not_reported": "No reportado",
-			"off_body": "Actívalo y elige un canal en el que ningún miembro tenga motivos para escribir. O ejecuta /honeypot setup en Discord: WolfStar crea uno en la parte superior de la lista, donde los bots buscan primero.",
 			"off_summary": "Nadie es atrapado mientras no tiene un canal.",
-			"off_title": "El señuelo está desactivado",
 			"pick_channel": "Elige el canal señuelo",
+			"setup_hint": "",
 			"subtitle": "Una trampa para bots de spam: ningún miembro tiene motivos para escribir en su canal, así que WolfStar toma medidas contra quien lo haga y elimina lo que haya enviado. Los moderadores nunca caen en la trampa.",
 			"title": "Señuelo",
 			"warning_help": "Sin esto, el canal no dice nada, lo cual es más difícil de aprender a evitar para un bot y también para un miembro. WolfStar publica o elimina la advertencia cuando guardas."

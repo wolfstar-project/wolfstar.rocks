@@ -3196,16 +3196,13 @@
 						"not_reported": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
 							"type": "string"
 						},
-						"off_title": {
+						"pick_channel": {
 							"type": "string"
 						},
-						"pick_channel": {
+						"setup_hint": {
 							"type": "string"
 						},
 						"subtitle": {

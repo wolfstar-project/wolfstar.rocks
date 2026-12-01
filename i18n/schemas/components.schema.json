@@ -505,16 +505,31 @@
 				"clear": {
 					"type": "string"
 				},
+				"clear_search": {
+					"type": "string"
+				},
 				"clear_selected": {
 					"type": "string"
 				},
 				"days": {
 					"type": "string"
 				},
+				"dialog_help_channel": {
+					"type": "string"
+				},
+				"dialog_help_role": {
+					"type": "string"
+				},
 				"done": {
 					"type": "string"
 				},
+				"group_count": {
+					"type": "string"
+				},
 				"hours": {
+					"type": "string"
+				},
+				"keyboard_hint": {
 					"type": "string"
 				},
 				"max_duration": {
@@ -524,6 +539,12 @@
 					"type": "string"
 				},
 				"minutes": {
+					"type": "string"
+				},
+				"no_channel_matches": {
+					"type": "string"
+				},
+				"no_role_matches": {
 					"type": "string"
 				},
 				"none": {
@@ -548,6 +569,12 @@
 					"type": "string"
 				},
 				"seconds": {
+					"type": "string"
+				},
+				"selected": {
+					"type": "string"
+				},
+				"selected_count": {
 					"type": "string"
 				},
 				"unknown_channel": {

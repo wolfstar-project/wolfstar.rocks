@@ -122,6 +122,7 @@ import {
 	ManaTabs,
 	ManaTextInput,
 	SectionHeader,
+	SelectChips,
 	Separator,
 	VerifyTrustMeter,
 
@@ -434,6 +435,32 @@ describe("component accessibility audits", () => {
 			});
 			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
 			expect(dialog).not.toBeNull();
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("SelectChips' picker dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Ignored channels",
+					kind: "channel",
+					modelValue: ["2"],
+					options: [
+						{ label: "rules", value: "1" },
+						{ group: "Information", label: "welcome", value: "2" },
+						{ group: "Information", label: "announcements", value: "3" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(3),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
 			const results = await runAxe(dialog ?? document.body);
 			expect(results.violations).toEqual([]);
 			component.unmount();

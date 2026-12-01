@@ -4,12 +4,6 @@
 		"invite_bot_aria": "Invita al bot de WolfStar a {name}"
 	},
 	"guild_member_picker": {
-		"add": "Agregar miembro",
-		"add_member": "Agregar a {name}",
-		"add_to": "Agregar un miembro a {name}",
-		"added": "Agregado",
-		"dialog_description": "Busca miembros de este servidor por nombre o pega un ID de usuario.",
-		"dialog_title": "Agregar un miembro a {name}",
 		"not_in_server": "No está en el servidor",
 		"search_placeholder": "Buscar miembros por nombre o ID",
 		"type_to_search": "Escribe un nombre o pega un ID de usuario para buscar."
@@ -30,7 +24,6 @@
 			"legacy_drops": "Ya no se aplica a {commands}: los comandos de barra diagonal nunca lo consultan.",
 			"legacy_import": "Importar regla",
 			"legacy_import_all": "Importar cada denegación convertible",
-			"legacy_import_aria": "Importar el nodo heredado de {name} como regla del panel",
 			"legacy_member": "Miembro {id}",
 			"legacy_not_convertible": "No se puede convertir: no corresponde ni al comando de configuración ni a su categoría. Se sigue aplicando al panel hasta que se elimine.",
 			"legacy_remove": "Eliminar nodos heredados",
@@ -926,7 +919,6 @@
 				"off_note": "Sus reglas se conservan y vuelven cuando activas el comando de nuevo.",
 				"only_allowed": "Solo los roles y miembros permitidos",
 				"only_allowed_hint": "Nadie más puede ejecutarlo.",
-				"open_aria": "Configuración de {name}",
 				"retry": "Intentar de nuevo",
 				"save": "Guardar reglas",
 				"save_failed_description": "No se pudieron guardar las reglas de {name}. {message}",
@@ -957,7 +949,6 @@
 			"enable_all": "Habilitar todo",
 			"enabled_count": "{enabled} / {total} activados",
 			"every": "Cada comando",
-			"every_aria": "Reglas de cada comando",
 			"every_hint": "Las reglas que sigue cada comando, además de las propias.",
 			"form_aria": "Formulario de configuración de comandos deshabilitados",
 			"off": "Desactivado",

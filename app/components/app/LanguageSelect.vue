@@ -5,7 +5,9 @@
 		value-key="value"
 		label-key="label"
 		:search-input="{ icon: 'ic:round-search', placeholder: ts('select.search') }"
+		:id="triggerId"
 		:aria-label="ariaLabel"
+		:aria-labelledby="ariaLabelledbyIds"
 		:aria-describedby="ariaDescribedby"
 		:ui="{
 			base: 'h-12 ps-2.5 text-base',
@@ -63,11 +65,21 @@ import type { SelectOption } from "~/components/select/Base.vue";
  */
 const model = defineModel<string>({ required: true });
 
-const { options, ariaLabel, ariaDescribedby } = defineProps<{
+const { options, ariaLabel, ariaLabelledby, ariaDescribedby } = defineProps<{
 	options: readonly SelectOption[];
 	ariaLabel?: string;
+	/**
+	 * The id of the field's visible label. The trigger then reads it and its own
+	 * text, so its name holds the language it shows (WCAG 2.5.3).
+	 */
+	ariaLabelledby?: string;
 	ariaDescribedby?: string;
 }>();
+
+const triggerId = useId();
+const ariaLabelledbyIds = computed(() =>
+	ariaLabelledby ? `${ariaLabelledby} ${triggerId}` : undefined,
+);
 
 const { ts } = useI18n();
 

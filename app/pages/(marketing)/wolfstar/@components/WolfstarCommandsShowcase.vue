@@ -419,7 +419,7 @@
 												v-model="composerText"
 												type="text"
 												v-bind="inputProps"
-												class="discord-message-composer-input w-full min-w-0 flex-1 outline-none"
+												class="discord-message-composer-input w-full min-w-0 flex-1 text-ellipsis outline-none"
 												:class="{
 													'showcase-composer-slash-mirror':
 														matchedCommand,
@@ -766,14 +766,6 @@ const onlineMemberFixtures = [
 		flags: 0,
 		presence: {
 			status: "dnd",
-			activities: [
-				{
-					name: "Custom Status",
-					type: ActivityType.Custom,
-					// Emoji kept in `state` so the secondary line matches the live server copy.
-					state: "🎮+1 • Am I stuck in a rut, doi...",
-				},
-			],
 		},
 		showcase: {
 			avatarUrl: "/avatars/redstar.png",

@@ -344,6 +344,8 @@ const SEND_PATH = "M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z";
 		line-height: 20px;
 		outline: none;
 		padding: 6px 4px;
+		/* A long channel name ends on an ellipsis, as on Discord, not cut mid-letter. */
+		text-overflow: ellipsis;
 	}
 
 	[data-mana-component="mobile-chat-input"] .mana-mobile-chat-field::placeholder {

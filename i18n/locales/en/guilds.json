@@ -4,12 +4,6 @@
 		"invite_bot_aria": "Invite WolfStar bot to {name}"
 	},
 	"guild_member_picker": {
-		"add": "Add member",
-		"add_member": "Add {name}",
-		"add_to": "Add a member to {name}",
-		"added": "Added",
-		"dialog_description": "Search the members of this server by name, or paste a user ID.",
-		"dialog_title": "Add a member to {name}",
 		"not_in_server": "Not in the server",
 		"search_placeholder": "Search members by name or ID",
 		"type_to_search": "Type a name or paste a user ID to search."
@@ -30,7 +24,6 @@
 			"legacy_drops": "It no longer applies to {commands}: slash commands never read it.",
 			"legacy_import": "Import rule",
 			"legacy_import_all": "Import every convertible deny",
-			"legacy_import_aria": "Import the legacy node of {name} as a dashboard rule",
 			"legacy_member": "Member {id}",
 			"legacy_not_convertible": "Not convertible: it names neither the settings command nor its category. It still applies to the dashboard until it is removed.",
 			"legacy_remove": "Remove legacy nodes",
@@ -926,7 +919,6 @@
 				"off_note": "Its rules are kept and come back when you turn the command on again.",
 				"only_allowed": "Only the allowed roles and members",
 				"only_allowed_hint": "Everyone else cannot run it.",
-				"open_aria": "Settings for {name}",
 				"retry": "Try again",
 				"save": "Save rules",
 				"save_failed_description": "Couldn't save the rules of {name}. {message}",
@@ -957,7 +949,6 @@
 			"enable_all": "Enable all",
 			"enabled_count": "{enabled} / {total} on",
 			"every": "Every command",
-			"every_aria": "Rules of every command",
 			"every_hint": "The rules every command follows, besides its own.",
 			"form_aria": "Disabled commands settings form",
 			"off": "Off",

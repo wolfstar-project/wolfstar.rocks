@@ -16,24 +16,6 @@
 		"guild_member_picker": {
 			"type": "object",
 			"properties": {
-				"add": {
-					"type": "string"
-				},
-				"add_member": {
-					"type": "string"
-				},
-				"add_to": {
-					"type": "string"
-				},
-				"added": {
-					"type": "string"
-				},
-				"dialog_description": {
-					"type": "string"
-				},
-				"dialog_title": {
-					"type": "string"
-				},
 				"not_in_server": {
 					"type": "string"
 				},
@@ -92,9 +74,6 @@
 							"type": "string"
 						},
 						"legacy_import_all": {
-							"type": "string"
-						},
-						"legacy_import_aria": {
 							"type": "string"
 						},
 						"legacy_member": {
@@ -2782,9 +2761,6 @@
 								"only_allowed_hint": {
 									"type": "string"
 								},
-								"open_aria": {
-									"type": "string"
-								},
 								"retry": {
 									"type": "string"
 								},
@@ -2873,9 +2849,6 @@
 							"type": "string"
 						},
 						"every": {
-							"type": "string"
-						},
-						"every_aria": {
 							"type": "string"
 						},
 						"every_hint": {

@@ -2,6 +2,7 @@
 	"$schema": "../../schemas/common.schema.json",
 	"a11y": {
 		"main_content": "Contenido principal",
+		"opens_new_tab": "",
 		"scroll_to_top": "Ir al principio",
 		"skip_to_content": "Saltar al contenido principal"
 	},

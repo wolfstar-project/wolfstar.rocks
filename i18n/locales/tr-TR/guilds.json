@@ -4,12 +4,6 @@
 		"invite_bot_aria": ""
 	},
 	"guild_member_picker": {
-		"add": "",
-		"add_member": "",
-		"add_to": "",
-		"added": "",
-		"dialog_description": "",
-		"dialog_title": "",
 		"not_in_server": "",
 		"search_placeholder": "",
 		"type_to_search": ""
@@ -30,7 +24,6 @@
 			"legacy_drops": "",
 			"legacy_import": "",
 			"legacy_import_all": "",
-			"legacy_import_aria": "",
 			"legacy_member": "",
 			"legacy_not_convertible": "",
 			"legacy_remove": "",
@@ -926,7 +919,6 @@
 				"off_note": "",
 				"only_allowed": "",
 				"only_allowed_hint": "",
-				"open_aria": "",
 				"retry": "",
 				"save": "",
 				"save_failed_description": "",
@@ -957,7 +949,6 @@
 			"enable_all": "",
 			"enabled_count": "",
 			"every": "",
-			"every_aria": "",
 			"every_hint": "",
 			"form_aria": "",
 			"off": "",

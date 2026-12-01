@@ -135,7 +135,6 @@
 			"load_failed": "",
 			"loading_aria": "",
 			"open_server": "",
-			"open_server_aria": "",
 			"pending_line": "",
 			"reason_none": "",
 			"retry": "",
@@ -185,6 +184,7 @@
 			"social": "",
 			"support_server": "Server di supporto"
 		},
+		"build_commit": "",
 		"nav_aria": "Impostazioni del server",
 		"nav_current_group": "La pagina aperta è in questo gruppo",
 		"nav_groups": {
@@ -193,7 +193,8 @@
 			"resources": "Risorse",
 			"utility": ""
 		},
-		"nav_module_off": "Il modulo è disattivato",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "Fissa {name}",
 		"nav_pinned": "Fissati",
 		"nav_recent": "Aperti di recente",
@@ -245,7 +246,6 @@
 			"moderator": "Moderatore",
 			"no_nickname": "Nessun nickname",
 			"open_message": "Apri il messaggio su Discord",
-			"open_message_aria": "Apri il messaggio del caso {id} su Discord, si apre in una nuova scheda",
 			"previous_nickname": "Nickname precedente",
 			"reason": "Motivo",
 			"role": "Ruolo",

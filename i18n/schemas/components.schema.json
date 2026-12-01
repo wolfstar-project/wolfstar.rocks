@@ -94,6 +94,9 @@
 						"create_thread": {
 							"type": "string"
 						},
+						"invite_members": {
+							"type": "string"
+						},
 						"label": {
 							"type": "string"
 						},
@@ -161,9 +164,6 @@
 							"type": "string"
 						},
 						"matched": {
-							"type": "string"
-						},
-						"suggestion": {
 							"type": "string"
 						}
 					},
@@ -341,9 +341,6 @@
 							"type": "string"
 						},
 						"dismiss": {
-							"type": "string"
-						},
-						"dismiss_aria": {
 							"type": "string"
 						},
 						"ephemeral_notice": {

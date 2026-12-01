@@ -2,7 +2,6 @@
 	<ComboboxRoot
 		:model-value="value"
 		v-model:open="open"
-		v-model:search-term="searchTerm"
 		:multiple
 		:disabled="isDisabled"
 		:ignore-filter
@@ -71,6 +70,7 @@
 							<slot name="leading" :item="first" :open="open" />
 						</span>
 						<ComboboxInput
+							v-model="searchTerm"
 							:id="id ?? field?.controlId ?? formField.id.value"
 							v-bind="inputAttrs"
 							class="mana-text-input-native mana-combobox-input"
@@ -166,17 +166,27 @@
 									v-if="multiple || $slots['item-leading']"
 									class="mana-listbox-option-leading"
 								>
+									<!-- Mana's checkbox, drawn only: the option is what is chosen. -->
 									<span
 										v-if="multiple"
+										data-mana-component="checkbox"
 										class="mana-combobox-check"
-										:data-checked="isChosen(item.value) ? 'true' : undefined"
+										:data-selected="isChosen(item.value) ? 'true' : undefined"
 										aria-hidden="true"
 									>
-										<UIcon
-											v-if="isChosen(item.value)"
-											name="ic:round-check"
-											class="size-3"
-										/>
+										<span class="mana-checkbox-box">
+											<svg
+												class="mana-checkbox-stroke"
+												viewBox="0 0 24 24"
+												fill="currentColor"
+											>
+												<path
+													fill-rule="evenodd"
+													clip-rule="evenodd"
+													d="M19.06 6.94a1.5 1.5 0 0 1 0 2.12l-8 8a1.5 1.5 0 0 1-2.12 0l-4-4a1.5 1.5 0 0 1 2.12-2.12L10 13.88l6.94-6.94a1.5 1.5 0 0 1 2.12 0Z"
+												/>
+											</svg>
+										</span>
 									</span>
 									<slot
 										name="item-leading"

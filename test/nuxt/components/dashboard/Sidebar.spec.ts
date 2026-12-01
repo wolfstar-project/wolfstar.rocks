@@ -90,14 +90,14 @@ describe("DashboardSidebar", () => {
 		expect(current[0]!.text()).toContain("Moderation");
 	});
 
-	it("counts the enabled modules and flags a module that is off", async () => {
+	it("counts the enabled modules, with no mark on a module that is off", async () => {
 		const wrapper = await mountSidebar();
 
 		// Automod, Moderation, the Events, the Honeypot and the Auto-* are on; Roles is off.
 		// Commands is not a module.
 		expect(rowFor(wrapper, "Modules").find(".dashboard-nav-count").text()).toBe("7");
-		expect(rowFor(wrapper, "Roles").find('[title="Module is off"]').exists()).toBe(true);
-		expect(rowFor(wrapper, "Moderation").find('[title="Module is off"]').exists()).toBe(false);
+		expect(rowFor(wrapper, "Roles").find(".mana-badge").exists()).toBe(false);
+		expect(rowFor(wrapper, "Roles").find(".rounded-full").exists()).toBe(false);
 	});
 
 	it("opens a section and says so, for a phone to show its page", async () => {
@@ -183,35 +183,6 @@ describe("DashboardSidebar", () => {
 		expect(rowFor(wrapper, "Logs").exists()).toBe(true);
 	});
 
-	it("flags the honeypot without a channel and the appeals while they are off", async () => {
-		const wrapper = await mountSidebar();
-
-		expect(rowFor(wrapper, "Honeypot").find('[title="Module is off"]').exists()).toBe(true);
-		expect(rowFor(wrapper, "Appeals").find('[title="Module is off"]').exists()).toBe(true);
-
-		useGuildSettings().setGuildSettings(
-			createMockGuildData(GUILD_ID, {
-				appealsEnabled: true,
-				honeypotChannel: "234567890123456789",
-			}),
-		);
-		await nextTick();
-
-		expect(rowFor(wrapper, "Honeypot").find('[title="Module is off"]').exists()).toBe(false);
-		expect(rowFor(wrapper, "Appeals").find('[title="Module is off"]').exists()).toBe(false);
-	});
-
-	it("flags the Events while their switch is off", async () => {
-		const wrapper = await mountSidebar();
-
-		expect(rowFor(wrapper, "Events").find('[title="Module is off"]').exists()).toBe(false);
-
-		useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, { modulesLogs: false }));
-		await nextTick();
-
-		expect(rowFor(wrapper, "Events").find('[title="Module is off"]').exists()).toBe(true);
-	});
-
 	it("sorts the modules under Moderation, Utility and Engagement, and puts Commands, Dashboard access and Logs at the top", async () => {
 		const wrapper = await mountSidebar();
 
@@ -233,7 +204,6 @@ describe("DashboardSidebar", () => {
 		for (const label of ["Commands", "Logs"]) {
 			const row = rowFor(wrapper, label);
 			expect(row.find(".dashboard-nav-pin").exists()).toBe(false);
-			expect(row.find('[title="Module is off"]').exists()).toBe(false);
 		}
 	});
 
@@ -252,7 +222,7 @@ describe("DashboardSidebar", () => {
 		// `useUserSession()` cannot be mocked in browser mode, so the card is
 		// found by its class and the session's name is not checked.
 		const account = wrapper.get("button.mana-user-dock-profile");
-		expect(account.attributes("aria-label")).toMatch(/^User settings for/);
+		expect(account.get(".sr-only").text()).toMatch(/^User settings for/);
 		await account.trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);

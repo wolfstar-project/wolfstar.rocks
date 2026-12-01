@@ -2,6 +2,7 @@ import type { DashboardNavGroup } from "~/utils/dashboard-nav";
 import { describe, expect, it } from "vitest";
 import {
 	DASHBOARD_NAV,
+	DASHBOARD_NAV_BADGE_VARIANTS,
 	dashboardSkeletonKind,
 	findDashboardNavItem,
 	isModuleGroup,
@@ -108,5 +109,11 @@ describe("dashboardSkeletonKind", () => {
 		expect(dashboardSkeletonKind("automessage")).toBe("form");
 		expect(dashboardSkeletonKind("moderation")).toBe("form");
 		expect(dashboardSkeletonKind("roles")).toBe("form");
+	});
+});
+
+describe("DASHBOARD_NAV_BADGE_VARIANTS", () => {
+	it("draws NEW in Mana's red and BETA in its blurple", () => {
+		expect(DASHBOARD_NAV_BADGE_VARIANTS).toStrictEqual({ beta: "primary", new: "critical" });
 	});
 });

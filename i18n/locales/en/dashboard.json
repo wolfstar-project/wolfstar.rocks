@@ -135,7 +135,6 @@
 			"load_failed": "Your cases did not load.",
 			"loading_aria": "Loading your cases",
 			"open_server": "Open server",
-			"open_server_aria": "Open {server} in Discord",
 			"pending_line": "Sent {time} with the form {form}. The staff of {server} decides; WolfStar tells you in a direct message.",
 			"reason_none": "No reason given.",
 			"retry": "Load cases again",
@@ -185,6 +184,7 @@
 			"social": "Social",
 			"support_server": "Support Server"
 		},
+		"build_commit": "Commit {commit} on GitHub",
 		"nav_aria": "Server settings",
 		"nav_current_group": "The open page is in this group",
 		"nav_groups": {
@@ -193,7 +193,8 @@
 			"resources": "Resources",
 			"utility": "Utility"
 		},
-		"nav_module_off": "Module is off",
+		"nav_badge_beta": "Beta",
+		"nav_badge_new": "New",
 		"nav_pin": "Pin {name}",
 		"nav_pinned": "Pinned",
 		"nav_recent": "Recently opened",
@@ -245,7 +246,6 @@
 			"moderator": "Moderator",
 			"no_nickname": "No nickname",
 			"open_message": "Open message in Discord",
-			"open_message_aria": "Open the message of case {id} in Discord, opens in new tab",
 			"previous_nickname": "Previous nickname",
 			"reason": "Reason",
 			"role": "Role",

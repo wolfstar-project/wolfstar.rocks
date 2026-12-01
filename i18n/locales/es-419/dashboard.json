@@ -135,7 +135,6 @@
 			"load_failed": "No se pudieron cargar tus casos.",
 			"loading_aria": "Cargando tus casos",
 			"open_server": "Abrir servidor",
-			"open_server_aria": "Abrir {server} en Discord",
 			"pending_line": "Enviada {time} con el formulario {form}. El personal de {server} toma la decisión; WolfStar te avisa por mensaje directo.",
 			"reason_none": "No se proporcionó ningún motivo.",
 			"retry": "Volver a cargar los casos",
@@ -185,6 +184,7 @@
 			"social": "",
 			"support_server": "Servidor de soporte"
 		},
+		"build_commit": "",
 		"nav_aria": "Configuración del servidor",
 		"nav_current_group": "La página abierta está en este grupo",
 		"nav_groups": {
@@ -193,7 +193,8 @@
 			"resources": "Recursos",
 			"utility": ""
 		},
-		"nav_module_off": "El módulo está desactivado",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "Fijar {name}",
 		"nav_pinned": "Fijado",
 		"nav_recent": "Abiertos recientemente",
@@ -245,7 +246,6 @@
 			"moderator": "Moderador",
 			"no_nickname": "Sin apodo",
 			"open_message": "Abrir mensaje en Discord",
-			"open_message_aria": "Abrir el mensaje del caso {id} en Discord, se abre en una pestaña nueva",
 			"previous_nickname": "Apodo anterior",
 			"reason": "Motivo",
 			"role": "Rol",

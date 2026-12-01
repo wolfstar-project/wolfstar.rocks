@@ -167,10 +167,15 @@ const modelValue = defineModel<string>({ default: "" });
 
 const emit = defineEmits<MessageComposerEmits>();
 
-// It stays false until the component mounts, so the server and the first
-// client render agree, and a phone switches to the narrow bar after hydration.
+// VueUse's media query answers during the first client render, so a phone
+// would hydrate the narrow bar onto the server's default composer: Vue keeps
+// the server's root element and its classes, and the bar loses Mana's styles.
+// Waiting for the mount lets hydration match, then the phone switches bars.
 const isPhone = useMediaQuery("(max-width: 767.98px)");
-const resolvedLayout = computed(() => layout ?? (isPhone.value ? "narrow" : "default"));
+const isMounted = useMounted();
+const resolvedLayout = computed(
+	() => layout ?? (isMounted.value && isPhone.value ? "narrow" : "default"),
+);
 const narrow = computed(() => resolvedLayout.value === "narrow");
 
 const labels = computed((): Pick<MessageComposerLabels, "group" | "placeholder" | "send"> => ({

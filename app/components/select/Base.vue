@@ -29,7 +29,7 @@
 		<template #aside="{ item }">{{ optionOf(item)?.aside }}</template>
 
 		<template #chip-leading="{ item }">
-			<SelectOptionMark :kind :color="optionOf(item)?.color" class="size-3" />
+			<SelectOptionMark :kind :color="optionOf(item)?.color" />
 		</template>
 
 		<template #item-leading="{ item }">

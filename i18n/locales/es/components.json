@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "",
 			"create_thread": "",
+			"invite_members": "",
 			"label": "",
 			"members_in": "",
 			"no_results": "",
@@ -52,8 +53,7 @@
 		},
 		"command": {
 			"label": "",
-			"matched": "",
-			"suggestion": ""
+			"matched": ""
 		},
 		"composer": {
 			"close_apps": "",
@@ -113,7 +113,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "",
-			"dismiss_aria": "",
 			"ephemeral_notice": "",
 			"from": "",
 			"only_you": "",

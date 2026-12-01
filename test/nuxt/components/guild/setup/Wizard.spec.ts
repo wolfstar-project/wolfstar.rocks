@@ -100,8 +100,8 @@ describe("GuildSetupWizard", () => {
 			expect(dialog()?.textContent).toContain("Where should WolfStar post?"),
 		);
 
-		expect(dialog()?.textContent).toContain("Moderation Log");
-		expect(dialog()?.textContent).toContain("Event Log");
+		expect(dialog()?.textContent).toContain("Moderation log");
+		expect(dialog()?.textContent).toContain("Event log");
 		expect(buttonLabelled("Back to Modules")).toBeDefined();
 	});
 

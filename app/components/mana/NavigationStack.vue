@@ -3,6 +3,7 @@
 		ref="root"
 		data-mana-component="navigation-stack"
 		:data-swiping="swiping ? 'true' : undefined"
+		:data-animated="animated ? undefined : 'false'"
 	>
 		<!-- A popped screen stays last while it leaves, on the same DOM, so it is not mounted again. -->
 		<div
@@ -100,6 +101,7 @@ const {
 	rootAction,
 	titleAs = "h2",
 	screenTitle,
+	animated = true,
 } = defineProps<{
 	/** The root screen first, then any screens already open over it. */
 	initialStack: [NavigationStackScreen, ...NavigationStackScreen[]];
@@ -111,6 +113,8 @@ const {
 	titleAs?: "h1" | "h2" | "span" | undefined;
 	/** A screen's title, read on each render (a translation that follows the locale); else its own. */
 	screenTitle?: ((entry: NavigationStackEntry) => string | undefined) | undefined;
+	/** Whether screens slide in and out; off, a screen replaces the last at once. */
+	animated?: boolean | undefined;
 }>();
 
 const emit = defineEmits<{ close: [] }>();
@@ -217,7 +221,7 @@ function push(id: string, params?: Record<string, unknown>, options?: ScreenOpti
 	lastPressed = undefined;
 	if (opener) openers.set(entry.key, opener);
 	exiting.value = null;
-	enteringKey.value = entry.key;
+	enteringKey.value = animated ? entry.key : null;
 	stack.value = [...stack.value, entry];
 	void focusTop();
 }
@@ -228,10 +232,16 @@ function popTo(length: number, swipe?: { progress: number; velocityX: number }) 
 	const opener = openers.get(stack.value[length]?.key ?? "");
 	for (const entry of stack.value.slice(length)) openers.delete(entry.key);
 	enteringKey.value = null;
-	exiting.value = { entry: popped, fromProgress: swipe?.progress, velocityX: swipe?.velocityX };
+	if (animated) {
+		exiting.value = {
+			entry: popped,
+			fromProgress: swipe?.progress,
+			velocityX: swipe?.velocityX,
+		};
+		scheduleClearExit();
+		void settleExit();
+	}
 	stack.value = stack.value.slice(0, length);
-	scheduleClearExit();
-	void settleExit();
 	void focusTop(opener);
 }
 
@@ -240,7 +250,7 @@ const popToRoot = () => popTo(1);
 
 function replace(id: string, params?: Record<string, unknown>, options?: ScreenOptions) {
 	const entry = toEntry({ id, params, ...options });
-	enteringKey.value = entry.key;
+	enteringKey.value = animated ? entry.key : null;
 	stack.value = [...stack.value.slice(0, -1), entry];
 }
 
@@ -549,6 +559,24 @@ onBeforeUnmount(() => clearTimeout(exitTimer));
 		overscroll-behavior: contain;
 		display: flex;
 		flex-direction: column;
+	}
+
+	/* No slide: the screen under sits where it will be, and nothing moves it. */
+	[data-mana-component="navigation-stack"][data-animated="false"]
+		> [data-mana-component="navigator-screen"] {
+		transition: none;
+	}
+
+	[data-mana-component="navigation-stack"][data-animated="false"]
+		> [data-mana-component="navigator-screen"][data-layer="under"],
+	[dir="rtl"]
+		[data-mana-component="navigation-stack"][data-animated="false"]
+		> [data-mana-component="navigator-screen"][data-layer="under"] {
+		transform: translateX(0);
+	}
+
+	[data-mana-component="navigation-stack"][data-animated="false"] .mana-nav-screen-scrim {
+		transition: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

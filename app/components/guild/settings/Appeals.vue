@@ -59,7 +59,7 @@
 					</h2>
 					<span class="appeals-card-rule" aria-hidden="true"></span>
 				</div>
-				<div class="mt-4 grid gap-5 md:grid-cols-2">
+				<div class="mt-4 grid gap-5 @xl:grid-cols-2">
 					<SelectChannel
 						v-for="config in ConfigurableAppealChannels"
 						:key="config.key"
@@ -92,7 +92,7 @@
 					</h2>
 					<span class="appeals-card-rule" aria-hidden="true"></span>
 				</div>
-				<div class="mt-4 grid gap-5 md:grid-cols-2">
+				<div class="mt-4 grid gap-5 @xl:grid-cols-2">
 					<SelectRoles
 						v-for="config in ConfigurableAppealRoles"
 						:key="config.key"
@@ -137,7 +137,7 @@
 					</h2>
 					<span class="appeals-card-rule" aria-hidden="true"></span>
 				</div>
-				<div class="mt-4 grid gap-5 md:grid-cols-2">
+				<div class="mt-4 grid gap-5 @xl:grid-cols-2">
 					<GuildSettingsNumberField
 						v-for="config in ConfigurableAppealNumbers"
 						:key="config.key"

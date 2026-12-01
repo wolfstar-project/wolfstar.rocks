@@ -28,7 +28,7 @@
 		<div class="mt-4">
 			<div
 				v-if="isLoading"
-				class="grid grid-cols-1 gap-3 lg:grid-cols-2"
+				class="grid grid-cols-1 gap-3 @3xl:grid-cols-2"
 				role="status"
 				:aria-label="ts('guild_settings.joinguard.rules.loading_aria')"
 			>
@@ -57,7 +57,7 @@
 				</ManaButton>
 			</div>
 
-			<ul v-else class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+			<ul v-else class="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
 				<li v-for="rule in rules" :key="rule.id" class="flex">
 					<GuildJoinguardRuleCard
 						class="w-full"

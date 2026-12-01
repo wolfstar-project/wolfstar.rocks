@@ -12,7 +12,7 @@
 				<span class="jg-heading-rule" aria-hidden="true"></span>
 			</div>
 
-			<div class="mt-4 grid gap-4 md:grid-cols-2">
+			<div class="mt-4 grid gap-4 @xl:grid-cols-2">
 				<SelectChannel
 					v-model="state.joinGuardLogChannel"
 					layout="field"

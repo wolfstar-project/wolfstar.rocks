@@ -49,7 +49,7 @@ const itemsClass = computed(() => {
 	if (orientation === "vertical") {
 		return "gap-2.5";
 	}
-	return options.length > 2 ? "grid gap-2.5 md:grid-cols-3" : "grid gap-2.5 sm:grid-cols-2";
+	return options.length > 2 ? "grid gap-2.5 @xl:grid-cols-3" : "grid gap-2.5 @lg:grid-cols-2";
 });
 
 // The radio group works with the words as plain strings; the option they

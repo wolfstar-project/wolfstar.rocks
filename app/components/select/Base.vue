@@ -150,6 +150,16 @@ function unknownLabel(value: string): string {
 	min-height: 32px;
 }
 
+/* A compact select in a settings row is narrow: its chevron and clear button
+   take less, so a channel's name and "Mixed" keep their room. */
+.select-base--sm .mana-combobox-row {
+	gap: 2px;
+}
+
+.select-base--sm .mana-select-chevron-btn {
+	width: 28px;
+}
+
 .select-base--field .mana-input-field-wrapper {
 	min-height: 48px;
 }

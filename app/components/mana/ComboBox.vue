@@ -1,5 +1,6 @@
 <template>
 	<ComboboxRoot
+		class="mana-combobox-root"
 		:model-value="value"
 		v-model:open="open"
 		:multiple

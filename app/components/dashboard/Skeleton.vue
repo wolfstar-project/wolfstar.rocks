@@ -12,14 +12,17 @@
 				<USkeleton class="h-5.5 w-55 shrink-0 rounded-[6px]" />
 				<USkeleton class="h-3.25 w-[min(420px,90%)] shrink-0 rounded-[5px]" />
 			</div>
-			<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-hidden="true">
+			<div class="grid grid-cols-2 gap-3 @lg:grid-cols-3 @3xl:grid-cols-5" aria-hidden="true">
 				<div v-for="tile in 5" :key="tile" class="console-card p-3.5!">
 					<USkeleton class="h-2.75 w-[55%] shrink-0 rounded-[6px]" />
 					<USkeleton class="mt-2.5 h-5.5 w-[40%] shrink-0 rounded-[6px]" />
 					<USkeleton class="mt-2 h-2.5 w-[65%] shrink-0 rounded-[5px]" />
 				</div>
 			</div>
-			<div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" aria-hidden="true">
+			<div
+				class="grid gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+				aria-hidden="true"
+			>
 				<div class="console-card">
 					<div class="sk-heading">
 						<USkeleton class="h-4.25 w-30 shrink-0 rounded-[6px]" />
@@ -51,7 +54,7 @@
 				<div class="sk-heading">
 					<USkeleton class="h-4.25 w-40 shrink-0 rounded-[6px]" />
 				</div>
-				<div class="mt-4 grid gap-5 sm:grid-cols-2">
+				<div class="mt-4 grid gap-5 @lg:grid-cols-2">
 					<div v-for="field in 2" :key="field" class="flex flex-col gap-2">
 						<USkeleton class="h-3 w-22.5 shrink-0 rounded-[6px]" />
 						<USkeleton class="h-10 w-full shrink-0 rounded-[6px]" />
@@ -88,7 +91,7 @@
 					<USkeleton class="h-8 w-22 shrink-0 rounded-[6px]" />
 				</div>
 			</div>
-			<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 				<div v-for="card in MODULE_CARDS" :key="card" class="console-card flex flex-col">
 					<div class="flex items-start justify-between gap-3">
 						<USkeleton class="size-11 shrink-0 rounded-lg" />
@@ -141,7 +144,7 @@
 				<div class="sk-heading">
 					<USkeleton class="h-4.25 w-32.5 shrink-0 rounded-[6px]" />
 				</div>
-				<div class="mt-4 grid gap-5 sm:grid-cols-2">
+				<div class="mt-4 grid gap-5 @lg:grid-cols-2">
 					<div v-for="field in 2" :key="field" class="flex flex-col gap-2">
 						<USkeleton class="h-3 w-22.5 shrink-0 rounded-[6px]" />
 						<USkeleton class="h-10 w-full shrink-0 rounded-[6px]" />

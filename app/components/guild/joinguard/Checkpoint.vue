@@ -60,7 +60,7 @@
 					{{ ts("guild_settings.joinguard.checkpoint.post_needs_channel") }}
 				</p>
 
-				<div class="mt-4 grid gap-4 md:grid-cols-2">
+				<div class="mt-4 grid gap-4 @xl:grid-cols-2">
 					<SelectRole
 						v-model="state.joinGuardPendingRole"
 						layout="field"
@@ -123,7 +123,7 @@
 						variant="card"
 						orientation="horizontal"
 						:aria-labelledby="trustLabelId"
-						items-class="grid gap-2.5 md:grid-cols-3"
+						items-class="grid gap-2.5 @xl:grid-cols-3"
 						@update:model-value="setTrust"
 					/>
 					<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">

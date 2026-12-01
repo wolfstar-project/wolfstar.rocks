@@ -26,7 +26,7 @@
 		:aria-label="ts('guild_settings.modules.form_aria')"
 		@error="onError"
 	>
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<UFormField
 				v-for="module in moduleCards"
 				:key="module.section"
@@ -147,7 +147,7 @@
 				{{ ts("guild_settings.modules.staryl_subtitle") }}
 			</p>
 		</div>
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<GuildExternalModuleCard
 				v-for="module in EXTERNAL_GUILD_MODULES"
 				:key="module.key"

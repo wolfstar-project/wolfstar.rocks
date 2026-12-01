@@ -1,5 +1,5 @@
 <template>
-	<div class="jg-option" :data-on="checked ? 'true' : undefined">
+	<div class="jg-option">
 		<ManaCheckbox
 			v-model="checked"
 			class="jg-option-check"
@@ -46,12 +46,7 @@ const {
 @reference "@/assets/css/main.css";
 
 .jg-option {
-	@apply overflow-hidden rounded-lg border border-default bg-elevated/40;
-	transition: border-color 120ms ease;
-}
-
-.jg-option[data-on="true"] {
-	border-color: var(--checkbox-border-selected-default);
+	@apply overflow-hidden rounded-lg bg-elevated/40;
 }
 
 /* The whole padded row is the label, so any part of it ticks the box. */

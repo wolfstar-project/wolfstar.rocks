@@ -67,11 +67,9 @@
 					<span v-if="item.count !== null" class="dashboard-nav-count">{{
 						item.count
 					}}</span>
-					<span
-						v-if="item.off"
-						class="size-1.5 shrink-0 rounded-full bg-muted"
-						:title="ts('dashboard.nav_module_off')"
-					></span>
+					<ManaBadge v-if="item.badge" :variant="item.badge.variant">
+						{{ item.badge.label }}
+					</ManaBadge>
 				</template>
 			</template>
 
@@ -100,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import type { DashboardNavGroup, DashboardNavItem } from "~/utils/dashboard-nav";
+import type { DashboardNavBadge, DashboardNavGroup, DashboardNavItem } from "~/utils/dashboard-nav";
 import type { ManaSidebarGroup } from "~/utils/mana";
 const { floating = false } = defineProps<{
 	/**
@@ -146,16 +144,17 @@ watch(
 	{ immediate: true },
 );
 
-// A feature is off when its switch is off, or when a setting it needs is unset.
-function isOff(item: DashboardNavItem): boolean {
-	const settings = guildSettings.value;
-	if (!settings) return false;
-	if (item.moduleKey !== undefined && settings[item.moduleKey] === false) return true;
-	return item.requiredKey !== undefined && !settings[item.requiredKey];
+function toBadge(badge: DashboardNavBadge | undefined) {
+	if (badge === undefined) return null;
+	return {
+		label: badge === "new" ? ts("dashboard.nav_badge_new") : ts("dashboard.nav_badge_beta"),
+		variant: DASHBOARD_NAV_BADGE_VARIANTS[badge],
+	};
 }
 
 function toRow(item: DashboardNavItem) {
 	return {
+		badge: toBadge(item.badge),
 		comingSoon: item.comingSoon === true,
 		count:
 			item.slug === "modules" && guildSettings.value
@@ -165,7 +164,6 @@ function toRow(item: DashboardNavItem) {
 		icon: item.icon,
 		id: item.slug,
 		label: ts(item.labelKey),
-		off: isOff(item),
 		pinnable: isModuleGroup(item.group) && !item.comingSoon,
 		pinned: isPinned(item.slug),
 	};

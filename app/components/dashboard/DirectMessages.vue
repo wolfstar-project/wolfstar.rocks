@@ -143,10 +143,13 @@ function showAppeals() {
 	background-color: var(--console-surface);
 }
 
+/* As high as the page's header bar and drawn with its line, so the two read as
+   one rule across the panel. */
 .dm-sidebar-header {
-	@apply flex h-12 shrink-0 items-center px-2.5;
-	border-bottom: 1px solid var(--home-border-subtle);
-	box-shadow: var(--console-shadow-low);
+	@apply flex shrink-0 items-center px-2.5;
+	box-sizing: border-box;
+	height: var(--mana-header-height, 44px);
+	border-bottom: 1px solid var(--border-subtle);
 }
 
 .dm-search {

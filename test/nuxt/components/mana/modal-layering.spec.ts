@@ -1,4 +1,4 @@
-import { ManaModal, USelectMenu } from "#components";
+import { ManaModal, UModal, USelectMenu } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { expect, it, vi } from "vitest";
 // Only the dashboard layout loads Mana's stylesheet, where the modal's
@@ -23,5 +23,35 @@ it("opens a Nuxt UI menu above a Mana modal's backdrop", async () => {
 	expect(Number(getComputedStyle(popper as HTMLElement).zIndex)).toBeGreaterThan(
 		Number(getComputedStyle(backdrop as HTMLElement).zIndex),
 	);
+	wrapper.unmount();
+});
+
+// The role and channel picker is a Nuxt UI modal opened from inside a Mana
+// one (a rule's exemptions): it opened behind the Mana modal's backdrop.
+it("opens a Nuxt UI modal above the Mana modal it was opened from", async () => {
+	const wrapper = await mountSuspended({
+		components: { ManaModal, UModal },
+		template: `<ManaModal :open="true" title="Default rule"><UModal :open="true" title="Ignored channels"><template #body>Channels</template></UModal></ManaModal>`,
+		attachTo: document.body,
+	});
+	await vi.waitFor(() =>
+		expect(document.querySelector("[data-slot='content'][role='dialog']")).not.toBeNull(),
+	);
+	const backdrop = document.querySelector<HTMLElement>(".mana-modal-backdrop");
+	const overlay = document.querySelector<HTMLElement>("[data-slot='overlay']");
+	const content = document.querySelector<HTMLElement>("[data-slot='content'][role='dialog']");
+	if (!backdrop || !overlay || !content) throw new Error("A dialog did not render");
+	const backdropZ = Number(getComputedStyle(backdrop).zIndex);
+	for (const layer of [overlay, content]) {
+		expect(Number(getComputedStyle(layer).zIndex)).toBeGreaterThanOrEqual(backdropZ);
+		// Equal z-indexes paint in document order: the picker's portal comes after.
+		expect(
+			backdrop.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+	}
+	// The topmost element at the picker's centre is the picker, not the rule's dialog.
+	const box = content.getBoundingClientRect();
+	const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+	expect(content.contains(hit)).toBe(true);
 	wrapper.unmount();
 });

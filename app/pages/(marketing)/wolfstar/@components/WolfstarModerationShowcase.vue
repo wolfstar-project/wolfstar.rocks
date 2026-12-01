@@ -47,18 +47,24 @@
 								>
 									<div class="showcase-channel-header">
 										<UIcon
-											name="ph:folder-fill"
+											name="discord:text-channel"
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_automod")
-										}}</span>
-										<span class="text-xs text-muted">{{
-											ts("marketing.wolfstar.showcase.server_suffix")
-										}}</span>
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_automod")
+											}}</span
+										>
+										<span
+											class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+											>{{
+												ts("marketing.wolfstar.showcase.server_suffix")
+											}}</span
+										>
 									</div>
-									<div class="showcase-card-body p-5">
+									<div class="showcase-card-body px-3 py-4 sm:p-5">
 										<DiscordMessages
 											class="showcase-discord-feed w-full text-left"
 										>
@@ -323,17 +329,17 @@
 
 							<div class="showcase-copy text-left">
 								<h3
-									class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content"
+									class="mb-4 flex items-start gap-2 text-xl font-bold text-base-content"
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="size-6 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.act_on"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -459,18 +465,24 @@
 								>
 									<div class="showcase-channel-header">
 										<UIcon
-											name="ph:folder-fill"
+											name="discord:text-channel"
 											class="size-4.5 shrink-0 text-muted"
 											aria-hidden="true"
 										/>
-										<span class="text-[15px] font-semibold text-base-content">{{
-											ts("marketing.wolfstar.showcase.channel_logs")
-										}}</span>
-										<span class="text-xs text-muted">{{
-											ts("marketing.wolfstar.showcase.server_suffix")
-										}}</span>
+										<span
+											class="min-w-0 truncate text-[15px] font-semibold text-base-content"
+											>{{
+												ts("marketing.wolfstar.showcase.channel_logs")
+											}}</span
+										>
+										<span
+											class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+											>{{
+												ts("marketing.wolfstar.showcase.server_suffix")
+											}}</span
+										>
 									</div>
-									<div class="showcase-card-body p-5">
+									<div class="showcase-card-body px-3 py-4 sm:p-5">
 										<DiscordMessages
 											class="showcase-discord-feed w-full text-left"
 										>
@@ -588,20 +600,20 @@
 
 							<div class="showcase-copy text-left">
 								<h3
-									class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content"
+									class="mb-4 flex items-start gap-2 text-xl font-bold text-base-content"
 								>
 									<UIcon
 										:name="
 											loggingEvents[loggingIndex]!.icon ??
 											'ph:binoculars-duotone'
 										"
-										class="size-6 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.keep_track_of"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -665,21 +677,24 @@
 									>
 										<div class="showcase-channel-header">
 											<UIcon
-												name="ph:folder-fill"
+												name="discord:text-channel"
 												class="size-4.5 shrink-0 text-muted"
 												aria-hidden="true"
 											/>
 											<span
-												class="text-[15px] font-semibold text-base-content"
+												class="min-w-0 truncate text-[15px] font-semibold text-base-content"
 												>{{
 													ts("marketing.wolfstar.showcase.channel_modlog")
 												}}</span
 											>
-											<span class="text-xs text-muted">{{
-												ts("marketing.wolfstar.showcase.server_suffix")
-											}}</span>
+											<span
+												class="min-w-0 shrink-[9999] truncate text-xs text-muted"
+												>{{
+													ts("marketing.wolfstar.showcase.server_suffix")
+												}}</span
+											>
 										</div>
-										<div class="showcase-card-body p-5">
+										<div class="showcase-card-body px-3 py-4 sm:p-5">
 											<DiscordMessages
 												class="showcase-discord-feed w-full text-left"
 											>
@@ -821,17 +836,17 @@
 
 							<div class="showcase-copy text-left">
 								<h3
-									class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content"
+									class="mb-4 flex items-start gap-2 text-xl font-bold text-base-content"
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="size-6 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<i18n-t
 										keypath="marketing.wolfstar.showcase.suite_for"
 										tag="span"
-										class="contents"
+										class="min-w-0"
 									>
 										<template #subject>
 											<span
@@ -1051,7 +1066,7 @@ onUnmounted(cleanup);
 }
 
 .showcase-channel-header {
-	@apply flex items-center gap-2.5 border-b px-5 py-3.5;
+	@apply flex items-center gap-2.5 border-b px-4 py-3.5 sm:px-5;
 	background-color: var(--discord-chrome);
 	border-color: var(--discord-chrome-border);
 	box-shadow: 0 1px 0 var(--discord-chrome-edge);

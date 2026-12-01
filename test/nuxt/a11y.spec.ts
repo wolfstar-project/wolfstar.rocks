@@ -56,6 +56,7 @@ import {
 	DashboardMyAppealDialog,
 	DashboardMyAppeals,
 	DashboardPageHeader,
+	DashboardBuildInfo,
 	DashboardSidebar,
 	DashboardSkeleton,
 	ErrorPage,
@@ -114,6 +115,7 @@ import {
 	ManaRadioGroup,
 	ManaNavigatorHeader,
 	ManaUserDock,
+	ManaBadge,
 	ManaButton,
 	ManaModal,
 	ManaSwitch,
@@ -229,6 +231,18 @@ describe("component accessibility audits", () => {
 				template: `<div>
 					<ManaButton text="Save" />
 					<ManaButton variant="icon-only" icon="ph:gear" aria-label="Settings" />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaBadge, as NEW and BETA, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaBadge },
+				template: `<div>
+					<ManaBadge variant="critical">New</ManaBadge>
+					<ManaBadge variant="primary">Beta</ManaBadge>
 				</div>`,
 			});
 			const results = await runAxe(component);
@@ -1079,6 +1093,14 @@ describe("component accessibility audits", () => {
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
 			);
 			const component = await mountSuspended(DashboardSidebar);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("DashboardBuildInfo", () => {
+		it("should have no accessibility violations", async () => {
+			const component = await mountSuspended(DashboardBuildInfo);
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

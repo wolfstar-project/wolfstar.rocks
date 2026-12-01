@@ -37,7 +37,9 @@
 									class="size-4.5 shrink-0"
 									aria-hidden="true"
 								/>
-								<span class="text-[15px] font-semibold">{{ CHANNEL_NAME }}</span>
+								<span class="min-w-0 truncate text-[15px] font-semibold">{{
+									CHANNEL_NAME
+								}}</span>
 							</div>
 							<div class="staryl-showcase-body">
 								<DiscordMessages class="staryl-showcase-feed w-full text-left">
@@ -236,7 +238,7 @@ const endedAtLabel = computed(() =>
 @reference "@/assets/css/main.css";
 
 .staryl-showcase-channel {
-	@apply flex items-center gap-2.5 border-b px-5 py-3.5;
+	@apply flex items-center gap-2.5 border-b px-4 py-3.5 sm:px-5;
 	background-color: var(--discord-chrome);
 	border-color: var(--discord-chrome-border);
 	box-shadow: 0 1px 0 var(--discord-chrome-edge);
@@ -244,7 +246,7 @@ const endedAtLabel = computed(() =>
 }
 
 .staryl-showcase-body {
-	@apply p-5;
+	@apply px-3 py-4 sm:p-5;
 	--discord-surface: var(--discord-chrome);
 	background-color: var(--discord-chrome);
 }

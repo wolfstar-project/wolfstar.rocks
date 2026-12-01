@@ -34,6 +34,32 @@
 }
 
 @layer mana {
+	/*
+	 * Nuxt UI's modals, slideovers and drawers open in a portal on <body> with
+	 * no z-index too, so one opened from inside a Mana modal, such as the role
+	 * and channel picker, opened behind it. They take the backdrop's own
+	 * z-index: dialogs then stack in the order they opened, the later portal
+	 * painting over the earlier one, whichever library drew each.
+	 */
+	[data-slot="overlay"],
+	[data-slot="content"]:is([role="dialog"], [role="alertdialog"]) {
+		z-index: 1100;
+	}
+}
+
+@layer mana {
+	/*
+	 * The checkbox's and the radio's input is visually hidden with
+	 * `position: absolute`, and Mana anchors it to nothing. In a list that
+	 * scrolls, an input then stays where its row was before the scroll, so
+	 * ticking a row near the end focused an input below the dialog and the
+	 * browser scrolled the whole dialog to reach it. Each input stays in its row.
+	 */
+	[data-mana-component="checkbox"],
+	.mana-radio-item {
+		position: relative;
+	}
+
 	/* Mana draws no focus ring on its checkbox: the box takes the ring Mana's buttons use. */
 	[data-mana-component="checkbox"]:has(> input:focus-visible) .mana-checkbox-box {
 		box-shadow: 0 0 0 3px var(--border-focus);
@@ -325,21 +351,15 @@
 		padding-inline-start: var(--space-8);
 	}
 
-	/* The tick of a multiple choice, drawn as Mana's checkbox. */
-	.mana-combobox-check {
-		display: inline-flex;
-		flex-shrink: 0;
-		align-items: center;
-		justify-content: center;
-		width: 16px;
-		height: 16px;
-		border: 2px solid var(--border-strong);
-		border-radius: var(--radius-xs, 4px);
-		color: var(--white);
+	/* The tick of a multiple choice is Mana's checkbox; the option, not the box,
+	   takes the hover and the pointer. */
+	[data-mana-component="checkbox"].mana-combobox-check {
+		--custom-checkbox-size: 18px;
+		cursor: inherit;
 	}
 
-	.mana-combobox-check[data-checked="true"] {
-		border-color: var(--control-primary-background-default);
-		background-color: var(--control-primary-background-default);
+	/* The tick and the option's mark (a channel's #, a role's dot) sit apart. */
+	.mana-combobox-content .mana-listbox-option-leading {
+		gap: var(--space-8);
 	}
 }

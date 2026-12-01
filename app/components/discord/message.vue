@@ -26,7 +26,9 @@
 				</MessageGroupBotTag>
 				<MessageGroupTime v-if="timestamp" :datetime>{{ timestamp }}</MessageGroupTime>
 			</MessageGroupHeader>
-			<MessageGroupContent><slot></slot></MessageGroupContent>
+			<MessageGroupContent class="[overflow-wrap:anywhere]"
+				><slot></slot
+			></MessageGroupContent>
 			<MessageGroupEphemeralNotice
 				v-if="ephemeral"
 				:aria-label="ts('discord.message.ephemeral_notice')"

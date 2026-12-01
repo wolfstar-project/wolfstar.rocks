@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "Torna al canale",
 			"create_thread": "Crea thread",
+			"invite_members": "",
 			"label": "Informazioni sul canale #{name}",
 			"members_in": "Membri in #{name}",
 			"no_results": "",

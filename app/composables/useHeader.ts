@@ -86,8 +86,9 @@ export function useHeader() {
 		featuresGroup.value,
 		applicationsGroup.value,
 		commandsLink.value,
+		// No icon: the other top rows have none, so an icon pushed only this label
+		// off their column. The external-link arrow already marks it as leaving.
 		{
-			icon: "lucide:github",
 			label: ts("nav.github"),
 			rel: "noopener noreferrer",
 			target: "_blank",

@@ -5,13 +5,18 @@
 		class="size-4 shrink-0 text-muted"
 		aria-hidden="true"
 	/>
+	<!-- As wide as a channel's #, so the labels of a list start at one edge. -->
 	<span
 		v-else-if="kind === 'role'"
-		class="size-2 shrink-0 rounded-full"
-		:class="{ 'bg-(--ink-300)': !color }"
-		:style="color ? { backgroundColor: color } : undefined"
+		class="flex size-4 shrink-0 items-center justify-center"
 		aria-hidden="true"
-	></span>
+	>
+		<span
+			class="size-2 rounded-full"
+			:class="{ 'bg-(--ink-300)': !color }"
+			:style="color ? { backgroundColor: color } : undefined"
+		></span>
+	</span>
 </template>
 
 <script setup lang="ts">

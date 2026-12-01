@@ -27,7 +27,6 @@
 					:ids="state.joinGuardAllowedUsers"
 					:guild-id="guildData.id"
 					:label="ts('guild_settings.joinguard.allow.members')"
-					:empty-label="ts('select.none')"
 					@update:ids="state.joinGuardAllowedUsers = $event"
 				/>
 				<SelectRoles

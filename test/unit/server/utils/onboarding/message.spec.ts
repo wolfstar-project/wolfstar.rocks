@@ -177,4 +177,23 @@ describe("postOnboardingMessage()", () => {
 		await expect(post(memory, VERIFY, 0)).rejects.toThrow("Discord is down");
 		expect(memory.record()).toMatchObject({ messageId: null, revision: 0 });
 	});
+
+	it("reports the failed write, not the failed cleanup", async () => {
+		const memory = createMemoryOnboardingStore();
+		const store = {
+			...memory.store,
+			change: () => Promise.reject(new Error("The database is down")),
+		};
+		channels.deleteMessage.mockRejectedValue(new Error("Discord is busy"));
+
+		await expect(
+			postOnboardingMessage({
+				api: { channels } as never,
+				channelId: VERIFY,
+				guildId: GUILD,
+				revision: 0,
+				store,
+			}),
+		).rejects.toThrow("The database is down");
+	});
 });

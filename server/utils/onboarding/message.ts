@@ -150,7 +150,8 @@ export async function postOnboardingMessage(input: {
 			};
 		});
 	} catch (error) {
-		await orGone(api.channels.deleteMessage(channelId, posted.id));
+		// A cleanup that fails must not hide why the write failed.
+		await orGone(api.channels.deleteMessage(channelId, posted.id)).catch(() => null);
 		throw error;
 	}
 

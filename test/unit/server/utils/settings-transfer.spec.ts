@@ -224,6 +224,8 @@ describe("parseConfigurationFile", () => {
 			version: 2,
 			settings: {
 				"timezone": "Europe/Rome",
+				"time-format": "LongDate",
+				"ephemeral-responses": true,
 				"honeypot.action": "Ban",
 				"logs.message-update-style": "Separate",
 				"moderation.confirm-recent": 10,
@@ -238,6 +240,8 @@ describe("parseConfigurationFile", () => {
 			Object.fromEntries(parsed.settings.map(({ key, value }) => [key, value])),
 		).toStrictEqual({
 			timezone: "Europe/Rome",
+			timeFormat: "LongDate",
+			ephemeralResponses: true,
 			honeypotAction: "Ban",
 			logsMessageUpdateStyle: "Separate",
 			moderationConfirmRecentMinutes: 10,
@@ -250,6 +254,8 @@ describe("parseConfigurationFile", () => {
 				version: 2,
 				settings: {
 					"timezone": "Mars/Olympus",
+					"time-format": "Relative",
+					"ephemeral-responses": "yes",
 					"honeypot.action": "Mute",
 					"moderation.confirm-recent": 61,
 					"appeals.thread": "secret",
@@ -259,6 +265,8 @@ describe("parseConfigurationFile", () => {
 			}).map((issue) => issue.path),
 		).toStrictEqual([
 			"settings.timezone",
+			"settings.time-format",
+			"settings.ephemeral-responses",
 			"settings.honeypot.action",
 			"settings.moderation.confirm-recent",
 			"settings.appeals.thread",

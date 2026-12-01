@@ -956,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copy Server ID",
+			"ephemeral_responses": "Ephemeral responses",
+			"ephemeral_responses_description": "Replies that are public by default, such as moderation actions and profiles, are only seen by whoever ran the command.",
 			"form_aria": "General server settings form",
 			"language": "Language",
 			"language_aria": "Select bot language",
@@ -991,6 +993,16 @@
 			"stat_open_reports_note": "awaiting review",
 			"stat_roles": "Roles",
 			"subtitle": "Configure basic server settings for WolfStar.",
+			"time_format": "Time format",
+			"time_format_description": "How WolfStar writes dates and times in logs and cases. Everyone sees them in their own language and time zone.",
+			"time_format_options": {
+				"long_date": "Long date",
+				"long_date_time": "Long date and time",
+				"long_time": "Long time",
+				"short_date": "Short date",
+				"short_date_time": "Short date and time",
+				"short_time": "Short time"
+			},
 			"time_zone": "Time zone",
 			"time_zone_description": "The time zone of your server, UTC until you set one.",
 			"time_zone_now": "It is {time} there now.",

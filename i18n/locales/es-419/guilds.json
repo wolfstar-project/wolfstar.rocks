@@ -956,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copiar ID del servidor",
+			"ephemeral_responses": "",
+			"ephemeral_responses_description": "",
 			"form_aria": "",
 			"language": "Idioma",
 			"language_aria": "Seleccionar idioma del bot",
@@ -991,6 +993,16 @@
 			"stat_open_reports_note": "pendientes de revisión",
 			"stat_roles": "Roles",
 			"subtitle": "Configura los ajustes básicos del servidor para WolfStar.",
+			"time_format": "",
+			"time_format_description": "",
+			"time_format_options": {
+				"long_date": "",
+				"long_date_time": "",
+				"long_time": "",
+				"short_date": "",
+				"short_date_time": "",
+				"short_time": ""
+			},
 			"time_zone": "Zona horaria",
 			"time_zone_description": "La zona horaria de tu servidor, UTC hasta que configures una.",
 			"time_zone_now": "Ahora son las {time} allí.",

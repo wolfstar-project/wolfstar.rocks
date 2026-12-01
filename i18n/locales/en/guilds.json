@@ -209,9 +209,7 @@
 				"text_help": "A line or a paragraph the member writes."
 			},
 			"limits_title": "Limits",
-			"off_body": "Turn them on and the direct message of a ban, a mute or a timeout links to the appeal page of this server.",
 			"off_summary": "Nobody can appeal a case.",
-			"off_title": "Appeals are off",
 			"on_summary": "Members can appeal the cases chosen below.",
 			"per_member": "per member",
 			"queue": {

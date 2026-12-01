@@ -69,7 +69,7 @@
 			@cancel="stopSelecting"
 		/>
 
-		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-4">
 			<section
 				v-for="group in loggingGroups"
 				:key="group.id"

@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card" aria-labelledby="commands-heading">
+	<section class="@container console-card" aria-labelledby="commands-heading">
 		<h2 id="commands-heading" class="text-xl font-bold tracking-[0.01em]">
 			{{ ts("guild_settings.commands.title") }}
 		</h2>
@@ -86,7 +86,7 @@
 
 					<template #content>
 						<div
-							class="grid grid-cols-1 gap-3 px-1 pt-3.5 pb-1.5 md:grid-cols-2 xl:grid-cols-4"
+							class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 px-1 pt-3.5 pb-1.5"
 						>
 							<button
 								v-for="command in getCommandsByCategory(category)"
@@ -557,7 +557,7 @@ watch(
 @reference "@/assets/css/main.css";
 
 .command-every {
-	@apply mb-1.5 flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] px-3.5 py-3 text-left sm:flex-nowrap;
+	@apply mb-1.5 flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] px-3.5 py-3 text-left @xl:flex-nowrap;
 	border: 1px solid var(--field-border);
 	background-color: var(--console-surface, transparent);
 }
@@ -571,11 +571,11 @@ watch(
 	outline-offset: 2px;
 }
 
-/* On a phone the pills take a line of their own under the text, lined up with
+/* In a narrow card (a phone, or a tablet beside the sidebar) the pills take a line of their own under the text, lined up with
    it past the tile: kept on the row, they squeezed the text to a word a line
    and drew over it. */
 .command-every-pills {
-	@apply order-last flex w-full flex-wrap gap-1.5 ps-12 sm:order-none sm:w-auto sm:shrink-0 sm:justify-end sm:ps-0;
+	@apply order-last flex w-full flex-wrap gap-1.5 ps-12 @xl:order-none @xl:w-auto @xl:shrink-0 @xl:justify-end @xl:ps-0;
 }
 
 .command-every-tile {

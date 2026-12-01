@@ -1,7 +1,7 @@
 <template>
 	<section class="space-y-4" :aria-label="ts('guild_settings.automod.rules.title')">
 		<!-- Stacked on a phone, in a row from `sm` up. -->
-		<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+		<div class="flex flex-col gap-2.5 @lg:flex-row @lg:flex-wrap @lg:items-center">
 			<ManaButton
 				variant="primary"
 				class="justify-center"
@@ -30,7 +30,7 @@
 			>
 				{{ ts("guild_settings.automod.rules.defaults.rule_title") }}
 			</ManaButton>
-			<span class="rules-count self-start sm:ml-auto sm:self-auto">
+			<span class="rules-count self-start @lg:ml-auto @lg:self-auto">
 				{{
 					ts("guild_settings.automod.rules.enabled_count", {
 						enabled: rules.filter((rule) => rule.enabled).length,
@@ -54,7 +54,7 @@
 
 		<div
 			v-if="isLoading"
-			class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+			class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3"
 			role="status"
 			:aria-label="ts('guild_settings.automod.rules.loading_aria')"
 		>
@@ -98,7 +98,7 @@
 			{{ ts("guild_settings.automod.rules.no_match") }}
 		</p>
 
-		<ul v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<ul v-else class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<li
 				v-for="rule in shownRules"
 				:key="rule.id"

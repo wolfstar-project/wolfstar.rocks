@@ -12,7 +12,7 @@
 		class="space-y-4"
 		@error="onError"
 	>
-		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 @4xl:grid-cols-2">
 			<section
 				v-for="group in roleGroups"
 				:key="group.id"

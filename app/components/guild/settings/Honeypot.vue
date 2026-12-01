@@ -36,7 +36,7 @@
 					<span class="honeypot-card-rule" aria-hidden="true"></span>
 				</div>
 
-				<div class="mt-4 grid gap-5 md:grid-cols-2">
+				<div class="mt-4 grid gap-5 @xl:grid-cols-2">
 					<SelectChannel
 						v-model="state.honeypotChannel"
 						layout="field"
@@ -63,7 +63,7 @@
 					v-if="state.honeypotChannel === null"
 					class="honeypot-setup-hint mt-4 flex flex-wrap items-center gap-x-4 gap-y-3"
 				>
-					<p class="min-w-0 flex-1 text-[0.8125rem] leading-normal text-muted">
+					<p class="min-w-0 flex-[1_1_16rem] text-[0.8125rem] leading-normal text-muted">
 						{{ ts("guild_settings.honeypot.setup_hint") }}
 					</p>
 					<ManaButton variant="secondary" icon="ic:round-content-copy" @click="copySetup">

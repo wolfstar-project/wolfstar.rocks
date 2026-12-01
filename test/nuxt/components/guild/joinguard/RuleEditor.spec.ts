@@ -291,7 +291,7 @@ describe("GuildJoinguardRuleEditor", () => {
 			alertRow?.querySelector(".jg-option-field [role='combobox'], .jg-option-field input"),
 		).not.toBeNull();
 		// The picker's label is read out, not drawn a second time.
-		expect(alertRow?.querySelector("label.sr-only")?.textContent).toBe("Channel To Alert");
+		expect(alertRow?.querySelector("label.sr-only")?.textContent).toBe("Channel to alert");
 	});
 
 	it("edits a rule it was given and offers to delete it", async () => {

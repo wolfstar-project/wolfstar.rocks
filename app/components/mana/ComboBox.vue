@@ -148,7 +148,11 @@
 						</ManaText>
 					</ComboboxEmpty>
 					<ComboboxGroup v-for="group in groups" :key="group.name">
-						<ComboboxLabel v-if="group.name" class="mana-listbox-group-label">
+						<ComboboxLabel
+							v-if="group.name"
+							class="mana-listbox-group-label flex items-center gap-1.5"
+						>
+							<slot name="group-leading" :group="group.name" />
 							<ManaText as="span" variant="footnote/semibold" color="text-muted">
 								{{ group.name }}
 							</ManaText>

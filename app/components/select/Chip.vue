@@ -30,7 +30,7 @@ const {
 } = defineProps<{
 	label: string;
 	kind: SelectKind;
-	/** CSS colour of a role's dot. */
+	/** CSS colour of a role's icon. */
 	color?: string;
 	/** Picture of a member. */
 	avatar?: string;

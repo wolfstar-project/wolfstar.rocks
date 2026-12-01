@@ -5,18 +5,15 @@
 		class="size-4 shrink-0 text-muted"
 		aria-hidden="true"
 	/>
-	<!-- As wide as a channel's #, so the labels of a list start at one edge. -->
-	<span
+	<!-- Discord's role icon, drawn in the role's colour (the default grey without one). -->
+	<UIcon
 		v-else-if="kind === 'role'"
-		class="flex size-4 shrink-0 items-center justify-center"
+		name="discord:role"
+		class="size-4 shrink-0"
+		:class="{ 'text-muted': !color }"
+		:style="color ? { color } : undefined"
 		aria-hidden="true"
-	>
-		<span
-			class="size-2 rounded-full"
-			:class="{ 'bg-(--ink-300)': !color }"
-			:style="color ? { backgroundColor: color } : undefined"
-		></span>
-	</span>
+	/>
 	<img
 		v-else-if="kind === 'member' && avatar"
 		:src="avatar"
@@ -39,8 +36,9 @@
 import type { SelectKind } from "./Base.vue";
 
 /**
- * The mark in front of an option: `#` for a channel, the role's colour for a
- * role, the picture of a member (the mark of one who left, with none).
+ * The mark in front of an option: `#` for a channel, Discord's role icon in the
+ * role's colour for a role, the picture of a member (the mark of one who left,
+ * with none).
  */
 const {
 	kind,

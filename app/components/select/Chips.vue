@@ -155,6 +155,12 @@
 									class="select-chips-chevron size-4 shrink-0"
 									aria-hidden="true"
 								/>
+								<UIcon
+									v-if="kind === 'channel'"
+									name="discord:category"
+									class="size-3.5 shrink-0"
+									aria-hidden="true"
+								/>
 								<span class="min-w-0 truncate">{{ group.name }}</span>
 								<span
 									v-if="group.picked > 0"

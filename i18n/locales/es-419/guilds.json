@@ -1212,9 +1212,7 @@
 				"not_logged": "No registrado",
 				"title": "Registros y avisos"
 			},
-			"off_body": "Actívalo y cada cuenta que se una se verificará según las reglas; las que coincidan quedarán retenidas en el punto de control, serán expulsadas o bloqueadas, según lo que indique cada regla.",
 			"off_summary": "Todas las cuentas entran al unirse.",
-			"off_title": "Join Guard está desactivado",
 			"on_summary": "{stopped} detenidos esta semana, {waiting} esperando en el punto de control.",
 			"problems": {
 				"account_age": "La antigüedad de la cuenta es un número de días, como mínimo 1.",

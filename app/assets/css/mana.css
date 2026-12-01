@@ -35,6 +35,20 @@
 
 @layer mana {
 	/*
+	 * Nuxt UI's modals, slideovers and drawers open in a portal on <body> with
+	 * no z-index too, so one opened from inside a Mana modal, such as the role
+	 * and channel picker, opened behind it. They take the backdrop's own
+	 * z-index: dialogs then stack in the order they opened, the later portal
+	 * painting over the earlier one, whichever library drew each.
+	 */
+	[data-slot="overlay"],
+	[data-slot="content"]:is([role="dialog"], [role="alertdialog"]) {
+		z-index: 1100;
+	}
+}
+
+@layer mana {
+	/*
 	 * The checkbox's and the radio's input is visually hidden with
 	 * `position: absolute`, and Mana anchors it to nothing. In a list that
 	 * scrolls, an input then stays where its row was before the scroll, so

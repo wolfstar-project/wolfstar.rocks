@@ -32,24 +32,15 @@
 			<span v-if="chosen.length === 0" class="text-[0.8125rem] text-muted">
 				{{ emptyLabel ?? ts("select.nothing_chosen") }}
 			</span>
-			<span
+			<SelectChip
 				v-for="option in chosen"
 				:key="option.value"
-				class="select-chips-chip"
-				:class="{ 'select-chips-chip--channel': kind === 'channel' }"
-			>
-				<SelectOptionMark v-if="kind === 'role'" kind="role" :color="option.color" />
-				{{ kind === "channel" ? `#${option.label}` : option.label }}
-				<button
-					type="button"
-					class="select-chips-remove"
-					:disabled
-					:aria-label="ts('select.remove_option', { name: option.label })"
-					@click="remove(option.value)"
-				>
-					<UIcon name="ic:round-close" class="size-3.5" aria-hidden="true" />
-				</button>
-			</span>
+				:label="option.label"
+				:kind
+				:color="option.color"
+				:disabled
+				@remove="remove(option.value)"
+			/>
 			<button
 				v-if="!oneAtATime"
 				type="button"
@@ -70,60 +61,138 @@
 			v-if="!oneAtATime"
 			v-model:open="open"
 			:title="dialogTitle ?? label"
-			:description="label"
+			:description="
+				description ??
+				ts(kind === 'role' ? 'select.dialog_help_role' : 'select.dialog_help_channel')
+			"
 			:ui="{ content: 'sm:max-w-130', body: 'p-0 sm:p-0' }"
 		>
 			<template #body>
-				<div class="px-5 pt-1 pb-3">
+				<div ref="search" class="px-5 pt-1 pb-3">
 					<UInput
 						v-model="query"
+						type="search"
 						icon="ic:round-search"
 						:placeholder="searchPlaceholder ?? ts('select.search')"
 						:aria-label="searchPlaceholder ?? ts('select.search')"
+						:aria-describedby="hintId"
 						class="w-full"
+						@keydown="onSearchKeydown"
+					/>
+					<p :id="hintId" class="sr-only">{{ ts("select.keyboard_hint") }}</p>
+				</div>
+				<div
+					v-if="chosen.length > 0"
+					ref="pickedChips"
+					class="select-chips-picked"
+					role="group"
+					:aria-label="ts('select.selected')"
+				>
+					<SelectChip
+						v-for="(option, index) in chosen"
+						:key="option.value"
+						:label="option.label"
+						:kind
+						:color="option.color"
+						@remove="removeInDialog(option.value, index)"
 					/>
 				</div>
-				<div class="max-h-[min(60vh,32rem)] overflow-y-auto px-5 pb-4">
-					<p v-if="groups.length === 0" class="py-3 text-[0.8125rem] text-muted">
-						{{ ts("select.nothing_matches") }}
-					</p>
+				<div ref="list" class="select-chips-list" @keydown="onListKeydown">
+					<div v-if="groups.length === 0" class="select-chips-empty" role="status">
+						<UIcon
+							name="ic:round-search-off"
+							class="size-8 text-dimmed"
+							aria-hidden="true"
+						/>
+						<p class="text-sm text-muted">
+							{{
+								needle
+									? ts(
+											kind === "role"
+												? "select.no_role_matches"
+												: "select.no_channel_matches",
+											{ query: query.trim() },
+										)
+									: ts("select.nothing_matches")
+							}}
+						</p>
+						<UButton
+							v-if="needle"
+							color="neutral"
+							variant="soft"
+							size="sm"
+							@click="clearSearch"
+						>
+							{{ ts("select.clear_search") }}
+						</UButton>
+					</div>
 					<section
 						v-for="group in groups"
 						:key="group.name"
 						:aria-label="group.name || label"
-						class="mt-2 first:mt-0"
+						class="select-chips-group"
 					>
-						<h3 v-if="group.name" class="mb-1 px-0.5 pt-1.5 console-label">
-							{{ group.name }}
-						</h3>
-						<ManaCheckbox
-							v-for="option in group.options"
-							:key="option.value"
-							class="select-chips-row"
-							:model-value="model.includes(option.value)"
-							@update:model-value="toggle(option.value, $event)"
-						>
-							<SelectOptionMark
-								v-if="kind === 'role'"
-								kind="role"
-								:color="option.color"
-							/>
-							<span
-								:class="
-									kind === 'channel' ? 'font-mono text-[0.9375rem]' : 'text-sm'
-								"
+						<h3 v-if="group.name" class="select-chips-heading">
+							<button
+								type="button"
+								class="select-chips-heading-button"
+								data-picker-nav
+								:aria-expanded="isExpanded(group.name)"
+								:aria-controls="`${listId}-${group.index}`"
+								@click="toggleGroup(group.name)"
 							>
-								{{ kind === "channel" ? `#${option.label}` : option.label }}
-							</span>
-						</ManaCheckbox>
+								<UIcon
+									name="ic:round-keyboard-arrow-down"
+									class="select-chips-chevron size-4 shrink-0"
+									aria-hidden="true"
+								/>
+								<span class="min-w-0 truncate">{{ group.name }}</span>
+								<span
+									v-if="group.picked > 0"
+									class="select-chips-heading-count"
+									:aria-label="
+										ts('select.group_count', {
+											picked: group.picked,
+											total: group.total,
+										})
+									"
+								>
+									{{ group.picked }}/{{ group.total }}
+								</span>
+							</button>
+						</h3>
+						<div v-show="isExpanded(group.name)" :id="`${listId}-${group.index}`">
+							<ManaCheckbox
+								v-for="option in group.options"
+								:key="option.value"
+								class="select-chips-row"
+								:model-value="chosenSet.has(option.value)"
+								@update:model-value="toggle(option.value, $event)"
+							>
+								<span class="select-chips-row-label">
+									<SelectOptionMark :kind :color="option.color" />
+									<span class="min-w-0 truncate">{{ option.label }}</span>
+									<span
+										v-if="option.note"
+										class="ml-auto shrink-0 text-[0.75rem] text-muted"
+									>
+										{{ option.note }}
+									</span>
+								</span>
+							</ManaCheckbox>
+						</div>
 					</section>
 				</div>
 			</template>
 
 			<template #footer>
 				<div class="flex w-full items-center gap-2.5">
-					<span class="text-[0.8125rem] text-muted">
-						{{ countLabel ? countLabel(model.length) : model.length }}
+					<span class="text-[0.8125rem] text-muted" aria-live="polite">
+						{{
+							countLabel
+								? countLabel(model.length)
+								: tc("select.selected_count", model.length)
+						}}
 					</span>
 					<span class="grow"></span>
 					<UButton
@@ -181,19 +250,28 @@ const {
 	oneAtATime?: boolean;
 }>();
 
-const { ts } = useI18n();
+const { ts, tc } = useI18n();
 const labelId = useId();
+const listId = useId();
+const hintId = useId();
 const open = ref(false);
 const query = ref("");
+// Category headings the administrator folded, by name.
+const collapsed = ref(new Set<string>());
+const searchRef = useTemplateRef<HTMLElement>("search");
+const listRef = useTemplateRef<HTMLElement>("list");
 
 watch(open, (isOpen) => {
-	if (isOpen) query.value = "";
+	if (!isOpen) return;
+	query.value = "";
+	collapsed.value = new Set();
 });
 
 const byValue = computed(() => new Map(options.map((option) => [option.value, option])));
+const chosenSet = computed(() => new Set(model.value));
 
 // A stored id whose channel or role is gone still shows, so it can be removed.
-const chosen = computed(() =>
+const chosen = computed<SelectOption[]>(() =>
 	model.value.map(
 		(value) =>
 			byValue.value.get(value) ?? {
@@ -203,16 +281,45 @@ const chosen = computed(() =>
 	),
 );
 
+// What one types is matched without the `#` or `@` Discord writes before a name.
+const needle = computed(() => query.value.trim().replace(/^[#@]/, "").toLowerCase());
+
+function matches(option: SelectOption): boolean {
+	if (!needle.value) return true;
+	return (
+		option.label.toLowerCase().includes(needle.value) ||
+		(option.group?.toLowerCase().includes(needle.value) ?? false)
+	);
+}
+
 const groups = computed(() => {
-	const needle = query.value.trim().toLowerCase();
-	const result = new Map<string, SelectOption[]>();
+	const result = new Map<string, { all: SelectOption[]; shown: SelectOption[] }>();
 	for (const option of options) {
-		if (needle && !option.label.toLowerCase().includes(needle)) continue;
 		const name = option.group ?? "";
-		result.set(name, [...(result.get(name) ?? []), option]);
+		const group = result.get(name) ?? { all: [], shown: [] };
+		group.all.push(option);
+		if (matches(option)) group.shown.push(option);
+		result.set(name, group);
 	}
-	return Array.from(result, ([name, list]) => ({ name, options: list }));
+	return Array.from(result, ([name, group], index) => ({
+		index,
+		name,
+		options: group.shown,
+		total: group.all.length,
+		picked: group.all.filter((option) => chosenSet.value.has(option.value)).length,
+	})).filter((group) => group.options.length > 0);
 });
+
+// A search shows every match, folded category or not.
+function isExpanded(name: string): boolean {
+	return needle.value !== "" || !collapsed.value.has(name);
+}
+
+function toggleGroup(name: string) {
+	const next = new Set(collapsed.value);
+	if (!next.delete(name)) next.add(name);
+	collapsed.value = next;
+}
 
 function toggle(value: string, on: boolean) {
 	model.value = on
@@ -222,6 +329,84 @@ function toggle(value: string, on: boolean) {
 
 function remove(value: string) {
 	model.value = model.value.filter((entry) => entry !== value);
+}
+
+const pickedChipsRef = useTemplateRef<HTMLElement>("pickedChips");
+
+// The removed chip's button had the focus: it goes to the chip that takes its
+// place, or to the search once no chip is left.
+async function removeInDialog(value: string, index: number) {
+	remove(value);
+	await nextTick();
+	const buttons = pickedChipsRef.value?.querySelectorAll<HTMLElement>("button") ?? [];
+	const next = buttons[Math.min(index, buttons.length - 1)];
+	if (next) next.focus();
+	else focusSearch();
+}
+
+function focusSearch() {
+	searchRef.value?.querySelector("input")?.focus();
+}
+
+function clearSearch() {
+	query.value = "";
+	focusSearch();
+}
+
+// The rows and category headings the arrow keys move between, in order.
+function navigable(): HTMLElement[] {
+	return Array.from(
+		listRef.value?.querySelectorAll<HTMLElement>(
+			"[data-picker-nav], [data-mana-component='checkbox'] input",
+		) ?? [],
+	).filter((element) => element.closest("[style*='display: none']") === null);
+}
+
+function onSearchKeydown(event: KeyboardEvent) {
+	// Enter or an arrow that confirms an input method's text is not a command.
+	if (event.isComposing) return;
+	if (event.key === "ArrowDown") {
+		event.preventDefault();
+		// The first row, or the first heading when every category is folded.
+		const items = navigable();
+		(items.find((element) => element.matches("input")) ?? items[0])?.focus();
+	} else if (event.key === "Enter" && needle.value) {
+		// Enter ticks the first match, as Discord's own pickers do. It never
+		// unticks one: the administrator did not point at it.
+		event.preventDefault();
+		const first = groups.value[0]?.options[0];
+		if (first && !chosenSet.value.has(first.value)) toggle(first.value, true);
+	}
+}
+
+function onListKeydown(event: KeyboardEvent) {
+	const items = navigable();
+	const current = event.target instanceof HTMLElement ? items.indexOf(event.target) : -1;
+	if (current === -1) return;
+	let next: number;
+	switch (event.key) {
+		case "ArrowDown":
+			next = Math.min(current + 1, items.length - 1);
+			break;
+		case "ArrowUp":
+			if (current === 0) {
+				event.preventDefault();
+				focusSearch();
+				return;
+			}
+			next = current - 1;
+			break;
+		case "Home":
+			next = 0;
+			break;
+		case "End":
+			next = items.length - 1;
+			break;
+		default:
+			return;
+	}
+	event.preventDefault();
+	items[next]?.focus();
 }
 
 const picked = ref<string | string[] | null>(null);
@@ -238,24 +423,6 @@ function addPicked() {
 <style scoped>
 @reference "@/assets/css/main.css";
 
-.select-chips-chip {
-	@apply inline-flex h-7 items-center gap-1.5 rounded-full bg-base-content/8 py-0 pr-1.5 pl-2.5 text-[0.8125rem] font-semibold;
-}
-
-.select-chips-chip--channel {
-	@apply bg-primary/15 text-primary theme-light:text-default;
-}
-
-.select-chips-remove {
-	@apply flex size-5 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 opacity-70;
-	color: inherit;
-}
-
-.select-chips-remove:hover:not(:disabled) {
-	@apply opacity-100;
-	background-color: color-mix(in oklab, currentcolor 15%, transparent);
-}
-
 .select-chips-add {
 	@apply inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-transparent px-3 text-[0.8125rem] font-semibold;
 	border: 1px dashed var(--field-border);
@@ -266,22 +433,85 @@ function addPicked() {
 	background-color: var(--field-surface);
 }
 
-.select-chips-add:disabled,
-.select-chips-remove:disabled {
+.select-chips-add:disabled {
 	@apply cursor-default opacity-50;
 }
 
 .select-chips-add:focus-visible,
-.select-chips-remove:focus-visible {
+.select-chips-heading-button:focus-visible {
 	outline: 2px solid var(--color-primary);
 	outline-offset: 1px;
 }
 
+.select-chips-picked {
+	@apply flex max-h-24 flex-wrap gap-1.5 overflow-y-auto border-t px-5 py-2.5;
+	border-color: var(--home-border-subtle);
+}
+
+.select-chips-list {
+	@apply max-h-[min(60vh,32rem)] overflow-y-auto border-t px-3 pb-3;
+	border-color: var(--home-border-subtle);
+}
+
+.select-chips-group + .select-chips-group {
+	@apply mt-1;
+}
+
+/* The heading stays at the top while its category scrolls under it. */
+.select-chips-heading {
+	@apply sticky top-0 z-1 pt-2;
+	/* The dialog's own surface, so the rows scroll under an opaque heading. */
+	background-color: var(--popover-surface);
+}
+
+.select-chips-heading-button {
+	@apply flex w-full cursor-pointer items-center gap-1 rounded-[4px] border-0 bg-transparent px-1 py-1 text-left console-label;
+}
+
+.select-chips-heading-button:hover {
+	color: var(--ui-text);
+}
+
+.select-chips-heading-button[aria-expanded="false"] .select-chips-chevron {
+	transform: rotate(-90deg);
+}
+
+.select-chips-chevron {
+	transition: transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.select-chips-chevron {
+		transition: none;
+	}
+}
+
+.select-chips-heading-count {
+	@apply ml-auto rounded-full bg-primary/15 px-1.5 py-px text-[0.6875rem] font-semibold tracking-normal text-primary theme-light:text-default;
+}
+
+.select-chips-empty {
+	@apply flex flex-col items-center gap-2 px-4 py-8 text-center;
+}
+
 .select-chips-row {
-	@apply flex min-h-10 cursor-pointer items-center gap-3 rounded-[5px] px-0.5;
+	@apply flex min-h-10 cursor-pointer items-center gap-3 rounded-[5px] px-2;
 }
 
 .select-chips-row:hover {
 	background-color: color-mix(in oklab, var(--field-surface) 50%, transparent);
+}
+
+.select-chips-row[data-selected="true"] {
+	background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+}
+
+.select-chips-row :deep(.mana-checkbox-text),
+.select-chips-row :deep(.mana-checkbox-label) {
+	@apply min-w-0 flex-1;
+}
+
+.select-chips-row-label {
+	@apply flex min-w-0 items-center gap-2 text-[0.9375rem];
 }
 </style>

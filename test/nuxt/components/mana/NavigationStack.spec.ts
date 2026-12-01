@@ -25,4 +25,27 @@ describe("ManaNavigationStack", () => {
 		expect(top()).toBe("language (it)");
 		wrapper.unmount();
 	});
+
+	it("replaces a screen at once when it does not animate", async () => {
+		const wrapper = await mountSuspended({
+			components: { ManaNavigationStack },
+			setup: () => ({ stack: [{ id: "list" }] }),
+			template: `<ManaNavigationStack ref="stack" :initial-stack="stack" :animated="false">
+				<template #screen="{ entry }"><p>{{ entry.id }}</p></template>
+			</ManaNavigationStack>`,
+		});
+		const screens = () => wrapper.findAll('[data-mana-component="navigator-screen"]');
+		const stack = wrapper.getComponent(ManaNavigationStack).vm;
+
+		stack.push("language");
+		await nextTick();
+		expect(screens()).toHaveLength(2);
+		expect(wrapper.find('[data-entering="true"]').exists()).toBe(false);
+
+		stack.pop();
+		await nextTick();
+		expect(screens()).toHaveLength(1);
+		expect(wrapper.find('[data-layer="exiting"]').exists()).toBe(false);
+		wrapper.unmount();
+	});
 });

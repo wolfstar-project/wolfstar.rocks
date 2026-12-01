@@ -20,6 +20,12 @@ const mocks = vi.hoisted(() => {
 		audit: vi.fn(),
 		authorize: vi.fn(),
 		body: undefined as unknown,
+		channels: {
+			createMessage: vi.fn(),
+			deleteMessage: vi.fn(),
+			editMessage: vi.fn(),
+			getMessage: vi.fn(),
+		},
 		facts: undefined as unknown,
 		query: {} as Record<string, unknown>,
 		status: undefined as number | undefined,
@@ -60,6 +66,11 @@ vi.mock("#server/database/settings/onboarding/store", () => ({
 vi.mock("#server/utils/onboarding/discord", async (importOriginal) => ({
 	...(await importOriginal<Record<string, unknown>>()),
 	fetchOnboardingDiscordFacts: () => Promise.resolve(mocks.facts),
+}));
+// Discord's API is the test's: what is posted and deleted is read from these.
+vi.mock("#server/utils/shared", async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
+	useApi: () => ({ channels: mocks.channels }),
 }));
 vi.mock("evlog", async (importOriginal) => ({
 	...(await importOriginal<typeof import("evlog")>()),
@@ -106,6 +117,7 @@ const ROUTES = {
 	order: "#server/api/guilds/[guild]/onboarding/stages/order.put",
 	read: "#server/api/guilds/[guild]/onboarding.get",
 	remove: "#server/api/guilds/[guild]/onboarding/stages/[stage].delete",
+	message: "#server/api/guilds/[guild]/onboarding/message.put",
 	settings: "#server/api/guilds/[guild]/onboarding.patch",
 } as const;
 
@@ -177,6 +189,7 @@ beforeEach(() => {
 	mocks.query = {};
 	mocks.status = undefined;
 	mocks.facts = facts();
+	mocks.channels.createMessage.mockResolvedValue({ id: "500000000000000002" });
 	open();
 });
 
@@ -487,5 +500,89 @@ describe("PATCH …/onboarding", () => {
 			statusCode: 409,
 		});
 		expect(memory.record().logChannelId).toBe(VERIFY);
+	});
+});
+
+describe("PUT …/onboarding/message", () => {
+	it("posts the message, remembers it, and audits where it went", async () => {
+		open({ messageChannelId: null, revision: 1 });
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 1 };
+
+		const state = await handler(eventWith());
+
+		expect(mocks.channels.createMessage).toHaveBeenCalledWith(
+			VERIFY,
+			expect.objectContaining({ flags: 1 << 15 }),
+		);
+		expect(state).toMatchObject({ messageChannelId: VERIFY, revision: 2 });
+		expect(memory.record().messageId).toBe("500000000000000002");
+		expect(audited()).toStrictEqual([
+			{ from: null, op: "replace", path: "/onboarding.message", value: VERIFY },
+		]);
+	});
+
+	it("moves the message, and audits the channel it left", async () => {
+		open({ messageChannelId: LOGS, messageId: "500000000000000001", revision: 1 });
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 1 };
+
+		await handler(eventWith());
+
+		expect(mocks.channels.deleteMessage).toHaveBeenCalledWith(LOGS, "500000000000000001");
+		expect(audited()).toStrictEqual([
+			{ from: LOGS, op: "replace", path: "/onboarding.message", value: VERIFY },
+		]);
+	});
+
+	it("updates the message in place without a change to audit", async () => {
+		open({ messageChannelId: VERIFY, messageId: "500000000000000001", revision: 1 });
+		mocks.channels.getMessage.mockResolvedValue({ id: "500000000000000001" });
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 1 };
+
+		const state = await handler(eventWith());
+
+		expect(mocks.channels.editMessage).toHaveBeenCalledOnce();
+		expect(mocks.channels.createMessage).not.toHaveBeenCalled();
+		expect(state.revision).toBe(1);
+		expect(mocks.audit).not.toHaveBeenCalled();
+	});
+
+	it("names the permissions WolfStar lacks in the channel, and posts nothing", async () => {
+		mocks.facts = facts(PermissionFlagsBits.ViewChannel);
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 0 };
+
+		await expect(handler(eventWith())).rejects.toMatchObject({
+			data: { code: "messagePermissions", missing: ["SendMessages", "EmbedLinks"] },
+			statusCode: 422,
+		});
+		expect(mocks.channels.createMessage).not.toHaveBeenCalled();
+		expect(mocks.audit).not.toHaveBeenCalled();
+	});
+
+	it("refuses a channel the server does not have with 422", async () => {
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: "499999999999999999", revision: 0 };
+
+		await expect(handler(eventWith())).rejects.toMatchObject({
+			data: { code: "messageChannel" },
+			statusCode: 422,
+		});
+		expect(mocks.channels.createMessage).not.toHaveBeenCalled();
+	});
+
+	it("refuses an old revision with 409, posting nothing", async () => {
+		open({ revision: 3 });
+		const { handler } = await load(ROUTES.message);
+		mocks.body = { channelId: VERIFY, revision: 2 };
+
+		await expect(handler(eventWith())).rejects.toMatchObject({
+			data: { code: "conflict" },
+			statusCode: 409,
+		});
+		expect(mocks.channels.createMessage).not.toHaveBeenCalled();
+		expect(mocks.audit).not.toHaveBeenCalled();
 	});
 });

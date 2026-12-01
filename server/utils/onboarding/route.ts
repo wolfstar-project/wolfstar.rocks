@@ -100,6 +100,22 @@ export function throwOnboardingLogChannelFailure(failure: OnboardingLogChannelFa
 	throw onboardingError(422, "WolfStar cannot report in this channel", { ...failure });
 }
 
+/**
+ * Answers a channel the verification message cannot go in with 422 and what
+ * is wrong: `{ code: "messageChannel" }` for a channel that is no text channel
+ * of the server, `{ code: "messagePermissions", missing }` for one WolfStar
+ * cannot post in.
+ */
+export function throwOnboardingMessageChannelFailure(failure: OnboardingLogChannelFailure): never {
+	throw onboardingError(
+		422,
+		"WolfStar cannot post the verification message in this channel",
+		failure.code === "logChannel"
+			? { code: "messageChannel" }
+			: { code: "messagePermissions", missing: failure.missing },
+	);
+}
+
 /** Answers a role the bot cannot give with 422 `{ code: "role" }`. */
 export function throwOnboardingRoleFailure(): never {
 	throw onboardingError(422, "WolfStar cannot give this role", { code: "role" });
@@ -191,6 +207,16 @@ export function auditOnboardingOrderChange(
 	after: readonly string[],
 ): void {
 	auditGuildChange(event, { "onboarding.order": before }, { "onboarding.order": after });
+}
+
+/** Records where the verification message was posted under `onboarding.message`. */
+export function auditOnboardingMessageChange(
+	event: H3Event,
+	before: string | null,
+	after: string,
+): void {
+	if (before === after) return;
+	auditGuildChange(event, { "onboarding.message": before }, { "onboarding.message": after });
 }
 
 /** Records a change of the log channel under `onboarding.logChannel`. */

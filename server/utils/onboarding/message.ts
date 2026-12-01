@@ -1,0 +1,168 @@
+import type { OnboardingChange, OnboardingStore } from "#server/utils/onboarding/store";
+import type { API } from "@discordjs/core/http-only";
+import type { Snowflake } from "discord-api-types/v10";
+import { DiscordAPIError } from "@discordjs/rest";
+import {
+	ButtonStyle,
+	ComponentType,
+	MessageFlags,
+	RESTJSONErrorCodes,
+	type RESTPostAPIChannelMessageJSONBody,
+} from "discord-api-types/v10";
+
+/**
+ * The name of the bot's handler for the members' side of the onboarding: the
+ * button of the verification message and the challenges. It is the first part
+ * of every custom ID the bot reads, `onboardingVerify.<guild>.start` here.
+ * The bot's `onboarding/ids.ts` owns the format; this is its port.
+ */
+const VERIFY_HANDLER = "onboardingVerify";
+
+/** The accent of the message, the bot's `Colors.Green`. */
+const MESSAGE_ACCENT = 0x4C_AF_50;
+
+/**
+ * The copy of the message. The bot writes it in the language of the server;
+ * the site has no translator on its server side, so the message it posts is
+ * English, and the bot's panel in Discord puts it back in the server's
+ * language when it edits the message.
+ */
+const MESSAGE_COPY = {
+	button: "Verify",
+	description:
+		"Press the button below to pass the stages of this server. My answers are private.",
+	title: "Verification",
+} as const;
+
+/** The custom ID of the button that starts a member's stages in a guild. */
+export function onboardingStartId(guildId: Snowflake): string {
+	return `${VERIFY_HANDLER}.${guildId}.start`;
+}
+
+/**
+ * The verification message: a title, a sentence, and the button members press
+ * to start a stage. It is the bot's `renderOnboardingMessage()`: the bot
+ * answers the button by the custom ID, so the two must stay the same.
+ */
+export function renderOnboardingMessage(guildId: Snowflake): RESTPostAPIChannelMessageJSONBody {
+	return {
+		allowed_mentions: { parse: [] },
+		components: [
+			{
+				accent_color: MESSAGE_ACCENT,
+				components: [
+					{
+						content: `## ${MESSAGE_COPY.title}\n${MESSAGE_COPY.description}`,
+						type: ComponentType.TextDisplay,
+					},
+				],
+				type: ComponentType.Container,
+			},
+			{
+				components: [
+					{
+						custom_id: onboardingStartId(guildId),
+						label: MESSAGE_COPY.button,
+						style: ButtonStyle.Success,
+						type: ComponentType.Button,
+					},
+				],
+				type: ComponentType.ActionRow,
+			},
+		],
+		flags: MessageFlags.IsComponentsV2,
+	};
+}
+
+/** What Discord answers for a message or channel that is gone, or that WolfStar can no longer see. */
+const GONE_CODES: ReadonlySet<number> = new Set([
+	RESTJSONErrorCodes.UnknownMessage,
+	RESTJSONErrorCodes.UnknownChannel,
+	RESTJSONErrorCodes.MissingAccess,
+]);
+
+/** Runs a call to Discord, and answers `null` when what it asked for is gone. */
+async function orGone<Value>(call: Promise<Value>): Promise<Value | null> {
+	try {
+		return await call;
+	} catch (error) {
+		if (error instanceof DiscordAPIError && GONE_CODES.has(Number(error.code))) return null;
+		throw error;
+	}
+}
+
+/** What posting the message did. */
+interface PostedOnboardingMessage {
+	/** `true` when the message stood in this channel already and was updated in place. */
+	edited: boolean;
+	/** Where the message was before, `null` when there was none or it was updated in place. */
+	previousChannelId: Snowflake | null;
+}
+
+type PostChange = OnboardingChange<PostedOnboardingMessage, { code: "conflict" }>;
+
+/**
+ * Posts the verification message in a channel, or moves it there. It follows
+ * the bot's panel: the new message is posted first, the write that remembers
+ * it runs against the revision the page read, and only then is the old message
+ * deleted. A write that is refused deletes the new message instead, so a
+ * conflict leaves one message, not two.
+ *
+ * A message that stands in the channel already is updated in place, which
+ * writes nothing: its ID does not change.
+ */
+export async function postOnboardingMessage(input: {
+	api: Pick<API, "channels">;
+	channelId: Snowflake;
+	guildId: Snowflake;
+	revision: number;
+	store: OnboardingStore;
+}): Promise<PostChange> {
+	const { api, channelId, guildId, revision, store } = input;
+	const message = renderOnboardingMessage(guildId);
+
+	const before = await store.read(guildId);
+	if (before.revision !== revision) return { error: { code: "conflict" }, ok: false };
+
+	if (before.messageChannelId === channelId && before.messageId !== null) {
+		const standing = await orGone(api.channels.getMessage(channelId, before.messageId));
+		if (standing !== null) {
+			await api.channels.editMessage(channelId, before.messageId, message);
+			return { ok: true, value: { edited: true, previousChannelId: null } };
+		}
+	}
+
+	const posted = await api.channels.createMessage(channelId, message);
+	let remembered: OnboardingChange<
+		PostedOnboardingMessage & { previousMessageId: Snowflake | null },
+		{ code: "conflict" }
+	>;
+	try {
+		remembered = await store.change(guildId, revision, async (writes, current) => {
+			await writes.setMessage(channelId, posted.id);
+			return {
+				ok: true,
+				value: {
+					edited: false,
+					previousChannelId: current.messageChannelId,
+					previousMessageId: current.messageId,
+				},
+			};
+		});
+	} catch (error) {
+		await orGone(api.channels.deleteMessage(channelId, posted.id));
+		throw error;
+	}
+
+	if (!remembered.ok) {
+		await orGone(api.channels.deleteMessage(channelId, posted.id));
+		return remembered;
+	}
+
+	// The old message goes last. One the bot cannot reach any more is nothing to delete.
+	const { previousChannelId, previousMessageId } = remembered.value;
+	if (previousChannelId !== null && previousMessageId !== null) {
+		await orGone(api.channels.deleteMessage(previousChannelId, previousMessageId));
+	}
+	return { ok: true, value: { edited: false, previousChannelId } };
+}

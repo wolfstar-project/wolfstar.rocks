@@ -241,6 +241,32 @@ describe("dashboard direct messages", () => {
 		await page.viewport(1280, 900);
 	});
 
+	// Discord's phone keeps a post's name, tag and time on one line, sets the
+	// text close to the avatar, and leaves a gap between a day's date and its
+	// first post: Mana's wide gutters and its zeroed first gap broke all three.
+	it("lays a post out on a phone as Discord's phone does", async () => {
+		await page.viewport(390, 844);
+		posts = [{ ...MOCK_ANNOUNCEMENTS[1]!, components: MOCK_COMPONENTS_V2, embeds: [] }];
+		const thread = await mountSuspended(DashboardDirectMessageThread, {
+			attachTo: document.body,
+		});
+
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(1));
+		const rect = (selector: string) => thread.get(selector).element.getBoundingClientRect();
+		const log = rect('[role="log"]');
+		const avatar = rect(".avatar_2i8Bfm");
+		const header = rect(".header_2i8Bfm");
+		// The avatar sits at the log's padding, the text 12px past it.
+		expect(avatar.left).toBe(log.left + 16);
+		expect(rect(".contents_2i8Bfm").left).toBe(avatar.right + 12);
+		// One line of name, tag and time.
+		expect(header.height).toBeLessThan(26);
+		// The date is clear of the post's name.
+		expect(rect(".content_4TfzT5").bottom).toBeLessThan(header.top);
+		thread.unmount();
+		await page.viewport(1280, 900);
+	});
+
 	it("filters the threads by name and opens one", async () => {
 		const list = await mountSuspended(DashboardDirectMessages);
 

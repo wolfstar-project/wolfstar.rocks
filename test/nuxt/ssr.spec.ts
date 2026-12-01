@@ -36,7 +36,7 @@ interface TextNode {
 }
 
 /**
- * The text with the slash of each command name joined to it: newt/ui spaces the
+ * The text with the slash of each command name joined to it, in case a row spaces the
  * slash from the command path with a non-breaking space (`/` then U+00A0, then `warn`).
  */
 function commandText(node: TextNode) {
@@ -52,7 +52,7 @@ function findSuggestion(wrapper: Awaited<ReturnType<typeof mountSuspended>>, com
 
 /** The command path a suggestion shows, without the slash: `case archive`. */
 function suggestionPath(suggestion: { find(selector: string): { text(): string } }) {
-	return /^\/(.+)$/.exec(suggestion.find("span.font-semibold").text())?.[1];
+	return /^\/(.+)$/.exec(suggestion.find(".discord-slash-command-name").text())?.[1];
 }
 
 describe("component SSR rendering", () => {

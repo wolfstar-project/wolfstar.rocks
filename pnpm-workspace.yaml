@@ -34,8 +34,8 @@ catalogs:
         storybook: ^10.6.9
 
     vite-plus:
-        vite: npm:@voidzero-dev/vite-plus-core@0.3.3
-        vite-plus: 0.3.3
+        vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+        vite-plus: 1.8.0
         vitest: 4.1.11
         "@vitest/browser-playwright": 4.1.11
         "@vitest/coverage-v8": 4.1.11

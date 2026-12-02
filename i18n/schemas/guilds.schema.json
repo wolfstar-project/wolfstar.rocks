@@ -4138,9 +4138,6 @@
 						"active_hint": {
 							"type": "string"
 						},
-						"channel_count": {
-							"type": "string"
-						},
 						"configure": {
 							"type": "string"
 						},
@@ -4226,9 +4223,6 @@
 							"type": "string"
 						},
 						"retry": {
-							"type": "string"
-						},
-						"set_up": {
 							"type": "string"
 						},
 						"staryl_subtitle": {

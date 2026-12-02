@@ -46,25 +46,15 @@
 					>
 						<UIcon :name="module.icon" class="size-5.5" />
 					</span>
-					<div class="flex shrink-0 items-center gap-2.5">
-						<UBadge
-							v-if="module.kind !== 'switch'"
-							:color="isOn(module) ? 'success' : 'neutral'"
-							variant="subtle"
-							class="font-semibold"
-						>
-							{{ statusLabel(module) }}
-						</UBadge>
-						<ManaSwitch
-							v-model="state[module.key]"
-							class="shrink-0"
-							:aria-label="
-								ts('guild_settings.modules.toggle_aria', {
-									title: ts(module.labelKey),
-								})
-							"
-						/>
-					</div>
+					<ManaSwitch
+						v-model="state[module.key]"
+						class="shrink-0"
+						:aria-label="
+							ts('guild_settings.modules.toggle_aria', {
+								title: ts(module.labelKey),
+							})
+						"
+					/>
 				</div>
 				<div
 					class="mt-3 min-w-0 flex-1 transition-opacity duration-(--motion-base) ease-console"
@@ -300,16 +290,6 @@ function isOn(module: AnyModuleCard): boolean {
 		return state[module.key] === true && lists[module.section].rows.value.length > 0;
 	}
 	return state[module.key] === true;
-}
-
-function statusLabel(module: SetupModuleCard | ListModuleCard): string {
-	if (module.kind === "list") {
-		return tc("guild_settings.modules.channel_count", lists[module.section].rows.value.length);
-	}
-	// Whether it has its channel, which the switch keeps while it is off.
-	return guildSettings.value?.honeypotChannel
-		? ts("guild_settings.modules.set_up")
-		: ts("guild_settings.modules.not_set_up");
 }
 
 // Modules the bot has and the dashboard cannot configure yet.

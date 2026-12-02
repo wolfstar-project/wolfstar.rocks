@@ -193,11 +193,18 @@ describe("modules guild settings", () => {
 		});
 	});
 
-	it("tells whether the honeypot is set up, from its channel", async () => {
+	it("puts the switch of the honeypot and Auto-* cards right after their icon, with no badge between", async () => {
 		const wrapper = await mountSuspended(Modules);
 		await nextTick();
 
-		expect(wrapper.text()).toContain("Not set up");
+		// A status badge would sit before the switch, so the icon would not be its sibling.
+		const followsIcon = (title: string) =>
+			wrapper
+				.get(`[aria-label="Toggle ${title}"]`)
+				.element.previousElementSibling?.getAttribute("aria-hidden");
+
+		const titles = ["Honeypot", "Auto-Delete", "Auto-Purge", "Auto-Message"];
+		expect(titles.map(followsIcon)).toEqual(titles.map(() => "true"));
 
 		mockGuildSettings.value = createMockGuildData("123456789012345678", {
 			honeypotChannel: "234567890123456789",
@@ -205,8 +212,7 @@ describe("modules guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(wrapper.text()).not.toContain("Not set up");
-		expect(wrapper.text()).toContain("Set up");
+		expect(followsIcon("Honeypot")).toBe("true");
 	});
 
 	it("switches an Auto-* module, whose channels stay", async () => {
@@ -215,8 +221,6 @@ describe("modules guild settings", () => {
 
 		const autoDelete = wrapper.get('[aria-label="Toggle Auto-Delete"]');
 		expect(autoDelete.attributes("aria-checked")).toBe("true");
-		// The list of its channels is still told, beside the switch.
-		expect(wrapper.text()).toContain("No channel");
 
 		await autoDelete.trigger("click");
 		await nextTick();

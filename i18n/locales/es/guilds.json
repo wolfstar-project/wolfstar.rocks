@@ -2054,6 +2054,10 @@
 				"description": "Recibe un mensaje de registro cuando se actualiza cualquier canal, incluyendo los cambios realizados.",
 				"name": "Registros de canal actualizado"
 			},
+			"logsComponentsLayout": {
+				"description": "",
+				"name": ""
+			},
 			"logsEmojiCreate": {
 				"description": "Recibe un mensaje de registro cuando se crea un nuevo emoji.",
 				"name": "Registros de emoji creado"

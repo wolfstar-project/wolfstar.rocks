@@ -2054,6 +2054,10 @@
 				"description": "Riceve un messaggio di log quando un canale viene aggiornato, incluse le modifiche apportate.",
 				"name": "Log aggiornamento canale"
 			},
+			"logsComponentsLayout": {
+				"description": "",
+				"name": ""
+			},
 			"logsEmojiCreate": {
 				"description": "Riceve un messaggio di log quando viene creata una nuova emoji.",
 				"name": "Log creazione emoji"

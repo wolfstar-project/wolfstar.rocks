@@ -26,7 +26,8 @@ export default {
 	},
 	slots: {
 		base: "toast-item transition-all duration-200 ease-out",
-		viewport: "toast z-50",
+		// Above the dialogs (1100) and the menus (1200): a toast raised from a dialog shows over it.
+		viewport: "toast z-[1300]",
 	},
 	variants: {
 		position: {

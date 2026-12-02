@@ -209,9 +209,7 @@
 				"text_help": ""
 			},
 			"limits_title": "",
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"on_summary": "",
 			"per_member": "",
 			"queue": {
@@ -412,8 +410,6 @@
 			"remove_description": "",
 			"remove_title": "",
 			"removed_description": "",
-			"restart_body": "",
-			"restart_title": "",
 			"saved_description": "",
 			"subtitle": "",
 			"table_aria": ""
@@ -960,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copiar ID del servidor",
+			"ephemeral_responses": "",
+			"ephemeral_responses_description": "",
 			"form_aria": "Formulario de configuración general del servidor",
 			"language": "Idioma",
 			"language_aria": "Idioma del bot",
@@ -995,6 +993,16 @@
 			"stat_open_reports_note": "",
 			"stat_roles": "Roles",
 			"subtitle": "Configura los ajustes básicos del servidor para WolfStar.",
+			"time_format": "",
+			"time_format_description": "",
+			"time_format_options": {
+				"long_date": "",
+				"long_date_time": "",
+				"long_time": "",
+				"short_date": "",
+				"short_date_time": "",
+				"short_time": ""
+			},
 			"time_zone": "",
 			"time_zone_description": "",
 			"time_zone_now": "",
@@ -1066,10 +1074,9 @@
 			"form_aria": "",
 			"module_off_summary": "",
 			"not_reported": "",
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"pick_channel": "",
+			"setup_hint": "",
 			"subtitle": "",
 			"title": "",
 			"warning_help": ""
@@ -1217,9 +1224,7 @@
 				"not_logged": "",
 				"title": ""
 			},
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"on_summary": "",
 			"problems": {
 				"account_age": "",
@@ -1516,6 +1521,8 @@
 				"limit": "",
 				"logChannel": "",
 				"logPermissions": "",
+				"messageChannel": "",
+				"messagePermissions": "",
 				"nameTaken": "",
 				"role": "",
 				"unknown": ""
@@ -1534,8 +1541,15 @@
 				"title": ""
 			},
 			"message": {
+				"channel": "",
 				"missing": "",
+				"move": "",
+				"moved_title": "",
+				"pick": "",
+				"post": "",
 				"posted": "",
+				"posted_description": "",
+				"posted_title": "",
 				"title": ""
 			},
 			"passed_badge": "",

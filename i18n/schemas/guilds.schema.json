@@ -631,13 +631,7 @@
 						"limits_title": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {
@@ -1238,12 +1232,6 @@
 							"type": "string"
 						},
 						"removed_description": {
-							"type": "string"
-						},
-						"restart_body": {
-							"type": "string"
-						},
-						"restart_title": {
 							"type": "string"
 						},
 						"saved_description": {
@@ -2884,6 +2872,12 @@
 						"copy_server_id": {
 							"type": "string"
 						},
+						"ephemeral_responses": {
+							"type": "string"
+						},
+						"ephemeral_responses_description": {
+							"type": "string"
+						},
 						"form_aria": {
 							"type": "string"
 						},
@@ -2988,6 +2982,36 @@
 						},
 						"subtitle": {
 							"type": "string"
+						},
+						"time_format": {
+							"type": "string"
+						},
+						"time_format_description": {
+							"type": "string"
+						},
+						"time_format_options": {
+							"type": "object",
+							"properties": {
+								"long_date": {
+									"type": "string"
+								},
+								"long_date_time": {
+									"type": "string"
+								},
+								"long_time": {
+									"type": "string"
+								},
+								"short_date": {
+									"type": "string"
+								},
+								"short_date_time": {
+									"type": "string"
+								},
+								"short_time": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
 						},
 						"time_zone": {
 							"type": "string"
@@ -3202,16 +3226,13 @@
 						"not_reported": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
 							"type": "string"
 						},
-						"off_title": {
+						"pick_channel": {
 							"type": "string"
 						},
-						"pick_channel": {
+						"setup_hint": {
 							"type": "string"
 						},
 						"subtitle": {
@@ -3655,13 +3676,7 @@
 							},
 							"additionalProperties": false
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {
@@ -4552,6 +4567,12 @@
 								"logPermissions": {
 									"type": "string"
 								},
+								"messageChannel": {
+									"type": "string"
+								},
+								"messagePermissions": {
+									"type": "string"
+								},
 								"nameTaken": {
 									"type": "string"
 								},
@@ -4606,10 +4627,31 @@
 						"message": {
 							"type": "object",
 							"properties": {
+								"channel": {
+									"type": "string"
+								},
 								"missing": {
 									"type": "string"
 								},
+								"move": {
+									"type": "string"
+								},
+								"moved_title": {
+									"type": "string"
+								},
+								"pick": {
+									"type": "string"
+								},
+								"post": {
+									"type": "string"
+								},
 								"posted": {
+									"type": "string"
+								},
+								"posted_description": {
+									"type": "string"
+								},
+								"posted_title": {
 									"type": "string"
 								},
 								"title": {

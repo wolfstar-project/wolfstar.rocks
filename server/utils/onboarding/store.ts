@@ -11,8 +11,10 @@ export interface OnboardingRecord {
 	revision: number;
 	enabled: boolean;
 	logChannelId: Snowflake | null;
-	/** The channel of the bot's verification message; `null` when it posted none. */
+	/** The channel of the verification message; `null` when none is posted. */
 	messageChannelId: Snowflake | null;
+	/** The verification message itself; `null` exactly when `messageChannelId` is. */
+	messageId: Snowflake | null;
 	/** In `position` order. */
 	stages: OnboardingStage[];
 }
@@ -31,6 +33,8 @@ export interface OnboardingStoreWrites {
 	/** Gives each stage its place: every ID, first to last. */
 	setOrder(order: readonly string[]): Promise<void>;
 	setLogChannel(channelId: Snowflake | null): Promise<void>;
+	/** Remembers where the verification message was posted. */
+	setMessage(channelId: Snowflake, messageId: Snowflake): Promise<void>;
 }
 
 export type OnboardingChange<Value, Refusal> =

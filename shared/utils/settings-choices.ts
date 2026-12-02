@@ -12,6 +12,8 @@ export const SETTING_CHOICES = {
 	honeypotAction: ["Kick", "Softban", "Ban"],
 	logsMessageUpdateStyle: ["Difference", "Separate"],
 	appealsThread: ["none", "public", "private"],
+	// The bot's `TimeFormats`: the style of a Discord timestamp, the default first.
+	timeFormat: ["ShortDateTime", "LongDateTime", "ShortDate", "LongDate", "ShortTime", "LongTime"],
 } as const satisfies { [Key in keyof GuildData]?: readonly GuildData[Key][] };
 
 /** A setting that holds one word of {@link SETTING_CHOICES}. */

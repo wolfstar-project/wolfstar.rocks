@@ -1,15 +1,5 @@
 <template>
 	<GuildAutoSection slug="autodelete">
-		<template #notice>
-			<UAlert
-				color="neutral"
-				variant="subtle"
-				icon="ic:round-info"
-				:title="ts('guild_settings.autodelete.restart_title')"
-				:description="ts('guild_settings.autodelete.restart_body')"
-			/>
-		</template>
-
 		<template #default="{ rows, edit, remove, channelName }">
 			<!-- Scrolls sideways on a phone, so the keyboard can reach it too. -->
 			<div

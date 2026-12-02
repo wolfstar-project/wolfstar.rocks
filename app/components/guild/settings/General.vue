@@ -71,7 +71,7 @@
 		</dl>
 	</div>
 
-	<div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+	<div class="grid gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 		<section class="console-card flex flex-col" :aria-labelledby="chartHeadingId">
 			<div class="mb-4.5 flex items-baseline justify-between gap-3">
 				<h3 :id="chartHeadingId" class="text-base font-semibold">
@@ -115,7 +115,7 @@
 			:schema="schema"
 			:state="state"
 			:map-to-guild-data="mapToGuildData"
-			class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2"
+			class="mt-4 grid grid-cols-1 gap-5 @xl:grid-cols-2"
 			:aria-label="ts('guild_settings.general.form_aria')"
 			@error="onError"
 		>
@@ -165,6 +165,29 @@
 					</p>
 				</template>
 			</UFormField>
+			<UFormField :label="ts('guild_settings.general.time_format')" name="timeFormat">
+				<template #description>
+					<p id="timeformat-description" class="text-[0.8125rem] text-muted">
+						{{ ts("guild_settings.general.time_format_description") }}
+					</p>
+				</template>
+				<SelectBase
+					id="timeFormat"
+					v-model="timeFormatValue"
+					:options="timeFormatItems"
+					:clearable="false"
+					class="w-full"
+					:aria-label="ts('guild_settings.general.time_format')"
+					aria-describedby="timeformat-description"
+				/>
+			</UFormField>
+			<GuildSettingsToggleRow
+				v-model="ephemeralResponses"
+				name="ephemeralResponses"
+				class="@xl:col-span-2"
+				:title="ts('guild_settings.general.ephemeral_responses')"
+				:description="ts('guild_settings.general.ephemeral_responses_description')"
+			/>
 		</GuildSettingsForm>
 	</section>
 
@@ -449,6 +472,26 @@ const state = reactive<Schema>({
 		};
 	})(),
 	timezone: guildSettings.value?.timezone ?? DEFAULT_TIME_ZONE,
+	timeFormat: guildSettings.value?.timeFormat ?? DEFAULT_TIME_FORMAT,
+	ephemeralResponses: guildSettings.value?.ephemeralResponses ?? false,
+});
+
+// Each style shows today as the bot would write it. The minute is not kept
+// current: the example only has to show the shape.
+const timeFormatItems = computed(() =>
+	timeFormatOptions((key) => ts(key), new Date(), timeLocale.value),
+);
+const timeFormatValue = computed<string | string[] | null>({
+	get: () => state.timeFormat ?? DEFAULT_TIME_FORMAT,
+	set: (value) => {
+		if (typeof value === "string" && value !== "") state.timeFormat = value;
+	},
+});
+const ephemeralResponses = computed({
+	get: () => state.ephemeralResponses ?? false,
+	set: (value: boolean) => {
+		state.ephemeralResponses = value;
+	},
 });
 
 // The offsets are read once: a zone changes its offset twice a year at most.
@@ -483,6 +526,12 @@ function mapToGuildData(formState: Schema): Partial<GuildData> {
 	}
 	if (formState.timezone) {
 		changes.timezone = formState.timezone;
+	}
+	if (formState.timeFormat) {
+		changes.timeFormat = formState.timeFormat;
+	}
+	if (formState.ephemeralResponses !== undefined) {
+		changes.ephemeralResponses = formState.ephemeralResponses;
 	}
 
 	return changes;

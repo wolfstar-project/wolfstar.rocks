@@ -209,9 +209,7 @@
 				"text_help": "A line or a paragraph the member writes."
 			},
 			"limits_title": "Limits",
-			"off_body": "Turn them on and the direct message of a ban, a mute or a timeout links to the appeal page of this server.",
 			"off_summary": "Nobody can appeal a case.",
-			"off_title": "Appeals are off",
 			"on_summary": "Members can appeal the cases chosen below.",
 			"per_member": "per member",
 			"queue": {
@@ -412,8 +410,6 @@
 			"remove_description": "WolfStar stops deleting the messages of {channel}. The messages it already deleted stay deleted.",
 			"remove_title": "Stop deleting the messages of this channel?",
 			"removed_description": "The messages of {channel} are no longer deleted.",
-			"restart_body": "WolfStar reads these channels when it starts, and when /autodelete changes them in Discord. A change made here applies once WolfStar restarts.",
-			"restart_title": "Changes apply after a restart of WolfStar",
 			"saved_description": "WolfStar deletes the messages of {channel}.",
 			"subtitle": "Messages in these channels are deleted after a delay.",
 			"table_aria": "Channels whose messages are deleted"
@@ -802,12 +798,12 @@
 		"channels": {
 			"bulk": {
 				"all_help": "Sets the channel of every log at once.",
-				"all_label": "Every log",
+				"all_label": "Every Log",
 				"cancel_selection": "Cancel selection",
 				"group_help": "Sets the channel of every log in this group.",
-				"group_label": "All {group} logs",
-				"mixed": "mixed channels",
-				"no_logs_selected": "no logs selected",
+				"group_label": "All {group} Logs",
+				"mixed": "Mixed",
+				"no_logs_selected": "No logs selected",
 				"remove_channel": "Remove channel",
 				"select_group": "Select every log in {group}",
 				"select_log": "Select {name}",
@@ -843,7 +839,7 @@
 			"logging_channels": "Logging Channels",
 			"logging_channels_help": "Select which channels should receive specific log events. Leave empty to disable logging for that event.",
 			"module_hint": "Turning this off keeps the channels below but stops every event log. The moderation log, reports and honeypot log still post.",
-			"not_logged": "not logged",
+			"not_logged": "Not logged",
 			"nothing_ignored": "Nothing ignored.",
 			"routed_count": "{routed} of {total} routed",
 			"search_text_channels": "Search text channels…",
@@ -960,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copy Server ID",
+			"ephemeral_responses": "Ephemeral responses",
+			"ephemeral_responses_description": "Replies that are public by default, such as moderation actions and profiles, are only seen by whoever ran the command.",
 			"form_aria": "General server settings form",
 			"language": "Language",
 			"language_aria": "Select bot language",
@@ -995,6 +993,16 @@
 			"stat_open_reports_note": "awaiting review",
 			"stat_roles": "Roles",
 			"subtitle": "Configure basic server settings for WolfStar.",
+			"time_format": "Time format",
+			"time_format_description": "How WolfStar writes dates and times in logs and cases. Everyone sees them in their own language and time zone.",
+			"time_format_options": {
+				"long_date": "Long date",
+				"long_date_time": "Long date and time",
+				"long_time": "Long time",
+				"short_date": "Short date",
+				"short_date_time": "Short date and time",
+				"short_time": "Short time"
+			},
 			"time_zone": "Time zone",
 			"time_zone_description": "The time zone of your server, UTC until you set one.",
 			"time_zone_now": "It is {time} there now.",
@@ -1066,10 +1074,9 @@
 			"form_aria": "Honeypot settings form",
 			"module_off_summary": "Nobody is caught while it is off.",
 			"not_reported": "Not reported",
-			"off_body": "Turn it on and pick a channel no member has a reason to write in. Or run /honeypot setup in Discord: WolfStar creates one at the top of the list, where the bots look first.",
 			"off_summary": "Nobody is caught while it has no channel.",
-			"off_title": "The honeypot is off",
 			"pick_channel": "Pick the honeypot channel",
+			"setup_hint": "No channel yet? Pick one no member has a reason to write in, or run /honeypot setup in Discord: WolfStar creates one at the top of the list, where the bots look first.",
 			"subtitle": "A trap for spam bots: no member has a reason to write in its channel, so WolfStar acts on whoever does and deletes what they sent. The moderators are never caught.",
 			"title": "Honeypot",
 			"warning_help": "Without it the channel says nothing, which is harder for a bot to learn to avoid, and for a member too. WolfStar posts or takes down the warning when you save."
@@ -1217,9 +1224,7 @@
 				"not_logged": "Not logged",
 				"title": "Log and notices"
 			},
-			"off_body": "Turn it on and every account that joins is checked against the rules; the ones that match are held at the checkpoint, kicked or banned, as each rule says.",
 			"off_summary": "Every account gets in as it joins.",
-			"off_title": "Join Guard is off",
 			"on_summary": "{stopped} this week, {waiting} waiting at the checkpoint.",
 			"problems": {
 				"account_age": "The account age is a number of days, at least 1.",
@@ -1427,7 +1432,7 @@
 				"log_missing_title": "The log channel no longer exists.",
 				"log_permissions_fix": "Give WolfStar those permissions in that channel, or pick another one.",
 				"log_permissions_title": "WolfStar cannot post in {channel}: it lacks {permissions}.",
-				"message_fix": "Run /settings onboarding in Discord and post it. Members press its button to start a stage.",
+				"message_fix": "Pick a channel in the Verification message card below and post it. Members press its button to start a stage.",
 				"message_title": "WolfStar has no verification message in this server.",
 				"native_fix": "In Discord, open Server Settings, then Onboarding, and turn it on.",
 				"native_title": "{stages} waits for Discord's onboarding, which is off in this server. | {stages} waits for Discord's onboarding, which is off in this server. | {stages} wait for Discord's onboarding, which is off in this server.",
@@ -1516,6 +1521,8 @@
 				"limit": "A server has 5 stages at most. Delete one to add another.",
 				"logChannel": "That channel is not a text channel of this server. Pick another one.",
 				"logPermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The log channel was not changed.",
+				"messageChannel": "That channel is not a text channel of this server. Pick another one.",
+				"messagePermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The verification message was not posted.",
 				"nameTaken": "Another stage has that name, whatever its case. Pick another name.",
 				"role": "WolfStar cannot give that role: it is above its own, or another app manages it. Pick another role.",
 				"unknown": "This stage no longer exists. Reload the onboarding."
@@ -1534,8 +1541,15 @@
 				"title": "Log channel"
 			},
 			"message": {
-				"missing": "WolfStar has not posted it. Run /settings onboarding in Discord and post it.",
-				"posted": "WolfStar posted it in {channel}. To move it, run /settings onboarding in Discord.",
+				"channel": "Channel",
+				"missing": "Not posted yet. Pick a channel and post it: members press its button to start a stage.",
+				"move": "Move message",
+				"moved_title": "Verification message moved",
+				"pick": "Pick a channel",
+				"post": "Post message",
+				"posted": "Posted in {channel}. Pick another channel to move it.",
+				"posted_description": "Members press its button in {channel} to start a stage.",
+				"posted_title": "Verification message posted",
 				"title": "Verification message"
 			},
 			"passed_badge": "{count} passed this week | 1 passed this week | {count} passed this week",

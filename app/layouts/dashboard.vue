@@ -587,7 +587,7 @@ watch(guildId, (newGuildId, oldGuildId) => {
 	   over both is as wide as their sum. */
 	/* Discord's rail: 72px, with 40px icons and 16px on either side. */
 	--console-rail-width: 4.5rem;
-	--console-sidebar-width: 12.25rem;
+	--console-sidebar-width: 13.25rem;
 	/* Mana's shell sizes its rail and sidebar with its own variables. */
 	--mana-guild-list-width: var(--console-rail-width);
 	--mana-sidebar-width: var(--console-sidebar-width);
@@ -624,12 +624,6 @@ watch(guildId, (newGuildId, oldGuildId) => {
 
 .console-status[data-unsaved="true"] .console-status-dot {
 	background-color: var(--status-warning);
-}
-
-@variant md {
-	.console {
-		--console-sidebar-width: 13.25rem;
-	}
 }
 
 @variant lg {

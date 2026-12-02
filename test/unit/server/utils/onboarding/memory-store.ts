@@ -16,6 +16,7 @@ export function createMemoryOnboardingStore(initial: Partial<OnboardingRecord> =
 		enabled: true,
 		logChannelId: null,
 		messageChannelId: null,
+		messageId: null,
 		revision: 0,
 		stages: [],
 		...initial,
@@ -39,6 +40,10 @@ export function createMemoryOnboardingStore(initial: Partial<OnboardingRecord> =
 			},
 			setLogChannel: async (channelId) => {
 				draft.logChannelId = channelId;
+			},
+			setMessage: async (channelId, messageId) => {
+				draft.messageChannelId = channelId;
+				draft.messageId = messageId;
 			},
 			setOrder: async (order) => {
 				draft.stages = order.flatMap((id, position) => {

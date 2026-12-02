@@ -399,6 +399,20 @@ const RULES: Rule[] = [
 		bad: "const { starylApiSecret } = useRuntimeConfig();",
 		good: 'const state = await $fetch("/api/guilds/1/social");',
 	},
+	{
+		id: "cache-max-age-in-seconds",
+		reason: "Nitro's cache reads `maxAge` and `staleMaxAge` in seconds, but `seconds()`, `minutes()`, `hours()` and `days()` of shared/utils/times.ts answer milliseconds: `maxAge: hours(1)` kept Discord members and guilds for 41 days. Write `seconds.fromHours(1)` or a number of seconds.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			matches(
+				stripComments(source),
+				/\b(?:maxAge|staleMaxAge)\s*:\s*(?:seconds|minutes|hours|days|months|years)\(/,
+				"a cache age in milliseconds",
+			),
+		bad: "defineCachedFunction(fn, { maxAge: hours(1) });",
+		good: "defineCachedFunction(fn, { maxAge: seconds.fromHours(1) });",
+	},
 ];
 
 describe("forbidden patterns", () => {

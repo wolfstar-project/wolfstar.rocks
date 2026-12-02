@@ -16,7 +16,7 @@ import type { SingleSettingKey } from "#shared/types";
 
 /**
  * One channel picker for several logs at once. It shows their channel when
- * they all share one, "mixed channels" when they differ, and "not logged" when
+ * they all share one, "Mixed" when they differ, and "Not logged" when
  * none is logged; picking a channel, or clearing it, emits `apply` and leaves
  * the writing to the form that owns the logs.
  */

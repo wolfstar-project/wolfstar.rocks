@@ -18,6 +18,8 @@ import { ConfigurationFileVersion } from "#shared/utils/settings-transfer";
 export const TransferableSettings = [
 	["language", "language"],
 	["timezone", "timezone"],
+	["time-format", "timeFormat"],
+	["ephemeral-responses", "ephemeralResponses"],
 	["modules.automod", "modulesAutomod"],
 	["modules.moderation", "modulesModeration"],
 	["modules.roles", "modulesRoles"],

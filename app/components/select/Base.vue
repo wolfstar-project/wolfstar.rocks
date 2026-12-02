@@ -26,6 +26,15 @@
 			<SelectOptionMark :kind :color="optionOf(item)?.color" />
 		</template>
 
+		<!-- A channel's category is a heading: it carries Discord's category folder. -->
+		<template v-if="kind === 'channel'" #group-leading>
+			<UIcon
+				name="discord:category"
+				class="size-3.5 shrink-0 text-muted"
+				aria-hidden="true"
+			/>
+		</template>
+
 		<template #aside="{ item }">{{ optionOf(item)?.aside }}</template>
 
 		<template #chip-leading="{ item }">
@@ -60,8 +69,12 @@ export interface SelectOption {
 	group?: string;
 	/** Short text set to the right of the label, such as a language code. */
 	note?: string;
-	/** CSS colour of a role's dot. */
+	/** CSS colour of a role's icon. */
 	color?: string;
+	/** Picture of a member, shown before their name. */
+	avatar?: string;
+	/** What to know of the option once chosen, such as a member who left the server. */
+	chipNote?: string;
 	/** Image of the flag shown before a language's name. */
 	flag?: string;
 	/** Text set at the far end of the chosen value, such as a language's name in English. */
@@ -69,14 +82,14 @@ export interface SelectOption {
 }
 
 /** What the options are, which decides the mark shown in front of each one. */
-export type SelectKind = "string" | "channel" | "role";
+export type SelectKind = "string" | "channel" | "role" | "member";
 </script>
 
 <script setup lang="ts">
 /**
  * A choice among a list of strings, channels or roles, on Mana's combobox: the
  * field filters the list as one types. Each option shows the mark of its kind
- * (a channel's #, a role's dot, a language's flag); a stored id whose channel
+ * (a channel's #, a role's icon, a member's picture, a language's flag); a stored id whose channel
  * or role is gone still shows, named as unknown, so it can be cleared.
  */
 // A multi-select shows this many chips and counts the rest.
@@ -144,6 +157,16 @@ function unknownLabel(value: string): string {
    carries no scope id of this component. */
 .select-base--sm .mana-input-field-wrapper {
 	min-height: 32px;
+}
+
+/* A compact select in a settings row is narrow: its chevron and clear button
+   take less, so a channel's name and "Mixed" keep their room. */
+.select-base--sm .mana-combobox-row {
+	gap: 2px;
+}
+
+.select-base--sm .mana-select-chevron-btn {
+	width: 28px;
 }
 
 .select-base--field .mana-input-field-wrapper {

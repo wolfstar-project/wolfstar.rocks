@@ -209,9 +209,7 @@
 				"text_help": "Una línea o un párrafo que escribe el miembro."
 			},
 			"limits_title": "Límites",
-			"off_body": "Actívalas y el mensaje directo de un bloqueo, un silenciamiento o una suspensión temporal incluirá un enlace a la página de apelaciones de este servidor.",
 			"off_summary": "Nadie puede apelar un caso.",
-			"off_title": "Las apelaciones están desactivadas",
 			"on_summary": "Los miembros pueden apelar los casos seleccionados a continuación.",
 			"per_member": "por miembro",
 			"queue": {
@@ -412,8 +410,6 @@
 			"remove_description": "WolfStar deja de eliminar los mensajes de {channel}. Los mensajes que ya eliminó permanecen eliminados.",
 			"remove_title": "¿Dejar de eliminar los mensajes de este canal?",
 			"removed_description": "Los mensajes de {channel} ya no se eliminan.",
-			"restart_body": "WolfStar lee estos canales cuando se inicia y cuando /autodelete los cambia en Discord. Los cambios realizados aquí se aplican una vez que WolfStar se reinicia.",
-			"restart_title": "Los cambios se aplican después de reiniciar WolfStar",
 			"saved_description": "WolfStar elimina los mensajes de {channel}.",
 			"subtitle": "Los mensajes de estos canales se eliminan después de un tiempo.",
 			"table_aria": "Canales cuyos mensajes se eliminan"
@@ -960,6 +956,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copiar ID del servidor",
+			"ephemeral_responses": "",
+			"ephemeral_responses_description": "",
 			"form_aria": "",
 			"language": "Idioma",
 			"language_aria": "Seleccionar idioma del bot",
@@ -995,6 +993,16 @@
 			"stat_open_reports_note": "pendientes de revisión",
 			"stat_roles": "Roles",
 			"subtitle": "Configura los ajustes básicos del servidor para WolfStar.",
+			"time_format": "",
+			"time_format_description": "",
+			"time_format_options": {
+				"long_date": "",
+				"long_date_time": "",
+				"long_time": "",
+				"short_date": "",
+				"short_date_time": "",
+				"short_time": ""
+			},
 			"time_zone": "Zona horaria",
 			"time_zone_description": "La zona horaria de tu servidor, UTC hasta que configures una.",
 			"time_zone_now": "Ahora son las {time} allí.",
@@ -1066,10 +1074,9 @@
 			"form_aria": "Formulario de configuración de Honeypot",
 			"module_off_summary": "Nadie es atrapado mientras está desactivado.",
 			"not_reported": "No reportado",
-			"off_body": "Actívalo y elige un canal en el que ningún miembro tenga motivos para escribir. O ejecuta /honeypot setup en Discord: WolfStar crea uno en la parte superior de la lista, donde los bots buscan primero.",
 			"off_summary": "Nadie es atrapado mientras no tiene un canal.",
-			"off_title": "El señuelo está desactivado",
 			"pick_channel": "Elige el canal señuelo",
+			"setup_hint": "",
 			"subtitle": "Una trampa para bots de spam: ningún miembro tiene motivos para escribir en su canal, así que WolfStar toma medidas contra quien lo haga y elimina lo que haya enviado. Los moderadores nunca caen en la trampa.",
 			"title": "Señuelo",
 			"warning_help": "Sin esto, el canal no dice nada, lo cual es más difícil de aprender a evitar para un bot y también para un miembro. WolfStar publica o elimina la advertencia cuando guardas."
@@ -1217,9 +1224,7 @@
 				"not_logged": "No registrado",
 				"title": "Registros y avisos"
 			},
-			"off_body": "Actívalo y cada cuenta que se una se verificará según las reglas; las que coincidan quedarán retenidas en el punto de control, serán expulsadas o bloqueadas, según lo que indique cada regla.",
 			"off_summary": "Todas las cuentas entran al unirse.",
-			"off_title": "Join Guard está desactivado",
 			"on_summary": "{stopped} detenidos esta semana, {waiting} esperando en el punto de control.",
 			"problems": {
 				"account_age": "La antigüedad de la cuenta es un número de días, como mínimo 1.",
@@ -1516,6 +1521,8 @@
 				"limit": "",
 				"logChannel": "",
 				"logPermissions": "",
+				"messageChannel": "",
+				"messagePermissions": "",
 				"nameTaken": "",
 				"role": "",
 				"unknown": ""
@@ -1534,8 +1541,15 @@
 				"title": ""
 			},
 			"message": {
+				"channel": "",
 				"missing": "",
+				"move": "",
+				"moved_title": "",
+				"pick": "",
+				"post": "",
 				"posted": "",
+				"posted_description": "",
+				"posted_title": "",
 				"title": ""
 			},
 			"passed_badge": "",

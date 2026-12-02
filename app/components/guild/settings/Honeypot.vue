@@ -28,99 +28,93 @@
 				/>
 			</GuildModuleBanner>
 
-			<template v-if="state.modulesHoneypot">
-				<section class="console-card" :aria-labelledby="channelsHeadingId">
-					<div class="honeypot-card-heading">
-						<h2 :id="channelsHeadingId">
-							{{ ts("guild_settings.honeypot.channels_title") }}
-						</h2>
-						<span class="honeypot-card-rule" aria-hidden="true"></span>
-					</div>
+			<section class="console-card" :aria-labelledby="channelsHeadingId">
+				<div class="honeypot-card-heading">
+					<h2 :id="channelsHeadingId">
+						{{ ts("guild_settings.honeypot.channels_title") }}
+					</h2>
+					<span class="honeypot-card-rule" aria-hidden="true"></span>
+				</div>
 
-					<div class="mt-4 grid gap-5 md:grid-cols-2">
-						<SelectChannel
-							v-model="state.honeypotChannel"
-							layout="field"
-							:guild="guildData"
-							:exclude="trapExcluded"
-							:empty-label="ts('guild_settings.honeypot.pick_channel')"
-							:label="translateEntry(channelEntry, 'name')"
-							:tooltip-title="ts('guild_settings.honeypot.channel_help')"
-						/>
-						<SelectChannel
-							v-for="config in ConfigurableHoneypotChannels"
-							:key="config.key"
-							v-model="state[config.key]"
-							layout="field"
-							:guild="guildData"
-							:exclude="trapChannels"
-							:empty-label="ts('guild_settings.honeypot.not_reported')"
-							:label="translateEntry(config, 'name')"
-							:tooltip-title="translateEntry(config, 'description')"
-						/>
-					</div>
-				</section>
-
-				<section class="console-card" :aria-labelledby="actionHeadingId">
-					<div class="honeypot-card-heading">
-						<h2 :id="actionHeadingId">
-							{{ ts("guild_settings.honeypot.action_title") }}
-						</h2>
-						<span class="honeypot-card-rule" aria-hidden="true"></span>
-					</div>
-					<p class="mt-1.5 text-[0.8125rem] text-muted">
-						{{ ts("guild_settings.honeypot.action_help") }}
-					</p>
-					<GuildSettingsChoiceCards
-						v-model="state.honeypotAction"
-						class="mt-4"
-						name="honeypotAction"
-						:label="translateEntry(actionEntry, 'name')"
-						:options="actionOptions"
-						label-hidden
+				<div class="mt-4 grid gap-5 @xl:grid-cols-2">
+					<SelectChannel
+						v-model="state.honeypotChannel"
+						layout="field"
+						:guild="guildData"
+						:exclude="trapExcluded"
+						:empty-label="ts('guild_settings.honeypot.pick_channel')"
+						:label="translateEntry(channelEntry, 'name')"
+						:tooltip-title="ts('guild_settings.honeypot.channel_help')"
 					/>
-				</section>
+					<SelectChannel
+						v-for="config in ConfigurableHoneypotChannels"
+						:key="config.key"
+						v-model="state[config.key]"
+						layout="field"
+						:guild="guildData"
+						:exclude="trapChannels"
+						:empty-label="ts('guild_settings.honeypot.not_reported')"
+						:label="translateEntry(config, 'name')"
+						:tooltip-title="translateEntry(config, 'description')"
+					/>
+				</div>
 
-				<section class="console-card" :aria-labelledby="behaviourHeadingId">
-					<div class="honeypot-card-heading">
-						<h2 :id="behaviourHeadingId">
-							{{ ts("guild_settings.honeypot.behaviour_title") }}
-						</h2>
-						<span class="honeypot-card-rule" aria-hidden="true"></span>
-					</div>
-					<div class="mt-2">
-						<GuildSettingsToggleRow
-							v-for="config in ConfigurableHoneypotToggles"
-							:key="config.key"
-							v-model="state[config.key]"
-							:name="config.key"
-							:title="translateEntry(config, 'name')"
-							:description="translateEntry(config, 'description')"
-						/>
-						<GuildSettingsToggleRow
-							v-model="state.honeypotWarning"
-							name="honeypotWarning"
-							:title="translateEntry(warningEntry, 'name')"
-							:description="ts('guild_settings.honeypot.warning_help')"
-						/>
-					</div>
-				</section>
-			</template>
+				<div
+					v-if="state.honeypotChannel === null"
+					class="honeypot-setup-hint mt-4 flex flex-wrap items-center gap-x-4 gap-y-3"
+				>
+					<p class="min-w-0 flex-[1_1_16rem] text-[0.8125rem] leading-normal text-muted">
+						{{ ts("guild_settings.honeypot.setup_hint") }}
+					</p>
+					<ManaButton variant="secondary" icon="ic:round-content-copy" @click="copySetup">
+						{{ ts("guild_settings.honeypot.copy_setup") }}
+					</ManaButton>
+				</div>
+			</section>
 
-			<section
-				v-else
-				class="console-card flex flex-col items-center gap-3 px-4 py-12 text-center"
-				:aria-labelledby="offHeadingId"
-			>
-				<h2 :id="offHeadingId" class="text-base font-semibold">
-					{{ ts("guild_settings.honeypot.off_title") }}
-				</h2>
-				<p class="max-w-lg text-[0.8125rem] leading-normal text-muted">
-					{{ ts("guild_settings.honeypot.off_body") }}
+			<section class="console-card" :aria-labelledby="actionHeadingId">
+				<div class="honeypot-card-heading">
+					<h2 :id="actionHeadingId">
+						{{ ts("guild_settings.honeypot.action_title") }}
+					</h2>
+					<span class="honeypot-card-rule" aria-hidden="true"></span>
+				</div>
+				<p class="mt-1.5 text-[0.8125rem] text-muted">
+					{{ ts("guild_settings.honeypot.action_help") }}
 				</p>
-				<ManaButton variant="secondary" @click="copySetup" icon="ic:round-content-copy">
-					{{ ts("guild_settings.honeypot.copy_setup") }}
-				</ManaButton>
+				<GuildSettingsChoiceCards
+					v-model="state.honeypotAction"
+					class="mt-4"
+					name="honeypotAction"
+					:label="translateEntry(actionEntry, 'name')"
+					:options="actionOptions"
+					label-hidden
+				/>
+			</section>
+
+			<section class="console-card" :aria-labelledby="behaviourHeadingId">
+				<div class="honeypot-card-heading">
+					<h2 :id="behaviourHeadingId">
+						{{ ts("guild_settings.honeypot.behaviour_title") }}
+					</h2>
+					<span class="honeypot-card-rule" aria-hidden="true"></span>
+				</div>
+				<div class="mt-2">
+					<GuildSettingsToggleRow
+						v-for="config in ConfigurableHoneypotToggles"
+						:key="config.key"
+						v-model="state[config.key]"
+						:name="config.key"
+						:title="translateEntry(config, 'name')"
+						:description="translateEntry(config, 'description')"
+					/>
+					<GuildSettingsToggleRow
+						v-model="state.honeypotWarning"
+						name="honeypotWarning"
+						:title="translateEntry(warningEntry, 'name')"
+						:description="ts('guild_settings.honeypot.warning_help')"
+					/>
+				</div>
 			</section>
 		</div>
 	</GuildSettingsForm>
@@ -139,7 +133,6 @@ const { copy } = useClipboard();
 const channelsHeadingId = useId();
 const actionHeadingId = useId();
 const behaviourHeadingId = useId();
-const offHeadingId = useId();
 
 const {
 	honeypotAction: actionEntry,
@@ -225,6 +218,11 @@ function copySetup() {
 
 .honeypot-card-heading h2 {
 	@apply text-[1.0625rem] font-semibold whitespace-nowrap;
+}
+
+.honeypot-setup-hint {
+	@apply rounded-lg px-4 py-3;
+	border: 1px dashed var(--console-border);
 }
 
 .honeypot-card-rule {

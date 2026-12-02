@@ -49,6 +49,33 @@
 
 @layer mana {
 	/*
+	 * A field laid out `inline`: the control first, its label and description
+	 * beside it. Mana only lays a field out label first, with the control at
+	 * the far end of the row, which strands a switch in a grid of options.
+	 */
+	.mana-field-container[data-layout="inline"] {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: var(--space-12);
+		align-items: start;
+	}
+
+	.mana-field-container[data-layout="inline"] > .mana-field-control {
+		order: -1;
+	}
+
+	/* The label's first line sits on the middle of a 24px switch. */
+	.mana-field-container[data-layout="inline"] > .mana-field-label-container {
+		padding-block-start: 2px;
+	}
+
+	.mana-field-container[data-layout="inline"]:not([data-disabled="true"]) .mana-field-label {
+		cursor: pointer;
+	}
+}
+
+@layer mana {
+	/*
 	 * The checkbox's and the radio's input is visually hidden with
 	 * `position: absolute`, and Mana anchors it to nothing. In a list that
 	 * scrolls, an input then stays where its row was before the scroll, so
@@ -279,10 +306,27 @@
 		padding-inline: var(--space-4);
 	}
 
+	/* Reka's root is a div around the field. It takes no box of its own, so the
+	   `class` the field was given (a width, a flex basis) sizes the field itself
+	   and a parent's flex or grid reaches it; otherwise the field is as wide as
+	   its text and a percentage or `flex-1` on it is read against that. */
+	.mana-combobox-root {
+		display: contents;
+	}
+
+	/* A single choice's text gives way to the mark, the clear button and the
+	   chevron in a narrow field, and cuts itself short, so they stay inside the
+	   frame; a multiple choice keeps room to type next to its chips. */
 	.mana-combobox-input {
-		flex: 1 1 4rem;
-		min-width: 4rem;
+		flex: 1 1 0;
+		min-width: 0;
 		height: auto;
+		text-overflow: ellipsis;
+	}
+
+	[data-mana-component="combobox"][data-multiple="true"] .mana-combobox-input {
+		flex-basis: 4rem;
+		min-width: 4rem;
 	}
 
 	/* The mark of the chosen value (a channel's #, a role's dot) sits where the

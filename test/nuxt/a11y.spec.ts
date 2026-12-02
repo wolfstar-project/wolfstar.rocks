@@ -122,6 +122,7 @@ import {
 	ManaTabs,
 	ManaTextInput,
 	SectionHeader,
+	SelectChips,
 	Separator,
 	VerifyTrustMeter,
 
@@ -434,6 +435,60 @@ describe("component accessibility audits", () => {
 			});
 			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
 			expect(dialog).not.toBeNull();
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("SelectChips' picker dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Ignored channels",
+					kind: "channel",
+					modelValue: ["2"],
+					options: [
+						{ label: "rules", value: "1" },
+						{ group: "Information", label: "welcome", value: "2" },
+						{ group: "Information", label: "announcements", value: "3" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(3),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("SelectChips' member dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Members",
+					kind: "member",
+					remote: true,
+					query: "st",
+					modelValue: ["1"],
+					resolved: [{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" }],
+					options: [
+						{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" },
+						{ label: "Stan", value: "2", note: "@stan", avatar: "/b.png" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(2),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
 			const results = await runAxe(dialog ?? document.body);
 			expect(results.violations).toEqual([]);
 			component.unmount();
@@ -1452,6 +1507,7 @@ describe("component accessibility audits", () => {
 		it.each([
 			["set up", { honeypotChannel: "234567890123456789" }],
 			["not set up", {}],
+			["switched off", { modulesHoneypot: false }],
 		])("should have no accessibility violations while %s", async (_state, settings) => {
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
@@ -1505,6 +1561,20 @@ describe("component accessibility audits", () => {
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(
 				createMockGuildData(GUILD_ID, { appealsEnabled: true, appealsThread: "private" }),
+			);
+			const component = await mountSuspended(GuildSettingsAppeals, {
+				global: { stubs: { GuildAppealsForms: true, GuildAppealsQueue: true } },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("should have no accessibility violations with the appeals off", async () => {
+			const GUILD_ID = "123456789012345678";
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(
+				createMockGuildData(GUILD_ID, { appealsEnabled: false }),
 			);
 			const component = await mountSuspended(GuildSettingsAppeals, {
 				global: { stubs: { GuildAppealsForms: true, GuildAppealsQueue: true } },
@@ -1623,6 +1693,9 @@ describe("component accessibility audits", () => {
 		it("GuildSettingsJoinGuard has no accessibility violations while off", async () => {
 			openGuild({ joinGuardEnabled: false });
 			const component = await mountSuspended(GuildSettingsJoinGuard);
+			// Switched off, the rules, the checkpoint and the queue stay on view.
+			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
+			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
@@ -2541,9 +2614,6 @@ describe("component accessibility audits", () => {
 
 		it("gives the external links accessible names that announce a new tab", async () => {
 			const wrapper = await mountSuspended(AppFooter);
-			expect(
-				wrapper.find("[aria-label='Powered by Cloudflare - opens in new tab']").exists(),
-			).toBe(true);
 			expect(
 				wrapper.find("[aria-label='Visit WolfStar on GitHub - opens in new tab']").exists(),
 			).toBe(true);

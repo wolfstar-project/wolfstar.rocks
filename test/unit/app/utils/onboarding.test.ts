@@ -231,12 +231,18 @@ function fetchError(data: Record<string, unknown>) {
 }
 
 describe("readOnboardingWriteError", () => {
-	it.each(["conflict", "limit", "nameTaken", "unknown", "invalid", "logChannel", "role"])(
-		"reads the code %s",
-		(code) => {
-			expect(readOnboardingWriteError(fetchError({ code }))).toStrictEqual({ code });
-		},
-	);
+	it.each([
+		"conflict",
+		"limit",
+		"nameTaken",
+		"unknown",
+		"invalid",
+		"logChannel",
+		"messageChannel",
+		"role",
+	])("reads the code %s", (code) => {
+		expect(readOnboardingWriteError(fetchError({ code }))).toStrictEqual({ code });
+	});
 
 	it("reads the problem of a stage the bot could not run", () => {
 		const error = readOnboardingWriteError(fetchError({ code: "stage", problem: "answers" }));
@@ -253,6 +259,14 @@ describe("readOnboardingWriteError", () => {
 			code: "logPermissions",
 			missing: ["ViewChannel", "SendMessages"],
 		});
+	});
+
+	it("reads the permissions the bot lacks in the channel of the message", () => {
+		const error = readOnboardingWriteError(
+			fetchError({ code: "messagePermissions", missing: ["SendMessages"] }),
+		);
+
+		expect(error).toStrictEqual({ code: "messagePermissions", missing: ["SendMessages"] });
 	});
 
 	it.each([
@@ -276,6 +290,19 @@ describe("onboardingWriteErrorMessage", () => {
 
 		expect(message).toBe(
 			"WolfStar cannot post in #mod-log: it lacks Send Messages and Embed Links. The log channel was not changed.",
+		);
+	});
+
+	it("says the verification message was not posted, and where it failed", () => {
+		const message = onboardingWriteErrorMessage(
+			{ code: "messagePermissions", missing: ["SendMessages", "EmbedLinks"] },
+			{ messageChannelId: "300" },
+			text,
+			names,
+		);
+
+		expect(message).toBe(
+			"WolfStar cannot post in #mod-log: it lacks Send Messages and Embed Links. The verification message was not posted.",
 		);
 	});
 

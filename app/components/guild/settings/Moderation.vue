@@ -263,6 +263,6 @@ const { mapToGuildData, onError, schema, state } = useSettingsForm({
 
 /* Two fields share a row from `md` up, as in the design; one keeps its half. */
 .moderation-fields {
-	@apply mt-4 grid gap-5 md:grid-cols-2;
+	@apply mt-4 grid gap-5 @xl:grid-cols-2;
 }
 </style>

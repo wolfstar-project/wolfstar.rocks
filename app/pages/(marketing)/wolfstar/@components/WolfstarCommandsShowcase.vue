@@ -356,6 +356,7 @@
 											v-for="command of filteredShowcaseCommands"
 											:id="suggestionOptionId(commandDisplayName(command))"
 											:key="`wolfstar-${commandDisplayName(command)}`"
+											:icon="false"
 											:name="commandDisplayName(command)"
 											:description="command.description"
 											app-label="WolfStar Beta"
@@ -376,6 +377,7 @@
 											v-for="command of listedCommandsForMockApp(app)"
 											:key="`${app}-${command.name}`"
 											:app
+											:icon="false"
 											:name="command.name"
 											:description="command.description"
 											disabled

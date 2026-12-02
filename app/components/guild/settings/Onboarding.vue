@@ -60,8 +60,8 @@
 		<GuildOnboardingBlockers v-if="state.blockers.length > 0" :state="state" />
 		<GuildOnboardingStages :state="state" :onboarding="onboarding" />
 
-		<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-			<GuildOnboardingMessage :channel-id="state.messageChannelId" />
+		<div class="grid grid-cols-1 gap-5 @3xl:grid-cols-2">
+			<GuildOnboardingMessage :channel-id="state.messageChannelId" :onboarding="onboarding" />
 			<GuildOnboardingLogChannel :channel-id="state.logChannelId" :onboarding="onboarding" />
 		</div>
 	</template>

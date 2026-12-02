@@ -50,7 +50,7 @@ import { useApi } from "#server/utils/shared";
 import { readSharedCache, usesSharedCache, writeSharedCache } from "#server/utils/shared-cache";
 import { PermissionsBits } from "#shared/utils/bits";
 import { resolveAccess } from "#shared/utils/dashboard-access";
-import { hours } from "#shared/utils/times";
+import { seconds } from "#shared/utils/times";
 import { cast } from "@sapphire/utilities";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullOrUndefined";
 import * as Sentry from "@sentry/nuxt";
@@ -341,7 +341,12 @@ export const getCurrentUser = defineCachedFunction(
 			const userId = await getUserIdFromEvent(event);
 			return userId;
 		},
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
+		// Discord takes 2 to 4 seconds to list the servers of a member in many of
+		// them. An older list is answered at once and read again behind it: the
+		// list only labels servers, and each server's own routes read the member.
+		swr: true,
+		staleMaxAge: seconds.fromDays(1),
 		shouldBypassCache: async (event: H3Event) => shouldRefreshCurrentUserCache(event),
 	},
 );
@@ -361,7 +366,7 @@ export const getCurrentMember = defineCachedFunction(
 			const userId = await getUserIdFromEvent(event);
 			return `user:${userId}:guild:${guildId}`;
 		},
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 	},
 );
 
@@ -402,7 +407,7 @@ export const getMember = defineCachedFunction(
 		return result;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: (guildId, userId) => `user:${userId}:guild:${guildId}`,
 	},
 );
@@ -428,7 +433,7 @@ export const getGuildChannels = defineCachedFunction(
 		return result;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 	},
 );
 
@@ -457,7 +462,7 @@ export const getGuild = defineCachedFunction(
 	async (guildId: string) => fetchBotGuildFromDiscord(guildId),
 	{
 		name: GUILD_CACHE_NAME,
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: (guildId) => `guild:${guildId}`,
 		validate: (entry) => !isNullOrUndefined(entry.value),
 	},
@@ -548,7 +553,7 @@ export const fetchCommands = defineCachedFunction(
 		return commands;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: () => "commands",
 	},
 );

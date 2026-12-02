@@ -25,4 +25,36 @@ describe("ManaNavigationStack", () => {
 		expect(top()).toBe("language (it)");
 		wrapper.unmount();
 	});
+
+	it("replaces a screen at once when it does not animate", async () => {
+		const wrapper = await mountSuspended(
+			{
+				components: { ManaNavigationStack },
+				setup: () => ({ stack: [{ id: "list" }] }),
+				template: `<ManaNavigationStack ref="stack" :initial-stack="stack" :animated="false">
+					<template #screen="{ entry }"><p>{{ entry.id }}</p></template>
+				</ManaNavigationStack>`,
+			},
+			{ attachTo: document.body },
+		);
+		const screens = () => wrapper.findAll('[data-mana-component="navigator-screen"]');
+		const stack = wrapper.getComponent(ManaNavigationStack).vm;
+
+		stack.push("language");
+		await nextTick();
+		expect(screens()).toHaveLength(2);
+		expect(wrapper.find('[data-entering="true"]').exists()).toBe(false);
+
+		// The screen under the top one stays put, and nothing eases between positions.
+		const under = wrapper.get('[data-layer="under"]').element;
+		const style = getComputedStyle(under);
+		expect(style.transitionDuration).toBe("0s");
+		expect(new DOMMatrixReadOnly(style.transform).m41).toBe(0);
+
+		stack.pop();
+		await nextTick();
+		expect(screens()).toHaveLength(1);
+		expect(wrapper.find('[data-layer="exiting"]').exists()).toBe(false);
+		wrapper.unmount();
+	});
 });

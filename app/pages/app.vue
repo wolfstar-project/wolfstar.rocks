@@ -22,16 +22,6 @@
 					{{ navbarTitle }}
 				</ManaText>
 			</template>
-			<template v-if="hasStagedChanges" #trailing>
-				<span role="status" class="console-unsaved">
-					<span
-						class="size-1.75 rounded-full bg-warning-content/55"
-						aria-hidden="true"
-					></span>
-					<span class="hidden sm:inline">{{ ts("dashboard.unsaved_title") }}</span>
-					<span class="sm:hidden">{{ ts("dashboard.unsaved_short") }}</span>
-				</span>
-			</template>
 		</ManaHeaderBar>
 
 		<!-- The Home's appeals: the member's own cases, a page of the Home. -->
@@ -48,10 +38,12 @@
 		</ClientOnly>
 		<div v-else class="console-content">
 			<ClientOnly>
-				<!-- Keyed, so each section that opens rises in; its skeleton does not. -->
+				<!-- Keyed, so each section that opens rises in; its skeleton does not. A container, so
+				     a section lays itself out by the width of the page, which the sidebar narrows, and
+				     not by the window's. -->
 				<div
 					:key="sectionKey"
-					class="flex flex-col gap-5"
+					class="@container flex flex-col gap-5"
 					:class="{ 'console-section': isGuildLoaded }"
 				>
 					<DashboardSkeleton v-if="!isGuildLoaded" :kind="skeletonKind" />
@@ -97,7 +89,7 @@ const { ts } = useI18n();
 const toast = useToast();
 const { guildData } = useGuildData();
 const { guildSettings } = useGuildSettings();
-const { activeGuildId, hasStagedChanges, section } = useDashboardNavigation();
+const { activeGuildId, section } = useDashboardNavigation();
 const { openList } = usePhoneScreen();
 
 const {
@@ -343,10 +335,5 @@ useSeoMeta({
 
 .console-section > :deep(:nth-child(n + 4)) {
 	animation-delay: 90ms;
-}
-
-.console-unsaved {
-	@apply inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-warning px-2.5 text-xs font-bold whitespace-nowrap text-warning-content;
-	animation: console-pop-in var(--motion-base) var(--ease-console) backwards;
 }
 </style>

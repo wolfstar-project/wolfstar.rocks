@@ -287,6 +287,7 @@
 				v-if="!isDesktop"
 				:initial-stack="phoneStack()"
 				root-action="close"
+				:animated="false"
 				:screen-title="screenTitle"
 				class="settings-stack"
 				@close="isOpen = false"

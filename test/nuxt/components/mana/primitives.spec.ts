@@ -15,6 +15,7 @@ import {
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
+import "~/assets/css/mana.css";
 
 const TAB_ITEMS = [
 	{ id: "general", label: "General" },
@@ -230,6 +231,41 @@ describe("Mana primitives", () => {
 
 			await control.trigger("click");
 			expect(toggle.emitted("update:modelValue")?.[0]).toEqual([true]);
+		});
+
+		it("sits before its label, as the dashboard's switches did before Mana", async () => {
+			const toggle = await mountSuspended(ManaSwitch, {
+				props: { modelValue: true, label: "Log it" },
+			});
+			expect(toggle.get(".mana-field-container").attributes("data-layout")).toBe("inline");
+
+			const stacked = await mountSuspended(ManaSwitch, {
+				props: { modelValue: true, label: "Log it", layout: "vertical" },
+			});
+			expect(stacked.get(".mana-field-container").attributes("data-layout")).toBe("vertical");
+		});
+
+		it("draws each switch of a grid just before its own label", async () => {
+			const grid = await mountSuspended(
+				{
+					components: { ManaSwitch },
+					template: `<div style="display: grid; grid-template-columns: repeat(3, 1fr); width: 900px">
+						<ManaSwitch label="Alert the channel" />
+						<ManaSwitch label="Log it" />
+						<ManaSwitch label="Delete the message" />
+					</div>`,
+				},
+				{ attachTo: document.body },
+			);
+			for (const field of grid.findAll(".mana-field-container")) {
+				const control = field.get('[role="switch"]').element.getBoundingClientRect();
+				const label = field.get("label").element.getBoundingClientRect();
+				const cell = field.element.getBoundingClientRect();
+				expect(control.left).toBeLessThan(label.left);
+				// The label follows the switch, not the far end of the cell.
+				expect(label.left - control.right).toBeLessThan(cell.width / 4);
+			}
+			grid.unmount();
 		});
 
 		it("keeps a hint given alone, tied to the switch", async () => {

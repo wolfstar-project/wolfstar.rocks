@@ -24,8 +24,9 @@ This is part of moderating a server (VISION principle 1): it stops raid and spam
 - The Captcha challenge is in the contract, and the editor does not offer it in this pull request. A second
   pull request extends `/verify` and turns it on.
 - A stage can give one role when the member passes it. The role is optional.
-- The bot owns the verification message. The dashboard shows its channel and does not change it, as it does
-  for the honeypot.
+- The dashboard posts the verification message itself (a later change; the first one only showed its channel),
+  and moves it, the way the bot's panel does. It is not bot-managed like the honeypot's warning: nothing in it
+  depends on a check only the bot makes.
 - When a member fails a stage, WolfStar does one of: nothing, kick, timeout.
 
 ## Approaches
@@ -100,8 +101,8 @@ Slug `onboarding`, in the modules group of the sidebar, after Join Guard. In ord
    and what to do. Examples:
     - "Stage 2 waits for Discord's onboarding, and this server has no Community. In Discord, open Server
       Settings, then Enable Community."
-    - "WolfStar has no verification message in this server. Run `/settings onboarding` in Discord and
-      post it."
+    - "WolfStar has no verification message in this server. Pick a channel in the Verification message
+      card and post it."
     - "WolfStar cannot give @Member: the role is above its own."
     - "WolfStar cannot send messages in #mod-log."
 4. **Stages.** "N / 5" and "New stage". One row per stage, in order: number, name, switch, chips (when,
@@ -110,7 +111,8 @@ Slug `onboarding`, in the modules group of the sidebar, after Join Guard. In ord
    The editor is a dialog: name, enabled, when (On join, After Discord's onboarding), challenge (Button,
    Emoji, Question; a Question shows its text and its answers), attempts, time limit in minutes, role,
    on failure (Nothing, Kick, Timeout with a duration).
-5. **Verification message.** The channel the bot posted it in, read only, or how to post it.
+5. **Verification message.** The channel it is posted in, and a channel picker with Post, or Move once it
+   is posted.
 6. **Log channel.** A channel picker with its own Save. A refusal names the missing permissions.
 
 A conflict (409) keeps what the administrator typed, shows "Another administrator changed the onboarding
@@ -141,7 +143,6 @@ them.
 
 - The member's side of the Captcha challenge (`/verify`): second pull request.
 - A queue of members waiting at a stage. The page shows counts, not members.
-- Posting or moving the verification message from the dashboard.
 
 ## Order of work
 

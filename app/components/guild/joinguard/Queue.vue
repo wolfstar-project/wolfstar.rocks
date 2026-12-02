@@ -69,7 +69,7 @@
 						{{ row.trust.label }}
 					</GuildLogsPill>
 					<span class="text-xs text-muted">{{ row.created }}</span>
-					<span class="hidden flex-1 sm:block"></span>
+					<span class="hidden flex-1 @lg:block"></span>
 					<span class="flex items-center gap-2.5">
 						<GuildLogsPill :tone="row.statusTone">{{ row.statusLabel }}</GuildLogsPill>
 						<time
@@ -103,7 +103,7 @@
 						{{ ts("guild_settings.joinguard.queue.sending") }}
 					</p>
 					<template v-else>
-						<div class="flex flex-col gap-2 sm:flex-row">
+						<div class="flex flex-col gap-2 @lg:flex-row">
 							<ManaButton
 								variant="primary"
 								size="sm"
@@ -418,6 +418,6 @@ async function loadMore() {
 
 /* Lined up under the name, past the avatar; flush on a phone. */
 .jg-row-indent {
-	@apply sm:pl-9.5;
+	@apply @lg:pl-9.5;
 }
 </style>

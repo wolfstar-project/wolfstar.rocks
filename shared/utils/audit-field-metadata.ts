@@ -153,6 +153,8 @@ export const AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> 
 		]),
 		["language", { label: "Language", type: "language", array: false }],
 		["timezone", { label: "Time Zone", type: "string", array: false }],
+		["timeFormat", { label: "Time Format", type: "string", array: false }],
+		["ephemeralResponses", { label: "Ephemeral Responses", type: "boolean", array: false }],
 		["commandsDisabled", { label: "Disabled Commands", type: "command-name", array: true }],
 	] satisfies [string, AuditFieldMetadata][]);
 

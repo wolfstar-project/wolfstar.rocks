@@ -21,7 +21,11 @@ export interface ManaFieldProps {
 	helperText?: string;
 	errorMessage?: string;
 	successMessage?: string;
-	layout?: "vertical" | "horizontal" | "horizontal-responsive";
+	/**
+	 * `inline` is the dashboard's own: the control first, its label beside it,
+	 * as a switch or a checkbox sits in a list of options.
+	 */
+	layout?: "vertical" | "horizontal" | "horizontal-responsive" | "inline";
 }
 
 const MANA_FIELD_KEY: InjectionKey<ComputedRef<ManaFieldContext>> = Symbol("mana-field");

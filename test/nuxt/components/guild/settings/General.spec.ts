@@ -136,12 +136,44 @@ describe("general guild settings", () => {
 		setupState.state.language = { label: "German", value: "de-DE" };
 		await nextTick();
 
-		// The form owns both settings, and stages only the one that changed.
+		// The form owns all four settings, and stages only the one that changed.
 		expect(setupState.mapToGuildData(setupState.state)).toStrictEqual({
 			language: "de-DE",
 			timezone: "UTC",
+			timeFormat: "ShortDateTime",
+			ephemeralResponses: false,
 		});
 		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({ language: "de-DE" });
+	});
+
+	it("offers the styles of the time format and the switch of the ephemeral responses", async () => {
+		mockGuildSettings.value = createMockGuildData("123456789012345678", {
+			ephemeralResponses: true,
+			language: "en-US",
+			timeFormat: "LongDate",
+		});
+		mockOriginalGuildSettings.value = { ...mockGuildSettings.value };
+
+		const wrapper = await mountSuspended(General, { props: { languages: ["en-US"] } });
+		await nextTick();
+
+		const selects = wrapper.findAllComponents({ name: "SelectBase" });
+		const timeFormat = selects.find((select) => select.props("id") === "timeFormat");
+		expect(
+			timeFormat?.props("options").map((option: { value: string }) => option.value),
+		).toStrictEqual([
+			"ShortDateTime",
+			"LongDateTime",
+			"ShortDate",
+			"LongDate",
+			"ShortTime",
+			"LongTime",
+		]);
+		expect(getSetupState(wrapper).mapToGuildData(getSetupState(wrapper).state)).toMatchObject({
+			ephemeralResponses: true,
+			timeFormat: "LongDate",
+		});
+		expect(wrapper.text()).toContain("Ephemeral responses");
 	});
 
 	it("maps language keys to display names correctly", () => {

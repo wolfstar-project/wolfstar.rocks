@@ -44,6 +44,13 @@ describe("useAppealLink", () => {
 		);
 	});
 
+	it("sends no more servers than a read takes, whatever the browser kept", () => {
+		const kept = Array.from({ length: 14 }, (_, index) => `12345678901234567${index + 10}`);
+		localStorage.setItem("wolfstar-appeal-guilds", JSON.stringify(kept));
+
+		expect(useDirectMessages().appealGuilds.value).toStrictEqual(kept.slice(0, 10));
+	});
+
 	it("lists every server when the link names none, or not a server", () => {
 		useAppealLink().open("not-a-snowflake");
 

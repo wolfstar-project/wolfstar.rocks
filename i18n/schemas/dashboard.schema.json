@@ -316,6 +316,9 @@
 						"empty_description": {
 							"type": "string"
 						},
+						"empty_hint": {
+							"type": "string"
+						},
 						"empty_title": {
 							"type": "string"
 						},
@@ -353,6 +356,12 @@
 							"additionalProperties": false
 						},
 						"filter_aria": {
+							"type": "string"
+						},
+						"filter_empty_description": {
+							"type": "string"
+						},
+						"filter_empty_title": {
 							"type": "string"
 						},
 						"filters": {
@@ -418,6 +427,9 @@
 						"retry": {
 							"type": "string"
 						},
+						"show_all": {
+							"type": "string"
+						},
 						"staff": {
 							"type": "string"
 						},
@@ -446,9 +458,6 @@
 							"type": "string"
 						},
 						"summary_many": {
-							"type": "string"
-						},
-						"summary_none": {
 							"type": "string"
 						},
 						"summary_one": {

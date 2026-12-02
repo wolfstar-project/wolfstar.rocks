@@ -27,13 +27,15 @@ export function useDirectMessages() {
 		flush: "sync",
 	});
 	/** The servers to list beside the member's own: the linked one first, then the remembered ones. */
-	const appealGuilds = computed(() => [
-		...new Set(
-			[appealGuildId.value, ...rememberedAppealGuilds.value].filter(
-				(id): id is string => typeof id === "string" && isValidGuildId(id),
+	const appealGuilds = computed(() =>
+		[
+			...new Set(
+				[appealGuildId.value, ...rememberedAppealGuilds.value].filter(
+					(id): id is string => typeof id === "string" && isValidGuildId(id),
+				),
 			),
-		),
-	]);
+		].slice(0, MaximumLinkedAppealGuilds),
+	);
 	const lastRead = useLocalStorage<Partial<Record<DirectMessageThreadId, string>>>(
 		"wolfstar-dm-read",
 		{},

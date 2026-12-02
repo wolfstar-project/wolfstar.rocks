@@ -104,6 +104,7 @@
 				"title": "Apelación en {server}"
 			},
 			"empty_description": "Ningún caso tuyo está en esta lista.",
+			"empty_hint": "",
 			"empty_title": "Nada aquí",
 			"errors": {
 				"appealed": "Este caso ya tiene una apelación.",
@@ -117,6 +118,8 @@
 				"unavailable": "No se pueden enviar apelaciones desde el sitio web en este momento."
 			},
 			"filter_aria": "Filtra tus casos",
+			"filter_empty_description": "",
+			"filter_empty_title": "",
 			"filters": {
 				"all": "Todas",
 				"decided": "Decidido",
@@ -138,6 +141,7 @@
 			"pending_line": "Enviada {time} con el formulario {form}. El personal de {server} toma la decisión; WolfStar te avisa por mensaje directo.",
 			"reason_none": "No se proporcionó ningún motivo.",
 			"retry": "Volver a cargar los casos",
+			"show_all": "",
 			"staff": "El personal:",
 			"status": {
 				"accepted": "Aceptada",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "Tus prohibiciones, silenciamientos y suspensiones temporales",
 			"summary_many": "Se pueden apelar {count} casos",
-			"summary_none": "No se puede apelar ningún caso",
 			"summary_one": "Se puede apelar 1 caso",
 			"title": "Apelaciones",
 			"types": {

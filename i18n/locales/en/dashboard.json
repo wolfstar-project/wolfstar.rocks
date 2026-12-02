@@ -104,6 +104,7 @@
 				"title": "Appeal to {server}"
 			},
 			"empty_description": "No case of yours is in this list.",
+			"empty_hint": "Banned from a server? Open the link in the message WolfStar sent you once: this browser then keeps that server listed.",
 			"empty_title": "Nothing here",
 			"errors": {
 				"appealed": "This case already has an appeal.",
@@ -117,6 +118,8 @@
 				"unavailable": "Appeals cannot be sent from the website right now."
 			},
 			"filter_aria": "Filter your cases",
+			"filter_empty_description": "None of your cases is in this filter.",
+			"filter_empty_title": "Nothing here",
 			"filters": {
 				"all": "All",
 				"decided": "Decided",
@@ -138,6 +141,7 @@
 			"pending_line": "Sent {time} with the form {form}. The staff of {server} decides; WolfStar tells you in a direct message.",
 			"reason_none": "No reason given.",
 			"retry": "Load cases again",
+			"show_all": "Show all cases",
 			"staff": "The staff:",
 			"status": {
 				"accepted": "Accepted",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "Your bans, mutes and timeouts",
 			"summary_many": "{count} cases can be appealed",
-			"summary_none": "No case can be appealed",
 			"summary_one": "1 case can be appealed",
 			"title": "Appeals",
 			"types": {

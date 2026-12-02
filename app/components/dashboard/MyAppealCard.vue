@@ -1,6 +1,6 @@
 <template>
-	<article class="ma-card" :aria-labelledby="headingId">
-		<!-- Top-aligned: with a name that wraps, a centred icon and badge float off the first line. -->
+	<article class="ma-card" :data-status="entry.status" :aria-labelledby="headingId">
+		<!-- Top-aligned: with a name that wraps, a centred icon floats off the first line. -->
 		<div class="flex items-start gap-3">
 			<img v-if="iconUrl" :src="iconUrl" alt="" class="ma-avatar" width="40" height="40" />
 			<span
@@ -12,10 +12,14 @@
 				{{ initials }}
 			</span>
 			<div class="min-w-0 flex-1">
-				<div class="flex flex-wrap items-center gap-2">
-					<h3 :id="headingId" class="text-[0.9375rem] font-bold">
-						{{ entry.guild.name }}
-					</h3>
+				<!-- The name has the whole row: next to a badge it broke into one word a line on a phone. -->
+				<h3 :id="headingId" class="text-[0.9375rem] leading-snug font-bold wrap-anywhere">
+					{{ entry.guild.name }}
+				</h3>
+				<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+					<GuildLogsPill :tone="STATUS_TONES[entry.status]">
+						{{ ts(STATUS_KEYS[entry.status]) }}
+					</GuildLogsPill>
 					<GuildLogsPill :tone="CASE_TONES[entry.case.type]">
 						{{ ts(CASE_TYPE_KEYS[entry.case.type]) }}
 					</GuildLogsPill>
@@ -23,11 +27,8 @@
 						{{ ts("dashboard.my_appeals.case_number", { id: entry.case.id }) }}
 					</span>
 				</div>
-				<p class="mt-0.5 text-xs text-muted">{{ caseLine }}</p>
+				<p class="mt-1.5 text-xs text-muted">{{ caseLine }}</p>
 			</div>
-			<GuildLogsPill :tone="STATUS_TONES[entry.status]" class="shrink-0">
-				{{ ts(STATUS_KEYS[entry.status]) }}
-			</GuildLogsPill>
 		</div>
 
 		<blockquote class="ma-reason">
@@ -246,6 +247,24 @@ const staffNote = computed(() =>
 	@apply flex flex-col gap-2.5 rounded-[12px] p-4;
 	background-color: var(--console-surface, var(--ink-700));
 	border: 1px solid var(--home-border-subtle);
+	/* Where the case stands, at a glance down the list: a bar on the left edge. */
+	border-inline-start: 3px solid var(--ma-accent, var(--home-border-subtle));
+}
+
+.ma-card[data-status="open"] {
+	--ma-accent: var(--color-primary);
+}
+
+.ma-card[data-status="pending"] {
+	--ma-accent: var(--color-warning);
+}
+
+.ma-card[data-status="accepted"] {
+	--ma-accent: var(--color-success);
+}
+
+.ma-card[data-status="denied"] {
+	--ma-accent: var(--color-error);
 }
 
 .ma-avatar {

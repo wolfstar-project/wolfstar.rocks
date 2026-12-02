@@ -245,6 +245,36 @@ describe("DashboardMyAppeals", () => {
 		await wrapper.findAll("button[aria-pressed]")[1]!.trigger("click");
 
 		expect(wrapper.get('[role="status"]').text()).toContain("Nothing here");
+		expect(wrapper.get('[role="status"]').text()).not.toContain("Banned from a server?");
+	});
+
+	it("takes a member back to all their cases from a filter that holds none", async () => {
+		mockEntries.value = [CLOSED];
+		const wrapper = await mount();
+		await wrapper.findAll("button[aria-pressed]")[1]!.trigger("click");
+		expect(wrapper.findAll("article")).toHaveLength(0);
+
+		await wrapper.get('[role="status"] button').trigger("click");
+
+		expect(wrapper.findAll("article")).toHaveLength(1);
+		expect(wrapper.findAll("button[aria-pressed]")[0]!.attributes("aria-pressed")).toBe("true");
+	});
+
+	it("tells a member with no case at all how a ban gets listed, and shows no summary badge", async () => {
+		mockEntries.value = [];
+		const wrapper = await mount();
+
+		expect(wrapper.get('[role="status"]').text()).toContain("Banned from a server?");
+		expect(wrapper.text()).not.toContain("No case can be appealed");
+		expect(wrapper.text()).not.toMatch(/\d+ cases? can be appealed/);
+	});
+
+	it("lists what can be appealed first, then what waits, then what is decided", async () => {
+		mockEntries.value = [CLOSED, DENIED, PENDING, OPEN];
+		const wrapper = await mount();
+
+		const states = wrapper.findAll("article").map((card) => card.attributes("data-status"));
+		expect(states).toStrictEqual(["open", "pending", "denied", "closed"]);
 	});
 
 	it("shows a skeleton while loading, and a way to try again when it failed", async () => {
@@ -276,8 +306,8 @@ describe("DashboardMyAppeals", () => {
 		await mount(PIXEL);
 
 		expect(mockUseMyAppeals).toHaveBeenCalled();
-		const params = mockUseMyAppeals.mock.calls.at(-1)![0] as { guild: () => string | null };
-		expect(params.guild()).toBe(PIXEL);
+		const params = mockUseMyAppeals.mock.calls.at(-1)![0] as { guilds: () => string[] };
+		expect(params.guilds()).toStrictEqual([PIXEL]);
 		await vi.waitFor(() =>
 			expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
 				"Appeal to Pixel Parlor",

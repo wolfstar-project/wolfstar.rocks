@@ -91,9 +91,9 @@ const emit = defineEmits<{
 }>();
 
 const { ts } = useI18n();
-const { threads, threadId, openThread, unreadCount, page, openAppeals, appealGuildId } =
+const { threads, threadId, openThread, unreadCount, page, openAppeals, appealGuilds } =
 	useDirectMessages();
-const { openCount } = useMyAppeals({ guild: appealGuildId });
+const { openCount } = useMyAppeals({ guilds: appealGuilds });
 
 const query = ref("");
 

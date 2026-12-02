@@ -91,11 +91,13 @@ function setModule(on: boolean) {
 @reference "@/assets/css/main.css";
 
 /* Floats over the foot of the page, as the account card does over the list.
+   Its corners are the phone's card radius (`console-card`, 0.75rem) and the
+   tile's follow from it, so the square tile is not hugged by a half-round edge.
    A phone's alone: from `sm` up the sidebar names the server and the page's
    banner carries the switch. Hidden here, as this rule's `flex` would win over
    a `sm:hidden` the parent passes. */
 .context-card {
-	@apply absolute inset-x-2.5 bottom-2.5 z-10 flex items-center gap-3 rounded-2xl py-2.5 pr-3 pl-2.5 sm:hidden;
+	@apply absolute inset-x-2.5 bottom-2.5 z-10 flex items-center gap-3 rounded-xl py-2.5 pr-3 pl-2.5 sm:hidden;
 	background-color: var(--console-solid);
 	border: 1px solid var(--console-border);
 	box-shadow:
@@ -105,7 +107,7 @@ function setModule(on: boolean) {
 }
 
 .context-card-tile {
-	@apply flex size-10 shrink-0 items-center justify-center rounded-xl text-primary;
+	@apply flex size-10 shrink-0 items-center justify-center rounded-lg text-primary;
 	background-color: oklch(from var(--color-primary) l c h / 0.15);
 }
 </style>

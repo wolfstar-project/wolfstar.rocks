@@ -13,8 +13,7 @@
 			}}</template>
 			<template v-else>
 				{{ ts("guild_settings.command_rules.editor.title") }}
-				(<span class="font-mono">{{ name }}</span
-				>)
+				(<span class="font-mono">{{ name }}</span>)
 			</template>
 		</template>
 

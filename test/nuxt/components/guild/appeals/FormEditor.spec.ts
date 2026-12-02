@@ -47,7 +47,7 @@ function switchOf(label: string): HTMLButtonElement {
 	);
 	const control = found?.htmlFor ? document.getElementById(found.htmlFor) : null;
 	if (!(control instanceof HTMLButtonElement))
-		throw new Error(`expected a switch labelled "${label}"`);
+		throw new TypeError(`expected a switch labelled "${label}"`);
 	return control;
 }
 

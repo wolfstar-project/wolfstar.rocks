@@ -15,8 +15,8 @@
 				>
 			</DiscordV2TextDisplay>
 			<DiscordV2TextDisplay v-if="live">
-				<strong>{{ ts("marketing.staryl.notification.game_label") }}</strong
-				>{{ "\n" }}{{ ts("marketing.staryl.notification.game") }}
+				<strong>{{ ts("marketing.staryl.notification.game_label") }}</strong>{{ "\n"
+				}}{{ ts("marketing.staryl.notification.game") }}
 			</DiscordV2TextDisplay>
 			<template #accessory>
 				<!-- The game's box art; the streamer's avatar when there is no stream to describe. -->

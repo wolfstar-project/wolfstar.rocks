@@ -1,4 +1,4 @@
-import { ManaModal, UModal, USelectMenu } from "#components";
+import { ManaModal, UModal, USelectMenu, UToaster } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { expect, it, vi } from "vitest";
 // Only the dashboard layout loads Mana's stylesheet, where the modal's
@@ -53,5 +53,25 @@ it("opens a Nuxt UI modal above the Mana modal it was opened from", async () => 
 	const box = content.getBoundingClientRect();
 	const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
 	expect(content.contains(hit)).toBe(true);
+	wrapper.unmount();
+});
+
+// Toasts raised from a dialog must show above it: the real toaster's viewport,
+// with the theme's own classes, not a stand-in element.
+it("stacks the toaster above the dialogs", async () => {
+	const wrapper = await mountSuspended({
+		components: { ManaModal, UToaster },
+		template: `<div><ManaModal :open="true" title="Rule" /><UToaster /></div>`,
+		attachTo: document.body,
+	});
+	await vi.waitFor(() => {
+		expect(document.querySelector(".mana-modal-backdrop")).not.toBeNull();
+		expect(document.querySelector("[data-slot='viewport']")).not.toBeNull();
+	});
+	const backdrop = document.querySelector<HTMLElement>(".mana-modal-backdrop");
+	const viewport = document.querySelector<HTMLElement>("[data-slot='viewport']");
+	expect(Number(getComputedStyle(viewport as HTMLElement).zIndex)).toBeGreaterThan(
+		Number(getComputedStyle(backdrop as HTMLElement).zIndex),
+	);
 	wrapper.unmount();
 });

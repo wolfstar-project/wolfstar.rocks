@@ -41,9 +41,10 @@
 			{{ ts("guild_settings.channels.logging_channels_help") }}
 		</p>
 
-		<div class="console-card flex flex-wrap items-center gap-x-6 gap-y-3">
+		<div class="console-card flex flex-wrap items-end gap-x-4 gap-y-3">
 			<GuildSettingsLogsBulkChannel
-				class="min-w-0 flex-1"
+				class="flex-[1_1_16rem]"
+				stacked
 				:keys="LOG_KEYS"
 				:values="state"
 				:label="ts('guild_settings.channels.bulk.all_label')"

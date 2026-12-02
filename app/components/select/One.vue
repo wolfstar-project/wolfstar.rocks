@@ -24,7 +24,7 @@
 		<p
 			v-if="tooltipTitle"
 			:id="`${fieldId}-help`"
-			:class="layout === 'row' ? 'sr-only' : 'select-field-help'"
+			:class="layout === 'field' ? 'select-field-help' : 'sr-only'"
 		>
 			{{ tooltipTitle }}
 		</p>
@@ -49,9 +49,11 @@ interface SelectOneProps {
 	/**
 	 * `field` stacks the label, a full-width select and the help text. `row`
 	 * puts the label on the left and a compact select on the right, for
-	 * settings lists.
+	 * settings lists. `stacked` is a `field` whose help text is read to screen
+	 * readers only, so the select is the last thing in the box and can sit on
+	 * a line with a button of its own height.
 	 */
-	layout?: "field" | "row";
+	layout?: "field" | "row" | "stacked";
 	/** Text shown while nothing is selected */
 	emptyLabel?: string;
 	/** Keeps the label for screen readers only, for a field a row around it already names. */

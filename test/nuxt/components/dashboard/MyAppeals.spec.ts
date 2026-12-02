@@ -208,6 +208,21 @@ describe("DashboardMyAppeals", () => {
 		expect(cards[1]!.get("a").attributes("href")).toBe(`https://discord.com/channels/${GAME}`);
 	});
 
+	it("links the server of a ban once it is lifted", async () => {
+		mockEntries.value = [
+			makeEntry({
+				key: "lifted",
+				status: "accepted",
+				case: { ...OPEN.case, state: "lifted" },
+			}),
+		];
+		const wrapper = await mount();
+
+		expect(wrapper.get("article a").attributes("href")).toBe(
+			`https://discord.com/channels/${PIXEL}`,
+		);
+	});
+
 	it("filters the cases, with how many each filter holds", async () => {
 		const wrapper = await mount();
 		const filters = wrapper.findAll("button[aria-pressed]");

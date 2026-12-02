@@ -172,8 +172,9 @@ const initials = computed(() => guildInitials(entry.guild.name));
 const tint = computed(() => `var(${TINTS[Number(BigInt(entry.guild.id) % BigInt(TINTS.length))]})`);
 
 const canAppeal = computed(() => entry.status === "open");
-// A banned member is no longer in the server: its link opens a page Discord refuses.
-const canOpenServer = computed(() => entry.case.type !== "Ban");
+// A member under a ban is out of the server: its link opens a page Discord refuses.
+// Once the ban is lifted they can be back in, so the link is offered again.
+const canOpenServer = computed(() => entry.case.type !== "Ban" || entry.case.state === "lifted");
 
 const relative = (date: string | Date) => formatRelative(date, now, timeLocale.value);
 

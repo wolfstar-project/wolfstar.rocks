@@ -104,6 +104,7 @@
 				"title": ""
 			},
 			"empty_description": "",
+			"empty_hint": "",
 			"empty_title": "",
 			"errors": {
 				"appealed": "",
@@ -117,6 +118,8 @@
 				"unavailable": ""
 			},
 			"filter_aria": "",
+			"filter_empty_description": "",
+			"filter_empty_title": "",
 			"filters": {
 				"all": "",
 				"decided": "",
@@ -138,6 +141,7 @@
 			"pending_line": "",
 			"reason_none": "",
 			"retry": "",
+			"show_all": "",
 			"staff": "",
 			"status": {
 				"accepted": "",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "",
 			"summary_many": "",
-			"summary_none": "",
 			"summary_one": "",
 			"title": "",
 			"types": {

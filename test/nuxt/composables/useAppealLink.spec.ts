@@ -19,6 +19,7 @@ describe("useAppealLink", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		clearNuxtState();
+		localStorage.removeItem("wolfstar-appeal-guilds");
 		mockIsPhone.value = false;
 	});
 
@@ -30,6 +31,17 @@ describe("useAppealLink", () => {
 		expect(useActiveGuild().activeGuildId.value).toBeNull();
 		expect(useDirectMessages().page.value).toBe("appeals");
 		expect(useDirectMessages().appealGuildId.value).toBe(LINKED_GUILD);
+	});
+
+	it("remembers the servers of the links, the newest first, for a reload", () => {
+		useAppealLink().open(LINKED_GUILD);
+		useAppealLink().open(GUILD_ID);
+		useAppealLink().open(LINKED_GUILD);
+
+		expect(useDirectMessages().appealGuilds.value).toStrictEqual([LINKED_GUILD, GUILD_ID]);
+		expect(localStorage.getItem("wolfstar-appeal-guilds")).toBe(
+			JSON.stringify([LINKED_GUILD, GUILD_ID]),
+		);
 	});
 
 	it("lists every server when the link names none, or not a server", () => {

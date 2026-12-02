@@ -88,7 +88,7 @@ describe("useMyAppeals", () => {
 	});
 
 	it("lists the member's cases, with the server of the bot's link", async () => {
-		const { entries, openCount, status } = useMyAppeals({ guild: GUILD });
+		const { entries, openCount, status } = useMyAppeals({ guilds: [GUILD] });
 		await vi.waitUntil(() => status.value === "success", { timeout: 2000 });
 
 		expect(lastQuery).toMatchObject({ guild: GUILD });

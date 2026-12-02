@@ -46,18 +46,19 @@ async function attempt<Value>(request: () => Promise<Value>): Promise<MyAppealRe
  * it to the bot, which decides what can be appealed and posts the appeal to the
  * staff. After an appeal is sent the list is read again.
  *
- * @param guild A server the member is not in, to list too: the one of the
- * bot's link, which a banned member follows.
+ * @param guilds Servers the member is not in, to list too: the ones of the
+ * bot's links, which a banned member follows. A ban is only found by the server
+ * it was made in, so these are what keeps it listed.
  * @param live Whether the list is shown, and so read again every minute while
  * the tab is visible and when it comes back: a decision of the staff, or the
  * end of a cooldown, shows without a reload. Only the page that lists the
  * cases asks for it, so the badge of the Home does not read it twice.
  */
 export function useMyAppeals({
-	guild,
+	guilds,
 	live = false,
-}: { guild?: MaybeRefOrGetter<string | null | undefined>; live?: boolean } = {}) {
-	const extra = computed(() => toValue(guild) ?? null);
+}: { guilds?: MaybeRefOrGetter<readonly string[] | undefined>; live?: boolean } = {}) {
+	const extra = computed(() => [...(toValue(guilds) ?? [])]);
 
 	// Every read is counted, the async data's own too, so a read in the
 	// background that a newer one overtook does not bring back older cards.
@@ -65,13 +66,17 @@ export function useMyAppeals({
 	const readList = () => {
 		reads += 1;
 		return $fetch<MyAppealsResponse>(BASE, {
-			query: extra.value ? { guild: extra.value } : {},
+			query: extra.value.length > 0 ? { guild: extra.value } : {},
 		});
 	};
 
-	const asyncData = usePersistedAsyncData(() => `me:appeals:${extra.value ?? "none"}`, readList, {
-		watch: [extra],
-	});
+	const asyncData = usePersistedAsyncData(
+		() => `me:appeals:${extra.value.join(",") || "none"}`,
+		readList,
+		{
+			watch: [extra],
+		},
+	);
 
 	if (live && import.meta.client) {
 		const visibility = useDocumentVisibility();

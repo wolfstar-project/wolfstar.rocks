@@ -1378,7 +1378,6 @@
 		},
 		"modules": {
 			"active_hint": "El módulo está activo en este servidor.",
-			"channel_count": "Ningún canal | 1 canal | {count} canales",
 			"configure": "Configurar",
 			"descriptions": {
 				"appeals": "Los miembros apelan sus expulsiones, silenciamientos y tiempos de espera en WolfStar.rocks.",
@@ -1408,7 +1407,6 @@
 			"off": "Desactivado",
 			"on": "Habilitado",
 			"retry": "",
-			"set_up": "Configurar",
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",

@@ -1378,7 +1378,6 @@
 		},
 		"modules": {
 			"active_hint": "Module is active on this server.",
-			"channel_count": "No channel | 1 channel | {count} channels",
 			"configure": "Configure",
 			"descriptions": {
 				"appeals": "Members appeal their bans, mutes and timeouts on WolfStar.rocks.",
@@ -1408,7 +1407,6 @@
 			"off": "Disabled",
 			"on": "Enabled",
 			"retry": "Retry {title}",
-			"set_up": "Set up",
 			"staryl_subtitle": "What Staryl does in this server. A change here is saved at once.",
 			"staryl_title": "Staryl",
 			"subscription_count": "No subscription | 1 subscription | {count} subscriptions",

@@ -53,22 +53,6 @@
 							<ClientOnly>
 								<PwaInstallPrompt class="xl:hidden" />
 							</ClientOnly>
-							<UButton
-								:label="ts('footer.powered_by_cloudflare')"
-								to="https://www.cloudflare.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								color="neutral"
-								variant="soft"
-								:aria-label="ts('footer.powered_by_cloudflare_aria')"
-							>
-								<template #leading>
-									<span
-										class="size-2 rounded-full bg-success"
-										aria-hidden="true"
-									/>
-								</template>
-							</UButton>
 						</div>
 					</div>
 					<nav

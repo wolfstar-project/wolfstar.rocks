@@ -270,4 +270,22 @@ describe("readMyAppeals", () => {
 
 		expect(state.queried[0]).toHaveLength(MaximumMyAppealGuilds);
 	});
+
+	it("keeps room for the servers of the bot's links on top of the 200 a member is in", async () => {
+		const member = Array.from({ length: 200 }, (_, index) => ({
+			id: String(100_000_000_000_000_000n + BigInt(index)),
+			name: `Server ${index}`,
+			icon: null,
+		}));
+		const linked = Array.from({ length: 10 }, (_, index) => ({
+			id: String(200_000_000_000_000_000n + BigInt(index)),
+			name: `Linked ${index}`,
+			icon: null,
+		}));
+
+		await read([...linked, ...member]);
+
+		expect(state.queried[0]).toHaveLength(210);
+		expect(state.queried[0]).toContain(member.at(-1)?.id);
+	});
 });

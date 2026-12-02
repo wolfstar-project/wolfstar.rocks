@@ -55,3 +55,22 @@ it("opens a Nuxt UI modal above the Mana modal it was opened from", async () => 
 	expect(content.contains(hit)).toBe(true);
 	wrapper.unmount();
 });
+
+// Toasts raised from a dialog must show above it.
+it("stacks the toaster above the dialogs", async () => {
+	const viewport = document.createElement("div");
+	viewport.setAttribute("data-slot", "viewport");
+	document.body.append(viewport);
+	const wrapper = await mountSuspended({
+		components: { ManaModal },
+		template: `<ManaModal :open="true" title="Rule" />`,
+		attachTo: document.body,
+	});
+	await vi.waitFor(() => expect(document.querySelector(".mana-modal-backdrop")).not.toBeNull());
+	const backdrop = document.querySelector<HTMLElement>(".mana-modal-backdrop");
+	expect(Number(getComputedStyle(viewport).zIndex)).toBeGreaterThan(
+		Number(getComputedStyle(backdrop as HTMLElement).zIndex),
+	);
+	wrapper.unmount();
+	viewport.remove();
+});

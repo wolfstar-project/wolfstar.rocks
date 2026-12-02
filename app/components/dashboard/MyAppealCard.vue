@@ -244,11 +244,19 @@ const staffNote = computed(() =>
 
 /* The design's appeal card: the console's surface, a hairline and 12px corners. */
 .ma-card {
-	@apply flex flex-col gap-2.5 rounded-[12px] p-4;
+	@apply relative flex flex-col gap-2.5 rounded-[12px] p-4;
 	background-color: var(--console-surface, var(--ink-700));
 	border: 1px solid var(--home-border-subtle);
-	/* Where the case stands, at a glance down the list: a bar on the left edge. */
-	border-inline-start: 3px solid var(--ma-accent, var(--home-border-subtle));
+}
+
+/* Where the case stands, at a glance down the list: a short straight bar inside the card.
+   A border-inline-start would bend with the corners, so it is drawn apart. */
+.ma-card::before {
+	content: "";
+	@apply pointer-events-none absolute w-[3px] rounded-full;
+	inset-block: 14px;
+	inset-inline-start: 6px;
+	background-color: var(--ma-accent, var(--home-border-subtle));
 }
 
 .ma-card[data-status="open"] {

@@ -2054,6 +2054,10 @@
 				"description": "Receives a log message when any channel is updated, including the changes made.",
 				"name": "Channel Update Logs"
 			},
+			"logsComponentsLayout": {
+				"description": "Experimental. The logs of the events of the server, such as members joining or leaving and changes to channels, roles and emojis, are sent in a new layout: a title, the changes and the images that changed. Off, they are sent as embeds. The moderation log, the reports, the honeypot and the auto-moderation logs are not changed.",
+				"name": "Experimental Logs Layout"
+			},
 			"logsEmojiCreate": {
 				"description": "Receives a log message when a new emoji is created.",
 				"name": "Emoji Create Logs"

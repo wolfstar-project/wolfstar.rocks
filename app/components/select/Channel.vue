@@ -35,11 +35,11 @@ const {
 	guild:
 		| DeepReadonly<ValuesType<NonNullable<TransformedLoginData["transformedGuilds"]>>>
 		| undefined;
-	/** Help text: shown under a `field`, read to screen readers in a `row` */
+	/** Help text: shown under a `field`, read to screen readers in a `row` or `stacked` one */
 	tooltipTitle?: string;
 	/** Disable the field */
 	disabled?: boolean;
-	layout?: "field" | "row";
+	layout?: "field" | "row" | "stacked";
 	/** Text shown while nothing is selected */
 	emptyLabel?: string;
 	/** Keeps the label for screen readers only. */

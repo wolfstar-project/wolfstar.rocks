@@ -203,6 +203,21 @@ describe("channels guild settings", () => {
 	});
 
 	describe("bulk channel pickers", () => {
+		it("stacks the picker of every log above a full-width field, beside its button", async () => {
+			const wrapper = await mountReady();
+
+			const [all] = wrapper
+				.findAllComponents(LogsBulkChannel)
+				.toSorted((a, b) => b.props("keys").length - a.props("keys").length);
+			if (!all) throw new Error("No bulk channel picker");
+			expect(all.props("stacked")).toBe(true);
+			expect(all.findComponent(SelectChannel).props("layout")).toBe("stacked");
+
+			const group = findBulkPicker(wrapper, "All Members Logs");
+			expect(group.props("stacked")).toBe(false);
+			expect(group.findComponent(SelectChannel).props("layout")).toBe("row");
+		});
+
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 

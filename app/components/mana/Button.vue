@@ -14,7 +14,11 @@
 	>
 		<span class="mana-button-children-wrapper">
 			<span class="mana-button-children">
-				<span v-if="icon && iconPosition === 'start'" aria-hidden="true">
+				<span
+					v-if="icon && iconPosition === 'start'"
+					class="mana-button-icon"
+					aria-hidden="true"
+				>
 					<Icon :name="icon" :size="iconSize" />
 				</span>
 				<span
@@ -24,7 +28,11 @@
 				>
 					<slot>{{ text }}</slot>
 				</span>
-				<span v-if="icon && iconPosition === 'end'" aria-hidden="true">
+				<span
+					v-if="icon && iconPosition === 'end'"
+					class="mana-button-icon"
+					aria-hidden="true"
+				>
 					<Icon :name="icon" :size="iconSize" />
 				</span>
 			</span>
@@ -92,3 +100,11 @@ const textVariant = computed<ManaTextVariant>(() =>
 );
 const iconSize = computed(() => (size === "xs" ? "12px" : "16px"));
 </script>
+
+<style scoped>
+/* The icon is inline inside its wrapper, so the wrapper's line box (taller than
+   the 16px icon) leaves it riding above the text. A flex box is as tall as the icon. */
+.mana-button-icon {
+	display: flex;
+}
+</style>

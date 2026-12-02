@@ -1,6 +1,7 @@
 <template>
 	<article class="ma-card" :aria-labelledby="headingId">
-		<div class="flex items-center gap-3">
+		<!-- Top-aligned: with a name that wraps, a centred icon and badge float off the first line. -->
+		<div class="flex items-start gap-3">
 			<img v-if="iconUrl" :src="iconUrl" alt="" class="ma-avatar" width="40" height="40" />
 			<span
 				v-else
@@ -49,10 +50,10 @@
 			</div>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2.5">
+		<div v-if="canAppeal || canOpenServer" class="flex flex-wrap items-center gap-2.5">
 			<ManaButton
 				variant="primary"
-				v-if="entry.status === 'open'"
+				v-if="canAppeal"
 				size="sm"
 				class="rounded-[5px]"
 				:aria-label="
@@ -66,6 +67,7 @@
 				{{ ts("dashboard.my_appeals.appeal") }}
 			</ManaButton>
 			<ManaButton
+				v-if="canOpenServer"
 				variant="secondary"
 				size="sm"
 				:to="`https://discord.com/channels/${entry.guild.id}`"
@@ -168,6 +170,11 @@ const iconUrl = computed(() =>
 );
 const initials = computed(() => guildInitials(entry.guild.name));
 const tint = computed(() => `var(${TINTS[Number(BigInt(entry.guild.id) % BigInt(TINTS.length))]})`);
+
+const canAppeal = computed(() => entry.status === "open");
+// A member under a ban is out of the server: its link opens a page Discord refuses.
+// Once the ban is lifted they can be back in, so the link is offered again.
+const canOpenServer = computed(() => entry.case.type !== "Ban" || entry.case.state === "lifted");
 
 const relative = (date: string | Date) => formatRelative(date, now, timeLocale.value);
 

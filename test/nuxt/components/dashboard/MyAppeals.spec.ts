@@ -195,7 +195,7 @@ describe("DashboardMyAppeals", () => {
 		expect(wrapper.get("article").text()).toContain("No appeals");
 	});
 
-	it("offers to appeal only an open case, and links every server in Discord", async () => {
+	it("offers to appeal only an open case, and links the server of a mute or timeout in Discord", async () => {
 		const wrapper = await mount();
 		const cards = wrapper.findAll("article");
 
@@ -203,7 +203,24 @@ describe("DashboardMyAppeals", () => {
 		expect(
 			cards[1]!.findAll("button").filter((button) => button.text() === "Appeal"),
 		).toHaveLength(0);
-		expect(cards[0]!.get("a").attributes("href")).toBe(`https://discord.com/channels/${PIXEL}`);
+		// A banned member is out of the server, and the link would open a page Discord refuses.
+		expect(cards[0]!.find("a").exists()).toBe(false);
+		expect(cards[1]!.get("a").attributes("href")).toBe(`https://discord.com/channels/${GAME}`);
+	});
+
+	it("links the server of a ban once it is lifted", async () => {
+		mockEntries.value = [
+			makeEntry({
+				key: "lifted",
+				status: "accepted",
+				case: { ...OPEN.case, state: "lifted" },
+			}),
+		];
+		const wrapper = await mount();
+
+		expect(wrapper.get("article a").attributes("href")).toBe(
+			`https://discord.com/channels/${PIXEL}`,
+		);
 	});
 
 	it("filters the cases, with how many each filter holds", async () => {

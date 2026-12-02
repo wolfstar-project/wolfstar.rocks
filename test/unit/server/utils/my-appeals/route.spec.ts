@@ -127,4 +127,10 @@ describe("throwBotRefusal", () => {
 			data: { code: "generic" },
 		});
 	});
+
+	it("answers a refused session as 502 that names the settings to check, not as unreachable", () => {
+		const failure = failureOf(() => throwBotRefusal({ status: 401, data: "Unauthorized" }));
+		expect(failure).toMatchObject({ statusCode: 502, data: { code: "generic" } });
+		expect((failure as { message: string }).message).toContain("NUXT_BOT_API_OAUTH_SECRET");
+	});
 });

@@ -125,7 +125,14 @@ export function throwBotRefusal(error: unknown): never {
 	// A 401 refuses the session the dashboard minted for the member: the bridge
 	// is misconfigured (a wrong secret or cookie name), which is the dashboard's
 	// fault and must reach Sentry, not pass for the member's own 401.
-	if (refusal === null || refusal.status >= 500 || refusal.status === 401) {
+	if (refusal?.status === 401) {
+		throw appealError(
+			502,
+			"The bot refused the dashboard's session: check that NUXT_BOT_API_OAUTH_SECRET and NUXT_BOT_API_OAUTH_COOKIE match the bot's OAUTH_SECRET and OAUTH_COOKIE",
+			"generic",
+		);
+	}
+	if (refusal === null || refusal.status >= 500) {
 		throw appealError(502, "The bot could not be reached", "generic");
 	}
 

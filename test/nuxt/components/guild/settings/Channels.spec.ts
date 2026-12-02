@@ -402,6 +402,7 @@ describe("channels guild settings", () => {
 			mockGuildSettings.value = createMockGuildData(GUILD_ID, {
 				logsMessageUpdateStyle: "Separate",
 				logsWebhooks: true,
+				logsComponentsLayout: true,
 			});
 			const wrapper = await mountReady();
 
@@ -413,12 +414,28 @@ describe("channels guild settings", () => {
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
+				delivery
+					.find('[aria-label="Toggle Experimental Logs Layout"]')
+					.attributes("aria-checked"),
+			).toBe("true");
+			expect(
 				delivery.find<HTMLInputElement>('input[type="radio"][value="Separate"]').element
 					.checked,
 			).toBe(true);
 			expect(delivery.text()).toContain(
 				"One text: what was removed struck through, what was added in bold.",
 			);
+		});
+
+		it("stages the experimental logs layout that is switched on", async () => {
+			const wrapper = await mountReady();
+
+			await wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').trigger("click");
+			await flushPromises();
+
+			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
+				logsComponentsLayout: true,
+			});
 		});
 
 		it("stages the style of edited messages that is picked", async () => {

@@ -6166,6 +6166,18 @@
 							},
 							"additionalProperties": false
 						},
+						"logsComponentsLayout": {
+							"type": "object",
+							"properties": {
+								"description": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
 						"logsEmojiCreate": {
 							"type": "object",
 							"properties": {

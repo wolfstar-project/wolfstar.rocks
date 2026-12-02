@@ -62,6 +62,7 @@ export const TransferableSettings = [
 	["logs.message-update-style", "logsMessageUpdateStyle"],
 	["logs.reaction-emoji-include-twemoji", "logsReactionEmojiIncludeTwemoji"],
 	["logs.webhooks", "logsWebhooks"],
+	["logs.components-layout", "logsComponentsLayout"],
 	["moderation.track-bans", "moderationTrackBans"],
 	["moderation.track-timeouts", "moderationTrackTimeouts"],
 	["moderation.track-roles", "moderationTrackRoles"],

@@ -426,13 +426,19 @@ export const ConfigurableLogToggles: SettingEntry<ToggleSettingKey>[] = [
 	},
 ];
 
-/** How the logs reach their channels, whatever the event. */
+/** How the logs reach their channels and how they look, whatever the event. */
 export const ConfigurableLogDeliveryToggles: SettingEntry<ToggleSettingKey>[] = [
 	{
 		key: "logsWebhooks",
 		name: "Send Through Webhooks",
 		description:
 			"WolfStar creates a webhook in each log channel, whose name and avatar you can change. Without Manage Webhooks a channel gets the logs as before; the moderation log and the reports are always WolfStar's own messages.",
+	},
+	{
+		key: "logsComponentsLayout",
+		name: "Experimental Logs Layout",
+		description:
+			"Experimental. The logs of the events of the server, such as members joining or leaving and changes to channels, roles and emojis, are sent in a new layout: a title, the changes and the images that changed. Off, they are sent as embeds. The moderation log, the reports, the honeypot and the auto-moderation logs are not changed.",
 	},
 ];
 

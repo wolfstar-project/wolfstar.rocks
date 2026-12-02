@@ -193,12 +193,18 @@ describe("modules guild settings", () => {
 		});
 	});
 
-	it("shows no status badge beside the switch of the honeypot or the Auto-* modules", async () => {
+	it("puts the switch of the honeypot and Auto-* cards right after their icon, with no badge between", async () => {
 		const wrapper = await mountSuspended(Modules);
 		await nextTick();
 
-		expect(wrapper.text()).not.toContain("Not set up");
-		expect(wrapper.text()).not.toContain("No channel");
+		// A status badge would sit before the switch, so the icon would not be its sibling.
+		const followsIcon = (title: string) =>
+			wrapper
+				.get(`[aria-label="Toggle ${title}"]`)
+				.element.previousElementSibling?.getAttribute("aria-hidden");
+
+		const titles = ["Honeypot", "Auto-Delete", "Auto-Purge", "Auto-Message"];
+		expect(titles.map(followsIcon)).toEqual(titles.map(() => "true"));
 
 		mockGuildSettings.value = createMockGuildData("123456789012345678", {
 			honeypotChannel: "234567890123456789",
@@ -206,7 +212,7 @@ describe("modules guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(wrapper.text()).not.toContain("Set up");
+		expect(followsIcon("Honeypot")).toBe("true");
 	});
 
 	it("switches an Auto-* module, whose channels stay", async () => {

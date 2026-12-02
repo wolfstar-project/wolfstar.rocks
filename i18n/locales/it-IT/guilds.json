@@ -1378,7 +1378,6 @@
 		},
 		"modules": {
 			"active_hint": "Il modulo è attivo su questo server.",
-			"channel_count": "",
 			"configure": "Configura",
 			"descriptions": {
 				"appeals": "",
@@ -1408,7 +1407,6 @@
 			"off": "Disattivato",
 			"on": "Attivo",
 			"retry": "",
-			"set_up": "",
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",

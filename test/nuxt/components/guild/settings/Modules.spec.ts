@@ -193,11 +193,12 @@ describe("modules guild settings", () => {
 		});
 	});
 
-	it("tells whether the honeypot is set up, from its channel", async () => {
+	it("shows no status badge beside the switch of the honeypot or the Auto-* modules", async () => {
 		const wrapper = await mountSuspended(Modules);
 		await nextTick();
 
-		expect(wrapper.text()).toContain("Not set up");
+		expect(wrapper.text()).not.toContain("Not set up");
+		expect(wrapper.text()).not.toContain("No channel");
 
 		mockGuildSettings.value = createMockGuildData("123456789012345678", {
 			honeypotChannel: "234567890123456789",
@@ -205,8 +206,7 @@ describe("modules guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(wrapper.text()).not.toContain("Not set up");
-		expect(wrapper.text()).toContain("Set up");
+		expect(wrapper.text()).not.toContain("Set up");
 	});
 
 	it("switches an Auto-* module, whose channels stay", async () => {
@@ -215,8 +215,6 @@ describe("modules guild settings", () => {
 
 		const autoDelete = wrapper.get('[aria-label="Toggle Auto-Delete"]');
 		expect(autoDelete.attributes("aria-checked")).toBe("true");
-		// The list of its channels is still told, beside the switch.
-		expect(wrapper.text()).toContain("No channel");
 
 		await autoDelete.trigger("click");
 		await nextTick();

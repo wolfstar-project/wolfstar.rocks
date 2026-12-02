@@ -13,7 +13,11 @@ function failureOf(run: () => unknown) {
 	try {
 		run();
 	} catch (error) {
-		return error as { statusCode: number; data: { code: string; errors?: string[] } };
+		return error as {
+			message: string;
+			statusCode: number;
+			data: { code: string; errors?: string[] };
+		};
 	}
 	throw new Error("expected the call to throw");
 }
@@ -131,6 +135,6 @@ describe("throwBotRefusal", () => {
 	it("answers a refused session as 502 that names the settings to check, not as unreachable", () => {
 		const failure = failureOf(() => throwBotRefusal({ status: 401, data: "Unauthorized" }));
 		expect(failure).toMatchObject({ statusCode: 502, data: { code: "generic" } });
-		expect((failure as { message: string }).message).toContain("NUXT_BOT_API_OAUTH_SECRET");
+		expect(failure.message).toContain("NUXT_BOT_API_OAUTH_SECRET");
 	});
 });

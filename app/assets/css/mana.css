@@ -45,11 +45,6 @@
 	[data-slot="content"]:is([role="dialog"], [role="alertdialog"]) {
 		z-index: 1100;
 	}
-
-	/* Nuxt UI's toaster sits at z-index 100: a toast raised from a dialog shows above it. */
-	[data-slot="viewport"] {
-		z-index: 1300;
-	}
 }
 
 @layer mana {

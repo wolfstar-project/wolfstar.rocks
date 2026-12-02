@@ -1,7 +1,7 @@
 <template>
 	<SelectChannel
 		:model-value="shared.kind === 'same' ? shared.channel : null"
-		layout="row"
+		:layout="stacked ? 'stacked' : 'row'"
 		:guild="guildData"
 		:label
 		:tooltip-title="help"
@@ -26,6 +26,7 @@ const {
 	label,
 	help,
 	disabled = false,
+	stacked = false,
 } = defineProps<{
 	/** The logs the picker sets. */
 	keys: readonly SingleSettingKey[];
@@ -35,6 +36,8 @@ const {
 	/** Read to screen readers after the label. */
 	help?: string;
 	disabled?: boolean;
+	/** The label above a full-width field, for a picker that sits beside a button. */
+	stacked?: boolean;
 }>();
 
 const emit = defineEmits<{

@@ -13,6 +13,7 @@ import SelectChannel from "~/components/select/Channel.vue";
 import { createMockChannel, createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
 import { visibleText } from "~~/test/nuxt/utils/fields";
+import "~/assets/css/mana.css";
 
 const GUILD_ID = "123456789012345678";
 const LOG_CHANNEL = "234567890123456789";
@@ -203,6 +204,68 @@ describe("channels guild settings", () => {
 	});
 
 	describe("bulk channel pickers", () => {
+		it("stacks the picker of every log above a full-width field, beside its button", async () => {
+			const wrapper = await mountReady();
+
+			const [all] = wrapper
+				.findAllComponents(LogsBulkChannel)
+				.toSorted((a, b) => b.props("keys").length - a.props("keys").length);
+			if (!all) throw new Error("No bulk channel picker");
+			expect(all.props("stacked")).toBe(true);
+			expect(all.findComponent(SelectChannel).props("layout")).toBe("stacked");
+
+			const group = findBulkPicker(wrapper, "All Members Logs");
+			expect(group.props("stacked")).toBe(false);
+			expect(group.findComponent(SelectChannel).props("layout")).toBe("row");
+		});
+
+		describe("layout of the all-logs row", () => {
+			// The dashboard's own width is what the row sees, not the window's, so
+			// the page is mounted in a box of the width under test.
+			async function mountAt(width: number) {
+				const host = await mountSuspended(
+					{
+						components: { Channels },
+						template: `<div style="width: ${width}px"><Channels /></div>`,
+					},
+					{ attachTo: document.body },
+				);
+				await flushPromises();
+				const toggle = host
+					.findAll("button")
+					.find((button) => button.text() === "Select logs")?.element;
+				if (!toggle) throw new Error("No Select logs button");
+				const card = toggle.parentElement;
+				const field = card?.querySelector<HTMLElement>(".mana-input-field-wrapper");
+				if (!card || !field) throw new Error("No all-logs picker beside the button");
+				return {
+					host,
+					card: card.getBoundingClientRect(),
+					field: field.getBoundingClientRect(),
+					button: toggle.getBoundingClientRect(),
+				};
+			}
+
+			it("puts the button on the select's bottom edge, at the same height", async () => {
+				const { host, field, button } = await mountAt(800);
+
+				expect(button.height).toBeCloseTo(field.height, 0);
+				expect(button.bottom).toBeCloseTo(field.bottom, 0);
+				expect(button.left).toBeGreaterThanOrEqual(field.right);
+				expect(field.width).toBeGreaterThan(button.width);
+				host.unmount();
+			});
+
+			it("gives the select the whole row on a phone, with the button under it", async () => {
+				const { host, card, field, button } = await mountAt(360);
+
+				expect(button.top).toBeGreaterThanOrEqual(field.bottom);
+				// The card's padding is 20px on each side.
+				expect(field.width).toBeGreaterThan(card.width - 48);
+				host.unmount();
+			});
+		});
+
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 

@@ -145,6 +145,35 @@ describe("tolgee-pull-remap", () => {
 		});
 	});
 
+	it("names the source export when it is malformed and another language is read first", () => {
+		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		writeJson(join(cwd, "i18n/locales/cs-CZ/common.json"), SENTINEL);
+		stagePull("cs", namespaces);
+		stagePull("en", namespaces);
+		writeJson(join(cwd, "i18n/.tolgee-pull/en/auth.json"), "{ not json");
+
+		const result = runRemap();
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain("Invalid or unreadable staging file: en/auth.json");
+		expect(readFileSync(join(cwd, "i18n/locales/cs-CZ/common.json"), "utf8")).toBe(SENTINEL);
+	});
+
+	it("fails instead of overwriting a local locale file it cannot read", () => {
+		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		stagePull("en", namespaces);
+		stagePull("it", namespaces);
+		writeJson(join(cwd, "i18n/locales/it-IT/common.json"), "{ not json");
+
+		const result = runRemap();
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain("it-IT/common.json");
+		expect(readFileSync(join(cwd, "i18n/locales/it-IT/common.json"), "utf8")).toBe(
+			"{ not json",
+		);
+	});
+
 	it("fails and writes nothing when the source locale export is malformed", () => {
 		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
 		stagePull("en", namespaces);

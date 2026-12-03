@@ -112,21 +112,32 @@ const writes: { dest: string; content: Buffer }[] = [];
 const keptByLocale = new Map<string, KeptValue[]>();
 const unescapedPaths: string[] = [];
 
-/** A locale file already in the repository, or `undefined` when it is absent or unreadable. */
+/** A locale file already in the repository, or `undefined` when it is absent. */
 function readLocalDictionary(locale: string, ns: string): TolgeeDictionary | undefined {
 	const path = join(localesRoot, locale, `${ns}.json`);
 	if (!existsSync(path)) return undefined;
 	try {
 		return normalizeTolgeeDictionary(JSON.parse(readFileSync(path, "utf8")));
-	} catch {
-		console.warn(`Ignoring unreadable local file: ${locale}/${ns}.json`);
-		return undefined;
+	} catch (error) {
+		// Merging without the repository's copy would write the pulled file over it
+		// unchecked, so an unreadable local file stops the pull instead.
+		console.error(`Invalid or unreadable local locale file: ${locale}/${ns}.json`);
+		console.error(String(error));
+		console.error(`Staging directory preserved for inspection: ${pullRoot}`);
+		process.exit(1);
 	}
 }
 
 function readPulledDictionary(tag: string, ns: string): TolgeeDictionary {
-	const source = readFileSync(join(pullRoot, tag, `${ns}.json`), "utf8");
-	return normalizeTolgeeDictionary(JSON.parse(source));
+	try {
+		const source = readFileSync(join(pullRoot, tag, `${ns}.json`), "utf8");
+		return normalizeTolgeeDictionary(JSON.parse(source));
+	} catch (error) {
+		console.error(`Invalid or unreadable staging file: ${tag}/${ns}.json`);
+		console.error(String(error));
+		console.error(`Staging directory preserved for inspection: ${pullRoot}`);
+		process.exit(1);
+	}
 }
 
 // The platform's English text per namespace. A translation answers that text, so
@@ -139,15 +150,7 @@ for (const tag of mappedTags) {
 	const localDir = config.tolgeeToLocal[tag];
 	if (!localDir) continue;
 	for (const ns of namespaces) {
-		let dictionary: TolgeeDictionary;
-		try {
-			dictionary = readPulledDictionary(tag, ns);
-		} catch (error) {
-			console.error(`Invalid or unreadable staging file: ${tag}/${ns}.json`);
-			console.error(String(error));
-			console.error(`Staging directory preserved for inspection: ${pullRoot}`);
-			process.exit(1);
-		}
+		const dictionary = readPulledDictionary(tag, ns);
 		// The source locale is parsed and validated like the others, but never
 		// written: overwriting it with the platform's older copy reverts new keys.
 		if (localDir === REFERENCE_LOCALE) continue;

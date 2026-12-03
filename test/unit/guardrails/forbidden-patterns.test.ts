@@ -315,6 +315,15 @@ const RULES: Rule[] = [
 		good: "const { ts } = useI18n();",
 	},
 	{
+		id: "no-vue-i18n-literal-escapes-in-locales",
+		reason: "Nuxt I18n Micro does not understand vue-i18n's literal escapes: {'@'} would render verbatim in the feedback placeholder. Write @ and | directly. Tolgee still holds some values from before the Micro migration, so scripts/tolgee-pull-remap.ts replaces them on a pull and this rule catches anything that gets in another way.",
+		roots: ["i18n/locales"],
+		extensions: [".json"],
+		violations: (source) => matches(source, /\{'[^'"]*'\}/, "a vue-i18n literal escape"),
+		bad: '"email_placeholder": "your{\'@\'}email.com"',
+		good: '"email_placeholder": "your@email.com"',
+	},
+	{
 		id: "no-get-locale-in-template",
 		reason: "Nuxt I18n Micro exposes locale state as plain getters, so $getLocale() in a template never re-renders on a locale switch. Read it through useAppLocale().",
 		roots: ["app"],

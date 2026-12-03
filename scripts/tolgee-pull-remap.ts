@@ -7,6 +7,12 @@
  * is its source of truth and the platform copy lags behind until the next push,
  * so a pull never writes it. Run `scripts/compare-translations.ts --fix` after
  * this script to reshape every other locale onto the source key set.
+ *
+ * Every other locale is merged onto the repository's copy, not written over it:
+ * `scripts/utils/tolgee-merge.ts` keeps the repository's value when the pulled
+ * one is blank, answers a stale English source, drops or renames a placeholder,
+ * is an English copy, or brings in a word GLOSSARY.md bans, and it replaces
+ * vue-i18n literal escapes (`{'@'}`) that Nuxt I18n Micro renders verbatim.
  */
 import {
 	existsSync,
@@ -20,7 +26,12 @@ import {
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { REFERENCE_LOCALE } from "./utils/i18n-locale-files.ts";
-import { normalizeTolgeeDictionary, withLocaleSchemaPointer } from "./utils/tolgee-dictionary.ts";
+import {
+	normalizeTolgeeDictionary,
+	withLocaleSchemaPointer,
+	type TolgeeDictionary,
+} from "./utils/tolgee-dictionary.ts";
+import { mergePulledDictionary, summarizeKept, type KeptValue } from "./utils/tolgee-merge.ts";
 import { planPullNamespaces } from "./utils/tolgee-namespaces.ts";
 
 const require = createRequire(import.meta.url);
@@ -98,19 +109,39 @@ if (missing.length > 0) {
 // live locale tree partially updated.
 const mirrors: Record<string, string> = { en: "en-US", es: "es-ES" };
 const writes: { dest: string; content: Buffer }[] = [];
+const keptByLocale = new Map<string, KeptValue[]>();
+const unescapedPaths: string[] = [];
+
+/** A locale file already in the repository, or `undefined` when it is absent or unreadable. */
+function readLocalDictionary(locale: string, ns: string): TolgeeDictionary | undefined {
+	const path = join(localesRoot, locale, `${ns}.json`);
+	if (!existsSync(path)) return undefined;
+	try {
+		return normalizeTolgeeDictionary(JSON.parse(readFileSync(path, "utf8")));
+	} catch {
+		console.warn(`Ignoring unreadable local file: ${locale}/${ns}.json`);
+		return undefined;
+	}
+}
+
+function readPulledDictionary(tag: string, ns: string): TolgeeDictionary {
+	const source = readFileSync(join(pullRoot, tag, `${ns}.json`), "utf8");
+	return normalizeTolgeeDictionary(JSON.parse(source));
+}
+
+// The platform's English text per namespace. A translation answers that text, so
+// it only lands when the platform's English is the repository's English.
+const sourceTag = Object.keys(config.tolgeeToLocal).find(
+	(tag) => config.tolgeeToLocal[tag] === REFERENCE_LOCALE,
+);
+
 for (const tag of mappedTags) {
 	const localDir = config.tolgeeToLocal[tag];
 	if (!localDir) continue;
 	for (const ns of namespaces) {
-		let content: Buffer;
+		let dictionary: TolgeeDictionary;
 		try {
-			const source = readFileSync(join(pullRoot, tag, `${ns}.json`), "utf8");
-			const dictionary = normalizeTolgeeDictionary(JSON.parse(source));
-			// `$schema` is local editor tooling metadata: restore the
-			// repository's own pointer instead of trusting whatever the
-			// platform returns (a stale pushed key, or nothing at all).
-			const document = withLocaleSchemaPointer(dictionary, ns);
-			content = Buffer.from(`${JSON.stringify(document, null, "\t")}\n`);
+			dictionary = readPulledDictionary(tag, ns);
 		} catch (error) {
 			console.error(`Invalid or unreadable staging file: ${tag}/${ns}.json`);
 			console.error(String(error));
@@ -120,6 +151,23 @@ for (const tag of mappedTags) {
 		// The source locale is parsed and validated like the others, but never
 		// written: overwriting it with the platform's older copy reverts new keys.
 		if (localDir === REFERENCE_LOCALE) continue;
+		const merged = mergePulledDictionary({
+			locale: localDir,
+			pulled: dictionary,
+			local: readLocalDictionary(localDir, ns),
+			reference: readLocalDictionary(REFERENCE_LOCALE, ns),
+			pulledReference:
+				sourceTag && mappedTags.includes(sourceTag)
+					? readPulledDictionary(sourceTag, ns)
+					: undefined,
+		});
+		keptByLocale.set(localDir, [...(keptByLocale.get(localDir) ?? []), ...merged.kept]);
+		unescapedPaths.push(...merged.unescaped.map((path) => `${localDir}/${ns}:${path}`));
+		// `$schema` is local editor tooling metadata: restore the
+		// repository's own pointer instead of trusting whatever the
+		// platform returns (a stale pushed key, or nothing at all).
+		const document = withLocaleSchemaPointer(merged.dictionary, ns);
+		const content = Buffer.from(`${JSON.stringify(document, null, "\t")}\n`);
 		writes.push({ dest: join(localesRoot, localDir, `${ns}.json`), content });
 		// Keep en-US / es-ES mirrors in sync with base dirs when present.
 		const mirrorDir = mirrors[localDir];
@@ -198,6 +246,16 @@ for (const backup of backups.values()) {
 }
 
 rmSync(pullRoot, { recursive: true, force: true });
+for (const [locale, kept] of keptByLocale) {
+	if (kept.length === 0) continue;
+	console.warn(`${locale}: kept ${kept.length} repository value(s) over the pulled ones`);
+	for (const line of summarizeKept(kept)) console.warn(`  ${line}`);
+}
+if (unescapedPaths.length > 0) {
+	console.warn(
+		`Replaced vue-i18n literal escapes in ${unescapedPaths.length} value(s) (fix them on Tolgee too): ${unescapedPaths.slice(0, 5).join(", ")}`,
+	);
+}
 console.log(
 	`Remapped ${writes.length} locale files into i18n/locales/ (source locale ${REFERENCE_LOCALE} left untouched)`,
 );

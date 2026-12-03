@@ -143,7 +143,7 @@
 	"feedback": {
 		"description": "Reporta un error o comparte tus comentarios con el equipo de WolfStar.",
 		"email": "Correo electrónico",
-		"email_placeholder": "",
+		"email_placeholder": "tu@correo.com",
 		"message": "Mensaje",
 		"message_placeholder": "¿Qué pasó? ¿Qué esperabas que pasara?",
 		"name": "Nombre",

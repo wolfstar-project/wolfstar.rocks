@@ -38,8 +38,13 @@ const SESSION_LIFETIME = 60_000;
 export function encryptBotSession(data: BotSessionData, secret: string): string {
 	const iv = randomBytes(16);
 	const cipher = createCipheriv("aes-256-cbc", secret, iv);
-	const encrypted =
-		cipher.update(JSON.stringify(data), "utf8", "base64") + cipher.final("base64");
+	// Join the bytes first and encode once: workerd encodes each chunk to base64
+	// alone, so `update(…, "base64") + final("base64")` has padding mid-string
+	// there, and the bot's decoder stops at it and answers 401.
+	const encrypted = Buffer.concat([
+		cipher.update(JSON.stringify(data), "utf8"),
+		cipher.final(),
+	]).toString("base64");
 	return `${encrypted}.${iv.toString("base64")}`;
 }
 

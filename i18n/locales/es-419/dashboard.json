@@ -16,7 +16,7 @@
 		"dm": {
 			"actions": "",
 			"app_invite": "Invitar a {name}",
-			"bot_tag": "",
+			"bot_tag": "APLICACIÓN",
 			"direct_message": "Mensaje directo",
 			"home_aria": "Inicio, mensajes directos",
 			"image_preview": "Envió una imagen",
@@ -162,7 +162,7 @@
 			"when": {
 				"banned": "Suspendido {time}",
 				"muted": "Silenciado {time}",
-				"timed_out": "Se te aplicó una suspensión temporal {time}"
+				"timed_out": "Expiró {time}"
 			},
 			"your_answers": "Tus respuestas"
 		},

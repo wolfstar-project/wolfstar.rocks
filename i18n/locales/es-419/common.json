@@ -149,7 +149,7 @@
 		"wolfstar_description": "Moderación, con registro documental"
 	},
 	"nuxtSiteConfig": {
-		"description": "",
+		"description": "WolfStar ofrece a los equipos de moderación de Discord un AutoMod configurable, historiales de moderación y comandos con búsqueda y un panel único para la configuración del servidor.",
 		"name": "WolfStar"
 	},
 	"translation_status": {

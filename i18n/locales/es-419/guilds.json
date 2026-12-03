@@ -1910,7 +1910,7 @@
 			"help": "Lo que WolfStar hace con un miembro que alcanza cierta cantidad de advertencias activas, asignadas con /warn. Volver a establecer una cantidad reemplaza la anterior.",
 			"limit": "Un servidor puede tener como máximo {maximum} umbrales. Elimina uno para agregar otro.",
 			"load_failed": "No se pudieron cargar los umbrales de advertencia.",
-			"no_muted_role": "",
+			"no_muted_role": "Este servidor no tiene un rol de silenciado, por lo que no se puede aplicar este silenciamiento. Configura uno en Roles o elige una duración permitida para una suspensión temporal.",
 			"period_hint": "0 cuenta todas las advertencias activas",
 			"permanent": "Permanente",
 			"permanent_hint": "0 es permanente",
@@ -2209,7 +2209,7 @@
 				"name": "Confirmar una segunda acción"
 			},
 			"moderationDefaultWarnThresholds": {
-				"description": "",
+				"description": "Mientras el servidor no tenga sus propios umbrales de advertencias, 3 advertencias silencian durante 30 minutos, 5 expulsan y 7 bloquean. Los que se agreguen en Umbrales de advertencias a continuación, o con /warn-thresholds add, los reemplazan.",
 				"name": "Umbrales de advertencia predeterminados"
 			},
 			"moderationDehoist": {

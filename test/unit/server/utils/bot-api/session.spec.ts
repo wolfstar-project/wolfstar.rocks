@@ -16,6 +16,31 @@ const { config, fetchMock } = vi.hoisted(() => {
 
 vi.mock("ofetch", () => ({ $fetch: fetchMock }));
 
+// workerd encodes every chunk to base64 on its own, so the padding of one chunk
+// lands in the middle of the string. Node holds a partial group back.
+vi.mock("node:crypto", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("node:crypto")>();
+	return {
+		...actual,
+		createCipheriv: (...args: Parameters<typeof actual.createCipheriv>) => {
+			const cipher = actual.createCipheriv(...args);
+			const update = cipher.update.bind(cipher) as (data: string, inEnc: "utf8") => Buffer;
+			const final = cipher.final.bind(cipher) as () => Buffer;
+			Object.assign(cipher, {
+				update: (data: string, inEnc: "utf8", out?: "base64") => {
+					const bytes = update(data, inEnc);
+					return out === "base64" ? bytes.toString("base64") : bytes;
+				},
+				final: (out?: "base64") => {
+					const bytes = final();
+					return out === "base64" ? bytes.toString("base64") : bytes;
+				},
+			});
+			return cipher;
+		},
+	};
+});
+
 vi.mock("#server/utils/sentry/metrics", () => ({
 	instrumentBotApiCall: (_route: string, run: () => unknown) => run(),
 }));
@@ -52,6 +77,13 @@ const session: BotSessionData = {
 describe("encryptBotSession", () => {
 	it("is read back by the bot with the same secret", () => {
 		expect(botDecrypt(encryptBotSession(session, secret), secret)).toStrictEqual(session);
+	});
+
+	it("is read back by the bot when the runtime encodes each chunk to base64 alone", () => {
+		const encrypted = encryptBotSession(session, secret);
+
+		expect(encrypted.split(".")[0]).toMatch(/^[a-z0-9+/]+={0,2}$/i);
+		expect(botDecrypt(encrypted, secret)).toStrictEqual(session);
 	});
 
 	it("draws a new IV each time, so two sessions never look alike", () => {

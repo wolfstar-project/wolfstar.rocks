@@ -37,7 +37,7 @@ vi.mock("#server/database", () => ({ readSettings: vi.fn().mockResolvedValue({})
 vi.mock("#server/utils/settings-transfer/parse", () => ({
 	parseConfigurationFile: () => ({
 		ok: true,
-		value: { notices: mocks.notices, settings: mocks.settings },
+		value: { notices: mocks.notices, settings: mocks.settings, unsupported: [] },
 	}),
 }));
 vi.mock("#server/utils/experiments", () => ({
@@ -131,6 +131,15 @@ describe("POST /api/guilds/:guild/settings/import", () => {
 			await callHandler({} as H3Event);
 
 			expect(appliedSettings()).toStrictEqual([other]);
+		});
+
+		it("is named with the settings left out, so the preview shows it", async () => {
+			await callHandler({} as H3Event);
+
+			const [, parsed] = mocks.applyConfigurationImport.mock.calls[0] ?? [];
+			expect((parsed as { unsupported: string[] }).unsupported).toStrictEqual([
+				"logs.components-layout",
+			]);
 		});
 
 		it("is kept for a server in the experiment", async () => {

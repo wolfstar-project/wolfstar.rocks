@@ -43,11 +43,17 @@ export default defineWrappedResponseHandler(
 		if (!parsed.ok) return { ok: false, issues: parsed.issues };
 
 		// A file made on a server that is in an experiment of Ring cannot turn it on
-		// here: the setting is left as it is, as `settings.patch` would refuse it.
+		// here: the setting is left as it is, as `settings.patch` would refuse it,
+		// and named with the ones the dashboard does not manage.
 		const eligible = new Set(await eligibleSettings(guild.id));
-		parsed.value.settings = parsed.value.settings.filter(
-			({ key, value }) => !isGatedSetting(key) || value !== true || eligible.has(key),
+		const isLeftOut = ({ key, value }: (typeof parsed.value.settings)[number]) =>
+			isGatedSetting(key) && value === true && !eligible.has(key);
+		parsed.value.unsupported.push(
+			...parsed.value.settings
+				.filter((setting) => isLeftOut(setting))
+				.map(({ name }) => name),
 		);
+		parsed.value.settings = parsed.value.settings.filter((setting) => !isLeftOut(setting));
 
 		if (!body.apply) {
 			const plan = planConfigurationImport(await readSettings(guild.id), rules, parsed.value);

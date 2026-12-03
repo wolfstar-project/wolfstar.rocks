@@ -63,6 +63,7 @@ minimumReleaseAgeExclude:
     - nitropack@2.13.6 || 2.14.0
     - unrouting@0.3.2
     - discord-mana-ui@0.6.4
+    - "@wolfstar/experiments@0.1.1"
 
 overrides:
     # Keep a single discord-api-types instance; two copies make structurally

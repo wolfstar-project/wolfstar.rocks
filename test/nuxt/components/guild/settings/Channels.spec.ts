@@ -70,6 +70,13 @@ mockNuxtImport("useGuildData", () => () => ({
 
 mockNuxtImport("useToast", () => () => ({ add: vi.fn() }));
 
+const mockExperimentSettings = ref<string[]>(["logsComponentsLayout"]);
+
+mockNuxtImport("useGuildExperiments", () => () => ({
+	isAvailable: (setting: string) => mockExperimentSettings.value.includes(setting),
+	settings: mockExperimentSettings,
+}));
+
 type Wrapper = VueWrapper;
 
 function getState(wrapper: Wrapper) {
@@ -133,6 +140,7 @@ describe("channels guild settings", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGuildSettings.value = createSettings();
+		mockExperimentSettings.value = ["logsComponentsLayout"];
 
 		if (import.meta.client) {
 			clearNuxtState();
@@ -425,6 +433,16 @@ describe("channels guild settings", () => {
 			expect(delivery.text()).toContain(
 				"One text: what was removed struck through, what was added in bold.",
 			);
+		});
+
+		it("offers the experimental logs layout only to a server in the experiment", async () => {
+			mockExperimentSettings.value = [];
+			const wrapper = await mountReady();
+
+			expect(wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').exists()).toBe(
+				false,
+			);
+			expect(wrapper.find('[aria-label="Toggle Send Through Webhooks"]').exists()).toBe(true);
 		});
 
 		it("stages the experimental logs layout that is switched on", async () => {

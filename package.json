@@ -83,6 +83,7 @@
 		"@vueuse/core": "^15.1.0",
 		"@vueuse/integrations": "^15.1.0",
 		"@vueuse/nuxt": "^15.1.0",
+		"@wolfstar/experiments": "^0.1.1",
 		"better-auth": "^1.7.28",
 		"class-variance-authority": "0.7.1",
 		"cn": "^0.5.2",

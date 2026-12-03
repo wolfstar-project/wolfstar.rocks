@@ -146,7 +146,7 @@
 			</div>
 			<div class="mt-2">
 				<GuildSettingsToggleRow
-					v-for="config in ConfigurableLogDeliveryToggles"
+					v-for="config in deliveryToggles"
 					:key="config.key"
 					v-model="state[config.key]"
 					:name="config.key"
@@ -196,12 +196,22 @@
 
 <script setup lang="ts">
 import type { SingleSettingKey } from "#shared/types";
+import { isGatedSetting } from "#shared/utils/experiments";
 // Explicit import: unimport misses identifiers referenced only inside nested
 // functions and the template, leaving them unbound in the compiled module.
 
 const { tc, ts } = useI18n();
 const { translateEntry } = useSettingsEntryI18n();
 const { guildData } = useGuildData();
+const { activeGuildId } = useActiveGuild();
+const { isAvailable } = useGuildExperiments(activeGuildId);
+
+// A setting behind an experiment of Ring is offered only to the servers in it:
+const deliveryToggles = computed(() =>
+	ConfigurableLogDeliveryToggles.filter(
+		(entry) => !isGatedSetting(entry.key) || isAvailable(entry.key),
+	),
+);
 
 const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	one: ConfigurableLoggingChannels.map((entry) => entry.key),

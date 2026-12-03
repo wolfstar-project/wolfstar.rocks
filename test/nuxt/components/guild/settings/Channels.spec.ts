@@ -132,6 +132,14 @@ const MEMBER_LOGS = [
 	"logsMemberNicknameUpdate",
 	"logsMemberUsernameUpdate",
 	"logsBoosts",
+] as const;
+
+const MESSAGE_LOGS = [
+	"logsMessageDelete",
+	"logsMessageDeleteNsfw",
+	"logsMessageUpdate",
+	"logsMessageUpdateNsfw",
+	"logsImage",
 	"logsPrune",
 ] as const;
 
@@ -302,6 +310,16 @@ describe("channels guild settings", () => {
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith(
 				Object.fromEntries(MEMBER_LOGS.map((key) => [key, OTHER_CHANNEL])),
 			);
+		});
+
+		it("keeps the log of the messages deleted in bulk with the other logs of messages", async () => {
+			const wrapper = await mountReady();
+
+			await pickChannel(findBulkPicker(wrapper, "All Messages Logs"), OTHER_CHANNEL);
+
+			const state = getState(wrapper);
+			for (const key of MESSAGE_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
+			expect(state.logsMemberAdd).not.toBe(OTHER_CHANNEL);
 		});
 
 		it("removes the channel of every log of its group when cleared", async () => {

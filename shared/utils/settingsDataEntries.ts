@@ -303,8 +303,9 @@ export const ConfigurableLoggingChannels: SettingEntry<SingleSettingKey>[] = [
 	},
 	{
 		key: "logsPrune",
-		name: "Prune Logs",
-		description: "Receives a log message when messages are bulk-deleted (pruned).",
+		name: "Bulk Delete Logs",
+		description:
+			"Receives a log message when many messages are deleted at once, for example with a prune.",
 	},
 	{
 		key: "logsReactionEmojiAdd",

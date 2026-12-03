@@ -2137,8 +2137,8 @@
 				"name": ""
 			},
 			"logsPrune": {
-				"description": "Receives a log message when messages are bulk-deleted (pruned).",
-				"name": "Prune Logs"
+				"description": "Receives a log message when many messages are deleted at once, for example with a prune.",
+				"name": "Bulk Delete Logs"
 			},
 			"logsReactionEmojiAdd": {
 				"description": "Receives a log message when a reaction is added to a message.",

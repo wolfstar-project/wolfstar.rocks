@@ -242,8 +242,8 @@ const LOG_KEYS: readonly SingleSettingKey[] = ConfigurableLoggingChannels.map((e
 
 // One card per kind of event, in the order the events are written to the log.
 const LOGGING_GROUPS = [
-	{ id: "members", pattern: /^logs(Member|Boosts|Prune)/ },
-	{ id: "messages", pattern: /^logs(Message|Image)/ },
+	{ id: "members", pattern: /^logs(Member|Boosts)/ },
+	{ id: "messages", pattern: /^logs(Message|Image|Prune)/ },
 	{ id: "reactions", pattern: /^logsReaction/ },
 	{ id: "roles", pattern: /^logsRole/ },
 	{ id: "channels", pattern: /^logs(Channel|Threads)/ },

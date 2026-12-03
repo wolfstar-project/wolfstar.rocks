@@ -409,6 +409,16 @@ const RULES: Rule[] = [
 		good: 'const state = await $fetch("/api/guilds/1/social");',
 	},
 	{
+		id: "ring-token-stays-on-the-server",
+		reason: "ringApiToken is the token Ring maps to WolfStar. It is a server-only key of the runtime config: read in app/ or shared/, it would be an empty string at best and a leaked secret if it ever moved under `public`. Ask the dashboard's own /api/guilds/:guild/experiments route instead.",
+		roots: ["app", "shared"],
+		extensions: [".ts", ".vue"],
+		violations: (source) =>
+			matches(stripComments(source), /\bringApi(?:Token|Url)\b/, "Ring's API settings"),
+		bad: "const { ringApiToken } = useRuntimeConfig();",
+		good: 'const state = await $fetch("/api/guilds/1/experiments");',
+	},
+	{
 		id: "cache-max-age-in-seconds",
 		reason: "Nitro's cache reads `maxAge` and `staleMaxAge` in seconds, but `seconds()`, `minutes()`, `hours()` and `days()` of shared/utils/times.ts answer milliseconds: `maxAge: hours(1)` kept Discord members and guilds for 41 days. Write `seconds.fromHours(1)` or a number of seconds.",
 		roots: ["server"],

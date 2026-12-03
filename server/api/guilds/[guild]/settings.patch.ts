@@ -7,6 +7,7 @@ import {
 	assertKeepsDashboardAccess,
 } from "#server/utils/dashboard-access";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { assertExperimentsEligible } from "#server/utils/experiments";
 import { assertHoneypotIsUsable } from "#server/utils/honeypot/permissions";
 import { assertJoinGuardRolesManageable } from "#server/utils/join-guard/roles";
 import { assertJoinGuardRolesDiffer } from "#server/utils/join-guard/settings";
@@ -107,6 +108,21 @@ export default defineWrappedResponseHandler(
 
 		const settingsData = parsed.data;
 		log.set({ settings: { keysUpdated: Object.keys(settingsData).length } });
+
+		// A setting behind an experiment of Ring is turned on only where Ring has it on.
+		try {
+			await assertExperimentsEligible(guild.id, settingsData);
+		} catch (experimentErr) {
+			log.audit(
+				guildSettingsAccessDenied({
+					actor: { type: "user", id: member.user.id, displayName: member.user.username },
+					target: { type: "guild", id: guild.id },
+					outcome: "denied",
+					reason: "Setting behind an experiment the server is not in",
+				}),
+			);
+			throw experimentErr;
+		}
 
 		using trx = await writeSettingsTransaction(guild.id);
 

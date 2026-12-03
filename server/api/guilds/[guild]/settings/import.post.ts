@@ -3,6 +3,7 @@ import { readSettings } from "#server/database";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeAutoModerationManager } from "#server/utils/automod/route";
 import { readAutoModerationRules } from "#server/utils/automod/rules";
+import { eligibleSettings } from "#server/utils/experiments";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import {
 	applyConfigurationImport,
@@ -17,6 +18,7 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { guildSettingsUpdate } from "#shared/audit/actions";
 import { ConfigurationImportSchema } from "#shared/schemas";
 import { MaximumAutoModerationRules } from "#shared/utils/automod-rules";
+import { isGatedSetting } from "#shared/utils/experiments";
 import { getNoticesDigest } from "#shared/utils/settings-transfer";
 import { createError, useLogger, withAuditMethods } from "evlog";
 import { readValidatedBody } from "nuxt/server";
@@ -39,6 +41,13 @@ export default defineWrappedResponseHandler(
 		const rules = await readAutoModerationRules(guild.id);
 		const parsed = parseConfigurationFile(body.text, rules);
 		if (!parsed.ok) return { ok: false, issues: parsed.issues };
+
+		// A file made on a server that is in an experiment of Ring cannot turn it on
+		// here: the setting is left as it is, as `settings.patch` would refuse it.
+		const eligible = new Set(await eligibleSettings(guild.id));
+		parsed.value.settings = parsed.value.settings.filter(
+			({ key, value }) => !isGatedSetting(key) || value !== true || eligible.has(key),
+		);
 
 		if (!body.apply) {
 			const plan = planConfigurationImport(await readSettings(guild.id), rules, parsed.value);

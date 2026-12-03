@@ -303,6 +303,12 @@ export default defineNuxtConfig({
 		// `NUXT_STARYL_API_SECRET`, `NUXT_STARYL_API_URL`.
 		starylApiSecret: optionalString(),
 		starylApiUrl: optionalString(),
+		// Ring's API, which holds the experiments: its root URL and the token it
+		// maps to WolfStar, Ring's `INTERNAL_API_WOLFSTAR_TOKEN`. Without either,
+		// no experiment is on for any server and the settings behind one stay off.
+		// `NUXT_RING_API_URL`, `NUXT_RING_API_TOKEN`.
+		ringApiToken: optionalString(),
+		ringApiUrl: optionalString(),
 		discord: {
 			// The channel of WolfStar's server whose posts the Home's WolfStar thread
 			// shows. `NUXT_DISCORD_ANNOUNCEMENTS_CHANNEL_ID`.

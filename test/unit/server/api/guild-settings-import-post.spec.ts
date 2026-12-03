@@ -6,6 +6,8 @@ const { mocks } = vi.hoisted(() => {
 	const mocks = {
 		body: {} as unknown,
 		notices: [] as unknown[],
+		settings: [] as { name: string; key: string; value: unknown }[],
+		eligible: [] as string[],
 		applyConfigurationImport: vi.fn(),
 	};
 
@@ -33,7 +35,13 @@ vi.mock("#server/utils/automod/rules", () => ({
 }));
 vi.mock("#server/database", () => ({ readSettings: vi.fn().mockResolvedValue({}) }));
 vi.mock("#server/utils/settings-transfer/parse", () => ({
-	parseConfigurationFile: () => ({ ok: true, value: { notices: mocks.notices } }),
+	parseConfigurationFile: () => ({
+		ok: true,
+		value: { notices: mocks.notices, settings: mocks.settings },
+	}),
+}));
+vi.mock("#server/utils/experiments", () => ({
+	eligibleSettings: async () => mocks.eligible,
 }));
 vi.mock("#server/utils/settings-transfer/apply", () => ({
 	applyConfigurationImport: mocks.applyConfigurationImport,
@@ -66,6 +74,8 @@ describe("POST /api/guilds/:guild/settings/import", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mocks.notices = [];
+		mocks.settings = [];
+		mocks.eligible = [];
 		mocks.applyConfigurationImport.mockResolvedValue({
 			plan: { isEmpty: true },
 			audit: { before: {}, after: {} },
@@ -97,6 +107,48 @@ describe("POST /api/guilds/:guild/settings/import", () => {
 		await callHandler({} as H3Event);
 
 		expect(mocks.applyConfigurationImport).toHaveBeenCalledOnce();
+	});
+
+	describe("a setting behind an experiment", () => {
+		const turnedOn = {
+			name: "logs.components-layout",
+			key: "logsComponentsLayout",
+			value: true,
+		};
+		const other = { name: "logs.webhooks", key: "logsWebhooks", value: true };
+
+		function appliedSettings() {
+			const [, parsed] = mocks.applyConfigurationImport.mock.calls[0] ?? [];
+			return (parsed as { settings: unknown[] }).settings;
+		}
+
+		beforeEach(() => {
+			mocks.body = { text: "{}", apply: true };
+			mocks.settings = [turnedOn, other];
+		});
+
+		it("is left out of a file read on a server that is not in the experiment", async () => {
+			await callHandler({} as H3Event);
+
+			expect(appliedSettings()).toStrictEqual([other]);
+		});
+
+		it("is kept for a server in the experiment", async () => {
+			mocks.eligible = ["logsComponentsLayout"];
+
+			await callHandler({} as H3Event);
+
+			expect(appliedSettings()).toStrictEqual([turnedOn, other]);
+		});
+
+		it("is kept when the file turns it off", async () => {
+			const turnedOff = { ...turnedOn, value: false };
+			mocks.settings = [turnedOff];
+
+			await callHandler({} as H3Event);
+
+			expect(appliedSettings()).toStrictEqual([turnedOff]);
+		});
 	});
 
 	it("applies what the preview showed, its notices included", async () => {

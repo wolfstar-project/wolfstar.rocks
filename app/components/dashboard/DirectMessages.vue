@@ -140,7 +140,8 @@ function showAppeals() {
 
 .dm-sidebar {
 	@apply flex h-full min-h-0 flex-col;
-	background-color: var(--console-surface);
+	/* No fill of its own: the panel is the shell's sidebar, the same one the server
+	   view shows, so the Home and a server read as one grey. */
 }
 
 /* As high as the page's header bar and drawn with its line, so the two read as

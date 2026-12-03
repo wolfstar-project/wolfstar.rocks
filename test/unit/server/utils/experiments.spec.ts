@@ -110,6 +110,43 @@ describe("experiments", () => {
 		}
 	});
 
+	it("does not ask Ring on every request while it is down", async () => {
+		vi.useFakeTimers();
+		try {
+			fetchMock.mockRejectedValue(new Error("down"));
+			const { eligibleSettings } = await load();
+
+			await eligibleSettings(GUILD);
+			await eligibleSettings(GUILD);
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+
+			vi.advanceTimersByTime(11_000);
+			await eligibleSettings(GUILD);
+			expect(fetchMock).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("keeps the last snapshot through a short outage, and drops it after ten minutes", async () => {
+		vi.useFakeTimers();
+		try {
+			fetchMock.mockResolvedValueOnce(answer(snapshot()));
+			fetchMock.mockRejectedValue(new Error("down"));
+			const { eligibleSettings } = await load();
+
+			expect(await eligibleSettings(GUILD)).toStrictEqual(["logsComponentsLayout"]);
+
+			vi.advanceTimersByTime(5 * 60_000);
+			expect(await eligibleSettings(GUILD)).toStrictEqual(["logsComponentsLayout"]);
+
+			vi.advanceTimersByTime(6 * 60_000);
+			expect(await eligibleSettings(GUILD)).toStrictEqual([]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	describe("gatedSettingsTurnedOn", () => {
 		it("lists the gated settings a change turns on, not the ones it turns off or resets", async () => {
 			const { gatedSettingsTurnedOn } = await load();

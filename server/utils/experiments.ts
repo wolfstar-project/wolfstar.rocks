@@ -8,12 +8,19 @@ import { useRuntimeConfig } from "nuxt/server";
 const RING_BOT_ID = "wolfstar";
 /** How long a snapshot is used before Ring is asked again. */
 const SNAPSHOT_MAX_AGE_MS = 60_000;
+/** How long to wait before asking again after a read that failed, so a Ring that is down costs one wait per interval, not one per request. */
+const RETRY_AFTER_FAILURE_MS = 10_000;
+/** A snapshot older than this is no longer trusted: an experiment taken down in Ring must not stay on for hours of outage. */
+const SNAPSHOT_MAX_STALE_MS = 10 * 60_000;
 const SNAPSHOT_PATH = "/experiments/snapshot";
 
 interface Reader {
 	client: ExperimentClient;
 	key: string;
+	/** When Ring was last asked, whatever the answer. */
 	readAt: number;
+	/** When Ring last answered with a snapshot. */
+	succeededAt: number;
 }
 
 // A snapshot is plain data, so an isolate may keep it between requests: no
@@ -32,6 +39,7 @@ function readerFor(url: string, token: string): Reader {
 			}),
 			key,
 			readAt: 0,
+			succeededAt: 0,
 		};
 	}
 	return reader;
@@ -39,19 +47,25 @@ function readerFor(url: string, token: string): Reader {
 
 /**
  * The snapshot of Ring's experiments, read again when it is older than a
- * minute. `null` without `NUXT_RING_API_URL` and `NUXT_RING_API_TOKEN`. A read
- * that fails keeps the last snapshot; until one succeeds nothing is eligible.
+ * minute. `null` without `NUXT_RING_API_URL` and `NUXT_RING_API_TOKEN`, and
+ * when Ring has not answered for ten minutes: a read that fails keeps the last
+ * snapshot for that long, and until one succeeds nothing is eligible.
  */
 async function readExperiments(): Promise<ExperimentClient | null> {
 	const { ringApiToken, ringApiUrl } = useRuntimeConfig();
 	if (!ringApiUrl || !ringApiToken) return null;
 
 	const current = readerFor(ringApiUrl, ringApiToken);
-	if (!current.client.loaded || Date.now() - current.readAt >= SNAPSHOT_MAX_AGE_MS) {
-		current.readAt = Date.now();
-		await current.client.refresh();
+	const now = Date.now();
+	const failing = current.succeededAt < current.readAt;
+	const wait = failing ? RETRY_AFTER_FAILURE_MS : SNAPSHOT_MAX_AGE_MS;
+	if (now - current.readAt >= wait) {
+		current.readAt = now;
+		if (await current.client.refresh()) current.succeededAt = Date.now();
 	}
-	return current.client;
+
+	const stale = Date.now() - current.succeededAt >= SNAPSHOT_MAX_STALE_MS;
+	return current.client.loaded && !stale ? current.client : null;
 }
 
 /**

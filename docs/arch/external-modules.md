@@ -98,9 +98,12 @@ sequenceDiagram
   they are, and never as "off".
 - **Show what the service can do, and what it cannot yet.** The add dialog lists Twitch live and every
   platform Staryl answers as `manageable`. One Staryl has no credentials for (`configured: false`, or
-  `twitchLiveConfigured: false`) is listed, disabled, as "not on Staryl yet": an admin sees it exists,
-  and no add is sent that Staryl would refuse. The dashboard holds no list of its own, so `COPY.md`'s
-  claims about Staryl's platforms hold without a second place to edit.
+  `twitchLiveConfigured: false`) is listed, disabled, as "(not available)": an admin sees it exists,
+  and no add is sent that Staryl would refuse. The one list the dashboard holds is
+  `SOCIAL_PROVIDERS_TURNED_OFF` (`shared/utils/social.ts`): a platform in it gets the same state
+  whatever Staryl says, and the add route refuses it with 422 before calling Staryl. Take a platform
+  off it once Staryl can read it again. Apart from that, `COPY.md`'s claims about Staryl's platforms
+  hold without a second place to edit.
 
 ## Configuration
 

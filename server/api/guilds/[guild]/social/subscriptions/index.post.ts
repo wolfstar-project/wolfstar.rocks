@@ -4,11 +4,12 @@ import {
 	authorizeSocialManager,
 	socialActorId,
 	throwInvalidSocialRequest,
+	throwSocialProviderTurnedOff,
 	unwrapSocialResult,
 } from "#server/utils/social/route";
 import { addSocialSubscription } from "#server/utils/social/staryl";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { SocialSubscriptionBodySchema } from "#shared/utils/social";
+import { isSocialProviderTurnedOff, SocialSubscriptionBodySchema } from "#shared/utils/social";
 import { readBody, setResponseStatus } from "nuxt/server";
 import { safeParse } from "valibot";
 
@@ -24,6 +25,7 @@ export default defineWrappedResponseHandler(
 
 		const body = safeParse(SocialSubscriptionBodySchema, await readBody(event));
 		if (!body.success) throwInvalidSocialRequest();
+		if (isSocialProviderTurnedOff(body.output.provider)) throwSocialProviderTurnedOff();
 
 		const { subscription, subscriptions } = unwrapSocialResult(
 			event,

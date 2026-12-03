@@ -352,12 +352,10 @@ describe("the Social section", () => {
 
 			expect(sourceItems.find((item) => item.value === "YouTube")).toMatchObject({
 				disabled: true,
-				label: "YouTube (not on Staryl yet)",
+				label: "YouTube (not available)",
 			});
 			expect(sourceItems.find((item) => item.value === "Rss")?.disabled).toBe(false);
-			expect(dialog()?.textContent).toContain(
-				"A greyed source needs credentials Staryl does not have yet.",
-			);
+			expect(dialog()?.textContent).toContain("A greyed source cannot be added right now.");
 		});
 
 		it("follows a streamer live, and asks for a message for the end of a stream", async () => {

@@ -29,6 +29,11 @@ function socialError(statusCode: number, statusMessage: string, code: SocialErro
 	return createH3Error({ data: { code }, message: statusMessage, statusCode, statusMessage });
 }
 
+/** Answers an add for a platform the dashboard has turned off, as Staryl does for one it has no credentials for. */
+export function throwSocialProviderTurnedOff(): never {
+	throw socialError(422, "Provider is turned off", "provider-not-configured");
+}
+
 /** Answers a request whose body or path the validator refused. */
 export function throwInvalidSocialRequest(): never {
 	throw socialError(400, "Invalid request", "invalid");

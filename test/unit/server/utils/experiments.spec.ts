@@ -128,6 +128,48 @@ describe("experiments", () => {
 		}
 	});
 
+	it("reads again, with the new address and token, when the runtime config changes", async () => {
+		fetchMock.mockImplementation(async () => answer(snapshot()));
+		const { eligibleSettings } = await load();
+
+		await eligibleSettings(GUILD);
+		runtimeConfig.ringApiUrl = "https://other-ring.test";
+		runtimeConfig.ringApiToken = "other-token";
+		await eligibleSettings(GUILD);
+
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		const [url, init] = fetchMock.mock.calls[1] ?? [];
+		expect(String(url)).toBe("https://other-ring.test/experiments/snapshot?botId=wolfstar");
+		expect(init?.headers).toMatchObject({ authorization: "other-token" });
+	});
+
+	it("offers nothing without a token either", async () => {
+		runtimeConfig.ringApiToken = "";
+		const { eligibleSettings } = await load();
+
+		expect(await eligibleSettings(GUILD)).toStrictEqual([]);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("is back in the experiment once Ring answers again after an outage", async () => {
+		vi.useFakeTimers();
+		try {
+			fetchMock.mockResolvedValueOnce(answer(snapshot()));
+			fetchMock.mockRejectedValueOnce(new Error("down"));
+			fetchMock.mockImplementation(async () => answer(snapshot()));
+			const { eligibleSettings } = await load();
+
+			await eligibleSettings(GUILD);
+			vi.advanceTimersByTime(11 * 60_000);
+			expect(await eligibleSettings(GUILD)).toStrictEqual([]);
+
+			vi.advanceTimersByTime(11_000);
+			expect(await eligibleSettings(GUILD)).toStrictEqual(["logsComponentsLayout"]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("keeps the snapshot while Ring keeps answering that it has not changed", async () => {
 		vi.useFakeTimers();
 		try {

@@ -19,8 +19,10 @@ interface Reader {
 	key: string;
 	/** When Ring was last asked, whatever the answer. */
 	readAt: number;
-	/** When Ring last answered with a snapshot. */
+	/** When Ring last answered, whether with a snapshot or with "not modified". */
 	succeededAt: number;
+	/** How many reads failed so far: `refresh()` swallows an error and only tells `onError`. */
+	failures: number;
 }
 
 // A snapshot is plain data, so an isolate may keep it between requests: no
@@ -31,16 +33,21 @@ let reader: Reader | undefined;
 function readerFor(url: string, token: string): Reader {
 	const key = `${url}\n${token}`;
 	if (reader?.key !== key) {
-		reader = {
+		const created: Reader = {
 			client: new ExperimentClient({
 				url: new URL(SNAPSHOT_PATH, url).href,
 				token,
 				botId: RING_BOT_ID,
+				onError: () => {
+					created.failures += 1;
+				},
 			}),
 			key,
 			readAt: 0,
 			succeededAt: 0,
+			failures: 0,
 		};
+		reader = created;
 	}
 	return reader;
 }
@@ -61,7 +68,11 @@ async function readExperiments(): Promise<ExperimentClient | null> {
 	const wait = failing ? RETRY_AFTER_FAILURE_MS : SNAPSHOT_MAX_AGE_MS;
 	if (now - current.readAt >= wait) {
 		current.readAt = now;
-		if (await current.client.refresh()) current.succeededAt = Date.now();
+		const failuresBefore = current.failures;
+		// `refresh()` answers `false` for a snapshot that did not change as well as
+		// for a failed read, so only `onError` tells the two apart.
+		await current.client.refresh();
+		if (current.failures === failuresBefore) current.succeededAt = Date.now();
 	}
 
 	const stale = Date.now() - current.succeededAt >= SNAPSHOT_MAX_STALE_MS;

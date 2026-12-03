@@ -128,6 +128,25 @@ describe("experiments", () => {
 		}
 	});
 
+	it("keeps the snapshot while Ring keeps answering that it has not changed", async () => {
+		vi.useFakeTimers();
+		try {
+			fetchMock.mockResolvedValueOnce(answer(snapshot()));
+			fetchMock.mockImplementation(async () => new Response(null, { status: 304 }));
+			const { eligibleSettings } = await load();
+
+			expect(await eligibleSettings(GUILD)).toStrictEqual(["logsComponentsLayout"]);
+
+			for (let minute = 0; minute < 12; minute++) {
+				vi.advanceTimersByTime(61_000);
+				expect(await eligibleSettings(GUILD)).toStrictEqual(["logsComponentsLayout"]);
+			}
+			expect(fetchMock).toHaveBeenCalledTimes(13);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("keeps the last snapshot through a short outage, and drops it after ten minutes", async () => {
 		vi.useFakeTimers();
 		try {

@@ -267,7 +267,7 @@
 				"cmd_slowmode_tooltip": "Modo lento",
 				"cmd_timeout_description": "Aplicar tiempo de espera a un usuario.",
 				"cmd_timeout_tooltip": "Tiempo de espera agotado",
-				"cmd_warn_description": "Presentar una advertencia contra alguien.",
+				"cmd_warn_description": "Pone una advertencia a alguien.",
 				"cmd_warn_tooltip": "Advertir",
 				"embed_case": "Caso {id}",
 				"label_account_created": "Cuenta creada",

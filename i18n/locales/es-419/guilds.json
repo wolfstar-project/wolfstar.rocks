@@ -2209,7 +2209,7 @@
 				"name": "Confirmar una segunda acción"
 			},
 			"moderationDefaultWarnThresholds": {
-				"description": "Mientras el servidor no tenga sus propios umbrales de advertencias, 3 advertencias silencian durante 30 minutos, 5 expulsan y 7 bloquean. Los que se agreguen en Umbrales de advertencias a continuación, o con /warn-thresholds add, los reemplazan.",
+				"description": "Mientras el servidor no tenga sus propios umbrales de advertencias, 3 advertencias silencian durante 30 minutos, 5 expulsan y 7 banean. Los que se agreguen en Umbrales de advertencias a continuación, o con /warn-thresholds add, los reemplazan.",
 				"name": "Umbrales de advertencia predeterminados"
 			},
 			"moderationDehoist": {

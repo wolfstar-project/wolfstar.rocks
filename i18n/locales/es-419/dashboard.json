@@ -162,7 +162,7 @@
 			"when": {
 				"banned": "Suspendido {time}",
 				"muted": "Silenciado {time}",
-				"timed_out": "Expiró {time}"
+				"timed_out": "Se te aplicó una suspensión temporal {time}"
 			},
 			"your_answers": "Tus respuestas"
 		},

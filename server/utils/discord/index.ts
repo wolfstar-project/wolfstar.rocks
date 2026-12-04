@@ -240,55 +240,66 @@ const GUILD_PROBE_CONCURRENCY = 16;
  */
 export async function transformOauthGuildsAndUser(
 	{ user, guilds }: LoginData,
-	{ fresh = false }: { fresh?: boolean } = {},
+	{
+		fresh = false,
+		prefetchedBotGuildIds,
+	}: {
+		fresh?: boolean;
+		prefetchedBotGuildIds?: Promise<ReadonlySet<string> | null>;
+	} = {},
 ): Promise<TransformedLoginData> {
 	if (!user || !guilds) {
 		return { guilds, user };
 	}
 
-	const userId = user.id;
-
-	// Phase 1: Live bot-membership probe for the guilds the bot is in. Cached getGuild
-	// can stay positive for up to an hour after the bot leaves, which caused stale
-	// profile lists. The bot's own list, read live, spares a probe for each guild
-	// without it, which are most of a user's guilds.
 	const botGuildIds =
-		guilds.length > GUILD_PROBE_CONCURRENCY ? await readBotGuildIds(fresh) : null;
-	const guildData = await mapWithConcurrency(guilds, GUILD_PROBE_CONCURRENCY, async (g) =>
-		botGuildIds !== null && !botGuildIds.has(g.id)
-			? null
-			: (await probeBotGuildMembership(g.id)).guild,
-	);
-
-	// Phase 2: Fetch member data only for bot-present guilds where the user is not owner.
-	// Separates the sequential getGuild→getMember chain into two independent parallel phases.
-	const memberData = await mapWithConcurrency(
-		guilds.map((oauthGuild, i) => ({ oauthGuild, guild: guildData[i] ?? null })),
+		guilds.length > GUILD_PROBE_CONCURRENCY
+			? await (prefetchedBotGuildIds ?? readBotGuildIds(fresh))
+			: null;
+	// Each server progresses independently. A slow probe must not delay another
+	// server's member or settings read. Live probes still detect a bot leaving.
+	const transformedGuilds = await mapWithConcurrency(
+		guilds,
 		GUILD_PROBE_CONCURRENCY,
-		async ({ oauthGuild, guild }) => {
-			if (isNullOrUndefined(guild) || oauthGuild.owner) return null;
-			return getMember(guild.id, userId).catch(() => null);
-		},
-	);
-
-	// Phase 3: Transform using pre-fetched data. Each transform now runs without
-	// additional Discord API calls; only readSettings DB calls remain.
-	const transformedGuilds: OauthFlattenedGuild[] = await mapWithConcurrency(
-		guilds.map((oauthGuild, i) => ({
-			oauthGuild,
-			guild: guildData[i] ?? null,
-			member: memberData[i] ?? null,
-		})),
-		16,
-		({ oauthGuild, guild, member }) =>
-			transformGuild(userId, oauthGuild, {
-				includeChannels: false,
-				prefetchedGuild: guild,
-				prefetchedMember: member,
-			}),
+		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds),
 	);
 
 	return { transformedGuilds, user };
+}
+
+async function transformServerListGuild(
+	userId: string,
+	oauthGuild: RESTAPIPartialCurrentUserGuild,
+	botGuildIds: ReadonlySet<string> | null,
+): Promise<OauthFlattenedGuild> {
+	const guild =
+		botGuildIds !== null && !botGuildIds.has(oauthGuild.id)
+			? null
+			: (await probeBotGuildMembership(oauthGuild.id)).guild;
+	let member: APIGuildMember | null = null;
+	let settings: ReadonlyGuildData | undefined;
+	if (guild && !oauthGuild.owner) {
+		const [memberResult, settingsResult] = await Promise.allSettled([
+			getMember(guild.id, userId),
+			guild.owner_id === userId
+				? undefined
+				: Promise.resolve().then(() => readSettings(guild.id)),
+		]);
+		// A missing member keeps the existing OAuth-permissions fallback. Settings
+		// errors matter only when a member's access rules must actually be checked.
+		if (memberResult.status === "fulfilled") {
+			member = memberResult.value;
+			if (settingsResult.status === "fulfilled") settings = settingsResult.value;
+			else if (member.user?.id && member.user.id !== guild.owner_id)
+				throw settingsResult.reason;
+		}
+	}
+	return transformGuild(userId, oauthGuild, {
+		includeChannels: false,
+		prefetchedGuild: guild,
+		prefetchedMember: member,
+		prefetchedSettings: settings,
+	});
 }
 
 export async function getCurrentToken(event: H3Event) {

@@ -3,77 +3,91 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // All Nuxt server auto-import globals that discord.ts uses at module-init time
 // (defineCachedFunction / hours) must be present before the module is evaluated.
 // vi.hoisted() runs before any static import is resolved.
-const { mockGetChannels, mockGuildsGet, mockBotGuilds, guildCache } = vi.hoisted(() => {
-	const mockGetChannels = vi.fn();
-	const mockGuildsGet = vi.fn();
-	const mockBotGuilds = vi.fn();
-	const guildCache = new Map<string, unknown>();
+const { mockGetChannels, mockGuildsGet, mockBotGuilds, mockMembersGet, mockSettings, guildCache } =
+	vi.hoisted(() => {
+		const mockGetChannels = vi.fn();
+		const mockGuildsGet = vi.fn();
+		const mockBotGuilds = vi.fn();
+		const mockMembersGet = vi.fn().mockRejectedValue(new Error("no member"));
+		const mockSettings = vi
+			.fn()
+			.mockResolvedValue({ rolesAdmin: [], permissionsUsers: [], permissionsRoles: [] });
+		const guildCache = new Map<string, unknown>();
 
-	(globalThis as Record<string, unknown>).defineCachedFunction = (
-		fn: (...args: unknown[]) => unknown,
-		opts?: {
-			getKey?: (...args: unknown[]) => string;
-			validate?: (entry: { value: unknown }) => boolean;
-		},
-	) => {
-		return async (...args: unknown[]) => {
-			const key = opts?.getKey?.(...args) ?? String(args[0]);
-			if (guildCache.has(key)) {
-				return guildCache.get(key);
-			}
-			const result = await fn(...args);
-			if (opts?.validate === undefined || opts.validate({ value: result })) {
-				guildCache.set(key, result);
-			}
-			return result;
+		(globalThis as Record<string, unknown>).defineCachedFunction = (
+			fn: (...args: unknown[]) => unknown,
+			opts?: {
+				getKey?: (...args: unknown[]) => string;
+				validate?: (entry: { value: unknown }) => boolean;
+			},
+		) => {
+			return async (...args: unknown[]) => {
+				const key = opts?.getKey?.(...args) ?? String(args[0]);
+				if (guildCache.has(key)) {
+					return guildCache.get(key);
+				}
+				const result = await fn(...args);
+				if (opts?.validate === undefined || opts.validate({ value: result })) {
+					guildCache.set(key, result);
+				}
+				return result;
+			};
 		};
-	};
-	(globalThis as Record<string, unknown>).hours = (n: number) => n * 3600;
-	(globalThis as Record<string, unknown>).useApi = () => ({
-		guilds: {
-			get: mockGuildsGet,
-			getChannels: mockGetChannels,
-			getMember: vi.fn().mockRejectedValue(new Error("no member")),
-		},
-		users: {
-			getCurrent: vi.fn(),
-			getGuilds: mockBotGuilds,
-			getGuildMember: vi.fn(),
-		},
-	});
-	(globalThis as Record<string, unknown>).instrumentDiscordApiCall = (
-		_name: string,
-		fn: () => unknown,
-	) => fn();
-	(globalThis as Record<string, unknown>).instrumentBotApiCall = (
-		_name: string,
-		fn: () => unknown,
-	) => fn();
-	(globalThis as Record<string, unknown>).getUserSession = vi.fn();
-	(globalThis as Record<string, unknown>).$fetch = vi.fn();
-	(globalThis as Record<string, unknown>).useRuntimeConfig = () => ({
-		public: { apiBaseUrl: "" },
-	});
-	(globalThis as Record<string, unknown>).errors = {
-		unauthorized: () => Object.assign(new Error("Unauthorized"), { status: 401 }),
-	};
-	(globalThis as Record<string, unknown>).flattenGuild = (guild: Record<string, unknown>) => ({
-		...guild,
-		acronym: "TG",
-		emojis: [],
-		roles: [],
-	});
-	(globalThis as Record<string, unknown>).guildNameToAcronym = (name: string) =>
-		name.slice(0, 2).toUpperCase();
-	(globalThis as Record<string, unknown>).logger = {
-		warn: vi.fn(),
-		info: vi.fn(),
-		error: vi.fn(),
-		debug: vi.fn(),
-	};
+		(globalThis as Record<string, unknown>).hours = (n: number) => n * 3600;
+		(globalThis as Record<string, unknown>).useApi = () => ({
+			guilds: {
+				get: mockGuildsGet,
+				getChannels: mockGetChannels,
+				getMember: mockMembersGet,
+			},
+			users: {
+				getCurrent: vi.fn(),
+				getGuilds: mockBotGuilds,
+				getGuildMember: vi.fn(),
+			},
+		});
+		(globalThis as Record<string, unknown>).instrumentDiscordApiCall = (
+			_name: string,
+			fn: () => unknown,
+		) => fn();
+		(globalThis as Record<string, unknown>).instrumentBotApiCall = (
+			_name: string,
+			fn: () => unknown,
+		) => fn();
+		(globalThis as Record<string, unknown>).getUserSession = vi.fn();
+		(globalThis as Record<string, unknown>).$fetch = vi.fn();
+		(globalThis as Record<string, unknown>).useRuntimeConfig = () => ({
+			public: { apiBaseUrl: "" },
+		});
+		(globalThis as Record<string, unknown>).errors = {
+			unauthorized: () => Object.assign(new Error("Unauthorized"), { status: 401 }),
+		};
+		(globalThis as Record<string, unknown>).flattenGuild = (
+			guild: Record<string, unknown>,
+		) => ({
+			...guild,
+			acronym: "TG",
+			emojis: [],
+			roles: [],
+		});
+		(globalThis as Record<string, unknown>).guildNameToAcronym = (name: string) =>
+			name.slice(0, 2).toUpperCase();
+		(globalThis as Record<string, unknown>).logger = {
+			warn: vi.fn(),
+			info: vi.fn(),
+			error: vi.fn(),
+			debug: vi.fn(),
+		};
 
-	return { mockGetChannels, mockGuildsGet, mockBotGuilds, guildCache };
-});
+		return {
+			mockGetChannels,
+			mockGuildsGet,
+			mockBotGuilds,
+			mockMembersGet,
+			mockSettings,
+			guildCache,
+		};
+	});
 
 vi.mock("@sentry/nuxt", () => ({
 	metrics: { count: vi.fn() },
@@ -81,7 +95,7 @@ vi.mock("@sentry/nuxt", () => ({
 }));
 
 vi.mock("#server/database", () => ({
-	readSettings: vi.fn().mockResolvedValue({ rolesAdmin: [] }),
+	readSettings: mockSettings,
 	readSettingsPermissionNodes: vi.fn().mockReturnValue({
 		run: vi.fn().mockResolvedValue(null),
 	}),
@@ -417,6 +431,12 @@ describe("the server list of a user", () => {
 		guildCache.clear();
 		forgetBotGuildList();
 		stored.clear();
+		mockMembersGet.mockRejectedValue(new Error("no member"));
+		mockSettings.mockResolvedValue({
+			rolesAdmin: [],
+			permissionsUsers: [],
+			permissionsRoles: [],
+		});
 		mockGuildsGet.mockImplementation(async (id: string) => ({ ...mockApiGuild, id }));
 	});
 
@@ -456,6 +476,128 @@ describe("the server list of a user", () => {
 			"1017",
 		]);
 		expect(guilds).toHaveLength(40);
+	});
+
+	it("starts a ready server's member read while another server's probe is unfinished", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003"), botGuild("1017")]);
+		let finish: (value: unknown) => void = () => {};
+		mockGuildsGet.mockImplementation((id: string) =>
+			id === "1003"
+				? new Promise((resolve) => {
+						finish = resolve;
+					})
+				: Promise.resolve({ ...mockApiGuild, id }),
+		);
+		const pending = transformOauthGuildsAndUser({
+			user,
+			guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+		});
+		try {
+			await vi.waitFor(() => expect(mockMembersGet).toHaveBeenCalledWith("1017", userId), {
+				timeout: 100,
+			});
+		} finally {
+			finish({ ...mockApiGuild, id: "1003" });
+			await pending;
+		}
+		const result = await pending;
+		expect(
+			result.transformedGuilds
+				?.filter((guild) => guild.wolfstarIsIn)
+				.map((guild) => guild.id),
+		).toEqual(["1003", "1017"]);
+	});
+
+	it("reads settings while the server's member request is unfinished", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+		let finish: (value: unknown) => void = () => {};
+		mockMembersGet.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve;
+				}),
+		);
+		const pending = transformOauthGuildsAndUser({
+			user,
+			guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+		});
+		try {
+			await vi.waitFor(() => expect(mockSettings).toHaveBeenCalledWith("1003"), {
+				timeout: 100,
+			});
+		} finally {
+			finish({ user: { id: userId }, roles: [] });
+			await pending;
+		}
+		const result = await pending;
+		expect(result.transformedGuilds?.find((guild) => guild.id === "1003")?.wolfstarIsIn).toBe(
+			true,
+		);
+	});
+
+	it("uses the bot list that was started alongside the OAuth read", async () => {
+		const result = await transformOauthGuildsAndUser(
+			{ user, guilds: userGuilds },
+			{
+				prefetchedBotGuildIds: Promise.resolve(new Set(["1003"])),
+			},
+		);
+		expect(
+			result.transformedGuilds
+				?.filter((guild) => guild.wolfstarIsIn)
+				.map((guild) => guild.id),
+		).toEqual(["1003"]);
+		expect(mockBotGuilds).not.toHaveBeenCalled();
+	});
+
+	it("does not wait on a prefetched bot list for a small account", async () => {
+		let finish: (value: ReadonlySet<string> | null) => void = () => {};
+		const prefetchedBotGuildIds = new Promise<ReadonlySet<string> | null>((resolve) => {
+			finish = resolve;
+		});
+		const pending = transformOauthGuildsAndUser(
+			{ user, guilds: userGuilds.slice(0, 3) },
+			{ prefetchedBotGuildIds },
+		);
+		try {
+			await vi.waitFor(() => expect(mockGuildsGet).toHaveBeenCalledTimes(3), {
+				timeout: 100,
+			});
+		} finally {
+			finish(null);
+			await pending;
+		}
+		expect((await pending).transformedGuilds?.map((guild) => guild.id)).toEqual([
+			"1000",
+			"1001",
+			"1002",
+		]);
+	});
+
+	it("still propagates a settings failure when a member's access must be checked", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+		mockMembersGet.mockResolvedValue({ user: { id: userId }, roles: [] });
+		const error = new Error("Database unavailable");
+		mockSettings.mockRejectedValue(error);
+		await expect(
+			transformOauthGuildsAndUser({
+				user,
+				guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+			}),
+		).rejects.toBe(error);
+	});
+
+	it("keeps the OAuth fallback when both the member and speculative settings read fail", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+		mockSettings.mockRejectedValue(new Error("Database unavailable"));
+		const result = await transformOauthGuildsAndUser({
+			user,
+			guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
+		});
+		expect(result.transformedGuilds?.find((guild) => guild.id === "1003")).toMatchObject({
+			manageable: true,
+			wolfstarIsIn: true,
+		});
 	});
 
 	it("reads the bot's list page after page", async () => {

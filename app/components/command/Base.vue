@@ -56,7 +56,7 @@
 				<div
 					v-for="([arg, desc], idx) in help.explainedUsage"
 					:key="idx"
-					class="rounded-r-[10px] border-l-3 border-(--home-blurple-soft) bg-primary/6 px-3.5 py-2.5"
+					class="border-l border-default py-1 pl-3.5"
 				>
 					<dt class="text-[0.8125rem] font-bold text-primary">{{ arg }}</dt>
 					<dd
@@ -75,7 +75,7 @@
 				<div
 					v-for="([type, example], idx) in help.possibleFormats"
 					:key="idx"
-					class="rounded-r-[10px] border-l-3 border-(--home-blurple-soft) bg-primary/6 px-3.5 py-2.5"
+					class="border-l border-default py-1 pl-3.5"
 				>
 					<dt class="text-[0.8125rem] font-bold text-primary">{{ type }}</dt>
 					<dd class="text-[0.8125rem] text-toned">{{ example }}</dd>

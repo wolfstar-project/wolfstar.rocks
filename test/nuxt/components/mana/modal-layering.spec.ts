@@ -75,3 +75,20 @@ it("stacks the toaster above the dialogs", async () => {
 	);
 	wrapper.unmount();
 });
+
+// Mana frames the modal at `100vh`, which on a phone is taller than the visible
+// screen while the browser's bars show, so a tall dialog ran under them. The
+// test browser has no bars, so `dvh` and `vh` compute alike: the check reads
+// the rule that sizes the frame.
+it("sizes the modal's frame with the dynamic viewport height", () => {
+	function frameHeights(rules: CSSRuleList): string[] {
+		return [...rules].flatMap((rule) => {
+			if (rule instanceof CSSStyleRule && rule.selectorText === ".mana-modal-outer") {
+				return rule.cssText.includes("100dvh") ? ["dvh"] : [];
+			}
+			return "cssRules" in rule ? frameHeights(rule.cssRules as CSSRuleList) : [];
+		});
+	}
+	const found = [...document.styleSheets].flatMap((sheet) => frameHeights(sheet.cssRules));
+	expect(found.length).toBeGreaterThan(0);
+});

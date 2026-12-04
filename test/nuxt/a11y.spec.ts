@@ -140,7 +140,7 @@ import {
 } from "#components";
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "nuxt/app";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
@@ -2470,7 +2470,8 @@ describe("component accessibility audits", () => {
 	});
 
 	describe("GuildReviewQueue", () => {
-		it("should have no accessibility violations", async () => {
+		// Each test registers the queue's answer itself, so either runs alone.
+		beforeEach(() => {
 			registerEndpoint("/api/guilds/123456789012345678/reports", {
 				method: "GET",
 				handler: () => ({
@@ -2494,6 +2495,9 @@ describe("component accessibility audits", () => {
 					total: 1,
 				}),
 			});
+		});
+
+		it("should have no accessibility violations", async () => {
 			useActiveGuild().selectGuild("123456789012345678");
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),

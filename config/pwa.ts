@@ -1,9 +1,9 @@
 import type { ModuleOptions } from "@vite-pwa/nuxt";
-import { isCI, isDevelopment } from "std-env";
+import { isDevelopment } from "std-env";
 
 const isStorybook = process.env.STORYBOOK === "true" || process.env.VITEST_STORYBOOK === "true";
 
-export const pwa: ModuleOptions = {
+export const pwa: Partial<ModuleOptions> = {
 	client: {
 		installPrompt: true,
 	},
@@ -12,8 +12,7 @@ export const pwa: ModuleOptions = {
 		type: "module",
 	},
 	disable: isDevelopment && process.env.VITE_DEV_PWA !== "true",
-	filename: "sw.ts",
-	injectManifest: {
+	buildSW: {
 		globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
 		// Blog post images are runtime content, not app-shell assets. Keep them out
 		// of the precache manifest so large images (e.g. OG images) don't exceed
@@ -21,6 +20,8 @@ export const pwa: ModuleOptions = {
 		// Nuxt Studio ships multi-MB editor apps under `_studio-app/` — exclude the
 		// whole tree so production builds with nuxt-studio don't blow the precache.
 		globIgnores: ["**/assets/blog/**", "**/_studio-app/**"],
+		// Relative to the project root: `srcDir` no longer exists in v2.
+		swSrc: "service-worker/sw.ts",
 	},
 	injectRegister: "auto",
 	manifest: {
@@ -142,7 +143,6 @@ export const pwa: ModuleOptions = {
 		start_url: "/",
 		theme_color: "#fd171b",
 	},
-	mode: isCI ? "production" : "development",
 	pwaAssets: {
 		disabled: isStorybook,
 		config: false,
@@ -155,6 +155,5 @@ export const pwa: ModuleOptions = {
 	// prompt's reload action activates the waiting worker (see skew/Prompt.client.vue).
 	registerType: "prompt",
 	scope: "/",
-	srcDir: "../service-worker",
-	strategies: "injectManifest",
+	strategies: "buildSW",
 };

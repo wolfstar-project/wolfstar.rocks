@@ -86,7 +86,6 @@ const config: KnipConfig = {
 				"nuxt-skew-protection",
 				"@discordjs/rest",
 				"@sapphire/async-queue",
-				"workbox-*",
 
 				/** Provides the tsgolint binary for oxlint's opt-in type-aware pass (`vp lint --type-aware`), not imported directly */
 				"oxlint-tsgolint",

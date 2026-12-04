@@ -595,7 +595,7 @@ export const ConfigurableAppealSwitch: SettingEntry<ToggleSettingKey>[] = [
 	{
 		key: "appealsEnabled",
 		name: "Appeals",
-		description: "Lets the members appeal their bans, mutes and timeouts.",
+		description: "Lets the members appeal their bans, mutes and warnings.",
 	},
 ];
 
@@ -617,12 +617,13 @@ export const ConfigurableAppealToggles: SettingEntry<ToggleSettingKey>[] = [
 	{
 		key: "appealsMutes",
 		name: "Appealable Mutes",
-		description: "Muted members can appeal their mute.",
+		description: "Muted and timed out members can appeal while it lasts.",
 	},
 	{
-		key: "appealsTimeouts",
-		name: "Appealable Timeouts",
-		description: "Members can appeal a timeout while it lasts.",
+		key: "appealsWarnings",
+		name: "Appealable Warnings",
+		description:
+			"Warned members can appeal their latest warning; accepting it removes the warning.",
 	},
 ];
 

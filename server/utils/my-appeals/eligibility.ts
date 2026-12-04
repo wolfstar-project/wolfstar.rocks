@@ -5,7 +5,7 @@ import type {
 	MyAppealClosedReason,
 } from "#shared/utils/my-appeals";
 import type { Snowflake } from "discord-api-types/v10";
-import { AppealCaseTypes } from "#shared/utils/appeal-forms";
+import { appealKindOf } from "#shared/utils/appeal-forms";
 
 // Ported from the bot (wolfstar-project/wolfstar, V7): `isAppealable` and
 // `findAppealableCases` of `projects/bot/src/lib/moderation/appeals.ts`, and
@@ -47,7 +47,7 @@ export interface AppealTypeSettings {
 	appealsEnabled: boolean;
 	appealsBans: boolean;
 	appealsMutes: boolean;
-	appealsTimeouts: boolean;
+	appealsWarnings: boolean;
 }
 
 export interface AppealLimitSettings {
@@ -69,13 +69,19 @@ const BuiltInEligibleForm: EligibleForm = {
 export function isAppealableType(settings: AppealTypeSettings, type: MyAppealCaseType): boolean {
 	if (!settings.appealsEnabled) return false;
 	if (type === "Ban") return settings.appealsBans;
-	if (type === "Mute") return settings.appealsMutes;
-	return settings.appealsTimeouts;
+	if (type === "Warning") return settings.appealsWarnings;
+	// A timeout is a mute that Discord keeps:
+	return settings.appealsMutes;
+}
+
+/** The kind a case is told apart by, once a timeout is a mute. */
+function kindOf(type: MyAppealCaseType): MyAppealCaseType {
+	return type === "Timeout" ? "Mute" : type;
 }
 
 /**
- * The cases still in course: the latest of each kind, when it is not undone,
- * not ended and not archived. The bot's `findAppealableCases` without the
+ * The cases still in course: the latest of each kind (a timeout is a mute),
+ * when it is not undone, not ended and not archived. The bot's `findAppealableCases` without the
  * settings, which {@linkcode findAppealableCases} adds: a case the server does
  * not take is still listed, as one it takes no appeal for.
  */
@@ -83,8 +89,9 @@ export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Cas
 	const latest = new Map<MyAppealCaseType, Case>();
 	for (const entry of cases) {
 		if (entry.archived) continue;
-		const known = latest.get(entry.type);
-		if (known === undefined || entry.id > known.id) latest.set(entry.type, entry);
+		const kind = kindOf(entry.type);
+		const known = latest.get(kind);
+		if (known === undefined || entry.id > known.id) latest.set(kind, entry);
 	}
 	return [...latest.values()]
 		.filter((entry) => !entry.undo && !entry.completed)
@@ -133,7 +140,7 @@ export function getAppealFormAccess<Case extends EligibleCase>(input: {
 	const cases = input.cases.filter(
 		(entry) =>
 			!appealed.has(entry.id) &&
-			(form.types.length === 0 || form.types.includes(AppealCaseTypes[entry.type])),
+			(form.types.length === 0 || form.types.includes(appealKindOf(entry.type))),
 	);
 	if (cases.length === 0) return { open: false, lock: "noEligibleCase" };
 
@@ -208,9 +215,7 @@ export function decideCaseOpening<Case extends EligibleCase>(input: {
 	const forms = input.forms.length === 0 ? [BuiltInEligibleForm] : input.forms;
 	// Only the forms that take this kind of case can say why it cannot be sent:
 	const takers = forms
-		.filter(
-			(form) => form.types.length === 0 || form.types.includes(AppealCaseTypes[entry.type]),
-		)
+		.filter((form) => form.types.length === 0 || form.types.includes(appealKindOf(entry.type)))
 		.map((form) =>
 			getAppealFormAccess({
 				form,

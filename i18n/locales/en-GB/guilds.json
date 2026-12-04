@@ -52,7 +52,7 @@
 			"case_types": {
 				"ban": "",
 				"mute": "",
-				"timeout": ""
+				"warning": ""
 			},
 			"days": "",
 			"editor": {
@@ -1972,7 +1972,7 @@
 				"description": "",
 				"name": ""
 			},
-			"appealsTimeouts": {
+			"appealsWarnings": {
 				"description": "",
 				"name": ""
 			},

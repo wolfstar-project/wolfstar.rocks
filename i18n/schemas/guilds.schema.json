@@ -160,7 +160,7 @@
 								"mute": {
 									"type": "string"
 								},
-								"timeout": {
+								"warning": {
 									"type": "string"
 								}
 							},
@@ -5920,7 +5920,7 @@
 							},
 							"additionalProperties": false
 						},
-						"appealsTimeouts": {
+						"appealsWarnings": {
 							"type": "object",
 							"properties": {
 								"description": {

@@ -106,20 +106,20 @@ describe("GuildAppealsFormEditor", () => {
 		expect(lastSaved(wrapper)!.types).toStrictEqual([]);
 
 		switchOf("Bans").click();
-		switchOf("Timeouts").click();
+		switchOf("Warnings").click();
 		await nextTick();
 		expect(switchOf("Bans").getAttribute("aria-checked")).toBe("true");
 		expect(switchOf("Mutes").getAttribute("aria-checked")).toBe("false");
 
 		button("Create form").click();
 		await vi.waitFor(() => expect(wrapper.emitted("save")).toHaveLength(2));
-		expect(lastSaved(wrapper)!.types).toStrictEqual([0, 15]);
+		expect(lastSaved(wrapper)!.types).toStrictEqual([0, 6]);
 
 		switchOf("Bans").click();
 		await nextTick();
 		button("Create form").click();
 		await vi.waitFor(() => expect(wrapper.emitted("save")).toHaveLength(3));
-		expect(lastSaved(wrapper)!.types).toStrictEqual([15]);
+		expect(lastSaved(wrapper)!.types).toStrictEqual([6]);
 	});
 
 	it("refuses to create a form without a name, and says so", async () => {

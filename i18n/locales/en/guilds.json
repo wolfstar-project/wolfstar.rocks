@@ -52,7 +52,7 @@
 			"case_types": {
 				"ban": "Bans",
 				"mute": "Mutes",
-				"timeout": "Timeouts"
+				"warning": "Warnings"
 			},
 			"days": "days",
 			"editor": {
@@ -279,7 +279,7 @@
 			},
 			"review_title": "Review",
 			"settings_title": "Settings",
-			"subtitle": "Members appeal their bans, mutes and timeouts on WolfStar.rocks, from the link in the direct message of the punishment.",
+			"subtitle": "Members appeal their bans, mutes and warnings on WolfStar.rocks, from the link in the direct message of the punishment.",
 			"switch_aria": "Let the members appeal",
 			"thread": {
 				"none": "None",
@@ -1380,7 +1380,7 @@
 			"active_hint": "Module is active on this server.",
 			"configure": "Configure",
 			"descriptions": {
-				"appeals": "Members appeal their bans, mutes and timeouts on WolfStar.rocks.",
+				"appeals": "Members appeal their bans, mutes and warnings on WolfStar.rocks.",
 				"autodelete": "Delete the messages of a channel as they are sent, or a delay after.",
 				"automessage": "Send a message in a channel again and again.",
 				"automod": "Message filters and their escalation rules.",
@@ -1949,7 +1949,7 @@
 				"name": "Appeal Cooldown"
 			},
 			"appealsEnabled": {
-				"description": "Lets the members appeal their bans, mutes and timeouts.",
+				"description": "Lets the members appeal their bans, mutes and warnings.",
 				"name": "Appeals"
 			},
 			"appealsManagerRoles": {
@@ -1961,7 +1961,7 @@
 				"name": "Pending Appeals per Member"
 			},
 			"appealsMutes": {
-				"description": "Muted members can appeal their mute.",
+				"description": "Muted and timed out members can appeal while it lasts.",
 				"name": "Appealable Mutes"
 			},
 			"appealsPingRoles": {
@@ -1972,9 +1972,9 @@
 				"description": "Whether each appeal gets a thread for the staff, and of which kind.",
 				"name": "Appeal Threads"
 			},
-			"appealsTimeouts": {
-				"description": "Members can appeal a timeout while it lasts.",
-				"name": "Appealable Timeouts"
+			"appealsWarnings": {
+				"description": "Warned members can appeal their latest warning; accepting it removes the warning.",
+				"name": "Appealable Warnings"
 			},
 			"automodChannel": {
 				"description": "Receives a log message when an auto-moderation rule acts on a message.",

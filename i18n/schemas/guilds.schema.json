@@ -655,9 +655,6 @@
 								"decision": {
 									"type": "object",
 									"properties": {
-										"at": {
-											"type": "string"
-										},
 										"by": {
 											"type": "string"
 										},

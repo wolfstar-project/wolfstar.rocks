@@ -1616,6 +1616,7 @@
 		"reports": {
 			"blocked_help": "",
 			"blocked_title": "",
+			"blocked_too_many": "",
 			"module_description": "",
 			"module_title": "",
 			"queue": {

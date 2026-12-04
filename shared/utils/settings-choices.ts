@@ -59,12 +59,14 @@ export function clampSettingNumber(
 }
 
 /**
- * The list settings that hold fewer entries than the
- * `MAXIMUM_SETTING_LIST_LENGTH` every list has, with how many. The bot's
+ * The list settings whose limit the form says before the save is refused: fewer
+ * entries than the `MAXIMUM_SETTING_LIST_LENGTH` every list has, or that same
+ * 250 for a list a moderator can fill by hand. The bot's
  * `moderation.lockdown-channels` takes 25: `/lockdown` changes them one by one.
  */
 export const SETTING_LIST_LIMITS = {
 	moderationLockdownChannels: 25,
+	reportsBlockedUsers: 250,
 } as const satisfies {
 	[Key in keyof GuildData]?: GuildData[Key] extends string[] ? number : never;
 };

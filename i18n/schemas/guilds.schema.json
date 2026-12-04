@@ -4852,6 +4852,9 @@
 						"blocked_title": {
 							"type": "string"
 						},
+						"blocked_too_many": {
+							"type": "string"
+						},
 						"module_description": {
 							"type": "string"
 						},

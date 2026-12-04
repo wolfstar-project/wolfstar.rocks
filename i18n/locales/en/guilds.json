@@ -1616,6 +1616,7 @@
 		"reports": {
 			"blocked_help": "Members listed here cannot file reports. A moderator can also block a reporter from the buttons of a report in Discord.",
 			"blocked_title": "Blocked reporters",
+			"blocked_too_many": "At most {maximum} members can be blocked. Remove some before you save.",
 			"module_description": "Off, members cannot file reports.",
 			"module_title": "Reports",
 			"queue": {

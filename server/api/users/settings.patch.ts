@@ -3,7 +3,7 @@ import { db } from "#server/database/prisma";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { getCurrentUser } from "#server/utils/discord/index";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { userSettingsUpdate } from "#shared/audit/actions";
+import { userAudit } from "#shared/audit/actions";
 import { UserSettingsUpdateSchema } from "#shared/schemas";
 import { useLogger, withAuditMethods } from "evlog";
 import { readValidatedBody } from "nuxt/server";
@@ -28,7 +28,7 @@ export default defineWrappedResponseHandler(
 		await db.orm.public.User.upsert({ create: { id, report }, update: { report } });
 
 		log.audit(
-			userSettingsUpdate({
+			userAudit.SETTINGS_UPDATE({
 				actor: { type: "user", id: user.id, displayName: user.username },
 				target: { type: "user", id: user.id },
 				outcome: "success",

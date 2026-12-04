@@ -10,7 +10,7 @@ import {
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { createKeyedLock } from "#server/utils/keyed-lock";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import {
 	MAXIMUM_WARN_THRESHOLDS,
 	parseWarnThresholdCount,
@@ -181,7 +181,7 @@ export function auditWarnThresholdChange(
 	};
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			changes: compactSettingsChanges(fields(change.before), fields(change.after)),
 			outcome: "success",

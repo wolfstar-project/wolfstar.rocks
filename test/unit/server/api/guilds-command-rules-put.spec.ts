@@ -80,6 +80,8 @@ vi.mock("evlog", async (importOriginal) => ({
 import type { H3Event } from "h3";
 import putHandler from "#server/api/guilds/[guild]/command-rules/[command].put";
 import { Tables, type TableName } from "#server/database/settings/columns";
+import { guildAudit } from "#shared/audit/actions";
+import { commandRuleErrors } from "#shared/errors";
 import { getCommandRuleRevision, readCommandRuleState } from "#shared/utils/command-rules";
 
 const callHandler = putHandler as unknown as (event: H3Event) => Promise<unknown>;
@@ -170,7 +172,7 @@ describe("PUT /api/guilds/:guild/command-rules/:command", () => {
 		expect(mocks.audit).toHaveBeenCalledOnce();
 		const [event] = mocks.audit.mock.calls[0] as [Record<string, unknown>];
 		expect(event).toMatchObject({
-			action: "guild.settings.update",
+			action: guildAudit.SETTINGS_UPDATE.action,
 			actor: { type: "user", id: "user-1", displayName: "alice" },
 			target: { type: "guild", id: GUILD },
 			outcome: "success",
@@ -216,7 +218,7 @@ describe("PUT /api/guilds/:guild/command-rules/:command", () => {
 
 		await expect(callHandler({} as H3Event)).rejects.toMatchObject({
 			status: 409,
-			code: "conflict",
+			code: commandRuleErrors.CONFLICT.code,
 		});
 		expect(mocks.write).not.toHaveBeenCalled();
 		expect(mocks.audit).not.toHaveBeenCalled();
@@ -254,7 +256,7 @@ describe("PUT /api/guilds/:guild/command-rules/:command", () => {
 
 		await expect(callHandler({} as H3Event)).rejects.toMatchObject({
 			status: 409,
-			code: "conflict",
+			code: commandRuleErrors.CONFLICT.code,
 		});
 		expect(mocks.submit).not.toHaveBeenCalled();
 		expect(mocks.audit).not.toHaveBeenCalled();
@@ -275,11 +277,11 @@ describe("PUT /api/guilds/:guild/command-rules/:command", () => {
 
 		await expect(callHandler({} as H3Event)).rejects.toMatchObject({
 			status: 403,
-			code: "protected",
+			code: commandRuleErrors.PROTECTED.code,
 		});
 		expect(mocks.audit).toHaveBeenCalledWith(
 			expect.objectContaining({
-				action: "guild.settings.access-denied",
+				action: guildAudit.SETTINGS_ACCESS_DENIED.action,
 				outcome: "denied",
 			}),
 		);

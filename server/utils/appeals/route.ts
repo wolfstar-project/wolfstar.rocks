@@ -3,7 +3,7 @@ import type { H3Event } from "nitro/h3";
 import { AppealFormError } from "#server/utils/appeals/forms";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { useLogger, withAuditMethods } from "evlog";
 import { createError as createH3Error } from "nuxt/server";
 
@@ -67,7 +67,7 @@ export function auditAppealFormChange(
 	const key = name === null ? "appealForms.order" : `appealForm.${name.replaceAll("/", "∕")}`;
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "success",

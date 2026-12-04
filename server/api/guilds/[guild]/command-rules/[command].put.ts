@@ -9,7 +9,8 @@ import {
 } from "#server/utils/command-rules/write";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
+import { commandRuleErrors } from "#shared/errors";
 import { CommandRulePutSchema } from "#shared/schemas/command-rules";
 import {
 	COMMAND_RULE_LISTS,
@@ -21,7 +22,7 @@ import {
 	writeCommandRule,
 	type CommandRuleSettings,
 } from "#shared/utils/command-rules";
-import { createError, useLogger, withAuditMethods } from "evlog";
+import { useLogger, withAuditMethods } from "evlog";
 import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
 
@@ -66,7 +67,7 @@ function auditedChanges(
 function deniedProtected(event: H3Event, command: string): void {
 	const { guild, member } = useManagedGuild(event);
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsAccessDenied({
+		guildAudit.SETTINGS_ACCESS_DENIED({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "denied",
@@ -94,22 +95,14 @@ export default defineWrappedResponseHandler(
 			? { known: true, guarded: false }
 			: await findRuledCommand(command);
 		if (!known) {
-			throw createError({
-				message: "Unknown command",
-				status: 404,
-				code: "unknown-command",
+			throw commandRuleErrors.UNKNOWN_COMMAND({
 				why: `WolfStar has no command named ${command}`,
-				fix: "Reload the commands: the command may have been renamed or removed",
 			});
 		}
 		if (guarded || PROTECTED_COMMANDS.has(command)) {
 			deniedProtected(event, command);
-			throw createError({
-				message: "This command cannot be changed",
-				status: 403,
-				code: "protected",
+			throw commandRuleErrors.PROTECTED({
 				why: `${command} is how the other commands are turned back on`,
-				fix: "Leave this command on and without rules",
 			});
 		}
 
@@ -131,7 +124,7 @@ export default defineWrappedResponseHandler(
 		const changes = auditedChanges(before, trx.settings, command, guild.id);
 
 		withAuditMethods(useLogger(event)).audit(
-			guildSettingsUpdate({
+			guildAudit.SETTINGS_UPDATE({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "success",

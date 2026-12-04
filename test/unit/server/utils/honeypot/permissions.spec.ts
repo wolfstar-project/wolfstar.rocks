@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("#server/utils/command-permissions/discord", () => ({ applicationId: () => BOT_ID }));
 
 import { assertHoneypotIsUsable, checkHoneypotChannels } from "#server/utils/honeypot/permissions";
+import { honeypotErrors } from "#shared/errors";
 
 const GUILD_ID = "100000000000000000";
 const { BOT_ID } = vi.hoisted(() => ({ BOT_ID: "200000000000000000" }));
@@ -62,7 +63,7 @@ describe("checkHoneypotChannels", () => {
 			action: "Kick",
 		});
 		expect(result).toStrictEqual({
-			code: "honeypot-trap-permissions",
+			error: honeypotErrors.TRAP_PERMISSIONS,
 			missing: ["KickMembers"],
 		});
 	});
@@ -83,7 +84,7 @@ describe("checkHoneypotChannels", () => {
 			action: "Ban",
 		});
 		expect(result).toStrictEqual({
-			code: "honeypot-trap-permissions",
+			error: honeypotErrors.TRAP_PERMISSIONS,
 			missing: ["ManageMessages"],
 		});
 	});
@@ -110,7 +111,7 @@ describe("checkHoneypotChannels", () => {
 			logs: TRAP,
 			action: "Ban",
 		});
-		expect(result).toStrictEqual({ code: "honeypot-same-channel" });
+		expect(result).toStrictEqual({ error: honeypotErrors.SAME_CHANNEL });
 	});
 
 	it("refuses a trap that is not a text channel of the server", () => {
@@ -122,7 +123,7 @@ describe("checkHoneypotChannels", () => {
 			logs: null,
 			action: "Ban",
 		});
-		expect(result).toStrictEqual({ code: "honeypot-unknown-channel" });
+		expect(result).toStrictEqual({ error: honeypotErrors.UNKNOWN_CHANNEL });
 	});
 
 	it("asks for Embed Links in the catches channel", () => {
@@ -136,7 +137,10 @@ describe("checkHoneypotChannels", () => {
 			logs: LOGS,
 			action: "Ban",
 		});
-		expect(result).toStrictEqual({ code: "honeypot-log-permissions", missing: ["EmbedLinks"] });
+		expect(result).toStrictEqual({
+			error: honeypotErrors.LOG_PERMISSIONS,
+			missing: ["EmbedLinks"],
+		});
 	});
 
 	it("checks nothing when the honeypot is off", () => {
@@ -191,7 +195,7 @@ describe("assertHoneypotIsUsable", () => {
 			honeypotChannel: TRAP,
 		}).catch((caught: unknown) => caught);
 
-		expect(error).toMatchObject({ status: 422, code: "honeypot-trap-permissions" });
+		expect(error).toMatchObject({ status: 422, code: honeypotErrors.TRAP_PERMISSIONS.code });
 		expect(getMember).toHaveBeenCalledWith(GUILD_ID, BOT_ID);
 	});
 

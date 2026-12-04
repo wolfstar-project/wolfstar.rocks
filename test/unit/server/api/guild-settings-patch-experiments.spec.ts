@@ -57,6 +57,7 @@ vi.mock("#server/database", () => ({
 
 import type { H3Event } from "h3";
 import settingsPatchHandler from "#server/api/guilds/[guild]/settings.patch";
+import { guildAudit } from "#shared/audit/actions";
 
 const callHandler = settingsPatchHandler as unknown as (event: H3Event) => Promise<unknown>;
 
@@ -86,7 +87,7 @@ describe("guilds/settings.patch - settings behind an experiment", () => {
 		expect(mocks.audit).toHaveBeenCalledOnce();
 		expect(mocks.audit).toHaveBeenCalledWith(
 			expect.objectContaining({
-				action: "guild.settings.access-denied",
+				action: guildAudit.SETTINGS_ACCESS_DENIED.action,
 				actor: { type: "user", id: "user-1", displayName: "alice" },
 				target: { type: "guild", id: GUILD.id },
 				outcome: "denied",

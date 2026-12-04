@@ -3,7 +3,7 @@ import type { H3Event } from "nitro/h3";
 import { AppealQueueError } from "#server/utils/appeals/queue-error";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { useManagedGuild } from "#server/utils/guilds/manager";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { AppealQueueQuerySchema } from "#shared/schemas/appeal-queue";
 import { isAppealDecision, MaximumAppealDecisionReasonLength } from "#shared/utils/appeal-queue";
 import { useLogger, withAuditMethods } from "evlog";
@@ -100,7 +100,7 @@ export function auditAppealDecision(
 	const key = `appealDecision.${input.caseId}`;
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "success",
@@ -127,7 +127,7 @@ export function refuseAppealDecision(event: H3Event, error: unknown): never {
 	if (error instanceof AppealQueueError && error.code === "noAccess") {
 		const { guild, member } = useManagedGuild(event);
 		withAuditMethods(useLogger(event)).audit(
-			guildSettingsAccessDenied({
+			guildAudit.SETTINGS_ACCESS_DENIED({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "denied",

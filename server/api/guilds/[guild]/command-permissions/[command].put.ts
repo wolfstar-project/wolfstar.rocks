@@ -12,10 +12,8 @@ import { hasCommandPermissionsScope } from "#server/utils/discord/token-scopes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { useApi } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import {
-	guildCommandPermissionsAccessDenied,
-	guildCommandPermissionsUpdate,
-} from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
+import { commandPermissionErrors } from "#shared/errors";
 import { CommandPermissionsPutSchema } from "#shared/schemas/command-permissions";
 import {
 	assertOverwriteLimit,
@@ -36,7 +34,7 @@ const APP_DEFAULT_NAME = "app default";
 function denied(event: H3Event, reason: string): void {
 	const { guild, member } = useManagedGuild(event);
 	withAuditMethods(useLogger(event)).audit(
-		guildCommandPermissionsAccessDenied({
+		guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "denied",
@@ -69,13 +67,7 @@ export default defineWrappedResponseHandler(
 
 		if (!(await hasCommandPermissionsScope(event))) {
 			denied(event, "The token lacks applications.commands.permissions.update");
-			throw createError({
-				message: "Discord has not authorized command permission changes",
-				status: 403,
-				code: "scope-missing",
-				why: "Your Discord sign-in does not include the permission to change command permissions",
-				fix: "Authorize with Discord again from the rules of the command",
-			});
+			throw commandPermissionErrors.SCOPE_MISSING();
 		}
 
 		const api = useApi();
@@ -87,13 +79,7 @@ export default defineWrappedResponseHandler(
 				(entry) => entry.id === commandId,
 			);
 			if (!command) {
-				throw createError({
-					message: "Unknown command",
-					status: 404,
-					code: "unknown-command",
-					why: "Discord has no command of the bot with this id in this server",
-					fix: "Reload the command permissions: the command may have been renamed or removed",
-				});
+				throw commandPermissionErrors.UNKNOWN_COMMAND();
 			}
 			commandName = command.name;
 			requiredPermissions =
@@ -107,13 +93,7 @@ export default defineWrappedResponseHandler(
 
 		const before = await loadPermissionSet(api, appId, guild.id, commandId);
 		if (snapshotOf({ [commandId]: before }) !== body.snapshot) {
-			throw createError({
-				message: "These command permissions changed in Discord",
-				status: 409,
-				code: "conflict",
-				why: "Someone changed them in Discord after this page loaded them, and saving would erase that change",
-				fix: "Reload the command permissions and make the change again",
-			});
+			throw commandPermissionErrors.CONFLICT();
 		}
 
 		const changed = changedRows(before, rows);
@@ -130,14 +110,8 @@ export default defineWrappedResponseHandler(
 			requiredPermissions,
 		});
 		if (failure) {
-			denied(event, `Editor requirement failed: ${failure.code}`);
-			throw createError({
-				message: "You cannot change these command permissions",
-				status: 403,
-				code: failure.code,
-				why: "Discord asks Manage Server, Manage Roles, the command's own permissions, roles below your highest role and channels you can see",
-				fix: "Remove the role or channel named, or ask someone with the missing permission",
-			});
+			denied(event, `Editor requirement failed: ${failure.error.code}`);
+			throw failure.error();
 		}
 
 		const token = await getCurrentToken(event);
@@ -156,29 +130,19 @@ export default defineWrappedResponseHandler(
 			).permissions;
 		} catch (error) {
 			if (error instanceof RateLimitError) {
-				throw createError({
-					message: "Discord is rate limiting command permission changes",
-					status: 503,
-					code: "rate-limited",
+				throw commandPermissionErrors.RATE_LIMITED({
 					why: `Discord asked to wait ${Math.ceil(error.retryAfter / 1000)} seconds`,
-					fix: "Send the remaining changes again in a moment",
 				});
 			}
 			if (error instanceof DiscordAPIError && error.status === 403) {
 				denied(event, "Discord refused the change");
-				throw createError({
-					message: "Discord refused the change",
-					status: 403,
-					code: "discord-refused",
-					why: error.message,
-					fix: "Check that you can manage the roles, members and channels named",
-				});
+				throw commandPermissionErrors.DISCORD_REFUSED({ why: error.message });
 			}
 			throw error;
 		}
 
 		withAuditMethods(useLogger(event)).audit(
-			guildCommandPermissionsUpdate({
+			guildAudit.COMMAND_PERMISSIONS_UPDATE({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "success",

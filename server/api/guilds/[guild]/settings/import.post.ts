@@ -15,7 +15,7 @@ import {
 	summarizeConfigurationPlan,
 } from "#server/utils/settings-transfer/plan";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { ConfigurationImportSchema } from "#shared/schemas";
 import { MaximumAutoModerationRules } from "#shared/utils/automod-rules";
 import { isGatedSetting } from "#shared/utils/experiments";
@@ -96,7 +96,7 @@ export default defineWrappedResponseHandler(
 		const preview = summarizeConfigurationPlan(applied.plan, parsed.value);
 		if (!applied.plan.isEmpty) {
 			withAuditMethods(useLogger(event)).audit(
-				guildSettingsUpdate({
+				guildAudit.SETTINGS_UPDATE({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "success",

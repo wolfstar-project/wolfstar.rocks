@@ -7,7 +7,7 @@ Read before adding or changing a route under `server/api/`.
 - Use `defineWrappedCachedResponseHandler` for cached responses
 - Rate limiting (`server/utils/wrappedEventHandler.ts`) reserves a fixed- or sliding-window quota in storage before the handler runs and rolls the reservation back if the handler throws; it fails open (lets the request through) if the rate-limit storage read/write itself errors
 - Use the `authorize` option (not an inline check in the handler body) for per-request permission checks — e.g. `canManage()` — that must run on every request, including warm cache hits on `defineWrappedCachedResponseHandler` routes
-- Use `createError` for error responses with proper status codes
+- Use `createError` for error responses with proper status codes. An error the dashboard branches on has a `code`, and that code comes from a typed catalog (see [Error catalogs](#error-catalogs)), never from a string written at the call site
 - Use the `onError` callback for error logging
 - Validate query strings with shared Valibot schemas from `shared/schemas/` via `getValidatedQuery(event, (body) => parse(Schema, body))`
 - For paginated guild log routes, use stable cache keys that include the guild id, route segment, and `url.search`
@@ -19,3 +19,22 @@ Read before adding or changing a route under `server/api/`.
 The bot caches each guild's settings, rules and automatic channels per process and only drops them after its own writes. A dashboard write runs `notifyGuildSettingsUpdate(tx, guildId, keys)` (`server/database/settings/notify.ts`) in the same database transaction: `pg_notify('guild_settings_update', '{"guildId":…,"keys":[…]}')`, which Postgres delivers to the bot's `LISTEN` only when the transaction commits. `keys` names the flat `GuildData` keys that changed, or `autoModerationRules`, `autoDelete`, `autoMessage` and `autoPurge` for those tables; never values. `Transaction.submit()`, `writeAutoModerationRules()` and `writeAutoChannels()` call it; a new write path must too.
 
 The honeypot relies on it: the bot posts, moves or takes down the honeypot's warning when told that `honeypotChannel`, `honeypotAction` or `honeypotWarning` changed. So `settings.patch` and the settings import first refuse a honeypot the bot could not run (`assertHoneypotIsUsable()`, 422 with a `honeypot-*` code), as `/honeypot setup` would. A new path that writes `honeypotChannel`, `honeypotAction` or `honeypotLogChannel` must call it too.
+
+## Error catalogs
+
+An error with a `code` is a contract: the client reads it from the response (`error.data.code`) and shows the matching copy. The codes live in typed evlog catalogs in `shared/errors/`, one file per bounded context, so the server and the client import the same constant and a rename is a TypeScript error instead of a silent break.
+
+| File                                   | Catalog                   | Prefix                | Thrown by                                                        |
+| -------------------------------------- | ------------------------- | --------------------- | ---------------------------------------------------------------- |
+| `shared/errors/command-permissions.ts` | `commandPermissionErrors` | `command.permissions` | `PUT …/command-permissions/:command` and its editor requirements |
+| `shared/errors/command-rules.ts`       | `commandRuleErrors`       | `command.rules`       | `PUT …/command-rules/:command`                                   |
+| `shared/errors/honeypot.ts`            | `honeypotErrors`          | `honeypot`            | a settings change of the honeypot's channels or action           |
+| `shared/errors/join-guard.ts`          | `joinGuardErrors`         | `joinguard`           | a settings change of the Join Guard's roles                      |
+
+- Keys are `UPPER_SNAKE_CASE`, the prefix is `lower.dot.case`, and the wire code is `${prefix}.${KEY}` (`command.permissions.SCOPE_MISSING`). One catalog is one context, one prefix and one file; `test/unit/shared/catalogs.spec.ts` pins the convention.
+- Import from `#shared/errors`, whose `index.ts` re-exports every catalog and carries the one `declare module "evlog"` augmentation (`RegisteredErrorCatalogs`) that types `createError({ code })` and `parseError(err).code`. Never put a `declare module` block in a test file.
+- Throw the factory: `throw commandRuleErrors.PROTECTED({ why: `${command} is …` })`. A call site overrides `message`, `status`, `why`, `fix`, `internal` and `cause`, never the `code`. A pure check that decides which error to throw returns the factory (`{ error: honeypotErrors.SAME_CHANNEL }`), not a code string.
+- The client compares on the constant: `case honeypotErrors.SAME_CHANNEL.code:`. Tests do the same (`expect(error).toMatchObject({ code: honeypotErrors.SAME_CHANNEL.code })`).
+- Not catalogued: the refusal codes of the domain classes (`AppealQueueError`, `AutoChannelError`, onboarding's `ERROR_RESPONSES` and the like). They are closed unions with an exhaustive `Record<code, [status, message]>` table, so a rename is already a type error, and their `data.code` is part of the composables' result type. Move one into a catalog only together with the client code that reads it.
+- A new error for an existing context is one entry in its catalog; a new context is a new file, a new prefix, and a line in `shared/errors/index.ts`. The forbidden-pattern test `error-codes-from-catalogs` fails on a `code` written as a string in `createError()` under `server/`.
+- A catalog becomes an npm package only when a second repository needs the same codes; nothing here is shared yet, so they stay in the site.

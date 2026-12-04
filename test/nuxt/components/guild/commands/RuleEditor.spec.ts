@@ -1,4 +1,5 @@
 import type { H3Event } from "h3";
+import { commandPermissionErrors, commandRuleErrors } from "#shared/errors";
 import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -83,7 +84,8 @@ for (const target of ["archive", "*"]) {
 		method: "PUT",
 		handler: async (event) => {
 			rulePut = await readSentBody(event);
-			if (putStatus === 409) throw createError({ status: 409, data: { code: "conflict" } });
+			if (putStatus === 409)
+				throw createError({ status: 409, data: { code: commandRuleErrors.CONFLICT.code } });
 			return {
 				...stored,
 				enabled: rulePut.enabled,
@@ -643,7 +645,7 @@ describe("GuildCommandsRuleEditor", () => {
 
 			// Someone clears the command's permissions in Discord meanwhile.
 			discordRows = [];
-			discordPutError = { status: 409, code: "conflict" };
+			discordPutError = { status: 409, code: commandPermissionErrors.CONFLICT.code };
 			button("Save rules").click();
 
 			await vi.waitFor(() => expect(discordPut).toBeDefined());
@@ -654,7 +656,7 @@ describe("GuildCommandsRuleEditor", () => {
 		});
 
 		it("keeps what WolfStar saved and says why when Discord refuses", async () => {
-			discordPutError = { status: 403, code: "role-above" };
+			discordPutError = { status: 403, code: commandPermissionErrors.ROLE_ABOVE.code };
 			const wrapper = await mountRead();
 
 			switchFor("Only the allowed roles and members")?.click();

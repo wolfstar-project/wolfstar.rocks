@@ -2,7 +2,7 @@ import { writeSettingsTransaction } from "#server/database";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { guildAccessLegacyRemoved, guildSettingsAccessDenied } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { LegacyRemovalSchema } from "#shared/schemas";
 import { stripLegacyNodes } from "#shared/utils/dashboard-access";
 import { createError, useLogger, withAuditMethods } from "evlog";
@@ -21,7 +21,7 @@ export default defineWrappedResponseHandler(
 
 		if (member.user.id !== guild.owner_id) {
 			log.audit(
-				guildSettingsAccessDenied({
+				guildAudit.SETTINGS_ACCESS_DENIED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "denied",
@@ -49,7 +49,7 @@ export default defineWrappedResponseHandler(
 		if (removed > 0) {
 			await trx.write({ permissionsUsers: users, permissionsRoles: roles }).submit();
 			log.audit(
-				guildAccessLegacyRemoved({
+				guildAudit.ACCESS_LEGACY_REMOVED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "success",

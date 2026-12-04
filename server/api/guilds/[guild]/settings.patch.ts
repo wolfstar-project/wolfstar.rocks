@@ -13,7 +13,7 @@ import { assertJoinGuardRolesManageable } from "#server/utils/join-guard/roles";
 import { assertJoinGuardRolesDiffer } from "#server/utils/join-guard/settings";
 import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { SettingsUpdateSchema } from "#shared/schemas";
 import { isNullOrUndefined, isNullishOrEmpty } from "@sapphire/utilities";
 import { createError, useLogger, withAuditMethods } from "evlog";
@@ -71,7 +71,7 @@ export default defineWrappedResponseHandler(
 					: null;
 			if (status === 403) {
 				log.audit(
-					guildSettingsAccessDenied({
+					guildAudit.SETTINGS_ACCESS_DENIED({
 						actor: {
 							type: "user",
 							id: member.user.id,
@@ -114,7 +114,7 @@ export default defineWrappedResponseHandler(
 			await assertExperimentsEligible(guild.id, settingsData);
 		} catch (experimentErr) {
 			log.audit(
-				guildSettingsAccessDenied({
+				guildAudit.SETTINGS_ACCESS_DENIED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "denied",
@@ -147,7 +147,7 @@ export default defineWrappedResponseHandler(
 			}
 		} catch (accessErr) {
 			log.audit(
-				guildSettingsAccessDenied({
+				guildAudit.SETTINGS_ACCESS_DENIED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "denied",
@@ -181,7 +181,7 @@ export default defineWrappedResponseHandler(
 		>;
 
 		log.audit(
-			guildSettingsUpdate({
+			guildAudit.SETTINGS_UPDATE({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "success",

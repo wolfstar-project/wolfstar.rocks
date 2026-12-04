@@ -1,5 +1,6 @@
 import type { DashboardAuditEntry } from "#shared/types/audit-log";
 import type { AuditChangeResolver } from "~/utils/audit-log";
+import { guildAudit } from "#shared/audit/actions";
 import { describe, expect, it } from "vitest";
 import {
 	auditLogActionDescription,
@@ -13,7 +14,7 @@ function makeEntry(partial: Partial<DashboardAuditEntry["changes"]>): DashboardA
 	return {
 		id: "abc",
 		guildId: "g1",
-		action: "guild.settings.update",
+		action: guildAudit.SETTINGS_UPDATE.action,
 		outcome: "success",
 		member: {
 			user: {
@@ -239,14 +240,14 @@ describe("auditLogActionParts for access and command permissions", () => {
 	}
 
 	it("says how many legacy permission nodes the owner removed", () => {
-		const entry = withAction("guild.access.legacy-removed", {
+		const entry = withAction(guildAudit.ACCESS_LEGACY_REMOVED.action, {
 			changed: { legacyPermissionNodes: { from: 3, to: 0 } },
 		});
 		expect(auditLogActionDescription(entry)).toBe("Legacy permission nodes removed: 3");
 	});
 
 	it("names the command whose Discord permissions changed", () => {
-		const entry = withAction("guild.command-permissions.update", {
+		const entry = withAction(guildAudit.COMMAND_PERMISSIONS_UPDATE.action, {
 			changed: { ban: { from: [], to: [{ id: "1", type: 1, permission: true }] } },
 		});
 		expect(auditLogActionParts(entry)).toEqual([
@@ -256,7 +257,7 @@ describe("auditLogActionParts for access and command permissions", () => {
 	});
 
 	it("says a command permissions change was refused", () => {
-		const entry = withAction("guild.command-permissions.access-denied", {});
+		const entry = withAction(guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action, {});
 		expect(auditLogActionDescription(entry)).toBe("Command permissions change refused");
 	});
 });

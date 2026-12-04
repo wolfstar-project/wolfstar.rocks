@@ -70,7 +70,8 @@ function dismiss() {
 // registration (the worker is registered at "/") is the one that matters here.
 function getSWRegistration() {
 	if (!$pwa || !("serviceWorker" in navigator)) return Promise.resolve(undefined);
-	return navigator.serviceWorker.getRegistration();
+	// Rejects when the browser blocks service-worker storage: treat it as "no worker".
+	return navigator.serviceWorker.getRegistration().catch(() => undefined);
 }
 
 async function reload() {
@@ -81,8 +82,12 @@ async function reload() {
 	// takes control. Fall back to a plain reload when no worker update is pending.
 	const registration = await getSWRegistration();
 	if (registration?.waiting) {
-		await $pwa?.updateServiceWorker(true);
-		return;
+		try {
+			await $pwa?.updateServiceWorker(true);
+			return;
+		} catch {
+			// The worker could not be activated: a plain reload still gets the user out.
+		}
 	}
 	reloadNuxtApp({ force: true, persistState: true });
 }

@@ -2,15 +2,19 @@ import type { H3Event } from "nitro/h3";
 import { H3, HTTPError } from "nitro/h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { store, transform, invalidateGuild, source } = vi.hoisted(() => {
-	vi.stubGlobal("seconds", (value: number) => value * 1000);
-	return {
-		store: new Map<string, unknown>(),
-		transform: vi.fn(),
-		invalidateGuild: vi.fn(),
-		source: { name: "Before" },
-	};
-});
+const { store, transform, invalidateGuild, invalidateUser, source, current, botGuilds } =
+	vi.hoisted(() => {
+		vi.stubGlobal("seconds", (value: number) => value * 1000);
+		return {
+			store: new Map<string, unknown>(),
+			transform: vi.fn(),
+			invalidateGuild: vi.fn(),
+			invalidateUser: vi.fn(),
+			source: { name: "Before" },
+			current: vi.fn(),
+			botGuilds: vi.fn(),
+		};
+	});
 
 vi.mock("evlog", () => ({
 	useLogger: () => ({ set: vi.fn(), warn: vi.fn(), error: vi.fn() }),
@@ -28,16 +32,10 @@ vi.mock("#server/utils/discord/cache", () => ({
 		new URL(event.req.url).searchParams.get("refresh") === "true",
 }));
 vi.mock("#server/utils/discord/index", () => ({
-	getCurrentUser: async (event: H3Event) => {
-		// A cache miss needs the linked Discord account cookie to read its token.
-		if (!event.headers.get("cookie")) throw new HTTPError({ status: 401 });
-		return {
-			user: { id: event.context.requestSession.user.id },
-			guilds: [{ id: "guild", name: source.name }],
-		};
-	},
+	getCurrentUser: Object.assign(current, { invalidate: invalidateUser }),
 	transformOauthGuildsAndUser: transform,
 }));
+vi.mock("#server/utils/discord/bot-guilds", () => ({ readBotGuildIds: botGuilds }));
 vi.mock("#server/utils/wrappedEventHandler", async (importOriginal) => {
 	const original = await importOriginal<typeof import("#server/utils/wrappedEventHandler")>();
 	return {
@@ -49,12 +47,17 @@ vi.mock("#server/utils/wrappedEventHandler", async (importOriginal) => {
 				...options,
 				rateLimit: { enabled: false },
 			}),
-		defineWrappedCachedResponseHandler: (
-			...[handler, options]: Parameters<typeof original.defineWrappedCachedResponseHandler>
+	};
+});
+vi.mock("nitro/cache", async (importOriginal) => {
+	const original = await importOriginal<typeof import("nitro/cache")>();
+	return {
+		...original,
+		defineCachedFunction: (
+			...[resolve, options]: Parameters<typeof original.defineCachedFunction>
 		) =>
-			original.defineWrappedCachedResponseHandler(handler, {
+			original.defineCachedFunction(resolve, {
 				...options,
-				rateLimit: { enabled: false },
 				storage: {
 					get: <T>(key: string) => (store.get(key) as T | undefined) ?? null,
 					set: (key: string, value: unknown) => {
@@ -67,11 +70,11 @@ vi.mock("#server/utils/wrappedEventHandler", async (importOriginal) => {
 
 import usersHandler from "#server/api/users/index.get";
 
-function read(user = "first", query = "") {
+function read(user = "first", query = "", extraCookie = "") {
 	const app = new H3().get("/api/users", usersHandler);
 	return app.fetch(
 		new Request(`http://localhost/api/users${query}`, {
-			headers: user ? { "x-test-user": user, "cookie": `account=${user}` } : {},
+			headers: user ? { "x-test-user": user, "cookie": `account=${user}${extraCookie}` } : {},
 		}),
 	);
 }
@@ -88,6 +91,14 @@ beforeEach(() => {
 	});
 	vi.stubGlobal("seconds", (value: number) => value * 1000);
 	source.name = "Before";
+	current.mockImplementation(async (event: H3Event) => {
+		if (!event.headers.get("cookie")) throw new HTTPError({ status: 401 });
+		return {
+			user: { id: event.context.requestSession.user.id },
+			guilds: [{ id: "guild", name: source.name }],
+		};
+	});
+	botGuilds.mockResolvedValue(new Set(["guild"]));
 	transform.mockImplementation(async ({ user, guilds }) => ({ user, transformedGuilds: guilds }));
 });
 afterEach(() => {
@@ -127,6 +138,37 @@ describe("server list response cache", () => {
 		const refreshed = await read("first", "?refresh=true");
 		expect(await refreshed.json()).toMatchObject({ transformedGuilds: [{ name: "After" }] });
 		expect(invalidateGuild).toHaveBeenCalledWith("guild");
+		expect(invalidateUser).toHaveBeenCalledOnce();
+		expect(await (await read()).json()).toMatchObject({
+			transformedGuilds: [{ name: "After" }],
+		});
+	});
+	it("keeps its cached list when an unrelated cookie changes", async () => {
+		await (await read()).json();
+		source.name = "After";
+		expect(await (await read("first", "", "; theme=light")).json()).toMatchObject({
+			transformedGuilds: [{ name: "Before" }],
+		});
+	});
+	it("refuses an invalid refresh query", async () => {
+		expect((await read("first", "?refresh=invalid")).status).toBe(400);
+	});
+	it("starts reading the bot list before the user list has finished", async () => {
+		let finish: (value: unknown) => void = () => {};
+		current.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve;
+				}),
+		);
+		const pending = read();
+		try {
+			await vi.waitFor(() => expect(botGuilds).toHaveBeenCalledOnce(), { timeout: 100 });
+		} finally {
+			finish({ user: { id: "first" }, guilds: [{ id: "guild", name: "Before" }] });
+			await pending;
+		}
+		expect(await (await pending).json()).toMatchObject({ user: { id: "first" } });
 	});
 	it("rebuilds the list once its one-minute retention window ends", async () => {
 		await (await read()).json();

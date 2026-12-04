@@ -1,15 +1,23 @@
+import type { H3Event } from "nitro/h3";
+import { readBotGuildIds } from "#server/utils/discord/bot-guilds";
 import { invalidateGuildCache, shouldRefreshCurrentUserCache } from "#server/utils/discord/cache";
 import { getCurrentUser, transformOauthGuildsAndUser } from "#server/utils/discord/index";
-import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { UserServerListQuerySchema } from "#shared/schemas/user-server-list";
 import { createError, useLogger } from "evlog";
-import { getQuery } from "nuxt/server";
+import { defineCachedFunction } from "nitro/cache";
+import { setResponseHeader } from "nitro/h3";
+import { getValidatedQuery } from "nuxt/server";
+import { parse } from "valibot";
 
-export default defineWrappedCachedResponseHandler(
-	async (event) => {
+const readServerList = defineCachedFunction(
+	async (event: H3Event) => {
 		const log = useLogger(event);
-
-		const { user, guilds } = await getCurrentUser(event);
 		const fresh = shouldRefreshCurrentUserCache(event);
+		const prefetchedBotGuildIds = readBotGuildIds(fresh);
+		// Small lists do not await this read, but its work still belongs to this request.
+		event.waitUntil(prefetchedBotGuildIds);
+		const { user, guilds } = await getCurrentUser(event);
 
 		if (fresh) {
 			await Promise.all(guilds.map((guild) => invalidateGuildCache(guild.id)));
@@ -20,7 +28,7 @@ export default defineWrappedCachedResponseHandler(
 
 		const transformedData = await transformOauthGuildsAndUser(
 			{ guilds, user },
-			{ fresh },
+			{ fresh, prefetchedBotGuildIds },
 		).catch((error) => {
 			throw createError({
 				why: "Failed to transform guilds and user data",
@@ -33,16 +41,27 @@ export default defineWrappedCachedResponseHandler(
 		return { ...transformedData, guilds };
 	},
 	{
-		auth: true,
-		// Guild routes authorize every read and write independently of this list.
 		name: "userServerList",
 		getKey: async (event) => (await requireUserSession(event)).user.id,
-		// A miss still needs the signed Discord account cookie to resolve its token.
-		varies: ["cookie"],
 		maxAge: 15,
 		swr: true,
 		staleMaxAge: 45,
-		shouldBypassCache: (event) => getQuery(event).refresh === "true",
+	},
+);
+
+export default defineWrappedResponseHandler(
+	async (event) => {
+		const { refresh } = await getValidatedQuery(event, (query) =>
+			parse(UserServerListQuerySchema, query),
+		);
+		if (refresh) {
+			await Promise.all([readServerList.invalidate(event), getCurrentUser.invalidate(event)]);
+		}
+		setResponseHeader(event, "Cache-Control", "private, no-store");
+		return readServerList(event);
+	},
+	{
+		auth: true,
 		onError(log, error) {
 			log.error(error);
 		},

@@ -237,16 +237,20 @@ const GUILD_PROBE_CONCURRENCY = 16;
 /**
  * @param options.fresh Read the bot's guild list from Discord, as the refresh
  * after an invite does, instead of the copy another server list read.
+ * @param options.waitUntil Keeps the request alive for a read nobody awaits, so
+ * no database work outlives the request on Workers.
  */
 export async function transformOauthGuildsAndUser(
 	{ user, guilds }: LoginData,
 	{
 		fresh = false,
 		prefetchedBotGuildIds,
+		waitUntil,
 	}: {
 		fresh?: boolean;
 		prefetchedBotGuildIds?: Promise<ReadonlySet<string> | null>;
-	} = {},
+		waitUntil: (promise: Promise<unknown>) => void;
+	},
 ): Promise<TransformedLoginData> {
 	if (!user || !guilds) {
 		return { guilds, user };
@@ -261,7 +265,7 @@ export async function transformOauthGuildsAndUser(
 	const transformedGuilds = await mapWithConcurrency(
 		guilds,
 		GUILD_PROBE_CONCURRENCY,
-		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds),
+		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds, waitUntil),
 	);
 
 	return { transformedGuilds, user };
@@ -271,6 +275,7 @@ async function transformServerListGuild(
 	userId: string,
 	oauthGuild: RESTAPIPartialCurrentUserGuild,
 	botGuildIds: ReadonlySet<string> | null,
+	waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<OauthFlattenedGuild> {
 	const guild =
 		botGuildIds !== null && !botGuildIds.has(oauthGuild.id)
@@ -279,19 +284,22 @@ async function transformServerListGuild(
 	let member: APIGuildMember | null = null;
 	let settings: ReadonlyGuildData | undefined;
 	if (guild && !oauthGuild.owner) {
-		const [memberResult, settingsResult] = await Promise.allSettled([
-			getMember(guild.id, userId),
-			guild.owner_id === userId
-				? undefined
-				: Promise.resolve().then(() => readSettings(guild.id)),
-		]);
-		// A missing member keeps the existing OAuth-permissions fallback. Settings
-		// errors matter only when a member's access rules must actually be checked.
+		// Settings are read beside the member but awaited only once the member is
+		// known: a missing member keeps the OAuth-permissions fallback, which needs
+		// no settings. Settings errors matter only when a member's access rules
+		// must actually be checked.
+		const settingsRead =
+			guild.owner_id === userId ? undefined : settle(() => readSettings(guild.id));
+		const memberResult = await settle(() => getMember(guild.id, userId));
 		if (memberResult.status === "fulfilled") {
 			member = memberResult.value;
-			if (settingsResult.status === "fulfilled") settings = settingsResult.value;
-			else if (member.user?.id && member.user.id !== guild.owner_id)
+			const settingsResult = await settingsRead;
+			if (settingsResult?.status === "fulfilled") settings = settingsResult.value;
+			else if (settingsResult && member.user?.id && member.user.id !== guild.owner_id)
 				throw settingsResult.reason;
+		} else if (settingsRead) {
+			// Nobody awaits these settings, but their database work still belongs to the request.
+			waitUntil(settingsRead);
 		}
 	}
 	return transformGuild(userId, oauthGuild, {
@@ -300,6 +308,16 @@ async function transformServerListGuild(
 		prefetchedMember: member,
 		prefetchedSettings: settings,
 	});
+}
+
+/** Runs `read` and answers its outcome as a value, so a result nobody awaits never rejects unhandled. */
+function settle<T>(read: () => T | PromiseLike<T>): Promise<PromiseSettledResult<T>> {
+	return Promise.resolve()
+		.then(read)
+		.then(
+			(value): PromiseFulfilledResult<T> => ({ status: "fulfilled", value }),
+			(reason: unknown): PromiseRejectedResult => ({ status: "rejected", reason }),
+		);
 }
 
 export async function getCurrentToken(event: H3Event) {

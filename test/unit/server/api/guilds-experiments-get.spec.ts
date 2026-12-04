@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockEligibleSettings, mockAuthorize } = vi.hoisted(() => {
+const { mockEligibleSettings, authorizeMessages } = vi.hoisted(() => {
 	const globals = globalThis as Record<string, unknown>;
 	globals.defineWrappedResponseHandler = (fn: unknown, options: unknown) =>
 		Object.assign(fn as object, { options });
 	globals.seconds = (n: number) => n;
-	return { mockEligibleSettings: vi.fn(), mockAuthorize: vi.fn() };
+	return { mockEligibleSettings: vi.fn(), authorizeMessages: [] as string[] };
 });
 
 vi.mock("#server/utils/experiments", () => ({ eligibleSettings: mockEligibleSettings }));
 vi.mock("#server/utils/guilds/manager", () => ({
 	authorizeGuildManager: (message: string) => {
-		mockAuthorize(message);
+		authorizeMessages.push(message);
 		return vi.fn();
 	},
 	useManagedGuild: () => ({ guild: { id: "guild-1" }, member: { user: { id: "user-1" } } }),
@@ -55,7 +55,7 @@ describe("GET /api/guilds/:guild/experiments", () => {
 		options.onError(log, error);
 
 		expect(options.auth).toBe(true);
-		expect(mockAuthorize).toHaveBeenCalledWith(expect.stringContaining("experiments"));
+		expect(authorizeMessages).toContainEqual(expect.stringContaining("experiments"));
 		expect(log.error).toHaveBeenCalledWith(error);
 	});
 });

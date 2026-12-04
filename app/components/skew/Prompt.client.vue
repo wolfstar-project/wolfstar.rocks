@@ -66,14 +66,22 @@ function dismiss() {
 	dismissedVersion.value = currentVersion.value;
 }
 
-function reload() {
+// @vite-pwa/nuxt v2 no longer exposes the registration on `$pwa`; the page's own
+// registration (the worker is registered at "/") is the one that matters here.
+function getSWRegistration() {
+	if (!$pwa || !("serviceWorker" in navigator)) return Promise.resolve(undefined);
+	return navigator.serviceWorker.getRegistration();
+}
+
+async function reload() {
 	// A new deployment ships a new service worker that installs but waits
 	// (registerType: "prompt"). Activate it so the reload is served the freshly
 	// precached assets instead of the previous version held by the old worker;
 	// updateServiceWorker(true) skips waiting and reloads once the new worker
 	// takes control. Fall back to a plain reload when no worker update is pending.
-	if ($pwa?.getSWRegistration()?.waiting) {
-		void $pwa.updateServiceWorker(true);
+	const registration = await getSWRegistration();
+	if (registration?.waiting) {
+		await $pwa?.updateServiceWorker(true);
 		return;
 	}
 	reloadNuxtApp({ force: true, persistState: true });
@@ -87,7 +95,10 @@ if (import.meta.client) {
 		// When the prompt opens for a new deployment, proactively check for the
 		// matching service-worker update so it is waiting (and can be activated)
 		// by the time the user chooses to reload.
-		if (newVal) void $pwa?.getSWRegistration()?.update();
+		if (newVal)
+			void getSWRegistration()
+				.then((registration) => registration?.update())
+				.catch(() => undefined);
 		if (!document.startViewTransition || effectiveReduceMotion.value) {
 			visible.value = newVal;
 			return;

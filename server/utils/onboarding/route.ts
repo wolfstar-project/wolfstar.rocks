@@ -20,7 +20,7 @@ import {
 	fetchOnboardingDiscordFacts,
 	onboardingReadinessInput,
 } from "#server/utils/onboarding/discord";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { OnboardingStageIdSchema } from "#shared/schemas/onboarding";
 import { onboardingReadiness } from "#shared/utils/onboarding";
 import { useLogger, withAuditMethods } from "evlog";
@@ -173,7 +173,7 @@ function auditGuildChange(
 ): void {
 	const { guild, member } = useManagedGuild(event);
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "success",

@@ -1,4 +1,5 @@
 import type { DashboardAuditEntry } from "#shared/types/audit-log";
+import { guildAudit } from "#shared/audit/actions";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 import { MOCK_AUDIT_ENTRY } from "~~/test/mocks/auditLogs";
@@ -40,7 +41,7 @@ describe(`GET ${LOGS_URL}`, () => {
 				},
 			);
 			expect(result.total).toBe(1);
-			expect(result.entries[0]?.action).toBe("guild.settings.update");
+			expect(result.entries[0]?.action).toBe(guildAudit.SETTINGS_UPDATE.action);
 		});
 
 		it("filters by actorId", async () => {

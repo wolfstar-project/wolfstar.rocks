@@ -75,6 +75,33 @@ function matches(source: string, pattern: RegExp, label: string): string[] {
 	return Array.from(source.matchAll(new RegExp(pattern.source, flags)), () => label);
 }
 
+/**
+ * One entry per `callee({ ... })` whose object has `property` written as a
+ * string literal directly on it. A `property` of a nested object, such as the
+ * `code` of an error's `data`, is another contract and does not count.
+ */
+function stringPropertiesOf(source: string, callee: string, property: string, label: string) {
+	const found: string[] = [];
+	const start = new RegExp(String.raw`${callee.replaceAll(".", String.raw`\.`)}\(\s*\{`, "g");
+	const key = new RegExp(String.raw`${property}\s*:\s*["'\x60]`, "y");
+	for (const call of source.matchAll(start)) {
+		const open = call.index + call[0].length - 1;
+		const close = matchingBrace(source, open);
+		let depth = 0;
+		for (let i = open; i < (close === -1 ? source.length : close); i++) {
+			const char = source[i];
+			if (char === '"' || char === "'" || char === "`") i = skipString(source, i);
+			else if (char === "{" || char === "[" || char === "(") depth++;
+			else if (char === "}" || char === "]" || char === ")") depth--;
+			else if (depth === 1 && /[{,\s]/.test(source[i - 1] ?? "")) {
+				key.lastIndex = i;
+				if (key.test(source)) found.push(label);
+			}
+		}
+	}
+	return found;
+}
+
 /** Text between the first `<template>` and the last `</template>` of an SFC. */
 function templateOf(source: string): string {
 	const start = source.indexOf("<template");
@@ -431,6 +458,36 @@ const RULES: Rule[] = [
 			),
 		bad: "defineCachedFunction(fn, { maxAge: hours(1) });",
 		good: "defineCachedFunction(fn, { maxAge: seconds.fromHours(1) });",
+	},
+	{
+		id: "error-codes-from-catalogs",
+		reason: "An error's `code` is the contract the dashboard branches on. A string literal in `createError({ code })` drifts from the client's `switch` without a type error; the typed catalogs of shared/errors/ own the code, the status and the copy, and the client compares on `factory.code`. Add the error to its context's catalog and throw it.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			stringPropertiesOf(
+				stripComments(source),
+				"createError",
+				"code",
+				"createError with a code written as a string",
+			),
+		bad: 'throw createError({ message: "No", status: 404, code: "unknown-command" });',
+		good: "throw commandRuleErrors.UNKNOWN_COMMAND();",
+	},
+	{
+		id: "audit-actions-from-catalogs",
+		reason: "An audit action is stored in the hash-chained AuditEvent table and read back by the activity feed. A string literal in `log.audit({ action })` skips the typed catalogs of shared/audit/, so a rename is no type error and the feed silently stops listing it. Add the action to its context's catalog and audit with its creator.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			stringPropertiesOf(
+				stripComments(source),
+				".audit",
+				"action",
+				"an audit action written as a string",
+			),
+		bad: 'log.audit({ action: "guild.settings.update", actor });',
+		good: "log.audit(guildAudit.SETTINGS_UPDATE({ actor }));",
 	},
 ];
 

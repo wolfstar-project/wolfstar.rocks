@@ -2,6 +2,7 @@ import {
 	assertJoinGuardRolesDiffer,
 	findUnmanageableJoinGuardRole,
 } from "#server/utils/join-guard/settings";
+import { joinGuardErrors } from "#shared/errors";
 import { describe, expect, it } from "vitest";
 
 const PENDING = "234567890123456789";
@@ -22,7 +23,7 @@ describe("assertJoinGuardRolesDiffer", () => {
 	it("refuses one role for the pending and the verified roles, with 422", () => {
 		expect(
 			refusal(() => assertJoinGuardRolesDiffer(current, { joinGuardVerifiedRole: PENDING })),
-		).toMatchObject({ status: 422, code: "join-guard-same-roles" });
+		).toMatchObject({ status: 422, code: joinGuardErrors.SAME_ROLES.code });
 		expect(
 			refusal(() =>
 				assertJoinGuardRolesDiffer(

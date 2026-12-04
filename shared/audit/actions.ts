@@ -1,41 +1,50 @@
-import type { DashboardAuditAction } from "#shared/types/audit-log";
-import { defineAuditAction } from "evlog";
+import type { GuildAuditAction } from "./catalogs/guild";
+import { authAudit } from "./catalogs/auth";
+import { guildAudit } from "./catalogs/guild";
+import { userAudit } from "./catalogs/user";
 
-const ACTION_NAMES = {
-	guildSettingsUpdate: "guild.settings.update",
-	guildSettingsAccessDenied: "guild.settings.access-denied",
-	userSettingsUpdate: "user.settings.update",
-	userLogin: "user.login",
-	userLogout: "user.logout",
-	sessionRefresh: "session.refresh",
-	oauthStateInvalid: "oauth.state.invalid",
-	commandExecuted: "command.executed",
-	guildAccessLegacyRemoved: "guild.access.legacy-removed",
-	guildCommandPermissionsUpdate: "guild.command-permissions.update",
-	guildCommandPermissionsAccessDenied: "guild.command-permissions.access-denied",
-} as const satisfies Record<string, string>;
+export { authAudit, guildAudit, userAudit };
+export type { GuildAuditAction };
 
-export type AuditActionName = (typeof ACTION_NAMES)[keyof typeof ACTION_NAMES];
+declare module "evlog" {
+	interface RegisteredAuditCatalogs {
+		guild: typeof guildAudit;
+		user: typeof userAudit;
+		auth: typeof authAudit;
+	}
+}
 
-export const DASHBOARD_AUDIT_ACTIONS: readonly DashboardAuditAction[] = [
-	"guild.settings.update",
-	"guild.settings.access-denied",
-	"guild.access.legacy-removed",
-	"guild.command-permissions.update",
-	"guild.command-permissions.access-denied",
-] as const;
+/** The actions the activity feed of a server lists. */
+export const DASHBOARD_AUDIT_ACTIONS: readonly GuildAuditAction[] = [
+	guildAudit.SETTINGS_UPDATE.action,
+	guildAudit.SETTINGS_ACCESS_DENIED.action,
+	guildAudit.ACCESS_LEGACY_REMOVED.action,
+	guildAudit.COMMAND_PERMISSIONS_UPDATE.action,
+	guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action,
+];
 
-export const guildSettingsUpdate = defineAuditAction(ACTION_NAMES.guildSettingsUpdate);
-export const guildSettingsAccessDenied = defineAuditAction(ACTION_NAMES.guildSettingsAccessDenied);
-export const userSettingsUpdate = defineAuditAction(ACTION_NAMES.userSettingsUpdate);
-export const userLogin = defineAuditAction(ACTION_NAMES.userLogin);
-export const userLogout = defineAuditAction(ACTION_NAMES.userLogout);
-export const sessionRefresh = defineAuditAction(ACTION_NAMES.sessionRefresh);
-export const oauthStateInvalid = defineAuditAction(ACTION_NAMES.oauthStateInvalid);
-export const guildAccessLegacyRemoved = defineAuditAction(ACTION_NAMES.guildAccessLegacyRemoved);
-export const guildCommandPermissionsUpdate = defineAuditAction(
-	ACTION_NAMES.guildCommandPermissionsUpdate,
-);
-export const guildCommandPermissionsAccessDenied = defineAuditAction(
-	ACTION_NAMES.guildCommandPermissionsAccessDenied,
-);
+/**
+ * The names the dashboard's actions were stored under before the catalogs.
+ * `AuditEvent` rows are never rewritten (the hash chain covers them), so the
+ * feed reads both: a legacy name is listed with the action it became.
+ */
+export const LEGACY_AUDIT_ACTION_ALIASES: Readonly<Record<string, GuildAuditAction>> = {
+	"guild.settings.update": guildAudit.SETTINGS_UPDATE.action,
+	"guild.settings.access-denied": guildAudit.SETTINGS_ACCESS_DENIED.action,
+	"guild.access.legacy-removed": guildAudit.ACCESS_LEGACY_REMOVED.action,
+	"guild.command-permissions.update": guildAudit.COMMAND_PERMISSIONS_UPDATE.action,
+	"guild.command-permissions.access-denied": guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action,
+};
+
+/** Every name a stored row of the activity feed can carry, current and legacy. */
+export const DASHBOARD_AUDIT_STORED_ACTIONS: readonly string[] = [
+	...DASHBOARD_AUDIT_ACTIONS,
+	...Object.keys(LEGACY_AUDIT_ACTION_ALIASES),
+];
+
+/** The action a stored name stands for; `undefined` for one the feed does not list. */
+export function resolveDashboardAuditAction(stored: string): GuildAuditAction | undefined {
+	const legacy = LEGACY_AUDIT_ACTION_ALIASES[stored];
+	if (legacy) return legacy;
+	return DASHBOARD_AUDIT_ACTIONS.find((action) => action === stored);
+}

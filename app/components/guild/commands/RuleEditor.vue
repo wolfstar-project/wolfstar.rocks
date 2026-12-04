@@ -240,6 +240,7 @@ import type {
 } from "#shared/utils/command-rules";
 import type { RuleDiscordState } from "~/components/guild/commands/RuleDiscord.vue";
 import type { DisableableCommand } from "~/utils/command-settings";
+import { commandPermissionErrors, commandRuleErrors } from "#shared/errors";
 import { ChannelType } from "discord-api-types/v10";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -611,7 +612,7 @@ async function saveInWolfStar(guild: string, ruled: string, state: CommandRuleSt
 		emit("saved", saved, guild);
 		return true;
 	} catch (error) {
-		if (errorCode(error) === "conflict") {
+		if (errorCode(error) === commandRuleErrors.CONFLICT.code) {
 			await reportConflict();
 		} else {
 			toast.add({
@@ -637,7 +638,7 @@ async function saveInDiscord(commandId: string, rows: Overwrite[]) {
 		const code = errorCode(error);
 		discordFailure.value = discordFailureMessage(code);
 		// Discord's set changed since it was read: read it again, so a save replaces it.
-		if (code === "conflict") await discordPermissions.refresh();
+		if (code === commandPermissionErrors.CONFLICT.code) await discordPermissions.refresh();
 		return false;
 	}
 }
@@ -645,30 +646,30 @@ async function saveInDiscord(commandId: string, rows: Overwrite[]) {
 // Literal keys, one per code the write answers with, so the i18n report sees each.
 function discordFailureMessage(code: string | undefined): string {
 	switch (code) {
-		case "conflict":
+		case commandPermissionErrors.CONFLICT.code:
 			return ts("guild_settings.command_rules.discord.error_conflict", {
 				name: discordName.value,
 			});
-		case "scope-missing":
+		case commandPermissionErrors.SCOPE_MISSING.code:
 			return ts("guild_settings.command_rules.discord.error_scope");
-		case "manage-guild":
-		case "manage-roles":
+		case commandPermissionErrors.MANAGE_GUILD.code:
+		case commandPermissionErrors.MANAGE_ROLES.code:
 			return ts("guild_settings.command_rules.discord.error_permissions");
-		case "command-unavailable":
+		case commandPermissionErrors.COMMAND_UNAVAILABLE.code:
 			return ts("guild_settings.command_rules.discord.error_command");
-		case "role-above":
+		case commandPermissionErrors.ROLE_ABOVE.code:
 			return ts("guild_settings.command_rules.discord.error_role_above");
-		case "channel-hidden":
+		case commandPermissionErrors.CHANNEL_HIDDEN.code:
 			return ts("guild_settings.command_rules.discord.error_channel");
-		case "unknown-role":
+		case commandPermissionErrors.UNKNOWN_ROLE.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_role");
-		case "unknown-channel":
+		case commandPermissionErrors.UNKNOWN_CHANNEL.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_channel");
-		case "discord-refused":
+		case commandPermissionErrors.DISCORD_REFUSED.code:
 			return ts("guild_settings.command_rules.discord.error_refused");
-		case "rate-limited":
+		case commandPermissionErrors.RATE_LIMITED.code:
 			return ts("guild_settings.command_rules.discord.error_rate_limited");
-		case "unknown-command":
+		case commandPermissionErrors.UNKNOWN_COMMAND.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_command");
 		default:
 			return ts("guild_settings.please_try_again");

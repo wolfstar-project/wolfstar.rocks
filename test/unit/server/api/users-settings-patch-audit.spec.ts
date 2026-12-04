@@ -32,6 +32,7 @@ vi.mock("evlog", async (importOriginal) => ({
 
 import type { H3Event } from "h3";
 import settingsPatchHandler from "#server/api/users/settings.patch";
+import { userAudit } from "#shared/audit/actions";
 
 const callHandler = settingsPatchHandler as unknown as (event: H3Event) => Promise<unknown>;
 
@@ -50,7 +51,7 @@ describe("users/settings.patch - audit", () => {
 		expect(mockAudit).toHaveBeenCalledOnce();
 		expect(mockAudit).toHaveBeenCalledWith(
 			expect.objectContaining({
-				action: "user.settings.update",
+				action: userAudit.SETTINGS_UPDATE.action,
 				actor: { type: "user", id: "123456789012345678", displayName: "alice" },
 				target: { type: "user", id: "123456789012345678" },
 				outcome: "success",

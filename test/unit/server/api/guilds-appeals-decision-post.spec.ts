@@ -44,6 +44,7 @@ vi.mock("evlog", async (importOriginal) => ({
 import type { H3Event } from "h3";
 import postHandler from "#server/api/guilds/[guild]/appeals/[appeal]/decision.post";
 import { AppealQueueError } from "#server/utils/appeals/queue-error";
+import { guildAudit } from "#shared/audit/actions";
 
 const callHandler = postHandler as unknown as (event: H3Event) => Promise<unknown>;
 
@@ -69,7 +70,10 @@ describe("POST /api/guilds/:guild/appeals/:appeal/decision", () => {
 		expect(mocks.setResponseStatus).toHaveBeenCalledWith(expect.anything(), 202);
 		expect(mocks.audit).toHaveBeenCalledOnce();
 		expect(mocks.audit).toHaveBeenCalledWith(
-			expect.objectContaining({ action: "guild.settings.update", outcome: "success" }),
+			expect.objectContaining({
+				action: guildAudit.SETTINGS_UPDATE.action,
+				outcome: "success",
+			}),
 		);
 	});
 
@@ -83,7 +87,7 @@ describe("POST /api/guilds/:guild/appeals/:appeal/decision", () => {
 		expect(mocks.audit).toHaveBeenCalledOnce();
 		expect(mocks.audit).toHaveBeenCalledWith(
 			expect.objectContaining({
-				action: "guild.settings.access-denied",
+				action: guildAudit.SETTINGS_ACCESS_DENIED.action,
 				actor: expect.objectContaining({ id: "user-1" }),
 				target: { type: "guild", id: GUILD },
 				outcome: "denied",

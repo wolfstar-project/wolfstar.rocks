@@ -2,6 +2,7 @@ import type { ChannelOverwrites } from "#server/utils/command-permissions/requir
 import type { Overwrite } from "#shared/utils/command-permissions";
 import type { APIGuild, APIGuildMember } from "discord-api-types/v10";
 import { checkEditorRequirements } from "#server/utils/command-permissions/requirements";
+import { commandPermissionErrors } from "#shared/errors";
 import {
 	ApplicationCommandPermissionType,
 	ChannelType,
@@ -96,7 +97,7 @@ describe("checkEditorRequirements", () => {
 	it("asks for Manage Server first", () => {
 		const nobody = member(EDITOR, [LOW]);
 		expect(checkEditorRequirements({ guild, member: nobody, channels, rows: [] })).toEqual({
-			code: "manage-guild",
+			error: commandPermissionErrors.MANAGE_GUILD,
 		});
 	});
 
@@ -104,16 +105,16 @@ describe("checkEditorRequirements", () => {
 		const guildManager = member(EDITOR, [LOW], String(32n | 1024n));
 		expect(
 			checkEditorRequirements({ guild, member: guildManager, channels, rows: [] }),
-		).toEqual({ code: "manage-roles" });
+		).toEqual({ error: commandPermissionErrors.MANAGE_ROLES });
 	});
 
 	it("refuses a role at or above the editor's highest role, @everyone aside", () => {
 		expect(
 			checkEditorRequirements({ guild, member: editor, channels, rows: [role(HIGH)] }),
-		).toEqual({ code: "role-above", roleId: HIGH });
+		).toEqual({ error: commandPermissionErrors.ROLE_ABOVE, roleId: HIGH });
 		expect(
 			checkEditorRequirements({ guild, member: editor, channels, rows: [role(MID)] }),
-		).toEqual({ code: "role-above", roleId: MID });
+		).toEqual({ error: commandPermissionErrors.ROLE_ABOVE, roleId: MID });
 		expect(
 			checkEditorRequirements({ guild, member: editor, channels, rows: [role(GUILD)] }),
 		).toBeNull();
@@ -122,7 +123,7 @@ describe("checkEditorRequirements", () => {
 	it("refuses a channel the editor cannot see, All channels aside", () => {
 		expect(
 			checkEditorRequirements({ guild, member: editor, channels, rows: [channel(SECRET)] }),
-		).toEqual({ code: "channel-hidden", channelId: SECRET });
+		).toEqual({ error: commandPermissionErrors.CHANNEL_HIDDEN, channelId: SECRET });
 		expect(
 			checkEditorRequirements({
 				guild,
@@ -145,7 +146,7 @@ describe("checkEditorRequirements and the command's own permissions", () => {
 				rows: [],
 				requiredPermissions: 4n,
 			}),
-		).toEqual({ code: "command-unavailable" });
+		).toEqual({ error: commandPermissionErrors.COMMAND_UNAVAILABLE });
 	});
 
 	it("lets the editor through a command they can run, or the app default", () => {
@@ -179,7 +180,7 @@ describe("checkEditorRequirements and ids the server no longer has", () => {
 				channels,
 				rows: [role("300000000000000099")],
 			}),
-		).toEqual({ code: "unknown-role", roleId: "300000000000000099" });
+		).toEqual({ error: commandPermissionErrors.UNKNOWN_ROLE, roleId: "300000000000000099" });
 	});
 
 	it("names a channel that no longer exists instead of calling it hidden", () => {
@@ -190,6 +191,9 @@ describe("checkEditorRequirements and ids the server no longer has", () => {
 				channels,
 				rows: [channel("400000000000000099")],
 			}),
-		).toEqual({ code: "unknown-channel", channelId: "400000000000000099" });
+		).toEqual({
+			error: commandPermissionErrors.UNKNOWN_CHANNEL,
+			channelId: "400000000000000099",
+		});
 	});
 });

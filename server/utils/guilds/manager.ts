@@ -2,7 +2,7 @@ import type { APIGuild, APIGuildMember } from "discord-api-types/v10";
 import type { H3Event } from "nitro/h3";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
 import { getGuildParam } from "#server/utils/shared";
-import { guildSettingsAccessDenied } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { createError, useLogger, withAuditMethods } from "evlog";
 
 interface ManagedGuild {
@@ -46,7 +46,7 @@ export function authorizeGuildManager(deniedReason: string) {
 					: null;
 			if (status === 403) {
 				log.audit(
-					guildSettingsAccessDenied({
+					guildAudit.SETTINGS_ACCESS_DENIED({
 						actor: {
 							type: "user",
 							id: member.user.id,

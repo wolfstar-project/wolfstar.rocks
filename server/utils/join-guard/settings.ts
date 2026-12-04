@@ -1,11 +1,11 @@
 import type { ReadonlyGuildData } from "#server/database/settings/types";
-import { createError } from "evlog";
+import { joinGuardErrors } from "#shared/errors";
 
 type JoinGuardRoles = Pick<ReadonlyGuildData, "joinGuardPendingRole" | "joinGuardVerifiedRole">;
 
 /**
  * Refuses a change that would make one role the pending and the verified role
- * of the join guard, with 422 `join-guard-same-roles`: every member who waits
+ * of the join guard, with 422 `joinguard.SAME_ROLES`: every member who waits
  * would hold the role that lets them in. The bot's serializer refuses it the
  * same way (`findJoinGuardSettingsConflict`), checked on what the settings end
  * up as.
@@ -24,13 +24,7 @@ export function assertJoinGuardRolesDiffer(
 		("joinGuardVerifiedRole" in changes ? null : current.joinGuardVerifiedRole);
 	if (pending === null || pending !== verified) return;
 
-	throw createError({
-		message: "The pending and the verified roles are the same",
-		status: 422,
-		code: "join-guard-same-roles",
-		why: "Every member who waits at the checkpoint would hold the role that lets them in",
-		fix: "Pick two different roles, or leave one of them empty",
-	});
+	throw joinGuardErrors.SAME_ROLES();
 }
 
 /** What of a role decides whether the bot can give it. */

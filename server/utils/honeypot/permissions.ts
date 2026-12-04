@@ -3,8 +3,8 @@ import type { APIGuild, APIGuildMember, APIOverwrite } from "discord-api-types/v
 import { applicationId } from "#server/utils/command-permissions/discord";
 import { memberChannelPermissions } from "#server/utils/discord/admin";
 import { useApi } from "#server/utils/shared";
+import { honeypotErrors } from "#shared/errors";
 import { ChannelType, PermissionFlagsBits } from "discord-api-types/v10";
-import { createError } from "evlog";
 
 /**
  * What the bot needs where the honeypot works, as `/honeypot setup` and
@@ -43,11 +43,13 @@ interface HoneypotChannelCandidate {
 	permission_overwrites?: readonly APIOverwrite[];
 }
 
+type HoneypotErrors = typeof honeypotErrors;
+
 export type HoneypotChannelFailure =
-	| { code: "honeypot-unknown-channel" }
-	| { code: "honeypot-same-channel" }
-	| { code: "honeypot-trap-permissions"; missing: string[] }
-	| { code: "honeypot-log-permissions"; missing: string[] };
+	| { error: HoneypotErrors["UNKNOWN_CHANNEL"] }
+	| { error: HoneypotErrors["SAME_CHANNEL"] }
+	| { error: HoneypotErrors["TRAP_PERMISSIONS"]; missing: string[] }
+	| { error: HoneypotErrors["LOG_PERMISSIONS"]; missing: string[] };
 
 interface HoneypotChannelInput {
 	guild: APIGuild;
@@ -80,47 +82,30 @@ function missingIn(
  */
 export function checkHoneypotChannels(input: HoneypotChannelInput): HoneypotChannelFailure | null {
 	if (input.trap === null) return null;
-	if (input.logs === input.trap) return { code: "honeypot-same-channel" };
+	if (input.logs === input.trap) return { error: honeypotErrors.SAME_CHANNEL };
 
 	const trap = input.channels.find((channel) => channel.id === input.trap);
-	if (!trap || !TRAP_CHANNEL_TYPES.has(trap.type)) return { code: "honeypot-unknown-channel" };
+	if (!trap || !TRAP_CHANNEL_TYPES.has(trap.type))
+		return { error: honeypotErrors.UNKNOWN_CHANNEL };
 
 	const missing = missingIn(input, trap, {
 		...TrapPermissions,
 		...ActionPermissions[input.action],
 	});
-	if (missing.length > 0) return { code: "honeypot-trap-permissions", missing };
+	if (missing.length > 0) return { error: honeypotErrors.TRAP_PERMISSIONS, missing };
 
 	if (input.logs === null) return null;
 	const logs = input.channels.find((channel) => channel.id === input.logs);
-	if (!logs || !LOG_CHANNEL_TYPES.has(logs.type)) return { code: "honeypot-unknown-channel" };
+	if (!logs || !LOG_CHANNEL_TYPES.has(logs.type))
+		return { error: honeypotErrors.UNKNOWN_CHANNEL };
 
 	const missingLogs = missingIn(input, logs, LogPermissions);
 	return missingLogs.length > 0
-		? { code: "honeypot-log-permissions", missing: missingLogs }
+		? { error: honeypotErrors.LOG_PERMISSIONS, missing: missingLogs }
 		: null;
 }
 
 const HONEYPOT_CHANNEL_KEYS = ["honeypotChannel", "honeypotAction", "honeypotLogChannel"] as const;
-
-const FailureMessages: Record<HoneypotChannelFailure["code"], { why: string; fix: string }> = {
-	"honeypot-unknown-channel": {
-		why: "The honeypot channel or its catches channel is not a text channel of the server",
-		fix: "Pick a text channel of the server",
-	},
-	"honeypot-same-channel": {
-		why: "The catches would be reported in the honeypot channel itself",
-		fix: "Pick another channel for the catches, or none",
-	},
-	"honeypot-trap-permissions": {
-		why: "WolfStar lacks permissions it needs in the honeypot channel",
-		fix: "Give WolfStar the missing permissions in that channel, or pick another one",
-	},
-	"honeypot-log-permissions": {
-		why: "WolfStar lacks permissions it needs in the catches channel",
-		fix: "Give WolfStar the missing permissions in that channel, or pick another one",
-	},
-};
 
 /**
  * Refuses a change of the honeypot's channels or action the bot could not
@@ -153,12 +138,8 @@ export async function assertHoneypotIsUsable(
 	});
 	if (failure === null) return;
 
-	const missing = "missing" in failure ? ` (${failure.missing.join(", ")})` : "";
-	throw createError({
-		message: "The honeypot cannot work with these channels",
-		status: 422,
-		code: failure.code,
-		why: `${FailureMessages[failure.code].why}${missing}`,
-		fix: FailureMessages[failure.code].fix,
-	});
+	const { error } = failure;
+	throw "missing" in failure
+		? error({ why: `${error.why} (${failure.missing.join(", ")})` })
+		: error();
 }

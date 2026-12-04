@@ -7,7 +7,7 @@ import type {
 import type { H3Event } from "nitro/h3";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { isSocialErrorCode } from "#shared/utils/social";
 import { useLogger, withAuditMethods } from "evlog";
 import { createError as createH3Error } from "nuxt/server";
@@ -87,7 +87,7 @@ function auditSocialChange(
 	const { guild, member } = useManagedGuild(event);
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			changes: compactSettingsChanges(before, after),
 			outcome: "success",

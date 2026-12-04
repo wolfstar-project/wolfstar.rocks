@@ -1,7 +1,7 @@
 import type { DatabaseTransaction } from "#server/database/settings/storage";
 import type { CommandRuleSettings } from "#shared/utils/command-rules";
 import { db } from "#server/database/prisma";
-import { createError } from "evlog";
+import { commandRuleErrors } from "#shared/errors";
 
 // Next to the namespaces of the rules of `automod/rules.ts` and of the Auto-* tables.
 const COMMAND_RULES_LOCK_NAMESPACE = 1_635_086_449;
@@ -9,13 +9,7 @@ const LOCK_KEY_RANGE = 2_147_483_647n;
 
 /** The answer to a save made on what someone else changed since. */
 export function commandRuleConflict() {
-	return createError({
-		message: "This command changed since it was opened",
-		status: 409,
-		code: "conflict",
-		why: "Someone saved this command after the editor loaded it, and saving would undo their change",
-		fix: "Reload the command's rules and make the change again",
-	});
+	return commandRuleErrors.CONFLICT();
 }
 
 /**

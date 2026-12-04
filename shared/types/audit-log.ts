@@ -1,13 +1,7 @@
+import type { GuildAuditAction } from "#shared/audit/catalogs/guild";
 import type { APIGuildMember } from "discord-api-types/v10";
 
-export type DashboardAuditAction =
-	| "guild.settings.update"
-	| "guild.settings.add"
-	| "guild.settings.remove"
-	| "guild.settings.access-denied"
-	| "guild.access.legacy-removed"
-	| "guild.command-permissions.update"
-	| "guild.command-permissions.access-denied";
+export type DashboardAuditAction = GuildAuditAction;
 
 export interface DashboardAuditChanges {
 	added?: Record<string, unknown>;

@@ -998,7 +998,6 @@ export default defineNuxtConfig({
 	vitalizer: {
 		disablePrefetchLinks: true,
 		disablePreloadLinks: true,
-		disableStylesheets: true,
 	},
 
 	i18n: {

@@ -338,8 +338,7 @@ function save() {
 @reference "@/assets/css/main.css";
 
 .auto-preview {
-	@apply rounded-lg px-3 py-2.5;
-	background-color: var(--field-surface);
-	border-left: 3px solid var(--color-primary);
+	@apply py-0.5 pl-3;
+	border-left: 1px solid var(--console-border, var(--home-border-subtle));
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card border-l-[3px] border-l-warning" :aria-labelledby="headingId">
+	<section class="console-card" :aria-labelledby="headingId">
 		<h3 :id="headingId" class="flex items-center gap-2 text-[1.0625rem] font-semibold">
 			<UIcon
 				name="ic:round-warning-amber"

@@ -623,7 +623,7 @@ export const ConfigurableAppealToggles: SettingEntry<ToggleSettingKey>[] = [
 		key: "appealsWarnings",
 		name: "Appealable Warnings",
 		description:
-			"Warned members can appeal their latest warning; accepting it removes the warning.",
+			"Warned members can appeal their warnings; accepting an appeal removes that warning.",
 	},
 ];
 

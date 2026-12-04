@@ -1973,7 +1973,7 @@
 				"name": "Appeal Threads"
 			},
 			"appealsWarnings": {
-				"description": "Warned members can appeal their latest warning; accepting it removes the warning.",
+				"description": "Warned members can appeal their warnings; accepting an appeal removes that warning.",
 				"name": "Appealable Warnings"
 			},
 			"automodChannel": {

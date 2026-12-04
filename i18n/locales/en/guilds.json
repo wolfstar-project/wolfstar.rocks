@@ -217,9 +217,8 @@
 				"accept_aria": "Accept the appeal of {name}",
 				"case_number": "Case #{id}",
 				"decision": {
-					"at": "Decided {time}",
-					"by": "Decided by {name}, {time}",
-					"reason": "Reason: {reason}"
+					"by": "by {name}",
+					"reason": "Reason"
 				},
 				"deny": "Deny",
 				"deny_aria": "Deny the appeal of {name}",

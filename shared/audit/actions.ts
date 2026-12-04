@@ -27,6 +27,9 @@ export const DASHBOARD_AUDIT_ACTIONS: readonly GuildAuditAction[] = [
  * The names the dashboard's actions were stored under before the catalogs.
  * `AuditEvent` rows are never rewritten (the hash chain covers them), so the
  * feed reads both: a legacy name is listed with the action it became.
+ * The bot still writes `guild.settings.update` and `guild.settings.access-denied`,
+ * so those two stay as long as it does; its `add`, `remove` and `command.execute`
+ * actions were never listed in the feed.
  */
 export const LEGACY_AUDIT_ACTION_ALIASES: Readonly<Record<string, GuildAuditAction>> = {
 	"guild.settings.update": guildAudit.SETTINGS_UPDATE.action,

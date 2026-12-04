@@ -49,6 +49,20 @@
 
 @layer mana {
 	/*
+	 * Mana sizes the modal's frame at `100vh`. On a phone that is the screen with
+	 * the browser's bars retracted, taller than what is visible while they show,
+	 * so a tall dialog ran under the address bar and the bottom bar: its title
+	 * and its buttons were cut. `dvh` follows the bars; `vh` stays for a browser
+	 * without it.
+	 */
+	.mana-modal-outer {
+		height: 100vh;
+		height: 100dvh;
+	}
+}
+
+@layer mana {
+	/*
 	 * A field laid out `inline`: the control first, its label and description
 	 * beside it. Mana only lays a field out label first, with the control at
 	 * the far end of the row, which strands a switch in a grid of options.

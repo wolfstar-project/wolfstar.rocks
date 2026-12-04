@@ -1,8 +1,5 @@
 <template>
-	<section
-		class="console-card flex flex-wrap items-center gap-3.5 border-l-[3px] border-l-error"
-		role="alert"
-	>
+	<section class="console-card flex flex-wrap items-center gap-3.5" role="alert">
 		<UIcon name="ic:round-sync-problem" class="size-6 shrink-0 text-error" aria-hidden="true" />
 		<div class="min-w-48 flex-1">
 			<p class="text-sm font-semibold text-highlighted">

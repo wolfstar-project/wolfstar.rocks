@@ -115,6 +115,8 @@ import { forgetBotGuildList } from "#server/utils/discord/bot-guilds";
 import { invalidateGuildCache } from "#server/utils/discord/cache";
 
 const userId = "user-123";
+/** The request keeps nothing alive in these tests. */
+const keepAlive = () => {};
 
 // oauthGuild.owner: true ensures getManageable short-circuits to true
 // without calling manage/getMember/readSettings — isolating includeChannels behaviour.
@@ -447,6 +449,7 @@ describe("the server list of a user", () => {
 	async function serverList(fresh = false) {
 		const result = await transformOauthGuildsAndUser({ user, guilds: userGuilds } as never, {
 			fresh,
+			waitUntil: keepAlive,
 		});
 		return result.transformedGuilds ?? [];
 	}
@@ -488,10 +491,13 @@ describe("the server list of a user", () => {
 					})
 				: Promise.resolve({ ...mockApiGuild, id }),
 		);
-		const pending = transformOauthGuildsAndUser({
-			user,
-			guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
-		});
+		const pending = transformOauthGuildsAndUser(
+			{
+				user,
+				guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+			},
+			{ waitUntil: keepAlive },
+		);
 		try {
 			await vi.waitFor(() => expect(mockMembersGet).toHaveBeenCalledWith("1017", userId), {
 				timeout: 100,
@@ -517,10 +523,13 @@ describe("the server list of a user", () => {
 					finish = resolve;
 				}),
 		);
-		const pending = transformOauthGuildsAndUser({
-			user,
-			guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
-		});
+		const pending = transformOauthGuildsAndUser(
+			{
+				user,
+				guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+			},
+			{ waitUntil: keepAlive },
+		);
 		try {
 			await vi.waitFor(() => expect(mockSettings).toHaveBeenCalledWith("1003"), {
 				timeout: 100,
@@ -539,6 +548,7 @@ describe("the server list of a user", () => {
 		const result = await transformOauthGuildsAndUser(
 			{ user, guilds: userGuilds },
 			{
+				waitUntil: keepAlive,
 				prefetchedBotGuildIds: Promise.resolve(new Set(["1003"])),
 			},
 		);
@@ -557,7 +567,7 @@ describe("the server list of a user", () => {
 		});
 		const pending = transformOauthGuildsAndUser(
 			{ user, guilds: userGuilds.slice(0, 3) },
-			{ prefetchedBotGuildIds },
+			{ prefetchedBotGuildIds, waitUntil: keepAlive },
 		);
 		try {
 			await vi.waitFor(() => expect(mockGuildsGet).toHaveBeenCalledTimes(3), {
@@ -580,20 +590,26 @@ describe("the server list of a user", () => {
 		const error = new Error("Database unavailable");
 		mockSettings.mockRejectedValue(error);
 		await expect(
-			transformOauthGuildsAndUser({
-				user,
-				guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
-			}),
+			transformOauthGuildsAndUser(
+				{
+					user,
+					guilds: userGuilds.map((guild) => ({ ...guild, owner: false })),
+				},
+				{ waitUntil: keepAlive },
+			),
 		).rejects.toBe(error);
 	});
 
 	it("keeps the OAuth fallback when both the member and speculative settings read fail", async () => {
 		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
 		mockSettings.mockRejectedValue(new Error("Database unavailable"));
-		const result = await transformOauthGuildsAndUser({
-			user,
-			guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
-		});
+		const result = await transformOauthGuildsAndUser(
+			{
+				user,
+				guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
+			},
+			{ waitUntil: keepAlive },
+		);
 		expect(result.transformedGuilds?.find((guild) => guild.id === "1003")).toMatchObject({
 			manageable: true,
 			wolfstarIsIn: true,
@@ -601,17 +617,23 @@ describe("the server list of a user", () => {
 	});
 
 	it("answers the OAuth fallback without waiting for settings when the member read fails", async () => {
+		const waitUntil = vi.fn();
 		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
 		mockMembersGet.mockRejectedValue(new Error("Unknown Member"));
 		mockSettings.mockImplementation(() => new Promise(() => {}));
-		const result = await transformOauthGuildsAndUser({
-			user,
-			guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
-		});
+		const result = await transformOauthGuildsAndUser(
+			{
+				user,
+				guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
+			},
+			{ waitUntil },
+		);
 		expect(result.transformedGuilds?.find((guild) => guild.id === "1003")).toMatchObject({
 			manageable: true,
 			wolfstarIsIn: true,
 		});
+		// The settings read nobody awaits still belongs to the request.
+		expect(waitUntil).toHaveBeenCalledOnce();
 	});
 
 	it("reads the bot's list page after page", async () => {
@@ -648,7 +670,9 @@ describe("the server list of a user", () => {
 	});
 
 	it("asks for each server without the bot's list when there are few", async () => {
-		await transformOauthGuildsAndUser({ user, guilds: userGuilds.slice(0, 3) } as never);
+		await transformOauthGuildsAndUser({ user, guilds: userGuilds.slice(0, 3) } as never, {
+			waitUntil: keepAlive,
+		});
 
 		expect(mockBotGuilds).not.toHaveBeenCalled();
 		expect(mockGuildsGet).toHaveBeenCalledTimes(3);

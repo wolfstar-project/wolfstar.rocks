@@ -30,7 +30,7 @@ const readServerList = defineCachedFunction(
 
 		const transformedData = await transformOauthGuildsAndUser(
 			{ guilds, user },
-			{ fresh, prefetchedBotGuildIds },
+			{ fresh, prefetchedBotGuildIds, waitUntil: (promise) => event.waitUntil(promise) },
 		).catch((error) => {
 			throw createError({
 				why: "Failed to transform guilds and user data",

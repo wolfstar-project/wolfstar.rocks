@@ -237,16 +237,20 @@ const GUILD_PROBE_CONCURRENCY = 16;
 /**
  * @param options.fresh Read the bot's guild list from Discord, as the refresh
  * after an invite does, instead of the copy another server list read.
+ * @param options.waitUntil Keeps the request alive for a read nobody awaits, so
+ * no database work outlives the request on Workers.
  */
 export async function transformOauthGuildsAndUser(
 	{ user, guilds }: LoginData,
 	{
 		fresh = false,
 		prefetchedBotGuildIds,
+		waitUntil,
 	}: {
 		fresh?: boolean;
 		prefetchedBotGuildIds?: Promise<ReadonlySet<string> | null>;
-	} = {},
+		waitUntil: (promise: Promise<unknown>) => void;
+	},
 ): Promise<TransformedLoginData> {
 	if (!user || !guilds) {
 		return { guilds, user };
@@ -261,7 +265,7 @@ export async function transformOauthGuildsAndUser(
 	const transformedGuilds = await mapWithConcurrency(
 		guilds,
 		GUILD_PROBE_CONCURRENCY,
-		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds),
+		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds, waitUntil),
 	);
 
 	return { transformedGuilds, user };
@@ -271,6 +275,7 @@ async function transformServerListGuild(
 	userId: string,
 	oauthGuild: RESTAPIPartialCurrentUserGuild,
 	botGuildIds: ReadonlySet<string> | null,
+	waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<OauthFlattenedGuild> {
 	const guild =
 		botGuildIds !== null && !botGuildIds.has(oauthGuild.id)
@@ -292,6 +297,9 @@ async function transformServerListGuild(
 			if (settingsResult?.status === "fulfilled") settings = settingsResult.value;
 			else if (settingsResult && member.user?.id && member.user.id !== guild.owner_id)
 				throw settingsResult.reason;
+		} else if (settingsRead) {
+			// Nobody awaits these settings, but their database work still belongs to the request.
+			waitUntil(settingsRead);
 		}
 	}
 	return transformGuild(userId, oauthGuild, {

@@ -81,21 +81,30 @@ function kindOf(type: MyAppealCaseType): MyAppealCaseType {
 
 /**
  * The cases still in course: the latest of each kind (a timeout is a mute),
- * when it is not undone, not ended and not archived. The bot's `findAppealableCases` without the
- * settings, which {@linkcode findAppealableCases} adds: a case the server does
- * not take is still listed, as one it takes no appeal for.
+ * when it is not undone, not ended and not archived. Warnings are the
+ * exception: they add up, so every one in course is listed. The bot's
+ * `findAppealableCases` without the settings, which
+ * {@linkcode findAppealableCases} adds: a case the server does not take is
+ * still listed, as one it takes no appeal for.
  */
 export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Case>): Case[] {
 	const latest = new Map<MyAppealCaseType, Case>();
+	const warnings: Case[] = [];
 	for (const entry of cases) {
 		if (entry.archived) continue;
 		const kind = kindOf(entry.type);
+		if (kind === "Warning") {
+			// The case a removal creates ends the warning it removes: it is no case in itself.
+			if (!entry.undo && !entry.completed) warnings.push(entry);
+			continue;
+		}
 		const known = latest.get(kind);
 		if (known === undefined || entry.id > known.id) latest.set(kind, entry);
 	}
-	return [...latest.values()]
-		.filter((entry) => !entry.undo && !entry.completed)
-		.toSorted((a, b) => b.id - a.id);
+	return [
+		...[...latest.values()].filter((entry) => !entry.undo && !entry.completed),
+		...warnings,
+	].toSorted((a, b) => b.id - a.id);
 }
 
 /** The cases a member can appeal in a server: the bot's `findAppealableCases`. */

@@ -109,7 +109,10 @@ describe("findAppealableCases", () => {
 
 		expect(findAppealableCases([caseOf(1, "Warning")], enabled)).toHaveLength(1);
 		expect(
-			findAppealableCases([caseOf(1, "Warning"), caseOf(2, "Warning", "undo")], enabled),
+			findAppealableCases(
+				[caseOf(1, "Warning", "completed"), caseOf(2, "Warning", "undo")],
+				enabled,
+			),
 		).toStrictEqual([]);
 		expect(findAppealableCases([caseOf(1, "Warning")], typeSettings)).toStrictEqual([]);
 	});
@@ -126,6 +129,20 @@ describe("findCasesInCourse", () => {
 		const cases = [caseOf(1, "Mute"), caseOf(2, "Ban"), caseOf(3, "Timeout", "archived")];
 
 		expect(findCasesInCourse(cases).map((item) => item.id)).toStrictEqual([2, 1]);
+	});
+});
+
+describe("findCasesInCourse warnings", () => {
+	it("lists every warning in course, not only the latest, and not the ones that were removed", () => {
+		const cases = [
+			caseOf(1, "Warning"),
+			caseOf(2, "Warning", "completed"),
+			caseOf(3, "Warning", "undo"),
+			caseOf(4, "Warning"),
+			caseOf(5, "Ban"),
+		];
+
+		expect(findCasesInCourse(cases).map((item) => item.id)).toStrictEqual([5, 4, 1]);
 	});
 });
 

@@ -1,10 +1,10 @@
 import { invalidateGuildCache, shouldRefreshCurrentUserCache } from "#server/utils/discord/cache";
 import { getCurrentUser, transformOauthGuildsAndUser } from "#server/utils/discord/index";
-import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { createError, useLogger } from "evlog";
-import { setResponseHeader } from "nitro/h3";
+import { getQuery } from "nuxt/server";
 
-export default defineWrappedResponseHandler(
+export default defineWrappedCachedResponseHandler(
 	async (event) => {
 		const log = useLogger(event);
 
@@ -30,16 +30,19 @@ export default defineWrappedResponseHandler(
 			});
 		});
 
-		setResponseHeader(
-			event,
-			"Cache-Control",
-			"private, max-age=30, stale-while-revalidate=300",
-		);
-
 		return { ...transformedData, guilds };
 	},
 	{
 		auth: true,
+		// Guild routes authorize every read and write independently of this list.
+		name: "userServerList",
+		getKey: async (event) => (await requireUserSession(event)).user.id,
+		// A miss still needs the signed Discord account cookie to resolve its token.
+		varies: ["cookie"],
+		maxAge: 15,
+		swr: true,
+		staleMaxAge: 45,
+		shouldBypassCache: (event) => getQuery(event).refresh === "true",
 		onError(log, error) {
 			log.error(error);
 		},

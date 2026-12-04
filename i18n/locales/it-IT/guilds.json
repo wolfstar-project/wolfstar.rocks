@@ -1615,14 +1615,33 @@
 		},
 		"please_try_again": "Riprova.",
 		"reports": {
+			"blocked_help": "",
+			"blocked_title": "",
+			"module_description": "",
+			"module_title": "",
 			"queue": {
 				"columns": {
+					"details": "",
 					"filed": "Inviata",
 					"reason": "Motivo",
 					"status": "Stato",
 					"target": "Segnalato"
 				},
+				"detail": {
+					"actioned": "",
+					"actioned_case": "",
+					"attachments": "",
+					"dismissed": "",
+					"member": "",
+					"message": "",
+					"open_message": "",
+					"outcome": "",
+					"reason": ""
+				},
+				"details_toggle": "",
 				"empty_description": "Quando un membro segnala qualcuno, la segnalazione resta qui finché un moderatore non interviene o la archivia.",
+				"empty_search_description": "",
+				"empty_search_title": "",
 				"empty_status_description": "Al momento nessuna segnalazione ha questo stato.",
 				"empty_status_title": "Niente in questa categoria",
 				"empty_title": "Ancora nessuna segnalazione",
@@ -1630,6 +1649,8 @@
 				"load_failed": "",
 				"refresh": "Aggiorna le segnalazioni",
 				"retry": "",
+				"search_aria": "",
+				"search_placeholder": "",
 				"status": {
 					"actioned": "Gestita",
 					"all": "Tutte",

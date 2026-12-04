@@ -1615,14 +1615,33 @@
 		},
 		"please_try_again": "Please try again.",
 		"reports": {
+			"blocked_help": "Members listed here cannot file reports. A moderator can also block a reporter from the buttons of a report in Discord.",
+			"blocked_title": "Blocked reporters",
+			"module_description": "Off, members cannot file reports.",
+			"module_title": "Reports",
 			"queue": {
 				"columns": {
+					"details": "Details",
 					"filed": "Filed",
 					"reason": "Reason",
 					"status": "Status",
 					"target": "Target"
 				},
+				"detail": {
+					"actioned": "Actioned with {action} on {date}.",
+					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
+					"attachments": "No attachments | 1 attachment | {count} attachments",
+					"dismissed": "Dismissed on {date}.",
+					"member": "Reported member ID",
+					"message": "Reported message",
+					"open_message": "Open the message in Discord",
+					"outcome": "Outcome",
+					"reason": "Reason"
+				},
+				"details_toggle": "Show the details of report {id}",
 				"empty_description": "When a member reports someone, the report waits here until a moderator actions or dismisses it.",
+				"empty_search_description": "No report matches this search. Try part of the reason, the name of the member, or their ID.",
+				"empty_search_title": "No report found",
 				"empty_status_description": "No report has that status right now.",
 				"empty_status_title": "Nothing in this bucket",
 				"empty_title": "No reports yet",
@@ -1630,6 +1649,8 @@
 				"load_failed": "Could not load the reports.",
 				"refresh": "Refresh reports",
 				"retry": "Try again",
+				"search_aria": "Search reports",
+				"search_placeholder": "Search by reason, name or ID...",
 				"status": {
 					"actioned": "Actioned",
 					"all": "All",

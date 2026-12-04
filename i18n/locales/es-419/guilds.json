@@ -1615,14 +1615,33 @@
 		},
 		"please_try_again": "Inténtalo de nuevo.",
 		"reports": {
+			"blocked_help": "",
+			"blocked_title": "",
+			"module_description": "",
+			"module_title": "",
 			"queue": {
 				"columns": {
+					"details": "",
 					"filed": "Presentado",
 					"reason": "Motivo",
 					"status": "Estado",
 					"target": "Objetivo"
 				},
+				"detail": {
+					"actioned": "",
+					"actioned_case": "",
+					"attachments": "",
+					"dismissed": "",
+					"member": "",
+					"message": "",
+					"open_message": "",
+					"outcome": "",
+					"reason": ""
+				},
+				"details_toggle": "",
 				"empty_description": "Cuando un miembro denuncia a alguien, la denuncia espera aquí hasta que un moderador tome medidas o la descarte.",
+				"empty_search_description": "",
+				"empty_search_title": "",
 				"empty_status_description": "Ningún reporte tiene ese estado en este momento.",
 				"empty_status_title": "No hay nada en este grupo",
 				"empty_title": "Aún no hay reportes",
@@ -1630,6 +1649,8 @@
 				"load_failed": "No se pudieron cargar los reportes.",
 				"refresh": "Actualizar reportes",
 				"retry": "Intentar de nuevo",
+				"search_aria": "",
+				"search_placeholder": "",
 				"status": {
 					"actioned": "Procesado",
 					"all": "Todos",

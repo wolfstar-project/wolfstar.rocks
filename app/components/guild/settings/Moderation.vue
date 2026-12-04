@@ -171,6 +171,12 @@
 
 				<div class="mt-3">
 					<GuildSettingsToggleRow
+						v-model="state.modulesReports"
+						name="modulesReports"
+						:title="ts('guild_settings.reports.module_title')"
+						:description="ts('guild_settings.reports.module_description')"
+					/>
+					<GuildSettingsToggleRow
 						v-for="config in ConfigurableReportToggles"
 						:key="config.key"
 						v-model="state[config.key]"
@@ -178,6 +184,19 @@
 						:title="translateEntry(config, 'name')"
 						:description="translateEntry(config, 'description')"
 					/>
+				</div>
+
+				<div class="mt-4">
+					<GuildMemberPicker
+						v-if="guildData"
+						:ids="state.reportsBlockedUsers"
+						:guild-id="guildData.id"
+						:label="ts('guild_settings.reports.blocked_title')"
+						@update:ids="state.reportsBlockedUsers = $event"
+					/>
+					<p class="mt-1.5 text-[0.8125rem] text-muted">
+						{{ ts("guild_settings.reports.blocked_help") }}
+					</p>
 				</div>
 			</section>
 		</div>
@@ -236,10 +255,11 @@ const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	],
 	toggles: [
 		"modulesModeration",
+		"modulesReports",
 		...ConfigurableModerationToggles.map((entry) => entry.key),
 		...ConfigurableReportToggles.map((entry) => entry.key),
 	],
-	many: ["moderationLockdownChannels"],
+	many: ["moderationLockdownChannels", "reportsBlockedUsers"],
 	numbers: ConfigurableModerationNumbers.map((entry) => entry.key),
 	texts: ConfigurableModerationResponses.map((entry) => entry.key),
 });

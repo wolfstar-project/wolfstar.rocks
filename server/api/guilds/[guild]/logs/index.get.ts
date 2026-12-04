@@ -7,7 +7,7 @@ import { containsPattern } from "#server/utils/like-pattern";
 import { getGuildParam } from "#server/utils/shared";
 import { asTimestampString, timestampStringToUtcIso } from "#server/utils/timestamp-string";
 import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { DASHBOARD_AUDIT_STORED_ACTIONS, resolveDashboardAuditAction } from "#shared/audit/actions";
+import { DASHBOARD_AUDIT_ACTIONS } from "#shared/audit/actions";
 import { DashboardActivityQuerySchema } from "#shared/schemas";
 import { createError, useLogger } from "evlog";
 import { getValidatedQuery, getRequestURL } from "nuxt/server";
@@ -35,7 +35,7 @@ export default defineWrappedCachedResponseHandler(
 		// returns a new collection each time, so neither terminal disturbs the other.
 		let filtered = db.orm.public.AuditEvent.where((row) =>
 			row.tenantId.eq(BigInt(guild.id)),
-		).where((row) => row.action.in([...DASHBOARD_AUDIT_STORED_ACTIONS]));
+		).where((row) => row.action.in([...DASHBOARD_AUDIT_ACTIONS]));
 		if (actorId) filtered = filtered.where((row) => row.actorId.eq(BigInt(actorId)));
 		if (from) filtered = filtered.where((row) => row.timestamp.gte(asTimestampString(from)));
 		if (to) filtered = filtered.where((row) => row.timestamp.lte(asTimestampString(to)));
@@ -55,32 +55,24 @@ export default defineWrappedCachedResponseHandler(
 			rows.map((row) => String(row.actorId)),
 		);
 
-		// The query lists only names the feed knows, so every row resolves.
-		const entries = rows.flatMap((row): DashboardAuditEntry[] => {
-			const action = resolveDashboardAuditAction(row.action);
-			if (!action) return [];
-			return [
-				{
-					id: row.hash,
-					guildId: row.tenantId === null ? guild.id : String(row.tenantId),
-					action,
-					outcome: row.outcome as DashboardAuditEntry["outcome"],
-					member:
-						memberMap.get(String(row.actorId)) ?? fallbackMember(String(row.actorId)),
-					changes: patchToChanges(
-						// `changes` is a JSON column, so its type admits scalars and arrays;
-						// the drain only ever writes the patch object this expects.
-						typeof row.changes === "object" &&
-							row.changes !== null &&
-							!Array.isArray(row.changes)
-							? (row.changes as Record<string, unknown>)
-							: {},
-					),
-					reason: row.reason,
-					timestamp: timestampStringToUtcIso(row.timestamp),
-				},
-			];
-		});
+		const entries: DashboardAuditEntry[] = rows.map((row) => ({
+			id: row.hash,
+			guildId: row.tenantId === null ? guild.id : String(row.tenantId),
+			action: row.action as DashboardAuditEntry["action"],
+			outcome: row.outcome as DashboardAuditEntry["outcome"],
+			member: memberMap.get(String(row.actorId)) ?? fallbackMember(String(row.actorId)),
+			changes: patchToChanges(
+				// `changes` is a JSON column, so its type admits scalars and arrays;
+				// the drain only ever writes the patch object this expects.
+				typeof row.changes === "object" &&
+					row.changes !== null &&
+					!Array.isArray(row.changes)
+					? (row.changes as Record<string, unknown>)
+					: {},
+			),
+			reason: row.reason,
+			timestamp: timestampStringToUtcIso(row.timestamp),
+		}));
 
 		return { entries, total };
 	},

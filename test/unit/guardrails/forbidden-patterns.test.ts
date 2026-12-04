@@ -475,8 +475,8 @@ const RULES: Rule[] = [
 		good: "throw commandRuleErrors.UNKNOWN_COMMAND();",
 	},
 	{
-		id: "audit-actions-from-catalogs",
-		reason: "An audit action is stored in the hash-chained AuditEvent table and read back by the activity feed. A string literal in `log.audit({ action })` skips the typed catalogs of shared/audit/, so a rename is no type error and the feed silently stops listing it. Add the action to its context's catalog and audit with its creator.",
+		id: "audit-actions-from-registry",
+		reason: "An audit action is stored in the hash-chained AuditEvent table and read back by the activity feed. A string literal in `log.audit({ action })` skips the typed actions of shared/audit/actions.ts, so a rename is no type error and the feed silently stops listing it. Add the action there and audit with its creator.",
 		roots: ["server"],
 		extensions: [".ts"],
 		violations: (source) =>

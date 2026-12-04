@@ -2,7 +2,6 @@ import type { DashboardAuditEntry } from "#shared/types/audit-log";
 import type { CommandLogEntry } from "#shared/types/command-log";
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
 import type { APIGuildMember } from "discord-api-types/v10";
-import { guildAudit } from "#shared/audit/actions";
 import { GUILD_ID } from "~~/test/nuxt/api/_helpers";
 
 const MOCK_MEMBER = {
@@ -39,7 +38,7 @@ export const MOCK_COMMAND_ENTRY: CommandLogEntry = {
 export const MOCK_AUDIT_ENTRY: DashboardAuditEntry = {
 	id: "abc123",
 	guildId: GUILD_ID,
-	action: guildAudit.SETTINGS_UPDATE.action,
+	action: "guild.settings.update",
 	outcome: "success",
 	member: {
 		user: {

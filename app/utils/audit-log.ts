@@ -1,7 +1,7 @@
 import type { DashboardAuditEntry } from "#shared/types/audit-log";
 import type { AuditFieldType } from "#shared/utils/audit-field-metadata";
 import type { APIGuildMember } from "discord-api-types/v10";
-import { guildAudit } from "#shared/audit/catalogs/guild";
+import { guildAudit } from "#shared/audit/actions";
 import { getAuditFieldMetadata } from "#shared/utils/audit-field-metadata";
 
 export interface AuditChangeResolver {

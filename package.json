@@ -54,7 +54,7 @@
 		"typecheck": "stale-dep && nuxt typecheck"
 	},
 	"dependencies": {
-		"@dargmuesli/nuxt-cookie-control": "9.3.12",
+		"@dargmuesli/nuxt-cookie-control": "10.0.2",
 		"@iconify-json/emojione": "^1.2.3",
 		"@iconify-json/heroicons": "^1.2.3",
 		"@iconify-json/ic": "^1.2.4",
@@ -103,7 +103,7 @@
 		"nuxt-og-image": "7.3.0",
 		"nuxt-security": "^2.7.0",
 		"nuxt-studio": "1.8.2",
-		"nuxt-vitalizer": "^3.0.0",
+		"nuxt-vitalizer": "^4.0.0",
 		"ocache": "0.3.2",
 		"prisma-orm-extension-typed-json": "8.0.0-rc.5",
 		"reka-ui": "2.12.0",

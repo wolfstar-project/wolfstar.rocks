@@ -559,6 +559,10 @@ export default defineConfig({
 						browser: {
 							enabled: true,
 							instances: [{ browser: "chromium", headless: true }],
+							// Nuxt's environment imports the app before a spec runs, and an import map
+							// rule cannot replace a module that is already imported: keep mocks on request
+							// interception, as `mockNuxtImport` needs.
+							importMapMocks: false,
 							provider: playwright(),
 						},
 						environment: "nuxt",

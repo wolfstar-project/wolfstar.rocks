@@ -491,13 +491,12 @@ async function submit(reason: string) {
 	@apply flex flex-wrap gap-2 pt-1;
 }
 
-/* The decision, set apart from what the member wrote: a tinted block whose edge and icon
-   carry the outcome, with the reason under it. */
+/* The decision, set apart from what the member wrote by a thin line on its left; the
+   icon carries the outcome's colour. */
 .queue-verdict {
 	--verdict: var(--color-muted);
-	@apply flex flex-col gap-1 rounded-[8px] py-2.5 pr-3 pl-3.5;
-	background-color: color-mix(in srgb, var(--verdict) 8%, transparent);
-	border-left: 3px solid var(--verdict);
+	@apply flex flex-col gap-1 py-0.5 pl-3;
+	border-left: 1px solid var(--console-border);
 }
 
 .queue-verdict[data-status="accepted"] {

@@ -339,7 +339,7 @@
 		"result_succeeded": "Riuscito",
 		"search_aria": "Cerca nei log",
 		"search_placeholder": "Cerca nei log...",
-		"showing_entries": "Visualizzazione {from}–{to} di {total}",
+		"showing_entries": "Visualizzazione di {shown} su {total} voci",
 		"status_all": "Tutti i risultati",
 		"status_failed": "Non riuscito",
 		"status_success": "Riuscito",

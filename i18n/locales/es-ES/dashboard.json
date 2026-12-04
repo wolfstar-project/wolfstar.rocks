@@ -339,7 +339,7 @@
 		"result_succeeded": "",
 		"search_aria": "Buscar registros",
 		"search_placeholder": "Buscar registros...",
-		"showing_entries": "Mostrando {from}–{to} de {total}",
+		"showing_entries": "Mostrando {shown} de {total} entradas",
 		"status_all": "",
 		"status_failed": "Fallido",
 		"status_success": "Success",

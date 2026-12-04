@@ -14,6 +14,21 @@
 		</div>
 
 		<div class="mt-4">
+			<label class="review-search">
+				<UIcon
+					name="ic:round-search"
+					class="size-4 shrink-0 text-muted"
+					aria-hidden="true"
+				/>
+				<input
+					v-model="query"
+					type="search"
+					maxlength="200"
+					:placeholder="ts('guild_settings.reports.queue.search_placeholder')"
+					:aria-label="ts('guild_settings.reports.queue.search_aria')"
+				/>
+			</label>
+
 			<div
 				class="mb-4 flex flex-wrap gap-2"
 				role="group"
@@ -84,32 +99,125 @@
 									ts("guild_settings.reports.queue.columns.filed")
 								}}</span>
 							</th>
+							<th scope="col">
+								<span class="sr-only">{{
+									ts("guild_settings.reports.queue.columns.details")
+								}}</span>
+							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="report in rows" :key="report.id">
-							<td class="font-mono text-xs text-muted">{{ report.id }}</td>
-							<td class="truncate text-sm font-semibold text-highlighted">
-								{{ report.target }}
-							</td>
-							<td class="truncate text-[0.8125rem] text-toned" :title="report.reason">
-								{{ report.reason }}
-							</td>
-							<td>
-								<GuildLogsPill :tone="report.tone">{{
-									report.statusLabel
-								}}</GuildLogsPill>
-							</td>
-							<td>
-								<time
-									class="font-mono text-xs whitespace-nowrap text-muted"
-									:datetime="report.datetime"
-									:title="report.fullDate"
+						<template v-for="report in rows" :key="report.id">
+							<tr>
+								<td class="font-mono text-xs text-muted">{{ report.id }}</td>
+								<td class="truncate text-sm font-semibold text-highlighted">
+									{{ report.target }}
+								</td>
+								<td
+									class="truncate text-[0.8125rem] text-toned"
+									:title="report.reason"
 								>
-									{{ report.at }}
-								</time>
-							</td>
-						</tr>
+									{{ report.reason }}
+								</td>
+								<td>
+									<GuildLogsPill :tone="report.tone">{{
+										report.statusLabel
+									}}</GuildLogsPill>
+								</td>
+								<td>
+									<time
+										class="font-mono text-xs whitespace-nowrap text-muted"
+										:datetime="report.datetime"
+										:title="report.fullDate"
+									>
+										{{ report.at }}
+									</time>
+								</td>
+								<td class="text-right">
+									<ManaButton
+										variant="icon-only"
+										size="xs"
+										:icon="
+											isOpen(report.id)
+												? 'ic:round-expand-less'
+												: 'ic:round-expand-more'
+										"
+										:aria-expanded="isOpen(report.id)"
+										:aria-controls="`${headingId}-${report.id}`"
+										:aria-label="
+											ts('guild_settings.reports.queue.details_toggle', {
+												id: report.id,
+											})
+										"
+										@click="toggle(report.id)"
+									/>
+								</td>
+							</tr>
+							<tr v-if="isOpen(report.id)" class="review-detail-row">
+								<td colspan="6" :id="`${headingId}-${report.id}`">
+									<dl class="review-detail">
+										<div>
+											<dt>
+												{{
+													ts("guild_settings.reports.queue.detail.member")
+												}}
+											</dt>
+											<dd class="font-mono">{{ report.targetId }}</dd>
+										</div>
+										<div>
+											<dt>
+												{{
+													ts("guild_settings.reports.queue.detail.reason")
+												}}
+											</dt>
+											<dd>{{ report.reason }}</dd>
+										</div>
+										<div v-if="report.messageUrl !== null">
+											<dt>
+												{{
+													ts(
+														"guild_settings.reports.queue.detail.message",
+													)
+												}}
+											</dt>
+											<dd>
+												<p v-if="report.content">{{ report.content }}</p>
+												<p v-if="report.attachments > 0" class="text-muted">
+													{{
+														tc(
+															"guild_settings.reports.queue.detail.attachments",
+															report.attachments,
+														)
+													}}
+												</p>
+												<a
+													:href="report.messageUrl"
+													target="_blank"
+													rel="noopener noreferrer"
+													class="review-link"
+												>
+													{{
+														ts(
+															"guild_settings.reports.queue.detail.open_message",
+														)
+													}}
+												</a>
+											</dd>
+										</div>
+										<div v-if="report.outcome !== null">
+											<dt>
+												{{
+													ts(
+														"guild_settings.reports.queue.detail.outcome",
+													)
+												}}
+											</dt>
+											<dd>{{ report.outcome }}</dd>
+										</div>
+									</dl>
+								</td>
+							</tr>
+						</template>
 					</tbody>
 				</table>
 			</div>
@@ -136,7 +244,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ReportStatus } from "#shared/types/report";
+import type { ReportEntry, ReportStatus } from "#shared/types/report";
 import type { LogsPillTone } from "./logs/Pill.vue";
 import { REPORT_STATUSES } from "#shared/schemas";
 
@@ -144,7 +252,7 @@ import { REPORT_STATUSES } from "#shared/schemas";
  * The member reports of the open server, newest first, with a filter for each
  * status. It only reads: a report is actioned or dismissed from Discord.
  */
-const { ts } = useI18n();
+const { ts, tc } = useI18n();
 const { timeLocale } = useAppLocale();
 const { guildData } = useGuildData();
 
@@ -170,12 +278,30 @@ watch(selected, () => {
 	page.value = 1;
 });
 
+// What is typed is asked of the server a moment after the last key, and a new
+// search starts at the first page like a new status does.
+const query = ref("");
+const debouncedQuery = refDebounced(query, 300);
+watch(debouncedQuery, () => {
+	page.value = 1;
+});
+
 const { entries, total, status, refresh } = useReports({
 	guildId: () => guildData.value?.id,
 	limit: QUEUE_LIMIT,
 	offset: () => (page.value - 1) * QUEUE_LIMIT,
 	status: () => (selected.value === "all" ? undefined : selected.value),
+	q: () => debouncedQuery.value.trim() || undefined,
 });
+
+// The rows whose details are open, by report number.
+const openIds = ref<ReadonlySet<string>>(new Set());
+const isOpen = (id: string) => openIds.value.has(id);
+function toggle(id: string) {
+	const next = new Set(openIds.value);
+	if (!next.delete(id)) next.add(id);
+	openIds.value = next;
+}
 
 // Reports closed in Discord meanwhile can leave fewer pages than the one
 // shown, whose pager is then gone: the last page there is is shown instead.
@@ -197,7 +323,7 @@ const filters = computed(() => [
 // the last status never pass for this one; a refresh behind rows kept from
 // the last visit leaves them on screen.
 const switchingFilter = ref(false);
-watch(selected, () => {
+watch([selected, debouncedQuery], () => {
 	switchingFilter.value = true;
 });
 watch(status, (current) => {
@@ -209,6 +335,20 @@ const isLoading = computed(
 		((status.value === "pending" || status.value === "idle") && entries.value.length === 0),
 );
 
+// What closed a report, in a line: the action, the case it opened, and when.
+function describeOutcome(report: ReportEntry): string | null {
+	if (report.closedAt === null) return null;
+	const closed = new Date(report.closedAt).toLocaleString(timeLocale.value);
+	if (report.status === "Dismissed") {
+		return ts("guild_settings.reports.queue.detail.dismissed", { date: closed });
+	}
+	const key =
+		report.caseId === null
+			? "guild_settings.reports.queue.detail.actioned"
+			: "guild_settings.reports.queue.detail.actioned_case";
+	return ts(key, { action: report.action ?? "", case: report.caseId ?? 0, date: closed });
+}
+
 const now = new Date();
 const rows = computed(() =>
 	entries.value.map((report) => {
@@ -219,6 +359,14 @@ const rows = computed(() =>
 			fullDate: filed.toLocaleString(timeLocale.value),
 			id: report.id,
 			reason: report.reason,
+			targetId: report.targetId,
+			content: report.content,
+			attachments: report.attachments.length,
+			messageUrl:
+				report.channelId !== null && report.messageId !== null && guildData.value
+					? `https://discord.com/channels/${guildData.value.id}/${report.channelId}/${report.messageId}`
+					: null,
+			outcome: describeOutcome(report),
 			statusLabel: ts(STATUS_LABEL_KEYS[report.status]),
 			target: `@${report.targetTag}`,
 			tone: STATUS_TONES[report.status],
@@ -229,14 +377,18 @@ const rows = computed(() =>
 // An empty "All" means nobody has reported anyone yet; an empty status, that
 // none of the reports has it right now.
 const emptyTitle = computed(() =>
-	selected.value === "all"
-		? ts("guild_settings.reports.queue.empty_title")
-		: ts("guild_settings.reports.queue.empty_status_title"),
+	debouncedQuery.value.trim()
+		? ts("guild_settings.reports.queue.empty_search_title")
+		: selected.value === "all"
+			? ts("guild_settings.reports.queue.empty_title")
+			: ts("guild_settings.reports.queue.empty_status_title"),
 );
 const emptyDescription = computed(() =>
-	selected.value === "all"
-		? ts("guild_settings.reports.queue.empty_description")
-		: ts("guild_settings.reports.queue.empty_status_description"),
+	debouncedQuery.value.trim()
+		? ts("guild_settings.reports.queue.empty_search_description")
+		: selected.value === "all"
+			? ts("guild_settings.reports.queue.empty_description")
+			: ts("guild_settings.reports.queue.empty_status_description"),
 );
 </script>
 
@@ -254,6 +406,54 @@ const emptyDescription = computed(() =>
 .review-heading > span {
 	@apply h-px flex-1;
 	background-color: var(--console-border);
+}
+
+.review-search {
+	@apply mb-3 flex h-10 max-w-80 min-w-0 items-center gap-2 rounded-[6px] px-3;
+	background-color: var(--console-input);
+	border: 1px solid var(--console-border);
+}
+
+.review-search:focus-within {
+	outline: 2px solid var(--color-primary);
+	outline-offset: -1px;
+}
+
+.review-search input {
+	@apply min-w-0 flex-auto border-0 bg-transparent p-0 text-sm outline-none;
+	color: var(--ui-text-highlighted);
+}
+
+.review-search input::placeholder {
+	color: var(--ui-text-muted);
+}
+
+/* The details of a report sit under its row, across the whole table. */
+.review-table .review-detail-row td {
+	@apply h-auto;
+	background-color: var(--console-active);
+}
+
+.review-detail {
+	@apply grid gap-3 text-[0.8125rem] @xl:grid-cols-2;
+}
+
+.review-detail dt {
+	@apply mb-0.5 text-[0.6875rem] font-bold tracking-[0.06em] uppercase;
+	color: var(--ui-text-muted);
+}
+
+.review-detail dd {
+	@apply break-words whitespace-pre-wrap text-toned;
+}
+
+.review-link {
+	@apply font-semibold text-primary underline underline-offset-2;
+}
+
+.review-link:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
 }
 
 /* The design's pill filters: a quiet outline, and the picked one tinted. */
@@ -308,6 +508,10 @@ const emptyDescription = computed(() =>
 
 .review-table th:nth-child(5) {
 	@apply w-36;
+}
+
+.review-table th:nth-child(6) {
+	@apply w-12;
 }
 
 .review-table td:nth-child(5) {

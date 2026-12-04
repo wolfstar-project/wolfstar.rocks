@@ -171,6 +171,12 @@
 
 				<div class="mt-3">
 					<GuildSettingsToggleRow
+						v-model="state.modulesReports"
+						name="modulesReports"
+						:title="ts('guild_settings.reports.module_title')"
+						:description="ts('guild_settings.reports.module_description')"
+					/>
+					<GuildSettingsToggleRow
 						v-for="config in ConfigurableReportToggles"
 						:key="config.key"
 						v-model="state[config.key]"
@@ -178,6 +184,26 @@
 						:title="translateEntry(config, 'name')"
 						:description="translateEntry(config, 'description')"
 					/>
+				</div>
+
+				<div class="mt-4">
+					<GuildMemberPicker
+						v-if="guildData"
+						:ids="state.reportsBlockedUsers"
+						:guild-id="guildData.id"
+						:label="ts('guild_settings.reports.blocked_title')"
+						@update:ids="state.reportsBlockedUsers = $event"
+					/>
+					<p class="mt-1.5 text-[0.8125rem] text-muted">
+						{{ ts("guild_settings.reports.blocked_help") }}
+					</p>
+					<p v-if="tooManyBlockedReporters" class="mt-2 text-sm text-error" role="alert">
+						{{
+							ts("guild_settings.reports.blocked_too_many", {
+								maximum: MAXIMUM_BLOCKED_REPORTERS,
+							})
+						}}
+					</p>
 				</div>
 			</section>
 		</div>
@@ -203,11 +229,15 @@ const responsesHeadingId = useId();
 const reportsHeadingId = useId();
 
 const MAXIMUM_LOCKDOWN_CHANNELS = SETTING_LIST_LIMITS.moderationLockdownChannels;
+const MAXIMUM_BLOCKED_REPORTERS = SETTING_LIST_LIMITS.reportsBlockedUsers;
 
 // The picker takes any number, the save does not: said here, next to the
 // list, before the save is refused.
 const tooManyLockdownChannels = computed(
 	() => state.moderationLockdownChannels.length > MAXIMUM_LOCKDOWN_CHANNELS,
+);
+const tooManyBlockedReporters = computed(
+	() => state.reportsBlockedUsers.length > MAXIMUM_BLOCKED_REPORTERS,
 );
 
 // What `/lockdown channel:` takes, but the threads, which a lockdown locks one
@@ -236,10 +266,11 @@ const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	],
 	toggles: [
 		"modulesModeration",
+		"modulesReports",
 		...ConfigurableModerationToggles.map((entry) => entry.key),
 		...ConfigurableReportToggles.map((entry) => entry.key),
 	],
-	many: ["moderationLockdownChannels"],
+	many: ["moderationLockdownChannels", "reportsBlockedUsers"],
 	numbers: ConfigurableModerationNumbers.map((entry) => entry.key),
 	texts: ConfigurableModerationResponses.map((entry) => entry.key),
 });

@@ -4846,12 +4846,30 @@
 				"reports": {
 					"type": "object",
 					"properties": {
+						"blocked_help": {
+							"type": "string"
+						},
+						"blocked_title": {
+							"type": "string"
+						},
+						"blocked_too_many": {
+							"type": "string"
+						},
+						"module_description": {
+							"type": "string"
+						},
+						"module_title": {
+							"type": "string"
+						},
 						"queue": {
 							"type": "object",
 							"properties": {
 								"columns": {
 									"type": "object",
 									"properties": {
+										"details": {
+											"type": "string"
+										},
 										"filed": {
 											"type": "string"
 										},
@@ -4867,7 +4885,49 @@
 									},
 									"additionalProperties": false
 								},
+								"detail": {
+									"type": "object",
+									"properties": {
+										"actioned": {
+											"type": "string"
+										},
+										"actioned_case": {
+											"type": "string"
+										},
+										"attachments": {
+											"type": "string"
+										},
+										"dismissed": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"open_message": {
+											"type": "string"
+										},
+										"outcome": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"details_toggle": {
+									"type": "string"
+								},
 								"empty_description": {
+									"type": "string"
+								},
+								"empty_search_description": {
+									"type": "string"
+								},
+								"empty_search_title": {
 									"type": "string"
 								},
 								"empty_status_description": {
@@ -4889,6 +4949,12 @@
 									"type": "string"
 								},
 								"retry": {
+									"type": "string"
+								},
+								"search_aria": {
+									"type": "string"
+								},
+								"search_placeholder": {
 									"type": "string"
 								},
 								"status": {

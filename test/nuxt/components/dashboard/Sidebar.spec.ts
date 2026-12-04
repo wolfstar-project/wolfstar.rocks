@@ -31,6 +31,15 @@ const discordUser = ref<DiscordProfileUser | null>({
 mockNuxtImport("useUser", () => () => ({ user: discordUser }));
 
 const GUILD_ID = "123456789012345678";
+const OTHER_GUILD_ID = "223456789012345678";
+
+function openGuild(id: string, name: string) {
+	useActiveGuild().selectGuild(id);
+	useGuildData().setGuildData(createMockOauthFlattenedGuild({ id, name }));
+	useGuildSettings().setGuildSettings(
+		createMockGuildData(id, { modulesRoles: false, modulesAutomod: true }),
+	);
+}
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended>>;
 
@@ -136,9 +145,42 @@ describe("DashboardSidebar", () => {
 		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
 			"true",
 		);
+
+		wrapper.unmount();
+		const reopened = await mountSidebar();
 		expect(
-			JSON.parse(localStorage.getItem("wolfstar-dashboard-nav") ?? "{}").pinned,
-		).toStrictEqual(["roles"]);
+			rowFor(reopened, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed"),
+		).toBe("true");
+	});
+
+	it("keeps each server's pins to that server", async () => {
+		const wrapper = await mountSidebar();
+		await rowFor(wrapper, "Roles").find(".dashboard-nav-pin").trigger("click");
+
+		openGuild(OTHER_GUILD_ID, "Other Den");
+		await nextTick();
+		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
+			"false",
+		);
+		expect(wrapper.text()).not.toContain("Pinned");
+
+		openGuild(GUILD_ID, "WolfStar HQ");
+		await nextTick();
+		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
+			"true",
+		);
+	});
+
+	it("offers only the modules opened last on this server as shortcuts", async () => {
+		const wrapper = await mountSidebar();
+		await rowFor(wrapper, "Honeypot").find(".mana-app-sidebar-item").trigger("click");
+		await nextTick();
+		await rowFor(wrapper, "Roles").find(".mana-app-sidebar-item").trigger("click");
+		await nextTick();
+
+		openGuild(OTHER_GUILD_ID, "Other Den");
+		await nextTick();
+		expect(wrapper.findAll(".dashboard-nav-chip")).toHaveLength(0);
 	});
 
 	it("offers the modules opened last as shortcuts", async () => {

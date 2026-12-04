@@ -77,9 +77,12 @@
 								{{ row.entry.formName }}
 							</span>
 							<span class="queue-when">
-								<GuildLogsPill :tone="row.statusTone">{{
-									row.statusLabel
-								}}</GuildLogsPill>
+								<GuildLogsPill
+									v-if="row.entry.status === 'pending'"
+									:tone="row.statusTone"
+								>
+									{{ row.statusLabel }}
+								</GuildLogsPill>
 								<time
 									class="font-mono text-xs whitespace-nowrap text-muted"
 									:datetime="row.datetime"
@@ -129,16 +132,41 @@
 									{{ ts("guild_settings.appeals.queue.deny") }}
 								</ManaButton>
 							</div>
-							<template v-else-if="row.entry.status !== 'pending'">
-								<p class="queue-decided">{{ row.decidedLine }}</p>
-								<p v-if="row.entry.reason" class="queue-decided">
-									{{
-										ts("guild_settings.appeals.queue.decision.reason", {
-											reason: row.entry.reason,
-										})
-									}}
+							<div
+								v-else-if="row.entry.status !== 'pending'"
+								class="queue-verdict"
+								:data-status="row.entry.status"
+							>
+								<p class="queue-verdict-head">
+									<UIcon
+										:name="row.verdictIcon"
+										class="queue-verdict-icon"
+										aria-hidden="true"
+									/>
+									<span class="queue-verdict-outcome">{{ row.statusLabel }}</span>
+									<span v-if="row.reviewerName" class="text-muted">
+										{{
+											ts("guild_settings.appeals.queue.decision.by", {
+												name: row.reviewerName,
+											})
+										}}
+									</span>
+									<time
+										v-if="row.decidedAt"
+										class="queue-verdict-time"
+										:datetime="row.decidedAt.datetime"
+										:title="row.decidedAt.full"
+									>
+										{{ row.decidedAt.at }}
+									</time>
 								</p>
-							</template>
+								<template v-if="row.entry.reason">
+									<p class="queue-verdict-label">
+										{{ ts("guild_settings.appeals.queue.decision.reason") }}
+									</p>
+									<p class="queue-verdict-reason">{{ row.entry.reason }}</p>
+								</template>
+							</div>
 						</div>
 					</li>
 				</ul>
@@ -292,13 +320,17 @@ const empty = computed(() => ({
 	description: ts(EMPTY_KEYS[selected.value].description),
 }));
 
+const VERDICT_ICONS: Record<AppealStatus, string> = {
+	accepted: "heroicons:check-circle",
+	denied: "heroicons:x-circle",
+	pending: "heroicons:clock",
+};
+
 const now = new Date();
 const rows = computed(() =>
 	entries.value.map((entry) => {
 		const created = new Date(entry.createdAt);
-		const time = entry.decidedAt
-			? formatActivityTime(new Date(entry.decidedAt), now, timeLocale.value)
-			: "";
+		const decided = entry.decidedAt ? new Date(entry.decidedAt) : null;
 		return {
 			at: formatActivityTime(created, now, timeLocale.value),
 			avatar: {
@@ -307,18 +339,21 @@ const rows = computed(() =>
 			},
 			caseTone: moderationActionVariant(entry.caseType ?? "") as LogsPillTone,
 			datetime: created.toISOString(),
-			decidedLine: entry.reviewer
-				? ts("guild_settings.appeals.queue.decision.by", {
-						name: `@${entry.reviewer.displayName}`,
-						time,
-					})
-				: ts("guild_settings.appeals.queue.decision.at", { time }),
+			decidedAt: decided
+				? {
+						at: formatActivityTime(decided, now, timeLocale.value),
+						datetime: decided.toISOString(),
+						full: decided.toLocaleString(timeLocale.value),
+					}
+				: null,
 			entry,
 			fullDate: created.toLocaleString(timeLocale.value),
 			name: `@${entry.user.displayName}`,
+			reviewerName: entry.reviewer ? `@${entry.reviewer.displayName}` : null,
 			severalAnswers: entry.answers.length > 1,
 			statusLabel: ts(STATUS_KEYS[entry.status]),
 			statusTone: STATUS_TONES[entry.status],
+			verdictIcon: VERDICT_ICONS[entry.status],
 		};
 	}),
 );
@@ -456,8 +491,46 @@ async function submit(reason: string) {
 	@apply flex flex-wrap gap-2 pt-1;
 }
 
-.queue-decided {
-	@apply text-[0.8125rem] leading-normal text-muted;
+/* The decision, set apart from what the member wrote: a tinted block whose edge and icon
+   carry the outcome, with the reason under it. */
+.queue-verdict {
+	--verdict: var(--color-muted);
+	@apply flex flex-col gap-1 rounded-[8px] py-2.5 pr-3 pl-3.5;
+	background-color: color-mix(in srgb, var(--verdict) 8%, transparent);
+	border-left: 3px solid var(--verdict);
+}
+
+.queue-verdict[data-status="accepted"] {
+	--verdict: var(--color-success);
+}
+
+.queue-verdict[data-status="denied"] {
+	--verdict: var(--color-error);
+}
+
+.queue-verdict-head {
+	@apply flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] leading-normal;
+}
+
+.queue-verdict-icon {
+	@apply size-4 shrink-0;
+	color: var(--verdict);
+}
+
+.queue-verdict-outcome {
+	@apply font-semibold text-highlighted;
+}
+
+.queue-verdict-time {
+	@apply ml-auto font-mono text-xs whitespace-nowrap text-muted;
+}
+
+.queue-verdict-label {
+	@apply mt-0.5 text-xs font-medium text-muted;
+}
+
+.queue-verdict-reason {
+	@apply text-[0.8125rem] leading-normal break-words whitespace-pre-wrap text-toned;
 }
 
 .queue-empty {

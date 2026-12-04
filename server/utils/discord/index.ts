@@ -279,18 +279,18 @@ async function transformServerListGuild(
 	let member: APIGuildMember | null = null;
 	let settings: ReadonlyGuildData | undefined;
 	if (guild && !oauthGuild.owner) {
-		const [memberResult, settingsResult] = await Promise.allSettled([
-			getMember(guild.id, userId),
-			guild.owner_id === userId
-				? undefined
-				: Promise.resolve().then(() => readSettings(guild.id)),
-		]);
-		// A missing member keeps the existing OAuth-permissions fallback. Settings
-		// errors matter only when a member's access rules must actually be checked.
+		// Settings are read beside the member but awaited only once the member is
+		// known: a missing member keeps the OAuth-permissions fallback, which needs
+		// no settings. Settings errors matter only when a member's access rules
+		// must actually be checked.
+		const settingsRead =
+			guild.owner_id === userId ? undefined : settle(() => readSettings(guild.id));
+		const memberResult = await settle(() => getMember(guild.id, userId));
 		if (memberResult.status === "fulfilled") {
 			member = memberResult.value;
-			if (settingsResult.status === "fulfilled") settings = settingsResult.value;
-			else if (member.user?.id && member.user.id !== guild.owner_id)
+			const settingsResult = await settingsRead;
+			if (settingsResult?.status === "fulfilled") settings = settingsResult.value;
+			else if (settingsResult && member.user?.id && member.user.id !== guild.owner_id)
 				throw settingsResult.reason;
 		}
 	}
@@ -300,6 +300,16 @@ async function transformServerListGuild(
 		prefetchedMember: member,
 		prefetchedSettings: settings,
 	});
+}
+
+/** Runs `read` and answers its outcome as a value, so a result nobody awaits never rejects unhandled. */
+function settle<T>(read: () => T | PromiseLike<T>): Promise<PromiseSettledResult<T>> {
+	return Promise.resolve()
+		.then(read)
+		.then(
+			(value): PromiseFulfilledResult<T> => ({ status: "fulfilled", value }),
+			(reason: unknown): PromiseRejectedResult => ({ status: "rejected", reason }),
+		);
 }
 
 export async function getCurrentToken(event: H3Event) {

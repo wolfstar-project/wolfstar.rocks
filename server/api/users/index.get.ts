@@ -15,7 +15,9 @@ const readServerList = defineCachedFunction(
 		const log = useLogger(event);
 		const fresh = shouldRefreshCurrentUserCache(event);
 		const prefetchedBotGuildIds = readBotGuildIds(fresh);
-		// Small lists do not await this read, but its work still belongs to this request.
+		// The list's length is unknown until the OAuth read answers, so the bot's list
+		// starts for every miss. Small lists do not await it; it is shared for a minute,
+		// so only a refresh pays a Discord read. Its work still belongs to this request.
 		event.waitUntil(prefetchedBotGuildIds);
 		const { user, guilds } = await getCurrentUser(event);
 

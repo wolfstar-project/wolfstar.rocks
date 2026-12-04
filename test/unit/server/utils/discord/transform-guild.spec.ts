@@ -600,6 +600,20 @@ describe("the server list of a user", () => {
 		});
 	});
 
+	it("answers the OAuth fallback without waiting for settings when the member read fails", async () => {
+		mockBotGuilds.mockResolvedValue([botGuild("1003")]);
+		mockMembersGet.mockRejectedValue(new Error("Unknown Member"));
+		mockSettings.mockImplementation(() => new Promise(() => {}));
+		const result = await transformOauthGuildsAndUser({
+			user,
+			guilds: userGuilds.map((guild) => ({ ...guild, owner: false, permissions: "32" })),
+		});
+		expect(result.transformedGuilds?.find((guild) => guild.id === "1003")).toMatchObject({
+			manageable: true,
+			wolfstarIsIn: true,
+		});
+	});
+
 	it("reads the bot's list page after page", async () => {
 		mockBotGuilds.mockResolvedValueOnce(fullPage(1)).mockResolvedValueOnce([botGuild("1005")]);
 

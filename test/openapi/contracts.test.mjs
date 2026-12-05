@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+const { paths } = JSON.parse(await readFile(process.env.OPENAPI_DOCUMENT, "utf8"));
+const guild = "/api/guilds/{guild}";
+
+function jsonBody(path, method) {
+	return paths[path][method].requestBody.content["application/json"].schema;
+}
+
+test("Twitch subscriptions accept online and offline events", () => {
+	const schema = jsonBody(guild + "/social/twitch", "post");
+	assert.deepEqual(schema.properties.type.enum.toSorted(), ["StreamOffline", "StreamOnline"]);
+});
+
+for (const [suffix, method] of [
+	["/joinguard/rules", "post"],
+	["/joinguard/rules/{rule}", "patch"],
+]) {
+	test(method + " Join Guard rules accept Kick, Ban and explicit null", () => {
+		const schema = jsonBody(guild + suffix, method);
+		assert.deepEqual(
+			new Set(schema.properties.hardAction.enum),
+			new Set(["Kick", "Ban", null]),
+		);
+		assert.ok(!schema.required?.includes("hardAction"));
+	});
+}
+
+test("onboarding captcha requires the JSON body and both fields", () => {
+	const path = "/api/verify/{guild}/onboarding";
+	assert.equal(paths[path].post.requestBody.required, true);
+	assert.deepEqual(jsonBody(path, "post").required.toSorted(), [
+		"turnstileToken",
+		"verificationId",
+	]);
+});

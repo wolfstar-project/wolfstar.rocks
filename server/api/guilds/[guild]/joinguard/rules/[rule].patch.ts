@@ -40,15 +40,7 @@ defineRouteMeta({
 							directMessage: { type: "boolean" },
 							alertChannelId: { anyOf: [{ type: "string" }, { type: "null" }] },
 							hardAction: {
-								enum: [
-									"None",
-									"Warning",
-									"Mute",
-									"Kick",
-									"Softban",
-									"Ban",
-									"VoiceKick",
-								],
+								enum: ["Kick", "Ban", null],
 							},
 						},
 					},

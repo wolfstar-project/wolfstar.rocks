@@ -48,15 +48,7 @@ defineRouteMeta({
 								default: null,
 							},
 							hardAction: {
-								enum: [
-									"None",
-									"Warning",
-									"Mute",
-									"Kick",
-									"Softban",
-									"Ban",
-									"VoiceKick",
-								],
+								enum: ["Kick", "Ban", null],
 							},
 						},
 						required: ["name"],

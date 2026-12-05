@@ -17,7 +17,7 @@ defineRouteMeta({
 			"`POST /api/verify/:guild/onboarding` (signed in): the member solved the captcha of the `Captcha` stage they wait at, with `{ verificationId, turnstileToken }` (an `OnboardingCaptchaBody`). Answers 202 `{ id }` of the `OnboardingRequest` the bot passes them for; see `GET /api/verify/:guild/onboarding/requests/:request` for how it went. Refusals, with `{ code }`: 409 `notWaiting`, 403 `captcha`, 503 `captchaUnavailable` (no Turnstile keys, or Cloudflare unreachable).",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		requestBody: {
-			required: false,
+			required: true,
 			content: {
 				"application/json": {
 					schema: {

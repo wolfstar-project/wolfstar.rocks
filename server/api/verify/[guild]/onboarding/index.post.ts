@@ -7,7 +7,45 @@ import {
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { OnboardingCaptchaBodySchema } from "#shared/schemas/onboarding";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readBody, setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "postVerifyGuildOnboarding",
+		description:
+			"`POST /api/verify/:guild/onboarding` (signed in): the member solved the captcha of the `Captcha` stage they wait at, with `{ verificationId, turnstileToken }` (an `OnboardingCaptchaBody`). Answers 202 `{ id }` of the `OnboardingRequest` the bot passes them for; see `GET /api/verify/:guild/onboarding/requests/:request` for how it went. Refusals, with `{ code }`: 409 `notWaiting`, 403 `captcha`, 503 `captchaUnavailable` (no Turnstile keys, or Cloudflare unreachable).",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: false,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							verificationId: { type: "string", pattern: "^\\d{1,18}$" },
+							turnstileToken: { type: "string", maxLength: 2048 },
+						},
+						required: ["verificationId", "turnstileToken"],
+					},
+				},
+			},
+			description: "Validated by OnboardingCaptchaBodySchema.",
+		},
+		responses: {
+			"202": {
+				description: "Accepted",
+				content: {
+					"application/json": {
+						schema: { type: "object", properties: { id: { type: "string" } } },
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+		},
+	},
+});
 
 /**
  * `POST /api/verify/:guild/onboarding` (signed in): the member solved the

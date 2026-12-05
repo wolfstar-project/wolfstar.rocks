@@ -13,22 +13,38 @@ import { parse } from "valibot";
 defineRouteMeta({
 	openAPI: {
 		operationId: "updateUserSettings",
-		summary: "Update the signed-in user's report preference",
+		description:
+			"Changes the signed-in user's own WolfStar settings, creating their `User` row on the first change, as the bot's `/settings user` menu does.",
+		security: [{ secureSession: [] }, { localSession: [] }],
 		requestBody: {
 			required: true,
 			content: {
 				"application/json": {
 					schema: {
 						type: "object",
-						required: ["report"],
 						properties: { report: { type: "boolean" } },
+						required: ["report"],
 					},
 				},
 			},
+			description: "Validated by UserSettingsUpdateSchema.",
 		},
 		responses: {
-			200: { description: "Updated user settings" },
-			401: { description: "Sign-in required" },
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: { report: { type: "boolean" } },
+							required: ["report"],
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
 		},
 	},
 });

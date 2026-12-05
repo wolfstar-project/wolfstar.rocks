@@ -26,8 +26,67 @@ import { isSnowflake } from "#shared/utils/snowflake";
 import { DiscordAPIError, RateLimitError } from "@discordjs/rest";
 import { ApplicationCommandPermissionType } from "discord-api-types/v10";
 import { createError, useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam, readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildCommandPermissionsCommand",
+		description:
+			"`PUT /api/guilds/:guild/command-permissions/:command`: writes a command's whole set to Discord with the user's own token (`:command` may be the application id, the app default). Discord replaces the set on every write, so the write is refused when the set changed since the page read it.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							snapshot: { type: "string", minLength: 1, maxLength: 16384 },
+							permissions: {
+								type: "array",
+								items: {
+									type: "object",
+									properties: {
+										id: { type: "string", pattern: "^\\d{17,20}$" },
+										type: { enum: [1, 2, 3], type: "number" },
+										permission: { type: "boolean" },
+									},
+									required: ["id", "type", "permission"],
+								},
+								maxItems: 100,
+							},
+						},
+						required: ["snapshot", "permissions"],
+					},
+				},
+			},
+			description: "Validated by CommandPermissionsPutSchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								permissions: { type: "array", items: { type: "object" } },
+								snapshot: { type: "string" },
+							},
+						},
+					},
+				},
+			},
+			"400": { description: "Bad Request" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 const APP_DEFAULT_NAME = "app default";
 

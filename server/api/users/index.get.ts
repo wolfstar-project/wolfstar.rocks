@@ -5,10 +5,53 @@ import { getCurrentUser, transformOauthGuildsAndUser } from "#server/utils/disco
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { UserServerListQuerySchema } from "#shared/schemas/user-server-list";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { defineCachedFunction } from "nitro/cache";
 import { setResponseHeader } from "nitro/h3";
 import { getValidatedQuery } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getUsers",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{
+				name: "refresh",
+				in: "query",
+				required: false,
+				schema: { enum: ["true", "false"], type: "string", default: "false" },
+			},
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								guilds: { type: "array", items: { type: "object" } },
+								transformedGuilds: { type: "array", items: { type: "object" } },
+								user: { anyOf: [{ type: "null" }, { type: "object" }] },
+								connections: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+			"500": { description: "Internal Server Error" },
+		},
+	},
+});
 
 const readServerList = defineCachedFunction(
 	async (event: H3Event) => {

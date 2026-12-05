@@ -9,7 +9,96 @@ import { assertGuildTextChannel, setAutoDelete } from "#server/utils/auto-channe
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { parseAutoDeleteData } from "#shared/utils/auto-channels";
+import { defineRouteMeta } from "nitro";
 import { readBody, setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildAutodeleteChannel",
+		description:
+			"`PUT /api/guilds/:guild/autodelete/:channel`: sets the automatic deletion of a channel: `delay` in seconds, `allow` and `bots`. It answers 201 for a channel that had none, 200 for one that had it.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							allow: {
+								type: "array",
+								items: {
+									enum: [
+										"links",
+										"invites",
+										"images",
+										"mentions",
+										"embeds",
+										"text",
+									],
+								},
+							},
+							bots: { type: "boolean" },
+							delay: { type: "integer" },
+						},
+						required: ["allow", "bots", "delay"],
+					},
+				},
+			},
+			description: "Validated by parseAutoDeleteData.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							anyOf: [
+								{ type: "null" },
+								{
+									type: "object",
+									properties: {
+										id: { type: "string" },
+										channelId: { type: "string" },
+										delay: { type: "number" },
+										allow: { type: "array", items: {} },
+										bots: { type: "boolean" },
+									},
+								},
+							],
+						},
+					},
+				},
+			},
+			"201": {
+				description: "Created",
+				content: {
+					"application/json": {
+						schema: {
+							anyOf: [
+								{ type: "null" },
+								{
+									type: "object",
+									properties: {
+										id: { type: "string" },
+										channelId: { type: "string" },
+										delay: { type: "number" },
+										allow: { type: "array", items: {} },
+										bots: { type: "boolean" },
+									},
+								},
+							],
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PUT /api/guilds/:guild/autodelete/:channel`: sets the automatic deletion of a channel: `delay` in seconds, `allow` and `bots`. It answers

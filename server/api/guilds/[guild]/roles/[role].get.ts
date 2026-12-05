@@ -4,7 +4,46 @@ import { useApi, getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildRolesRole",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								color: { type: "number" },
+								guildId: { type: "string" },
+								hoist: { type: "boolean" },
+								id: { type: "string" },
+								icon: { anyOf: [{ type: "null" }, { type: "string" }] },
+								managed: { type: "boolean" },
+								mentionable: { type: "boolean" },
+								name: { type: "string" },
+								permissions: { type: "string" },
+								rawPosition: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"400": { description: "Bad Request" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+			"500": { description: "Internal Server Error" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

@@ -7,7 +7,62 @@ import {
 } from "#server/utils/appeals/route";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineRouteMeta } from "nitro";
 import { readBody } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildAppealsFormsOrder",
+		description:
+			"`PUT /api/guilds/:guild/appeals/forms/order`: puts the forms in the order of the `ids` of the body, which name every form of the guild once. Answers with the forms in their new order.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: { ids: { type: "array", items: { type: "string" } } },
+						required: ["ids"],
+					},
+				},
+			},
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "array",
+							items: {
+								type: "object",
+								properties: {
+									id: { type: "string" },
+									guildId: { type: "string" },
+									name: { type: "string" },
+									description: { anyOf: [{ type: "null" }, { type: "string" }] },
+									icon: { anyOf: [{ type: "null" }, { type: "string" }] },
+									enabled: { type: "boolean" },
+									lockReason: { anyOf: [{ type: "null" }, { type: "string" }] },
+									types: { type: "array", items: {} },
+									requiredRoles: { type: "array", items: { type: "string" } },
+									restrictedRoles: { type: "array", items: { type: "string" } },
+									questions: { type: "array", items: {} },
+									position: { type: "number" },
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 function isStringArray(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((entry: unknown) => typeof entry === "string");

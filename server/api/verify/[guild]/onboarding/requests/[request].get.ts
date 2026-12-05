@@ -6,8 +6,39 @@ import {
 import { readVerifyMemberId } from "#server/utils/join-guard/verify";
 import { readOnboardingRequestState } from "#server/utils/onboarding/verify";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineRouteMeta } from "nitro";
 import { setResponseHeader } from "nitro/h3";
 import { createError } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getVerifyGuildOnboardingRequestsRequest",
+		description:
+			'`GET /api/verify/:guild/onboarding/requests/:request` (signed in): whether the bot has passed the member yet, and why it could not (an `OnboardingRequestState`), which the page polls. Only the member\'s own requests are read: 404 `{ code: "unknown" }` for any other.',
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								id: { type: "string" },
+								processed: { type: "boolean" },
+								error: { anyOf: [{ type: "null" }, { type: "object" }] },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `GET /api/verify/:guild/onboarding/requests/:request` (signed in): whether

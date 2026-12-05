@@ -7,7 +7,23 @@ import {
 import { clearAutoChannel } from "#server/utils/auto-channels/write";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineRouteMeta } from "nitro";
 import { setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "deleteGuildsGuildAutopurgeChannel",
+		description: "`DELETE /api/guilds/:guild/autopurge/:channel`: stops purging a channel.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"204": { description: "No Content" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** `DELETE /api/guilds/:guild/autopurge/:channel`: stops purging a channel. */
 export default defineWrappedResponseHandler(

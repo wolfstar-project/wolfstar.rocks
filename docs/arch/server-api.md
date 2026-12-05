@@ -16,7 +16,17 @@ Read before adding or changing a route under `server/api/`.
 
 ## OpenAPI
 
-Run `pnpm dev` and download `/_openapi.json` from the local server. Nitro v3 generates the route inventory and reads operation details from each handler's `defineRouteMeta` macro. The document is available in development. For an example of a JSON request body, see `server/api/users/settings.patch.ts`. Check the operation against its runtime validator before using it for gateway validation. The separate bot API has its own handlers.
+Start the dashboard with `pnpm dev`, then export the site API from the same checkout:
+
+```sh
+node scripts/export-openapi.mjs http://localhost:3000 > openapi.json
+```
+
+The exporter combines Nitro v3's `/_openapi.json` with Better Auth's development-only `/api/auth/open-api/generate-schema`. Nitro reads literal `defineRouteMeta` operations from the dashboard handlers. Better Auth expands its catch-all using the installed provider's endpoint registry. Its own security annotations and feature-dependent endpoints follow the library: for example, the site configures Discord sign-in, and listing an email/password operation does not enable that feature. The dashboard's session cookie names reflect the default configuration.
+
+Each file under `server/api` must have a matching operation. Nitro infers required path parameters; when declaring query parameters, include the path parameters in the same array. The guild member list has a method-neutral filename and is documented as a read via GET. Module development endpoints (Better Auth config and Nuxt component metadata) and the icon resource are outside the dashboard API contract. An upstream bot response with an unknown payload is described by its status. Business rules that depend on guild state or another service remain in the handlers. Keep route metadata in sync with runtime validators when changing a request.
+
+The export is OpenAPI 3.1. Cloudflare Schema Validation uses 3.0 semantics; for example, positional tuples in the settings update and 3.1 null unions need review before gateway import. The exporter writes JSON to stdout. See [Cloudflare schema requirements](https://developers.cloudflare.com/api-shield/security/schema-validation/).
 
 ## Telling the bot about a write
 

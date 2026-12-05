@@ -11,7 +11,46 @@ import {
 import { useApi } from "#server/utils/shared";
 import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { useRuntimeConfig } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getAnnouncementsWolfstar",
+		description:
+			"An app's public profile, with its bot user's banner for the card's cover when the app has none; `undefined` when Discord does not answer with one. / async function readAppProfile(api: API, id: string): Promise<ApplicationProfile | undefined> { const profile = await api.rest .get(`/applications/${id}/rpc`, { auth: false }) .catch(() => undefined); if (!isApplicationProfile(profile)) return undefined; if (profile.cover_image) return profile; // An app's bot user shares its id. A bot without a banner, or none at all, // leaves the card without a cover. const bot = await api.users.get(id).catch(() => undefined); return { ...profile, bot_banner: bot?.banner }; }  /** `GET /api/announcements/wolfstar`: the newest posts of WolfStar's announcement channel, oldest first, for the WolfStar thread of the Home. They are public, so every reader shares one cached copy, read from Discord at most every ten minutes.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "array",
+							items: {
+								type: "object",
+								properties: {
+									id: { type: "string" },
+									at: { type: "string" },
+									content: { type: "string" },
+									embeds: { type: "array", items: { type: "object" } },
+									components: { type: "array", items: {} },
+									images: { type: "array", items: { type: "object" } },
+									apps: { type: "array", items: { type: "object" } },
+									reactions: { type: "array", items: { type: "object" } },
+									url: { type: "string" },
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * An app's public profile, with its bot user's banner for the card's cover

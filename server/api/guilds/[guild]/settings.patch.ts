@@ -17,8 +17,46 @@ import { guildAudit } from "#shared/audit/actions";
 import { SettingsUpdateSchema } from "#shared/schemas";
 import { isNullOrUndefined, isNullishOrEmpty } from "@sapphire/utilities";
 import { createError, useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildSettings",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							data: {
+								type: "array",
+								items: {
+									type: "array",
+									prefixItems: [{ type: "string" }, {}],
+									minItems: 2,
+								},
+							},
+						},
+					},
+				},
+			},
+			description: "Validated by SettingsUpdateSchema.",
+		},
+		responses: {
+			"200": { description: "OK", content: { "text/plain": { schema: { type: "string" } } } },
+			"400": { description: "Bad Request" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

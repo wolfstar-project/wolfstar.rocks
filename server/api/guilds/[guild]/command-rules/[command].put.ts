@@ -23,8 +23,115 @@ import {
 	type CommandRuleSettings,
 } from "#shared/utils/command-rules";
 import { useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildCommandRulesCommand",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							revision: { type: "integer", minimum: 0, maximum: 4294967295 },
+							enabled: { type: "boolean" },
+							onlyAllowed: { type: "boolean" },
+							allowedChannels: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredChannels: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							allowedRoles: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredRoles: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							allowedUsers: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredUsers: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+						},
+						required: [
+							"revision",
+							"enabled",
+							"onlyAllowed",
+							"allowedChannels",
+							"ignoredChannels",
+							"allowedRoles",
+							"ignoredRoles",
+							"allowedUsers",
+							"ignoredUsers",
+						],
+					},
+				},
+			},
+			description: "Validated by CommandRulePutSchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								commandsDisabled: { type: "array", items: { type: "string" } },
+								commandsRestrictions: { type: "array", items: {} },
+								command: { type: "string" },
+								enabled: { type: "boolean" },
+								onlyAllowed: { type: "boolean" },
+								rule: {
+									type: "object",
+									properties: {
+										command: { type: "string" },
+										allowedChannels: {
+											type: "array",
+											items: { type: "string" },
+										},
+										ignoredChannels: {
+											type: "array",
+											items: { type: "string" },
+										},
+										allowedRoles: { type: "array", items: { type: "string" } },
+										ignoredRoles: { type: "array", items: { type: "string" } },
+										allowedUsers: { type: "array", items: { type: "string" } },
+										ignoredUsers: { type: "array", items: { type: "string" } },
+									},
+								},
+								revision: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 function ruleOf(settings: CommandRuleSettings, command: string, guildId: string): CommandRule {
 	return findCommandRule(readCommandRules(settings.commandsRestrictions, guildId), command);

@@ -9,6 +9,7 @@ import {
 	decideCaseOpening,
 	findAppealableCases,
 	findCasesInCourse,
+	MaximumAppealableWarnings,
 	getAppealFormAccess,
 	isAppealableType,
 } from "#server/utils/my-appeals/eligibility";
@@ -143,6 +144,18 @@ describe("findCasesInCourse warnings", () => {
 		];
 
 		expect(findCasesInCourse(cases).map((item) => item.id)).toStrictEqual([5, 4, 1]);
+	});
+});
+
+describe("findCasesInCourse many warnings", () => {
+	it("lists only the latest warnings, so the work stays bounded", () => {
+		const cases = Array.from({ length: 40 }, (_, index) => caseOf(index + 1, "Warning"));
+
+		const listed = findCasesInCourse(cases);
+
+		expect(listed).toHaveLength(MaximumAppealableWarnings);
+		expect(listed[0]?.id).toBe(40);
+		expect(listed.at(-1)?.id).toBe(31);
 	});
 });
 

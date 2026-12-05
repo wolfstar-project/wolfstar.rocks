@@ -74,6 +74,13 @@ export function isAppealableType(settings: AppealTypeSettings, type: MyAppealCas
 	return settings.appealsMutes;
 }
 
+/**
+ * The most warnings a member can appeal at once, the latest ones: warnings
+ * add up without end, and the listing does work for each. The bot's
+ * `MaximumAppealableWarnings`.
+ */
+export const MaximumAppealableWarnings = 10;
+
 /** The kind a case is told apart by, once a timeout is a mute. */
 function kindOf(type: MyAppealCaseType): MyAppealCaseType {
 	return type === "Timeout" ? "Mute" : type;
@@ -82,7 +89,8 @@ function kindOf(type: MyAppealCaseType): MyAppealCaseType {
 /**
  * The cases still in course: the latest of each kind (a timeout is a mute),
  * when it is not undone, not ended and not archived. Warnings are the
- * exception: they add up, so every one in course is listed. The bot's
+ * exception: they add up, so every one in course is listed, up to
+ * {@linkcode MaximumAppealableWarnings} of the latest. The bot's
  * `findAppealableCases` without the settings, which
  * {@linkcode findAppealableCases} adds: a case the server does not take is
  * still listed, as one it takes no appeal for.
@@ -103,7 +111,7 @@ export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Cas
 	}
 	return [
 		...[...latest.values()].filter((entry) => !entry.undo && !entry.completed),
-		...warnings,
+		...warnings.toSorted((a, b) => b.id - a.id).slice(0, MaximumAppealableWarnings),
 	].toSorted((a, b) => b.id - a.id);
 }
 

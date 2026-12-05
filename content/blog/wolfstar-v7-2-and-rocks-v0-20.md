@@ -34,7 +34,7 @@ Open **Onboarding** in the [dashboard](/app) to choose which stages a new member
 
 ## A redesigned dashboard
 
-The dashboard has a new layout built on Mana UI. The server rail and sidebar stay beside the main panel, so you can switch sections without losing sight of the server you're managing. Search the sidebar or browse its collapsible module categories. Pins and recent shortcuts stay with each server. On a phone, settings open one page at a time instead of squeezing both panes onto the screen.
+The dashboard has a new layout built on Mana UI. The server rail and sidebar stay beside the main panel, so you can switch sections without losing sight of the server you're managing. Browse modules in the sidebar's collapsible categories. Pins and recent shortcuts stay with each server. On a phone, settings open one page at a time instead of squeezing both panes onto the screen.
 
 The redesign also makes role, channel and member pickers easier to scan. In **Reports**, you can search by reason or member and open a report to see its details. The **Appeals** queue makes decisions easier to spot.
 

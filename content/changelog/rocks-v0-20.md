@@ -15,7 +15,7 @@ This entry covers changes planned for v0.20.0. Follow the [release pull request]
 
 ### Improved
 
-- **Dashboard redesign.** A Mana UI layout keeps the server rail and searchable sidebar beside the main panel. Module categories can collapse, and pins and shortcuts stay with each server. Member, role and channel pickers use a similar layout. On phones, settings open one page at a time and dialogs fit the screen.
+- **Dashboard redesign.** A Mana UI layout keeps the server rail and sidebar beside the main panel. Module categories can collapse, and pins and shortcuts stay with each server. Member, role and channel pickers use a similar layout. On phones, settings open one page at a time and dialogs fit the screen.
 - **Appeals.** The review queue distinguishes decided appeals, and sorting makes them easier to find.
 - **Experimental event logs.** Only servers in the experiment can enable the new layout.
 

@@ -90,20 +90,27 @@ function kindOf(type: MyAppealCaseType): MyAppealCaseType {
  * The cases still in course: the latest of each kind (a timeout is a mute),
  * when it is not undone, not ended and not archived. Warnings are the
  * exception: they add up, so every one in course is listed, up to
- * {@linkcode MaximumAppealableWarnings} of the latest. The bot's
+ * {@linkcode MaximumAppealableWarnings} of the latest ones that have no
+ * appeal yet (the `appealed` case numbers do not take a place). The bot's
  * `findAppealableCases` without the settings, which
  * {@linkcode findAppealableCases} adds: a case the server does not take is
  * still listed, as one it takes no appeal for.
  */
-export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Case>): Case[] {
+export function findCasesInCourse<Case extends EligibleCase>(
+	cases: Iterable<Case>,
+	appealed: ReadonlySet<number> = new Set(),
+): Case[] {
 	const latest = new Map<MyAppealCaseType, Case>();
 	const warnings: Case[] = [];
+	const answered: Case[] = [];
 	for (const entry of cases) {
 		if (entry.archived) continue;
 		const kind = kindOf(entry.type);
 		if (kind === "Warning") {
 			// The case a removal creates ends the warning it removes: it is no case in itself.
-			if (!entry.undo && !entry.completed) warnings.push(entry);
+			if (!entry.undo && !entry.completed) {
+				(appealed.has(entry.id) ? answered : warnings).push(entry);
+			}
 			continue;
 		}
 		const known = latest.get(kind);
@@ -111,6 +118,7 @@ export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Cas
 	}
 	return [
 		...[...latest.values()].filter((entry) => !entry.undo && !entry.completed),
+		...answered,
 		...warnings.toSorted((a, b) => b.id - a.id).slice(0, MaximumAppealableWarnings),
 	].toSorted((a, b) => b.id - a.id);
 }
@@ -119,8 +127,12 @@ export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Cas
 export function findAppealableCases<Case extends EligibleCase>(
 	cases: Iterable<Case>,
 	settings: AppealTypeSettings,
+	appealed: ReadonlySet<number> = new Set(),
 ): Case[] {
-	return findCasesInCourse([...cases].filter((entry) => isAppealableType(settings, entry.type)));
+	return findCasesInCourse(
+		[...cases].filter((entry) => isAppealableType(settings, entry.type)),
+		appealed,
+	);
 }
 
 export type EligibleFormAccess<Case extends EligibleCase> =

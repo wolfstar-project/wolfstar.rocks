@@ -159,6 +159,18 @@ describe("findCasesInCourse many warnings", () => {
 	});
 });
 
+describe("findCasesInCourse warnings with appeals", () => {
+	it("does not let the warnings that were appealed take the places of the ones that were not", () => {
+		const cases = Array.from({ length: 11 }, (_, index) => caseOf(index + 1, "Warning"));
+		const appealed = new Set(Array.from({ length: 10 }, (_, index) => index + 2));
+
+		const listed = findCasesInCourse(cases, appealed).map((item) => item.id);
+
+		expect(listed).toContain(1);
+		expect(listed).toHaveLength(11);
+	});
+});
+
 describe("getAppealFormAccess", () => {
 	it("opens the form with its cases when nothing is against it", () => {
 		expect(access()).toMatchObject({ open: true, cases: [{ id: 1 }] });

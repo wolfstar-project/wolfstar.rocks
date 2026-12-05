@@ -4,7 +4,55 @@ import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildMembersMember",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								guildId: { type: "string" },
+								id: { type: "string" },
+								joinedTimestamp: { anyOf: [{ type: "null" }, { type: "number" }] },
+								premiumSinceTimestamp: {
+									anyOf: [{ type: "null" }, { type: "number" }],
+								},
+								roles: { type: "array", items: { type: "object" } },
+								user: {
+									type: "object",
+									properties: {
+										avatar: { anyOf: [{ type: "null" }, { type: "string" }] },
+										discriminator: { type: "string" },
+										globalName: {
+											anyOf: [{ type: "null" }, { type: "string" }],
+										},
+										bot: { type: "boolean" },
+										id: { type: "string" },
+										username: { type: "string" },
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			"400": { description: "Bad Request" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

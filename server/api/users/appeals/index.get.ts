@@ -4,9 +4,51 @@ import { mapWithConcurrency } from "#server/utils/mapWithConcurrency";
 import { readMyAppeals } from "#server/utils/my-appeals/list";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { MyAppealsQuerySchema } from "#shared/schemas/my-appeals";
+import { defineRouteMeta } from "nitro";
 import { setResponseHeader } from "nitro/h3";
 import { getValidatedQuery } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getUsersAppeals",
+		description:
+			"`GET /api/users/appeals?guild=<id>`: the member's own cases that can be appealed, wait on an appeal, were decided, or cannot be appealed, in the servers the member is in and in the ones of `guild` (repeatable), which a banned member comes with from the bot's direct messages: the cases are read by server, so a server the member left or was banned from is only found when it is named. Answers a `MyAppealsResponse`.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{
+				name: "guild",
+				in: "query",
+				required: false,
+				schema: {
+					anyOf: [
+						{ type: "string" },
+						{ type: "array", items: { type: "string" }, maxItems: 10 },
+					],
+				},
+			},
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								openCount: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `GET /api/users/appeals?guild=<id>`: the member's own cases that can be

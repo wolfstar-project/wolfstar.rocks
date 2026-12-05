@@ -9,7 +9,69 @@ import {
 import { parseAppealFormPatch } from "#server/utils/appeals/validation";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam, readBody } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildAppealsFormsForm",
+		description:
+			"`PATCH /api/guilds/:guild/appeals/forms/:form`: edits a form. The body has what changes; the fields that are not given keep their value, and the questions are sent whole.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							name: { type: "string" },
+							description: { type: ["string", "null"] },
+							icon: { type: ["string", "null"] },
+							enabled: { type: "boolean" },
+							lockReason: { type: ["string", "null"] },
+							types: { type: "array", items: { type: "integer" } },
+							requiredRoles: { type: "array", items: { type: "string" } },
+							restrictedRoles: { type: "array", items: { type: "string" } },
+							questions: { type: "array", items: { type: "object" } },
+						},
+					},
+				},
+			},
+			description: "Validated by parseAppealFormPatch.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								id: { type: "string" },
+								guildId: { type: "string" },
+								name: { type: "string" },
+								description: { anyOf: [{ type: "null" }, { type: "string" }] },
+								icon: { anyOf: [{ type: "null" }, { type: "string" }] },
+								enabled: { type: "boolean" },
+								lockReason: { anyOf: [{ type: "null" }, { type: "string" }] },
+								types: { type: "array", items: { type: "number" } },
+								requiredRoles: { type: "array", items: { type: "string" } },
+								restrictedRoles: { type: "array", items: { type: "string" } },
+								questions: { type: "array", items: { type: "object" } },
+								position: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PATCH /api/guilds/:guild/appeals/forms/:form`: edits a form. The body has

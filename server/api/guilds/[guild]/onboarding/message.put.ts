@@ -17,7 +17,67 @@ import {
 import { useApi } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { OnboardingMessageBodySchema } from "#shared/schemas/onboarding";
+import { defineRouteMeta } from "nitro";
 import { readBody } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildOnboardingMessage",
+		description:
+			'`PUT /api/guilds/:guild/onboarding/message`: posts the verification message in a channel, or moves it there, and answers the whole onboarding. A message that stands in that channel already is updated in place. The body carries the revision the page read.  422 `{ code: "messageChannel" }` for a channel that is no text channel of the server and `{ code: "messagePermissions", missing }` for one WolfStar cannot post in, nothing posted either way; 409 `{ code: "conflict" }` when the onboarding changed since that revision, in which case the message that was posted is deleted again.',
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							revision: { type: "integer", minimum: 0 },
+							channelId: { type: "string" },
+						},
+						required: ["revision", "channelId"],
+					},
+				},
+			},
+			description: "Validated by OnboardingMessageBodySchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								revision: { type: "number" },
+								enabled: { type: "boolean" },
+								logChannelId: { anyOf: [{ type: "null" }, { type: "string" }] },
+								messageChannelId: { anyOf: [{ type: "null" }, { type: "string" }] },
+								stages: { type: "array", items: { type: "object" } },
+								week: {
+									type: "object",
+									properties: {
+										passed: { type: "number" },
+										failed: { type: "number" },
+										waiting: { type: "number" },
+									},
+								},
+								weekByStage: { type: "object" },
+								blockers: { type: "array", items: { type: "object" } },
+								captchaAvailable: { type: "boolean" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PUT /api/guilds/:guild/onboarding/message`: posts the verification message

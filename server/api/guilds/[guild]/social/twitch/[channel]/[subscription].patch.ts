@@ -10,8 +10,60 @@ import { editSocialTwitch } from "#server/utils/social/staryl";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { SocialEditBodySchema } from "#shared/utils/social";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam, readBody } from "nuxt/server";
 import { safeParse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildSocialTwitchChannelSubscription",
+		description:
+			"Move a Twitch notification to another channel or update its message. The streamer and event stay the same. Return the updated guild Twitch subscriptions.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							channelId: { type: "string" },
+							message: {
+								anyOf: [{ type: "string", maxLength: 200 }, { type: "null" }],
+							},
+						},
+						required: ["channelId"],
+					},
+				},
+			},
+			description: "Validated by SocialEditBodySchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								twitch: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** Staryl's ID of a shared Twitch subscription: a number, not a snowflake. */
 const SUBSCRIPTION_ID_PATTERN = /^\d{1,19}$/u;

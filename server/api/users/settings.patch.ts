@@ -6,8 +6,48 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { userAudit } from "#shared/audit/actions";
 import { UserSettingsUpdateSchema } from "#shared/schemas";
 import { useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "updateUserSettings",
+		description:
+			"Changes the signed-in user's own WolfStar settings, creating their `User` row on the first change, as the bot's `/settings user` menu does.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: { report: { type: "boolean" } },
+						required: ["report"],
+					},
+				},
+			},
+			description: "Validated by UserSettingsUpdateSchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: { report: { type: "boolean" } },
+							required: ["report"],
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * Changes the signed-in user's own WolfStar settings, creating their `User`

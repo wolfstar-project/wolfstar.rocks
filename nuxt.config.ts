@@ -536,13 +536,17 @@ export default defineNuxtConfig({
 	},
 
 	nitro: {
+		experimental: {
+			openAPI: true,
+			// Worker database clients are resolved from the current request context.
+			...(isCloudflareBuild ? { asyncContext: true } : {}),
+		},
+		openAPI: {
+			meta: { title: "WolfStar Dashboard API", version: "1.0.0" },
+			ui: { scalar: false, swagger: false },
+		},
 		...(isCloudflareBuild
-			? {
-					cloudflare: { deployConfig: true, nodeCompat: true, wrangler: WORKER },
-					// A Worker refuses I/O across requests, so the database client is made
-					// per request and found through `useRequest()` (server/database/prisma.ts).
-					experimental: { asyncContext: true },
-				}
+			? { cloudflare: { deployConfig: true, nodeCompat: true, wrangler: WORKER } }
 			: {}),
 		// Nitro v3 runs the plugins one after another, waiting for each, and the
 		// ones listed here come before every module's. The expected errors plugin

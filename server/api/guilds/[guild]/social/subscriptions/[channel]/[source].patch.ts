@@ -10,8 +10,60 @@ import { editSocialSubscription } from "#server/utils/social/staryl";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { SocialEditBodySchema } from "#shared/utils/social";
+import { defineRouteMeta } from "nitro";
 import { getRouterParam, readBody } from "nuxt/server";
 import { safeParse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildSocialSubscriptionsChannelSource",
+		description:
+			"Move an account or feed subscription to another channel or update its message. Return the updated guild subscriptions.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							channelId: { type: "string" },
+							message: {
+								anyOf: [{ type: "string", maxLength: 200 }, { type: "null" }],
+							},
+						},
+						required: ["channelId"],
+					},
+				},
+			},
+			description: "Validated by SocialEditBodySchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								subscriptions: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** Staryl's ID of a followed account or feed: a number, not a snowflake. */
 const SOURCE_ID_PATTERN = /^\d{1,19}$/u;

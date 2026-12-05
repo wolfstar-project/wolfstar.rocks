@@ -7,7 +7,24 @@ import {
 	throwWarnThresholdError,
 } from "#server/utils/warn-thresholds";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { defineRouteMeta } from "nitro";
 import { setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "deleteGuildsGuildWarnThresholdsCount",
+		description:
+			"`DELETE /api/guilds/:guild/warn-thresholds/:count`: removes what happens at a number of warnings.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"204": { description: "No Content" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** `DELETE /api/guilds/:guild/warn-thresholds/:count`: removes what happens at a number of warnings. */
 export default defineWrappedResponseHandler(

@@ -9,6 +9,7 @@ import { createDiscordProviderOptions } from "#server/utils/discord/provider.ts"
 import { resolveDiscordRedirectURI } from "#server/utils/oauth-callback.ts";
 import { defineServerAuth } from "@nuxtjs/better-auth/config";
 import { createAuthMiddleware } from "better-auth/api";
+import { openAPI } from "better-auth/plugins/open-api";
 import { useKV as useStorage } from "nitro/kv";
 import { isDevelopment } from "std-env";
 
@@ -30,6 +31,7 @@ export default defineServerAuth((ctx) => {
 		? { clientId: "", clientSecret: "" }
 		: ctx.runtimeConfig.discord;
 	return {
+		...(import.meta.dev ? { plugins: [openAPI({ disableDefaultReference: true })] } : {}),
 		socialProviders: {
 			discord: createDiscordProviderOptions({
 				clientId: discord.clientId,

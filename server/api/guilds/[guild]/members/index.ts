@@ -3,6 +3,49 @@ import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/ind
 import { useApi, getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { useLogger, createError } from "evlog";
+import { defineRouteMeta } from "nitro";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildMembers",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "array",
+							items: {
+								type: "object",
+								properties: {
+									guildId: { type: "string" },
+									id: { type: "string" },
+									joinedTimestamp: {
+										anyOf: [{ type: "null" }, { type: "number" }],
+									},
+									premiumSinceTimestamp: {
+										anyOf: [{ type: "null" }, { type: "number" }],
+									},
+									roles: { type: "array", items: { type: "object" } },
+									user: { type: "object" },
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+			"500": { description: "Internal Server Error" },
+		},
+		description:
+			"List the guild members visible to a manager. The handler is method-neutral; GET is the documented read operation.",
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

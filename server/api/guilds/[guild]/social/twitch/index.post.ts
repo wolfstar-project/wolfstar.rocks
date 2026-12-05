@@ -9,8 +9,65 @@ import {
 import { addSocialTwitch } from "#server/utils/social/staryl";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { SocialTwitchBodySchema } from "#shared/utils/social";
+import { defineRouteMeta } from "nitro";
 import { readBody, setResponseStatus } from "nuxt/server";
 import { safeParse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "postGuildsGuildSocialTwitch",
+		description:
+			"`POST /api/guilds/:guild/social/twitch`: notifies a channel when a streamer goes live (`StreamOnline`) or offline (`StreamOffline`, which needs a message). Staryl checks the streamer and the channel, and answers with the server's Twitch live subscriptions, which this passes on with 201.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							streamer: { type: "string" },
+							channelId: { type: "string" },
+							type: {
+								enum: ["StreamOnline", "StreamOffline"],
+							},
+							message: {
+								anyOf: [{ type: "string", maxLength: 200 }, { type: "null" }],
+								default: null,
+							},
+						},
+						required: ["streamer", "channelId", "type"],
+					},
+				},
+			},
+			description: "Validated by SocialTwitchBodySchema.",
+		},
+		responses: {
+			"201": {
+				description: "Created",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								twitch: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `POST /api/guilds/:guild/social/twitch`: notifies a channel when a streamer

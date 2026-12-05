@@ -6,7 +6,41 @@ import {
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { JoinGuardVerifyBodySchema } from "#shared/schemas/join-guard";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readBody, setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "postVerifyGuild",
+		description:
+			"`POST /api/verify/:guild` (signed in): lets the member who waits at the checkpoint pass, with `{ turnstileToken? }` (a `JoinGuardVerifyBody`). Answers 202 `{ id }` of the `Pass` request; see `GET /api/verify/:guild/requests/:request` for how it went. Refusals, with `{ code }`: 409 `unavailable` or `notWaiting`; 403 `sharedBan`, `captcha`, or `trust` (with `level` and `missing`, the `JoinGuardTrustGap`s); 503 `captchaUnavailable` when the guild asks for a captcha the site cannot check (no Turnstile secret, or Cloudflare unreachable).",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: false,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: { turnstileToken: { type: "string", maxLength: 2048 } },
+					},
+				},
+			},
+			description: "Validated by JoinGuardVerifyBodySchema.",
+		},
+		responses: {
+			"202": {
+				description: "Accepted",
+				content: {
+					"application/json": {
+						schema: { type: "object", properties: { id: { type: "string" } } },
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+		},
+	},
+});
 
 /**
  * `POST /api/verify/:guild` (signed in): lets the member who waits at the

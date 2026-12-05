@@ -9,8 +9,61 @@ import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHa
 import { ReportQuerySchema } from "#shared/schemas";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { getValidatedQuery, getRequestURL } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildReports",
+		description:
+			"List guild reports with pagination and filters for status, reason, or reported member. Reporter identities are omitted.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "limit",
+				in: "query",
+				required: false,
+				schema: { default: 30, type: "integer" },
+			},
+			{
+				name: "offset",
+				in: "query",
+				required: false,
+				schema: { default: 0, type: "integer" },
+			},
+			{
+				name: "status",
+				in: "query",
+				required: false,
+				schema: { enum: ["Open", "Actioned", "Dismissed"], type: "string" },
+			},
+			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								total: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** The largest value a BIGINT column holds. */
 const MAX_SNOWFLAKE = 2n ** 63n - 1n;

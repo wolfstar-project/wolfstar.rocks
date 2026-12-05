@@ -10,8 +10,66 @@ import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHa
 import { DASHBOARD_AUDIT_ACTIONS } from "#shared/audit/actions";
 import { DashboardActivityQuerySchema } from "#shared/schemas";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { getValidatedQuery, getRequestURL } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildLogs",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "limit",
+				in: "query",
+				required: false,
+				schema: { default: 10, type: "integer" },
+			},
+			{
+				name: "offset",
+				in: "query",
+				required: false,
+				schema: { default: 0, type: "integer" },
+			},
+			{
+				name: "actorId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{
+				name: "from",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 40 },
+			},
+			{ name: "to", in: "query", required: false, schema: { type: "string", maxLength: 40 } },
+			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								total: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedCachedResponseHandler(
 	async (event) => {

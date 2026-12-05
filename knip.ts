@@ -16,6 +16,8 @@ const config: KnipConfig = {
 				".lighthouserc.cjs",
 				"lighthouse-setup.cjs",
 				"scripts/**/*.ts",
+				"scripts/export-openapi.mjs",
+				"test/openapi/contracts.test.mjs",
 				/** Lunaria entrypoint: lunaria/lunaria.ts is already discovered via
 				 * vite.config.ts build:lunaria, and lunaria.config.ts is also read
 				 * externally by the lunariajs/action GitHub Action. */

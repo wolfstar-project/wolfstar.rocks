@@ -9,6 +9,7 @@ import {
 	decideCaseOpening,
 	findAppealableCases,
 	findCasesInCourse,
+	MaximumAppealableWarnings,
 	getAppealFormAccess,
 	isAppealableType,
 } from "#server/utils/my-appeals/eligibility";
@@ -25,7 +26,7 @@ const typeSettings = {
 	appealsEnabled: true,
 	appealsBans: true,
 	appealsMutes: false,
-	appealsTimeouts: true,
+	appealsWarnings: false,
 };
 const limits = { appealsCooldownDays: 7, appealsMaxActive: 1 };
 const settings = { ...typeSettings, appealsMutes: true, ...limits };
@@ -68,8 +69,14 @@ describe("isAppealableType", () => {
 	it("takes only the kinds the settings turn on, and none when appeals are off", () => {
 		expect(isAppealableType(typeSettings, "Ban")).toBe(true);
 		expect(isAppealableType(typeSettings, "Mute")).toBe(false);
-		expect(isAppealableType(typeSettings, "Timeout")).toBe(true);
+		expect(isAppealableType(typeSettings, "Warning")).toBe(false);
 		expect(isAppealableType({ ...typeSettings, appealsEnabled: false }, "Ban")).toBe(false);
+	});
+
+	it("reads a timeout as a mute, and a warning with its own switch", () => {
+		expect(isAppealableType(typeSettings, "Timeout")).toBe(false);
+		expect(isAppealableType({ ...typeSettings, appealsMutes: true }, "Timeout")).toBe(true);
+		expect(isAppealableType({ ...typeSettings, appealsWarnings: true }, "Warning")).toBe(true);
 	});
 });
 
@@ -85,6 +92,32 @@ describe("findAppealableCases", () => {
 		expect(findAppealableCases(cases, typeSettings).map((item) => item.id)).toStrictEqual([2]);
 	});
 
+	it("counts a timeout and a mute as one kind, and the latest of them wins", () => {
+		const enabled = { ...typeSettings, appealsMutes: true };
+
+		expect(
+			findAppealableCases([caseOf(1, "Timeout"), caseOf(2, "Mute")], enabled).map(
+				(item) => item.id,
+			),
+		).toStrictEqual([2]);
+		expect(
+			findAppealableCases([caseOf(1, "Timeout"), caseOf(2, "Mute", "undo")], enabled),
+		).toStrictEqual([]);
+	});
+
+	it("appeals a warning only when the server takes warnings, until it is removed", () => {
+		const enabled = { ...typeSettings, appealsWarnings: true };
+
+		expect(findAppealableCases([caseOf(1, "Warning")], enabled)).toHaveLength(1);
+		expect(
+			findAppealableCases(
+				[caseOf(1, "Warning", "completed"), caseOf(2, "Warning", "undo")],
+				enabled,
+			),
+		).toStrictEqual([]);
+		expect(findAppealableCases([caseOf(1, "Warning")], typeSettings)).toStrictEqual([]);
+	});
+
 	it("drops a kind whose latest case ended, even if an older one did not", () => {
 		const cases = [caseOf(1, "Ban"), caseOf(2, "Ban", "completed")];
 
@@ -97,6 +130,44 @@ describe("findCasesInCourse", () => {
 		const cases = [caseOf(1, "Mute"), caseOf(2, "Ban"), caseOf(3, "Timeout", "archived")];
 
 		expect(findCasesInCourse(cases).map((item) => item.id)).toStrictEqual([2, 1]);
+	});
+});
+
+describe("findCasesInCourse warnings", () => {
+	it("lists every warning in course, not only the latest, and not the ones that were removed", () => {
+		const cases = [
+			caseOf(1, "Warning"),
+			caseOf(2, "Warning", "completed"),
+			caseOf(3, "Warning", "undo"),
+			caseOf(4, "Warning"),
+			caseOf(5, "Ban"),
+		];
+
+		expect(findCasesInCourse(cases).map((item) => item.id)).toStrictEqual([5, 4, 1]);
+	});
+});
+
+describe("findCasesInCourse many warnings", () => {
+	it("lists only the latest warnings, so the work stays bounded", () => {
+		const cases = Array.from({ length: 40 }, (_, index) => caseOf(index + 1, "Warning"));
+
+		const listed = findCasesInCourse(cases);
+
+		expect(listed).toHaveLength(MaximumAppealableWarnings);
+		expect(listed[0]?.id).toBe(40);
+		expect(listed.at(-1)?.id).toBe(31);
+	});
+});
+
+describe("findCasesInCourse warnings with appeals", () => {
+	it("does not let the warnings that were appealed take the places of the ones that were not", () => {
+		const cases = Array.from({ length: 11 }, (_, index) => caseOf(index + 1, "Warning"));
+		const appealed = new Set(Array.from({ length: 10 }, (_, index) => index + 2));
+
+		const listed = findCasesInCourse(cases, appealed).map((item) => item.id);
+
+		expect(listed).toContain(1);
+		expect(listed).toHaveLength(11);
 	});
 });
 
@@ -119,6 +190,19 @@ describe("getAppealFormAccess", () => {
 		});
 
 		expect(result).toStrictEqual({ open: false, lock: "noEligibleCase" });
+	});
+
+	it("offers a timeout with a form for mutes, and a warning with a form for warnings", () => {
+		const cases = [caseOf(1, "Timeout"), caseOf(2, "Warning")];
+
+		expect(access({ form: form({ types: [AppealCaseTypes.Mute] }), cases })).toMatchObject({
+			open: true,
+			cases: [{ id: 1 }],
+		});
+		expect(access({ form: form({ types: [AppealCaseTypes.Warning] }), cases })).toMatchObject({
+			open: true,
+			cases: [{ id: 2 }],
+		});
 	});
 
 	it("offers only the bans with a form for bans", () => {
@@ -283,6 +367,27 @@ describe("decideCaseOpening", () => {
 				reason: "noForm",
 			},
 		);
+	});
+
+	it("opens the oldest warning once the newest ten have an appeal", () => {
+		const warnings = Array.from({ length: MaximumAppealableWarnings + 1 }, (_, index) =>
+			caseOf(index + 1, "Warning"),
+		);
+		const decided = warnings
+			.slice(1)
+			.map((entry) =>
+				appeal({ caseId: entry.id, status: "denied", decidedAt: now - 30 * day }),
+			);
+		const oldest = warnings[0] as EligibleCase;
+
+		expect(
+			decide({
+				entry: oldest,
+				settings: { ...settings, appealsWarnings: true },
+				cases: warnings,
+				appeals: decided,
+			}),
+		).toStrictEqual({ status: "open" });
 	});
 
 	it("opens a case when one of the forms that take it is open", () => {

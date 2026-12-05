@@ -6,8 +6,32 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { userAudit } from "#shared/audit/actions";
 import { UserSettingsUpdateSchema } from "#shared/schemas";
 import { useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
 import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "updateUserSettings",
+		summary: "Update the signed-in user's report preference",
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						required: ["report"],
+						properties: { report: { type: "boolean" } },
+					},
+				},
+			},
+		},
+		responses: {
+			200: { description: "Updated user settings" },
+			401: { description: "Sign-in required" },
+		},
+	},
+});
 
 /**
  * Changes the signed-in user's own WolfStar settings, creating their `User`

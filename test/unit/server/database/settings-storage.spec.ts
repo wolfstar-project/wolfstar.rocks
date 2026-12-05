@@ -192,6 +192,8 @@ describe("fetchGuildData", () => {
 				id: BigInt(GUILD_ID),
 				language: "en-US",
 				timezone: "UTC",
+				timeFormat: "ShortDateTime",
+				ephemeralResponses: false,
 				updatesChannelId: null,
 			},
 		});
@@ -267,6 +269,8 @@ describe("writeGuildData", () => {
 					id: BigInt(GUILD_ID),
 					language: "de-DE",
 					timezone: "UTC",
+					timeFormat: "ShortDateTime",
+					ephemeralResponses: false,
 					updatesChannelId: null,
 				},
 				update: { language: "de-DE" },

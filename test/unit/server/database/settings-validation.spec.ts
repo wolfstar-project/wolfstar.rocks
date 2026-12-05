@@ -30,6 +30,19 @@ describe("parseSettingsChanges", () => {
 		});
 	});
 
+	it("takes the styles of the time format and the switch of the ephemeral responses", () => {
+		const ok = parseSettingsChanges([
+			["timeFormat", "LongDate"],
+			["ephemeralResponses", true],
+		]);
+
+		expect(ok.errors).toBeUndefined();
+		expect(ok.data).toStrictEqual({ timeFormat: "LongDate", ephemeralResponses: true });
+		// The relative style is not one the bot writes dates with.
+		expect(parseSettingsChanges([["timeFormat", "Relative"]]).errors).toHaveLength(1);
+		expect(parseSettingsChanges([["ephemeralResponses", "yes"]]).errors).toHaveLength(1);
+	});
+
 	it("refuses a key the schema does not have, including V6 names", () => {
 		const result = parseSettingsChanges([
 			["prefix", "!"],

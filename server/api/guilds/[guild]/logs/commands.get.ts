@@ -1,10 +1,86 @@
 import type { CommandLogEntry } from "#shared/types/command-log";
 import { db } from "#server/database/prisma";
 import { fallbackMember, resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { containsPattern } from "#server/utils/like-pattern";
+import { getGuildParam } from "#server/utils/shared";
+import { asTimestampString, timestampStringToUtcIso } from "#server/utils/timestamp-string";
+import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { CommandLogQuerySchema } from "#shared/schemas";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { createError, getValidatedQuery, getRequestURL } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildLogsCommands",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "limit",
+				in: "query",
+				required: false,
+				schema: { default: 30, type: "integer" },
+			},
+			{
+				name: "offset",
+				in: "query",
+				required: false,
+				schema: { default: 0, type: "integer" },
+			},
+			{
+				name: "userId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{
+				name: "commandName",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 64 },
+			},
+			{
+				name: "success",
+				in: "query",
+				required: false,
+				schema: { type: "string", default: "all" },
+			},
+			{
+				name: "from",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 40 },
+			},
+			{ name: "to", in: "query", required: false, schema: { type: "string", maxLength: 40 } },
+			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								total: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedCachedResponseHandler(
 	async (event) => {

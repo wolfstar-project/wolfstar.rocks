@@ -55,7 +55,7 @@ mockNuxtImport("useGuildData", () => () => ({
 // stub hands the handler the web request, whose body reads as it is.
 let lastBody: Record<string, unknown> | undefined;
 async function readSentBody(event: H3Event): Promise<Record<string, unknown>> {
-	lastBody = (await event.web?.request?.json()) as Record<string, unknown>;
+	lastBody = (await event.req.json()) as Record<string, unknown>;
 	return lastBody;
 }
 function lastPutBody(): Record<string, unknown> | undefined {
@@ -586,16 +586,24 @@ describe("disabledCommands", () => {
 		expect(ban.classList).toContain("command-tile--off");
 	});
 
-	it("names each tile for what it opens, and describes it by its status", async () => {
+	// The name is the text the tile shows (WCAG 2.5.3), its status included.
+	it("names each tile by the text it shows, its status included", async () => {
 		const wrapper = await mountCommands({
 			props: { commands: mockCommands },
 		});
 
-		const kick = wrapper.get('button[aria-label="Settings for kick"]');
-		expect(kick.attributes("aria-haspopup")).toBe("dialog");
-		const description = kick.find(`[id="${kick.attributes("aria-describedby")}"]`);
-		expect(description.text()).toContain("On");
-		expect(description.text()).toContain("1 rule");
+		const kick = getCommandCard(wrapper, "kick");
+		expect(kick.getAttribute("aria-haspopup")).toBe("dialog");
+		expect(kick.hasAttribute("aria-label")).toBe(false);
+		expect(kick.hasAttribute("aria-describedby")).toBe(false);
+
+		// Without a label, the name is the text a screen reader is not told to skip.
+		const named = kick.cloneNode(true) as HTMLElement;
+		for (const hidden of named.querySelectorAll("[aria-hidden='true']")) hidden.remove();
+		const name = named.textContent.replaceAll(/\s+/g, " ");
+		expect(name).toContain("kick");
+		expect(name).toContain("On");
+		expect(name).toContain("1 rule");
 	});
 
 	describe("with the rules and the disabled names of a group", () => {
@@ -663,7 +671,7 @@ describe("disabledCommands", () => {
 			props: { commands: mockCommands },
 			attachTo: document.body,
 		});
-		const every = wrapper.get('button[aria-label="Rules of every command"]');
+		const every = wrapper.get("button.command-every");
 
 		expect(every.attributes("aria-haspopup")).toBe("dialog");
 		expect(every.text()).toContain("The rules every command follows, besides its own.");
@@ -742,7 +750,7 @@ describe("disabledCommands", () => {
 			.find((btn) => btn.text().includes("Disable all") && btn.isVisible())!
 			.trigger("click");
 
-		await wrapper.get('button[aria-label="Settings for ban"]').trigger("click");
+		(getCommandCard(wrapper, "ban") as HTMLElement).click();
 		await vi.waitFor(() =>
 			expect(document.querySelector('[role="dialog"] form')).not.toBeNull(),
 		);

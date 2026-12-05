@@ -15,33 +15,35 @@
 		@refresh="refresh()"
 	>
 		<template #filter>
-			<USelect
+			<ManaSelect
 				v-if="!warningsOnly"
 				v-model="selectedTypeCode"
 				:items="actionTypeItems"
 				:aria-label="ts('guild_logs.filter_action')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
-			<USelect
+			<ManaSelect
 				v-model="selectedStatus"
 				:items="statusItems"
 				:aria-label="ts('guild_logs.filter_case_status')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
 			<div ref="memberFiltersRoot" class="contents">
-				<UButton
+				<ManaButton
+					variant="secondary"
 					v-for="chip in memberChips"
 					:key="chip.key"
-					color="neutral"
-					variant="outline"
 					size="sm"
-					trailing-icon="ic:round-close"
 					class="h-10 rounded-[6px]"
 					:aria-label="ts('guild_logs.remove_filter', { filter: chip.label })"
 					@click="clearMemberFilter(chip.key)"
+					icon="ic:round-close"
+					icon-position="end"
 				>
 					{{ chip.label }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
 
@@ -257,7 +259,7 @@ const tableLabel = computed(() =>
 );
 
 const tableStyle = computed(() => ({
-	"--logs-min-width": warningsOnly ? "58.25rem" : "63.25rem",
+	"--logs-min-width": warningsOnly ? "62.25rem" : "67.25rem",
 }));
 
 function durationLabel(entry: ModerationLogEntry): string {
@@ -351,8 +353,13 @@ const columns = computed<TableColumn<Row>[]>(() => [
 	{
 		accessorKey: "action",
 		header: ts("guild_logs.columns.action"),
-		meta: logsColumnWidth("w-32"),
-		cell: ({ row }) => h(GuildLogsPill, { tone: row.original.tone }, () => row.original.action),
+		meta: logsColumnWidth("w-48"),
+		cell: ({ row }) =>
+			h(
+				GuildLogsPill,
+				{ tone: row.original.tone, title: row.original.action },
+				() => row.original.action,
+			),
 	},
 	{
 		accessorKey: "statusLabel",

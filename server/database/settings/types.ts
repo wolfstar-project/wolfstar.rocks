@@ -66,6 +66,14 @@ export const MessageUpdateStyles =
 export const AppealThreadModes = SETTING_CHOICES.appealsThread;
 
 /**
+ * How the dates and times the bot writes look, by the name of the style of the
+ * Discord timestamp they are shown with (`<t:…:f>`): each member sees them in
+ * their own language and time zone. The bot's `TimeFormat`; the contract keeps
+ * it in a text column. The values, in the order the settings offer them:
+ */
+export const TimeFormats = SETTING_CHOICES.timeFormat;
+
+/**
  * An entry of `permissions.users` or `permissions.roles`: a legacy permission
  * node, or a dashboard access rule (see `#shared/utils/dashboard-access`).
  */

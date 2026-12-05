@@ -1,6 +1,35 @@
 import type { UserSettings } from "#shared/schemas";
 import { db } from "#server/database/prisma";
+import { getCurrentUser } from "#server/utils/discord/index";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getUsersSettings",
+		description:
+			"The signed-in user's own WolfStar settings. The `User` row is keyed by the Discord id, not the session's; a user without a row has the column defaults, as the bot reads it (`fetchUserReportEnabled`).",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: { report: { type: "boolean" } },
+							required: ["report"],
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * The signed-in user's own WolfStar settings. The `User` row is keyed by the

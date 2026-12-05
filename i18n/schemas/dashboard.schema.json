@@ -46,6 +46,9 @@
 				"dm": {
 					"type": "object",
 					"properties": {
+						"actions": {
+							"type": "string"
+						},
 						"app_invite": {
 							"type": "string"
 						},
@@ -313,6 +316,9 @@
 						"empty_description": {
 							"type": "string"
 						},
+						"empty_hint": {
+							"type": "string"
+						},
 						"empty_title": {
 							"type": "string"
 						},
@@ -350,6 +356,12 @@
 							"additionalProperties": false
 						},
 						"filter_aria": {
+							"type": "string"
+						},
+						"filter_empty_description": {
+							"type": "string"
+						},
+						"filter_empty_title": {
 							"type": "string"
 						},
 						"filters": {
@@ -406,9 +418,6 @@
 						"open_server": {
 							"type": "string"
 						},
-						"open_server_aria": {
-							"type": "string"
-						},
 						"pending_line": {
 							"type": "string"
 						},
@@ -416,6 +425,9 @@
 							"type": "string"
 						},
 						"retry": {
+							"type": "string"
+						},
+						"show_all": {
 							"type": "string"
 						},
 						"staff": {
@@ -446,9 +458,6 @@
 							"type": "string"
 						},
 						"summary_many": {
-							"type": "string"
-						},
-						"summary_none": {
 							"type": "string"
 						},
 						"summary_one": {
@@ -538,6 +547,9 @@
 						"modules": {
 							"type": "string"
 						},
+						"onboarding": {
+							"type": "string"
+						},
 						"overview": {
 							"type": "string"
 						},
@@ -553,6 +565,9 @@
 					},
 					"additionalProperties": false
 				},
+				"build_commit": {
+					"type": "string"
+				},
 				"nav_aria": {
 					"type": "string"
 				},
@@ -562,16 +577,25 @@
 				"nav_groups": {
 					"type": "object",
 					"properties": {
-						"modules": {
+						"engagement": {
+							"type": "string"
+						},
+						"moderation": {
 							"type": "string"
 						},
 						"resources": {
+							"type": "string"
+						},
+						"utility": {
 							"type": "string"
 						}
 					},
 					"additionalProperties": false
 				},
-				"nav_module_off": {
+				"nav_badge_beta": {
+					"type": "string"
+				},
+				"nav_badge_new": {
 					"type": "string"
 				},
 				"nav_pin": {
@@ -652,7 +676,7 @@
 				"unsaved_description": {
 					"type": "string"
 				},
-				"unsaved_short": {
+				"status_saved": {
 					"type": "string"
 				},
 				"unsaved_title": {
@@ -722,9 +746,6 @@
 							"type": "string"
 						},
 						"open_message": {
-							"type": "string"
-						},
-						"open_message_aria": {
 							"type": "string"
 						},
 						"previous_nickname": {

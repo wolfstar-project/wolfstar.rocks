@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="title"
-		:description="ts(`guild_settings.auto.editor.${slug}_subtitle`)"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts(`guild_settings.auto.editor.${slug}_subtitle`)"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-5">
 				<SelectChannel
 					v-model="draft.channelId"
@@ -35,11 +35,11 @@
 						:label="ts('guild_settings.auto.editor.keep')"
 						:help="ts('guild_settings.auto.editor.keep_help')"
 					>
-						<UCheckboxGroup
+						<ManaCheckboxGroup
 							v-model="draft.allow"
 							:items="allowItems"
 							variant="card"
-							:ui="{ fieldset: 'grid gap-2 sm:grid-cols-2' }"
+							class="grid gap-2 sm:grid-cols-2"
 						/>
 					</UFormField>
 					<div class="flex items-start justify-between gap-4">
@@ -51,7 +51,7 @@
 								{{ ts("guild_settings.auto.editor.bots_help") }}
 							</p>
 						</div>
-						<USwitch v-model="draft.bots" :aria-labelledby="botsLabelId" />
+						<ManaSwitch v-model="draft.bots" :aria-labelledby="botsLabelId" />
 					</div>
 				</template>
 
@@ -69,7 +69,7 @@
 						:label="ts('guild_settings.auto.editor.filter')"
 						:help="ts('guild_settings.auto.editor.filter_help')"
 					>
-						<USelect
+						<ManaSelect
 							v-model="draft.filter"
 							:items="filterItems"
 							class="w-full"
@@ -85,9 +85,8 @@
 							})
 						"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="draft.value"
-							class="w-full"
 							:maxlength="MAXIMUM_AUTO_PURGE_VALUE_LENGTH"
 							:placeholder="
 								ts(`guild_settings.auto.editor.value_${valueKind}_placeholder`)
@@ -98,11 +97,10 @@
 
 				<template v-else>
 					<UFormField :label="ts('guild_settings.auto.editor.message')">
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.content"
 							:rows="4"
-							autoresize
-							class="w-full"
+							autosize
 							:maxlength="MAXIMUM_AUTO_MESSAGE_LENGTH"
 							:placeholder="ts('guild_settings.auto.editor.message_placeholder')"
 						/>
@@ -130,7 +128,7 @@
 								{{ ts("guild_settings.auto.editor.mentions_help") }}
 							</p>
 						</div>
-						<USwitch v-model="draft.mentions" :aria-labelledby="mentionsLabelId" />
+						<ManaSwitch v-model="draft.mentions" :aria-labelledby="mentionsLabelId" />
 					</div>
 					<div
 						class="auto-preview"
@@ -164,17 +162,11 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.auto.editor.cancel") }}
-				</UButton>
-				<UButton
-					color="primary"
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					:loading="saving"
 					:disabled="problem !== null"
 					@click="save"
@@ -184,10 +176,10 @@
 							? ts("guild_settings.auto.editor.save")
 							: ts("guild_settings.auto.editor.enable")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">
@@ -346,8 +338,7 @@ function save() {
 @reference "@/assets/css/main.css";
 
 .auto-preview {
-	@apply rounded-lg px-3 py-2.5;
-	background-color: var(--field-surface);
-	border-left: 3px solid var(--color-primary);
+	@apply py-0.5 pl-3;
+	border-left: 1px solid var(--console-border, var(--home-border-subtle));
 }
 </style>

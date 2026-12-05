@@ -1,11 +1,66 @@
 import type { APIGuildMember } from "discord-api-types/v10";
+import { flattenMember } from "#server/utils/ApiTransformers";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { mapWithConcurrency } from "#server/utils/mapWithConcurrency";
+import { useApi } from "#server/utils/shared";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { MEMBER_SEARCH_LIMIT, MemberSearchQuerySchema } from "#shared/schemas/member-search";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { DiscordAPIError } from "@discordjs/rest";
 import { RESTJSONErrorCodes } from "discord-api-types/v10";
+import { defineRouteMeta } from "nitro";
+import { getValidatedQuery } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildMembersSearch",
+		description:
+			"Search by query or resolve a comma-separated list of IDs. Supply one of these parameters.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "query",
+				in: "query",
+				required: false,
+				schema: { type: "string", minLength: 1, maxLength: 100 },
+			},
+			{ name: "ids", in: "query", required: false, schema: { type: "string" } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "array",
+							items: {
+								type: "object",
+								properties: {
+									guildId: { type: "string" },
+									id: { type: "string" },
+									joinedTimestamp: {
+										anyOf: [{ type: "null" }, { type: "number" }],
+									},
+									premiumSinceTimestamp: {
+										anyOf: [{ type: "null" }, { type: "number" }],
+									},
+									roles: { type: "array", items: { type: "object" } },
+									user: { type: "object" },
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `GET /api/guilds/:guild/members/search`: the members to pick from, for the

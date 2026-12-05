@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Discard Changes",
 		"dm": {
+			"actions": "",
 			"app_invite": "",
 			"bot_tag": "",
 			"direct_message": "",
@@ -103,6 +104,7 @@
 				"title": ""
 			},
 			"empty_description": "",
+			"empty_hint": "",
 			"empty_title": "",
 			"errors": {
 				"appealed": "",
@@ -116,6 +118,8 @@
 				"unavailable": ""
 			},
 			"filter_aria": "",
+			"filter_empty_description": "",
+			"filter_empty_title": "",
 			"filters": {
 				"all": "",
 				"decided": "",
@@ -134,10 +138,10 @@
 			"load_failed": "",
 			"loading_aria": "",
 			"open_server": "",
-			"open_server_aria": "",
 			"pending_line": "",
 			"reason_none": "",
 			"retry": "",
+			"show_all": "",
 			"staff": "",
 			"status": {
 				"accepted": "",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "",
 			"summary_many": "",
-			"summary_none": "",
 			"summary_one": "",
 			"title": "",
 			"types": {
@@ -178,18 +181,23 @@
 			"logs": "Logs",
 			"moderation": "Moderation",
 			"modules": "",
+			"onboarding": "",
 			"overview": "",
 			"roles": "Roles",
 			"social": "",
 			"support_server": ""
 		},
+		"build_commit": "",
 		"nav_aria": "",
 		"nav_current_group": "",
 		"nav_groups": {
-			"modules": "",
-			"resources": ""
+			"engagement": "",
+			"moderation": "",
+			"resources": "",
+			"utility": ""
 		},
-		"nav_module_off": "",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "",
 		"nav_pinned": "",
 		"nav_recent": "",
@@ -216,7 +224,7 @@
 		"unauthorized_title": "Unauthorized",
 		"unsaved_bar": "",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
-		"unsaved_short": "",
+		"status_saved": "",
 		"unsaved_title": "Unsaved Changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",
@@ -240,7 +248,6 @@
 			"moderator": "",
 			"no_nickname": "",
 			"open_message": "",
-			"open_message_aria": "",
 			"previous_nickname": "",
 			"reason": "",
 			"role": "",

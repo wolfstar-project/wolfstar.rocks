@@ -4,18 +4,14 @@
 		:label="labelHidden ? undefined : label"
 		:ui="{ label: 'text-sm font-medium' }"
 	>
-		<URadioGroup
+		<ManaRadioGroup
 			:model-value="String(value)"
 			:items="items"
 			variant="card"
 			:orientation="orientation"
 			:disabled="disabled"
 			:aria-label="label"
-			:ui="{
-				fieldset: fieldsetClass,
-				item: 'rounded-lg',
-				description: 'text-[0.8125rem] leading-snug',
-			}"
+			:items-class="itemsClass"
 			@update:model-value="select"
 		/>
 	</UFormField>
@@ -49,11 +45,11 @@ const {
 
 // Side by side from the width where each card still reads in a few lines: two
 // from `sm`, three from `md`.
-const fieldsetClass = computed(() => {
+const itemsClass = computed(() => {
 	if (orientation === "vertical") {
 		return "gap-2.5";
 	}
-	return options.length > 2 ? "grid gap-2.5 md:grid-cols-3" : "grid gap-2.5 sm:grid-cols-2";
+	return options.length > 2 ? "grid gap-2.5 @xl:grid-cols-3" : "grid gap-2.5 @lg:grid-cols-2";
 });
 
 // The radio group works with the words as plain strings; the option they
@@ -66,7 +62,7 @@ const items = computed(() =>
 	})),
 );
 
-function select(next: unknown) {
+function select(next: string | undefined) {
 	const option = options.find((candidate) => String(candidate.value) === next);
 	if (option) value.value = option.value;
 }

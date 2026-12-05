@@ -1,4 +1,30 @@
+import { flattenGuildChannels } from "#server/utils/ApiTransformers";
+import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { useApi, getGuildParam } from "#server/utils/shared";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildChannels",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": { schema: { type: "array", items: { type: "object" } } },
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+			"500": { description: "Internal Server Error" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

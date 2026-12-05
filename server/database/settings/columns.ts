@@ -21,6 +21,7 @@ export const Tables = [
 	"GuildLogs",
 	"GuildLogsOptions",
 	"GuildModeration",
+	"GuildOnboarding",
 	"GuildPermissions",
 	"GuildReports",
 	"GuildRoles",
@@ -103,6 +104,8 @@ export const Columns = {
 	...columns("Guild", {
 		language: ["language", "value"],
 		timezone: ["timezone", "value"],
+		timeFormat: ["timeFormat", "value"],
+		ephemeralResponses: ["ephemeralResponses", "value"],
 		updatesChannel: ["updatesChannelId", "snowflake"],
 	}),
 	...columns("Modules", {
@@ -158,6 +161,11 @@ export const Columns = {
 		joinGuardAllowedUsers: ["allowedUsers", "snowflakes"],
 		joinGuardAllowedRoles: ["allowedRoles", "snowflakes"],
 	}),
+	// The stages and the log channel of the onboarding are written at once by
+	// routes of their own, against a revision: only its switch is a setting.
+	...columns("GuildOnboarding", {
+		onboardingEnabled: ["enabled", "value"],
+	}),
 	...columns("GuildLogs", {
 		logsMemberAdd: ["memberAdd", "snowflake"],
 		logsMemberRemove: ["memberRemove", "snowflake"],
@@ -195,6 +203,7 @@ export const Columns = {
 	...columns("GuildLogsOptions", {
 		logsMessageUpdateStyle: ["messageUpdateStyle", "value"],
 		logsWebhooks: ["webhooks", "value"],
+		logsComponentsLayout: ["componentsLayout", "value"],
 	}),
 	...columns("GuildModeration", {
 		moderationChannel: ["channelId", "snowflake"],

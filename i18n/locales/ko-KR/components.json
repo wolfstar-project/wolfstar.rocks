@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "",
 			"create_thread": "",
+			"invite_members": "",
 			"label": "",
 			"members_in": "",
 			"no_results": "",
@@ -52,8 +53,7 @@
 		},
 		"command": {
 			"label": "",
-			"matched": "",
-			"suggestion": ""
+			"matched": ""
 		},
 		"composer": {
 			"close_apps": "",
@@ -113,7 +113,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "",
-			"dismiss_aria": "",
 			"ephemeral_notice": "",
 			"from": "",
 			"only_you": "",
@@ -168,13 +167,22 @@
 		"add": "",
 		"add_to": "",
 		"clear": "",
+		"clear_search": "",
 		"clear_selected": "",
 		"days": "",
+		"dialog_help_channel": "",
+		"dialog_help_member": "",
+		"dialog_help_role": "",
 		"done": "",
+		"group_count": "",
 		"hours": "",
+		"keyboard_hint": "",
 		"max_duration": "",
 		"min_duration": "",
 		"minutes": "",
+		"no_channel_matches": "",
+		"no_member_matches": "",
+		"no_role_matches": "",
 		"none": "",
 		"nothing_chosen": "",
 		"nothing_matches": "",
@@ -182,8 +190,27 @@
 		"pick_role": "",
 		"remove_option": "",
 		"search": "",
+		"searching": "",
 		"seconds": "",
+		"selected": "",
+		"selected_count": "",
 		"unknown_channel": "",
 		"unknown_role": ""
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": "",
+		"remove": "",
+		"resize_sidebar": "",
+		"resize_aside": "",
+		"no_results": "",
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": "",
+		"user_area": "",
+		"decrement": "",
+		"increment": ""
 	}
 }

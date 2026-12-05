@@ -65,7 +65,7 @@ registerEndpoint(`/api/users/appeals/${GUILD}`, { method: "GET", handler: () => 
 registerEndpoint(`/api/users/appeals/${GUILD}/builtin`, {
 	method: "POST",
 	handler: async (event: H3Event) => {
-		lastBody = await event.web?.request?.json();
+		lastBody = await event.req.json();
 		return submitAnswer();
 	},
 });
@@ -88,7 +88,7 @@ describe("useMyAppeals", () => {
 	});
 
 	it("lists the member's cases, with the server of the bot's link", async () => {
-		const { entries, openCount, status } = useMyAppeals({ guild: GUILD });
+		const { entries, openCount, status } = useMyAppeals({ guilds: [GUILD] });
 		await vi.waitUntil(() => status.value === "success", { timeout: 2000 });
 
 		expect(lastQuery).toMatchObject({ guild: GUILD });

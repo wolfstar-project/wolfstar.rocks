@@ -1,6 +1,6 @@
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { useLogger, withAuditMethods } from "evlog";
 
 /** The member who appeals, as the session's Discord user has them. */
@@ -21,7 +21,7 @@ export function auditAppealSent(
 ): void {
 	const key = `appeal.${input.caseId}`;
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: input.sender.id, displayName: input.sender.username },
 			target: { type: "guild", id: input.guildId },
 			outcome: "success",
@@ -51,7 +51,7 @@ export function auditAppealDenied(
 	if (statusCode !== 403) return;
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsAccessDenied({
+		guildAudit.SETTINGS_ACCESS_DENIED({
 			actor: { type: "user", id: input.sender.id, displayName: input.sender.username },
 			target: { type: "guild", id: input.guildId },
 			outcome: "denied",

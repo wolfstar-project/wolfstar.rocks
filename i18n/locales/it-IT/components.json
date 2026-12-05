@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "Torna al canale",
 			"create_thread": "Crea thread",
+			"invite_members": "",
 			"label": "Informazioni sul canale #{name}",
 			"members_in": "Membri in #{name}",
 			"no_results": "",
@@ -52,8 +53,7 @@
 		},
 		"command": {
 			"label": "Comando slash {command}",
-			"matched": "Comando slash: {command}",
-			"suggestion": "Comando slash di {app}: {command}"
+			"matched": "Comando slash: {command}"
 		},
 		"composer": {
 			"close_apps": "Chiudi app e comandi",
@@ -113,7 +113,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "Ignora messaggio",
-			"dismiss_aria": "Ignora il messaggio temporaneo",
 			"ephemeral_notice": "Avviso di messaggio temporaneo",
 			"from": "Messaggio di {name}",
 			"only_you": "Solo tu puoi vedere questo messaggio",
@@ -168,13 +167,22 @@
 		"add": "Aggiungi",
 		"add_to": "Aggiungi a {name}",
 		"clear": "Svuota",
+		"clear_search": "",
 		"clear_selected": "Cancella selezione",
 		"days": "Giorni",
+		"dialog_help_channel": "",
+		"dialog_help_member": "",
+		"dialog_help_role": "",
 		"done": "Fatto",
+		"group_count": "",
 		"hours": "Ore",
+		"keyboard_hint": "",
 		"max_duration": "Durata massima",
 		"min_duration": "Durata minima",
 		"minutes": "Minuti",
+		"no_channel_matches": "",
+		"no_member_matches": "",
+		"no_role_matches": "",
 		"none": "Nessuno",
 		"nothing_chosen": "Ancora niente.",
 		"nothing_matches": "Nessun risultato.",
@@ -182,8 +190,27 @@
 		"pick_role": "Seleziona ruolo",
 		"remove_option": "Rimuovi {name}",
 		"search": "Cerca...",
+		"searching": "",
 		"seconds": "Secondi",
+		"selected": "",
+		"selected_count": "",
 		"unknown_channel": "Canale sconosciuto",
 		"unknown_role": "Ruolo sconosciuto"
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": "",
+		"remove": "",
+		"resize_sidebar": "",
+		"resize_aside": "",
+		"no_results": "",
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": "",
+		"user_area": "",
+		"decrement": "",
+		"increment": ""
 	}
 }

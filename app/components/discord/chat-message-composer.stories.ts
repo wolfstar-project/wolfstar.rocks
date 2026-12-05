@@ -59,7 +59,7 @@ export const WithCommand: Story = {
 	}),
 };
 
-/** The phone bar: apps and gift beside the pill, a microphone until there is text. */
+/** The phone bar: apps beside the pill, the emoji until there is text. */
 export const Narrow: Story = {
 	args: {
 		layout: "narrow",

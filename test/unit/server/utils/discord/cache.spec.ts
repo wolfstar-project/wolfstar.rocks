@@ -1,11 +1,14 @@
+import { createMemoryStorage, defineCachedFunction } from "ocache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockRemoveItem } = vi.hoisted(() => {
+const { mockHasItem, mockRemoveItem } = vi.hoisted(() => {
+	const mockHasItem = vi.fn(() => Promise.resolve(true));
 	const mockRemoveItem = vi.fn(() => Promise.resolve());
 	(globalThis as Record<string, unknown>).useStorage = () => ({
+		hasItem: mockHasItem,
 		removeItem: mockRemoveItem,
 	});
-	return { mockRemoveItem };
+	return { mockHasItem, mockRemoveItem };
 });
 
 import type { GuildProbe } from "#server/utils/discord/cache";
@@ -13,7 +16,34 @@ import {
 	invalidateCurrentUserCache,
 	invalidateGuildCache,
 	rememberGuildProbe,
+	removePersistedGuild,
 } from "#server/utils/discord/cache";
+
+/**
+ * The key a cached function of Nitro v3 (group `nitro/functions`) stores its
+ * entry under, read back from a real ocache store rather than spelled out.
+ */
+async function storedKey(name: string, key: string): Promise<string> {
+	const storage = createMemoryStorage();
+	const keys: string[] = [];
+	const cached = defineCachedFunction(async () => "value", {
+		name,
+		group: "nitro/functions",
+		getKey: () => key,
+		maxAge: 60,
+		storage: {
+			get: (entryKey) => storage.get(entryKey),
+			set: (entryKey, value, options) => {
+				keys.push(entryKey);
+				return storage.set(entryKey, value, options);
+			},
+		},
+	});
+	await cached();
+	const [stored] = keys;
+	if (stored === undefined) throw new Error("ocache stored no entry");
+	return stored;
+}
 
 describe("invalidateCurrentUserCache", () => {
 	beforeEach(() => {
@@ -24,7 +54,7 @@ describe("invalidateCurrentUserCache", () => {
 		await invalidateCurrentUserCache("123456789012345678");
 
 		expect(mockRemoveItem).toHaveBeenCalledWith(
-			"/cache:nitro/functions:getCurrentUser:123456789012345678.json",
+			await storedKey("getCurrentUser", "123456789012345678"),
 		);
 	});
 });
@@ -38,7 +68,7 @@ describe("invalidateGuildCache", () => {
 		await invalidateGuildCache("123456789012345678");
 
 		expect(mockRemoveItem).toHaveBeenCalledWith(
-			"/cache:nitro/functions:getGuild:guild:123456789012345678.json",
+			await storedKey("getGuild", "guild:123456789012345678"),
 		);
 	});
 
@@ -49,8 +79,23 @@ describe("invalidateGuildCache", () => {
 	});
 });
 
+describe("removePersistedGuild", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("does not remove a getGuild entry that is not stored", async () => {
+		mockHasItem.mockResolvedValueOnce(false);
+
+		await removePersistedGuild("123456789012345678");
+
+		expect(mockRemoveItem).not.toHaveBeenCalled();
+	});
+});
+
 describe("rememberGuildProbe", () => {
 	const absent: GuildProbe = { confirmedAbsent: true, guild: null, live: true };
+	const present = { confirmedAbsent: false, guild: { id: "guild" }, live: true } as GuildProbe;
 	const fallback: GuildProbe = { confirmedAbsent: false, guild: null, live: false };
 
 	beforeEach(() => {
@@ -71,14 +116,29 @@ describe("rememberGuildProbe", () => {
 		expect(first).toBe(second);
 	});
 
-	it("probes again once the window has passed", async () => {
+	it("probes a guild with the bot again once the window has passed", async () => {
 		vi.useFakeTimers();
-		const run = vi.fn().mockResolvedValue(absent);
+		const run = vi.fn().mockResolvedValue(present);
 
 		await rememberGuildProbe("100000000000000002", run);
 		vi.advanceTimersByTime(61_000);
 		await rememberGuildProbe("100000000000000002", run);
 
+		expect(run).toHaveBeenCalledTimes(2);
+		vi.useRealTimers();
+	});
+
+	it("keeps an answer that the bot is absent for ten minutes", async () => {
+		vi.useFakeTimers();
+		const run = vi.fn().mockResolvedValue(absent);
+
+		await rememberGuildProbe("100000000000000005", run);
+		vi.advanceTimersByTime(5 * 60_000);
+		await rememberGuildProbe("100000000000000005", run);
+		expect(run).toHaveBeenCalledOnce();
+
+		vi.advanceTimersByTime(5 * 60_000 + 1_000);
+		await rememberGuildProbe("100000000000000005", run);
 		expect(run).toHaveBeenCalledTimes(2);
 		vi.useRealTimers();
 	});
@@ -188,3 +248,9 @@ describe("rememberGuildProbe on Cloudflare Workers", () => {
 		expect(run).toHaveBeenCalledTimes(2);
 	});
 });
+
+// Mock the explicit server imports at the same boundaries as the former globals.
+vi.mock("nitro/kv", () => ({
+	useKV: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "useStorage") as (...args: unknown[]) => unknown)(...args),
+}));

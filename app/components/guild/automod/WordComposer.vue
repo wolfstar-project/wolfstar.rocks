@@ -20,7 +20,7 @@
 			"
 			:error="simpleError"
 		>
-			<UInput
+			<ManaTextInput
 				ref="lettersInput"
 				v-model="letters"
 				:placeholder="ts('guild_settings.automod.words_editor.letters_placeholder')"
@@ -28,13 +28,12 @@
 				autocomplete="off"
 				autocapitalize="off"
 				spellcheck="false"
-				class="w-full"
 				@update:model-value="syncFromSimple"
 				@keydown.enter.prevent="submit"
 			/>
 		</UFormField>
 
-		<URadioGroup
+		<ManaRadioGroup
 			v-model="mode"
 			:legend="ts('guild_settings.automod.words_editor.mode.legend')"
 			:items="modeItems"
@@ -82,7 +81,7 @@
 						<UFormField
 							:label="ts('guild_settings.automod.words_editor.alternatives.letter')"
 						>
-							<USelect
+							<ManaSelect
 								v-model="alternativePosition"
 								:items="letterItems"
 								class="w-full"
@@ -93,7 +92,7 @@
 								ts('guild_settings.automod.words_editor.alternatives.characters')
 							"
 						>
-							<UInput
+							<ManaTextInput
 								:model-value="alternatives[alternativePosition] ?? ''"
 								:placeholder="
 									ts(
@@ -102,7 +101,6 @@
 								"
 								autocomplete="off"
 								spellcheck="false"
-								class="w-full"
 								@update:model-value="setAlternatives(String($event ?? ''))"
 								@keydown.enter.prevent
 							/>
@@ -117,11 +115,9 @@
 										characters: entry.characters,
 									})
 								}}
-								<UButton
-									color="neutral"
-									variant="link"
+								<ManaButton
+									variant="icon-only"
 									size="xs"
-									icon="ic:round-close"
 									:aria-label="
 										ts(
 											'guild_settings.automod.words_editor.alternatives.remove',
@@ -131,6 +127,7 @@
 										)
 									"
 									@click="removeAlternatives(entry.position)"
+									icon="ic:round-close"
 								/>
 							</UBadge>
 						</li>
@@ -159,13 +156,13 @@
 						:label="ts('guild_settings.automod.words_editor.advanced.field')"
 						:error="rawError"
 					>
-						<UInput
+						<ManaTextInput
 							v-model="raw"
 							:maxlength="AutoModerationRuleWordLength.maximum * 2"
 							autocomplete="off"
 							autocapitalize="off"
 							spellcheck="false"
-							class="w-full font-mono"
+							class="[&_input]:font-mono"
 							@update:model-value="syncFromRaw"
 							@keydown.enter.prevent="submit"
 						/>
@@ -189,22 +186,16 @@
 		</ul>
 
 		<div class="flex flex-wrap gap-2">
-			<UButton type="button" color="primary" icon="ic:round-add" @click="submit">
+			<ManaButton variant="primary" type="button" @click="submit" icon="ic:round-add">
 				{{
 					editing === null
 						? ts("guild_settings.automod.words_editor.add")
 						: ts("guild_settings.automod.words_editor.save_edit")
 				}}
-			</UButton>
-			<UButton
-				v-if="editing !== null"
-				type="button"
-				color="neutral"
-				variant="outline"
-				@click="cancel"
-			>
+			</ManaButton>
+			<ManaButton variant="secondary" v-if="editing !== null" type="button" @click="cancel">
 				{{ ts("guild_settings.automod.words_editor.cancel_edit") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</div>
 </template>

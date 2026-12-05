@@ -276,9 +276,28 @@ describe("GuildAppealsQueue", () => {
 
 		const row = wrapper.get("li.queue-row");
 		expect(row.text()).toContain("Denied");
-		expect(row.text()).toContain("Decided by @mod_one");
-		expect(row.text()).toContain("Reason: Too soon after the ban.");
+		expect(row.get(".queue-verdict").attributes("data-status")).toBe("denied");
+		expect(row.get(".queue-verdict-head").text()).toContain("by @mod_one");
+		expect(row.get(".queue-verdict-label").text()).toBe("Reason");
+		expect(row.get(".queue-verdict-reason").text()).toBe("Too soon after the ban.");
 		expect(row.findAll("button")).toHaveLength(0);
+	});
+
+	it("shows the outcome of an accepted appeal that has no reason, and leaves the reason out", async () => {
+		mockEntries.value = [
+			makeEntry("1", {
+				status: "accepted",
+				reason: null,
+				reviewer: { id: "333333333333333333", displayName: "mod_one", avatar: null },
+				decidedAt: new Date().toISOString(),
+			}),
+		];
+		const wrapper = await mount();
+
+		const verdict = wrapper.get(".queue-verdict");
+		expect(verdict.attributes("data-status")).toBe("accepted");
+		expect(verdict.get(".queue-verdict-outcome").text()).toBe("Accepted");
+		expect(verdict.find(".queue-verdict-label").exists()).toBe(false);
 	});
 
 	it("leaves out the buttons for who does not review, and says so", async () => {

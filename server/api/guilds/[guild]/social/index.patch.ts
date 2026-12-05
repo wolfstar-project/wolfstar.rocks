@@ -7,8 +7,47 @@ import {
 	unwrapSocialResult,
 } from "#server/utils/social/route";
 import { setSocialEnabled } from "#server/utils/social/staryl";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { SocialSwitchBodySchema } from "#shared/utils/social";
+import { defineRouteMeta } from "nitro";
+import { readBody } from "nuxt/server";
 import { safeParse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildSocial",
+		description:
+			"`PATCH /api/guilds/:guild/social`: turns the Social module of a server on or off. The switch is Staryl's: off, it posts nothing in the server and keeps every subscription. It answers `{ enabled }`.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: { enabled: { type: "boolean" } },
+						required: ["enabled"],
+					},
+				},
+			},
+			description: "Validated by SocialSwitchBodySchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: { type: "object", properties: { enabled: { type: "boolean" } } },
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PATCH /api/guilds/:guild/social`: turns the Social module of a server on or

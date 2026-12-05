@@ -4,7 +4,7 @@
 			<h3 :id="nameId" class="min-w-0 flex-auto truncate text-[0.9375rem] font-bold">
 				{{ rule.name }}
 			</h3>
-			<USwitch
+			<ManaSwitch
 				:model-value="rule.enabled"
 				:disabled="busy"
 				:aria-label="ts('guild_settings.joinguard.rules.toggle_aria', { name: rule.name })"
@@ -33,26 +33,24 @@
 		</div>
 
 		<div class="mt-auto flex items-center gap-1.5">
-			<UButton
-				color="neutral"
-				variant="outline"
+			<ManaButton
+				variant="secondary"
 				size="sm"
 				:disabled="busy"
 				:aria-label="ts('guild_settings.joinguard.rules.edit_aria', { name: rule.name })"
 				@click="emit('edit')"
 			>
 				{{ ts("guild_settings.joinguard.rules.edit") }}
-			</UButton>
-			<UButton
-				color="error"
-				variant="ghost"
+			</ManaButton>
+			<ManaButton
+				variant="critical-secondary"
 				size="sm"
 				:disabled="busy"
 				:aria-label="ts('guild_settings.joinguard.rules.delete_aria', { name: rule.name })"
 				@click="emit('delete')"
 			>
 				{{ ts("guild_settings.joinguard.rules.delete") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</article>
 </template>

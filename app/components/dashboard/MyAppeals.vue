@@ -11,7 +11,7 @@
 						{{ ts("dashboard.my_appeals.intro") }}
 					</p>
 				</div>
-				<UBadge v-if="loaded" color="primary" variant="soft" class="shrink-0">
+				<UBadge v-if="summary" color="primary" variant="soft" class="shrink-0">
 					{{ summary }}
 				</UBadge>
 			</div>
@@ -60,19 +60,36 @@
 					aria-hidden="true"
 				/>
 				<p class="text-toned">{{ ts("dashboard.my_appeals.load_failed") }}</p>
-				<UButton color="neutral" variant="outline" class="dialog-cancel" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("dashboard.my_appeals.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="visible.length === 0" class="ma-empty" role="status">
 				<span class="ma-empty-icon" aria-hidden="true">
 					<UIcon name="ic:round-balance" class="size-6 text-muted" />
 				</span>
-				<p class="text-base font-bold">{{ ts("dashboard.my_appeals.empty_title") }}</p>
-				<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
-					{{ ts("dashboard.my_appeals.empty_description") }}
-				</p>
+				<!-- A filter with no case in it is not an empty list: the cases are one click away. -->
+				<template v-if="entries.length > 0">
+					<p class="text-base font-bold">
+						{{ ts("dashboard.my_appeals.filter_empty_title") }}
+					</p>
+					<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
+						{{ ts("dashboard.my_appeals.filter_empty_description") }}
+					</p>
+					<ManaButton variant="secondary" size="sm" @click="selected = 'all'">
+						{{ ts("dashboard.my_appeals.show_all") }}
+					</ManaButton>
+				</template>
+				<template v-else>
+					<p class="text-base font-bold">{{ ts("dashboard.my_appeals.empty_title") }}</p>
+					<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
+						{{ ts("dashboard.my_appeals.empty_description") }}
+					</p>
+					<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
+						{{ ts("dashboard.my_appeals.empty_hint") }}
+					</p>
+				</template>
 			</div>
 
 			<ul v-else class="ma-grid" :aria-label="ts('dashboard.my_appeals.list_aria')">
@@ -101,8 +118,10 @@ const { guildId = null } = defineProps<{
 const { ts } = useI18n();
 const headingId = useId();
 
+// The linked server and the ones remembered: a ban is found by its server only.
+const { appealGuilds } = useDirectMessages();
 const { entries, error, loadPage, loaded, openCount, refresh, status, submit } = useMyAppeals({
-	guild: () => guildId,
+	guilds: () => [...new Set([...(guildId ? [guildId] : []), ...appealGuilds.value])],
 	live: true,
 });
 
@@ -137,13 +156,26 @@ const filters = computed(() =>
 	})),
 );
 
+// What the member can act on first, then what waits, then what is decided; the
+// newest first within each, as the list comes.
+const STATUS_ORDER: Record<MyAppealEntry["status"], number> = {
+	open: 0,
+	pending: 1,
+	denied: 2,
+	accepted: 2,
+	closed: 3,
+};
+
 const visible = computed(() =>
-	entries.value.filter((entry) => isInMyAppealFilter(entry.status, selected.value)),
+	entries.value
+		.filter((entry) => isInMyAppealFilter(entry.status, selected.value))
+		.toSorted((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]),
 );
 
+/** Only when there is something to appeal: "no case can be appealed" over an empty list is noise. */
 const summary = computed(() => {
 	const count = openCount.value;
-	if (count === 0) return ts("dashboard.my_appeals.summary_none");
+	if (count === 0) return "";
 	return count === 1
 		? ts("dashboard.my_appeals.summary_one")
 		: ts("dashboard.my_appeals.summary_many", { count });

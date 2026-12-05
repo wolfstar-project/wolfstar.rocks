@@ -10,7 +10,7 @@
 					{{ description }}
 				</p>
 			</div>
-			<USwitch
+			<ManaSwitch
 				v-model="enabled"
 				class="shrink-0"
 				:class="{ 'order-first mt-0.5': switchFirst }"

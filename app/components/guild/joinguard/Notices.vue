@@ -12,7 +12,7 @@
 				<span class="jg-heading-rule" aria-hidden="true"></span>
 			</div>
 
-			<div class="mt-4 grid gap-4 md:grid-cols-2">
+			<div class="mt-4 grid gap-4 @xl:grid-cols-2">
 				<SelectChannel
 					v-model="state.joinGuardLogChannel"
 					layout="field"
@@ -48,11 +48,10 @@
 				"
 				:ui="{ label: 'sr-only', help: 'mt-1.5 text-[0.8125rem] text-muted' }"
 			>
-				<UTextarea
+				<ManaTextArea
 					v-model="state.joinGuardDirectMessageContent"
 					:rows="3"
-					autoresize
-					class="w-full"
+					autosize
 					:maxlength="JoinGuardLimits.directMessage"
 					:placeholder="ts('guild_settings.joinguard.notices.message_placeholder')"
 				/>

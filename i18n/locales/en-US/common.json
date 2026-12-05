@@ -2,6 +2,7 @@
 	"$schema": "../../schemas/common.schema.json",
 	"a11y": {
 		"main_content": "Main content",
+		"opens_new_tab": "",
 		"scroll_to_top": "Scroll to top",
 		"skip_to_content": "Skip to main content"
 	},
@@ -103,8 +104,6 @@
 		"legal": "Legal",
 		"logo": "WolfStar logo",
 		"other_apps": "Other Apps",
-		"powered_by_cloudflare": "Powered by Cloudflare",
-		"powered_by_cloudflare_aria": "Powered by Cloudflare - opens in new tab",
 		"privacy": "Privacy Policy",
 		"product": "Product",
 		"site_footer": "Site footer",

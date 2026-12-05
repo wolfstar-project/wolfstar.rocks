@@ -6,14 +6,57 @@ import {
 	assertCanEditDashboardAccess,
 	assertKeepsDashboardAccess,
 } from "#server/utils/dashboard-access";
+import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { assertExperimentsEligible } from "#server/utils/experiments";
 import { assertHoneypotIsUsable } from "#server/utils/honeypot/permissions";
 import { assertJoinGuardRolesManageable } from "#server/utils/join-guard/roles";
 import { assertJoinGuardRolesDiffer } from "#server/utils/join-guard/settings";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { getGuildParam } from "#server/utils/shared";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { guildAudit } from "#shared/audit/actions";
 import { SettingsUpdateSchema } from "#shared/schemas";
 import { isNullOrUndefined, isNullishOrEmpty } from "@sapphire/utilities";
 import { createError, useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildSettings",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							data: {
+								type: "array",
+								items: {
+									type: "array",
+									prefixItems: [{ type: "string" }, {}],
+									minItems: 2,
+								},
+							},
+						},
+					},
+				},
+			},
+			description: "Validated by SettingsUpdateSchema.",
+		},
+		responses: {
+			"200": { description: "OK", content: { "text/plain": { schema: { type: "string" } } } },
+			"400": { description: "Bad Request" },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {
@@ -66,7 +109,7 @@ export default defineWrappedResponseHandler(
 					: null;
 			if (status === 403) {
 				log.audit(
-					guildSettingsAccessDenied({
+					guildAudit.SETTINGS_ACCESS_DENIED({
 						actor: {
 							type: "user",
 							id: member.user.id,
@@ -104,6 +147,21 @@ export default defineWrappedResponseHandler(
 		const settingsData = parsed.data;
 		log.set({ settings: { keysUpdated: Object.keys(settingsData).length } });
 
+		// A setting behind an experiment of Ring is turned on only where Ring has it on.
+		try {
+			await assertExperimentsEligible(guild.id, settingsData);
+		} catch (experimentErr) {
+			log.audit(
+				guildAudit.SETTINGS_ACCESS_DENIED({
+					actor: { type: "user", id: member.user.id, displayName: member.user.username },
+					target: { type: "guild", id: guild.id },
+					outcome: "denied",
+					reason: "Setting behind an experiment the server is not in",
+				}),
+			);
+			throw experimentErr;
+		}
+
 		using trx = await writeSettingsTransaction(guild.id);
 
 		// Read inside the transaction, so the check sees what the database has now.
@@ -127,7 +185,7 @@ export default defineWrappedResponseHandler(
 			}
 		} catch (accessErr) {
 			log.audit(
-				guildSettingsAccessDenied({
+				guildAudit.SETTINGS_ACCESS_DENIED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "denied",
@@ -161,7 +219,7 @@ export default defineWrappedResponseHandler(
 		>;
 
 		log.audit(
-			guildSettingsUpdate({
+			guildAudit.SETTINGS_UPDATE({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "success",

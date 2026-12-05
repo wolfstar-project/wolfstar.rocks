@@ -10,7 +10,18 @@ export interface ReportEntry {
 	/** The reported member's tag when the report was filed. */
 	targetTag: string;
 	reason: string;
+	/** What the reported message said when it was reported; `null` for a report of a member. */
+	content: string | null;
+	/** The links to the attachments of the reported message. */
+	attachments: string[];
+	/** Where the reported message is, so the dashboard can link it. */
+	channelId: string | null;
+	messageId: string | null;
 	status: ReportStatus;
+	/** What the moderator did to close it, such as `ban` or `note`; `null` while it is open or when dismissed. */
+	action: string | null;
+	/** The moderation case the action opened, when it opened one. */
+	caseId: number | null;
 	createdAt: string;
 	closedAt: string | null;
 }

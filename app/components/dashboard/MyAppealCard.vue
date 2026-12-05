@@ -1,6 +1,7 @@
 <template>
-	<article class="ma-card" :aria-labelledby="headingId">
-		<div class="flex items-center gap-3">
+	<article class="ma-card" :data-status="entry.status" :aria-labelledby="headingId">
+		<!-- Top-aligned: with a name that wraps, a centred icon floats off the first line. -->
+		<div class="flex items-start gap-3">
 			<img v-if="iconUrl" :src="iconUrl" alt="" class="ma-avatar" width="40" height="40" />
 			<span
 				v-else
@@ -11,10 +12,14 @@
 				{{ initials }}
 			</span>
 			<div class="min-w-0 flex-1">
-				<div class="flex flex-wrap items-center gap-2">
-					<h3 :id="headingId" class="text-[0.9375rem] font-bold">
-						{{ entry.guild.name }}
-					</h3>
+				<!-- The name has the whole row: next to a badge it broke into one word a line on a phone. -->
+				<h3 :id="headingId" class="text-[0.9375rem] leading-snug font-bold wrap-anywhere">
+					{{ entry.guild.name }}
+				</h3>
+				<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+					<GuildLogsPill :tone="STATUS_TONES[entry.status]">
+						{{ ts(STATUS_KEYS[entry.status]) }}
+					</GuildLogsPill>
 					<GuildLogsPill :tone="CASE_TONES[entry.case.type]">
 						{{ ts(CASE_TYPE_KEYS[entry.case.type]) }}
 					</GuildLogsPill>
@@ -22,11 +27,8 @@
 						{{ ts("dashboard.my_appeals.case_number", { id: entry.case.id }) }}
 					</span>
 				</div>
-				<p class="mt-0.5 text-xs text-muted">{{ caseLine }}</p>
+				<p class="mt-1.5 text-xs text-muted">{{ caseLine }}</p>
 			</div>
-			<GuildLogsPill :tone="STATUS_TONES[entry.status]" class="shrink-0">
-				{{ ts(STATUS_KEYS[entry.status]) }}
-			</GuildLogsPill>
 		</div>
 
 		<blockquote class="ma-reason">
@@ -49,10 +51,10 @@
 			</div>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2.5">
-			<UButton
-				v-if="entry.status === 'open'"
-				color="primary"
+		<div v-if="canAppeal || canOpenServer" class="flex flex-wrap items-center gap-2.5">
+			<ManaButton
+				variant="primary"
+				v-if="canAppeal"
 				size="sm"
 				class="rounded-[5px]"
 				:aria-label="
@@ -64,20 +66,19 @@
 				@click="emit('appeal', entry)"
 			>
 				{{ ts("dashboard.my_appeals.appeal") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			</ManaButton>
+			<ManaButton
+				v-if="canOpenServer"
+				variant="secondary"
 				size="sm"
 				:to="`https://discord.com/channels/${entry.guild.id}`"
-				:aria-label="
-					ts('dashboard.my_appeals.open_server_aria', { server: entry.guild.name })
-				"
+				:aria-describedby="headingId"
 				target="_blank"
 				rel="noopener"
 			>
 				{{ ts("dashboard.my_appeals.open_server") }}
-			</UButton>
+				<span class="sr-only">{{ ts("a11y.opens_new_tab") }}</span>
+			</ManaButton>
 		</div>
 	</article>
 </template>
@@ -171,6 +172,11 @@ const iconUrl = computed(() =>
 const initials = computed(() => guildInitials(entry.guild.name));
 const tint = computed(() => `var(${TINTS[Number(BigInt(entry.guild.id) % BigInt(TINTS.length))]})`);
 
+const canAppeal = computed(() => entry.status === "open");
+// A member under a ban is out of the server: its link opens a page Discord refuses.
+// Once the ban is lifted they can be back in, so the link is offered again.
+const canOpenServer = computed(() => entry.case.type !== "Ban" || entry.case.state === "lifted");
+
 const relative = (date: string | Date) => formatRelative(date, now, timeLocale.value);
 
 /** How long the case holds: for good, until a time, for a span, or no longer. */
@@ -238,9 +244,35 @@ const staffNote = computed(() =>
 
 /* The design's appeal card: the console's surface, a hairline and 12px corners. */
 .ma-card {
-	@apply flex flex-col gap-2.5 rounded-[12px] p-4;
+	@apply relative flex flex-col gap-2.5 rounded-[12px] p-4;
 	background-color: var(--console-surface, var(--ink-700));
 	border: 1px solid var(--home-border-subtle);
+}
+
+/* Where the case stands, at a glance down the list: a short straight bar inside the card.
+   A border-inline-start would bend with the corners, so it is drawn apart. */
+.ma-card::before {
+	content: "";
+	@apply pointer-events-none absolute w-[3px] rounded-full;
+	inset-block: 14px;
+	inset-inline-start: 6px;
+	background-color: var(--ma-accent, var(--home-border-subtle));
+}
+
+.ma-card[data-status="open"] {
+	--ma-accent: var(--color-primary);
+}
+
+.ma-card[data-status="pending"] {
+	--ma-accent: var(--color-warning);
+}
+
+.ma-card[data-status="accepted"] {
+	--ma-accent: var(--color-success);
+}
+
+.ma-card[data-status="denied"] {
+	--ma-accent: var(--color-error);
 }
 
 .ma-avatar {

@@ -1,24 +1,18 @@
 <template>
-	<UModal
-		v-model:open="open"
-		:title="title"
-		:description="description"
-		:ui="{ content: 'sm:max-w-120' }"
-	>
-		<template #body>
+	<ManaModal v-model:open="open" :title="title" :subtitle="description">
+		<template #default>
 			<form :id="formId" novalidate @submit.prevent="emit('confirm', reason)">
 				<UFormField
 					:label="ts('guild_settings.appeals.queue.dialog.reason_label')"
 					:help="ts('guild_settings.appeals.queue.dialog.reason_help')"
 					:hint="`${reason.trim().length}/${MaximumAppealDecisionReasonLength}`"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="reason"
 						:maxlength="MaximumAppealDecisionReasonLength"
 						:placeholder="ts('guild_settings.appeals.queue.dialog.reason_placeholder')"
 						:rows="3"
-						autoresize
-						class="w-full"
+						autosize
 					/>
 				</UFormField>
 			</form>
@@ -26,28 +20,23 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" @click="open = false">
 					{{ ts("guild_settings.appeals.queue.dialog.cancel") }}
-				</UButton>
-				<UButton
+				</ManaButton>
+				<ManaButton
+					:variant="decision === 'Approve' ? 'primary' : 'critical-primary'"
 					type="submit"
 					:form="formId"
-					:color="decision === 'Approve' ? 'primary' : 'error'"
 				>
 					{{
 						decision === "Approve"
 							? ts("guild_settings.appeals.queue.accept")
 							: ts("guild_settings.appeals.queue.deny")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

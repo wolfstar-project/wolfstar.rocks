@@ -27,7 +27,7 @@
 			:hint="ts('guild_settings.channels.module_hint')"
 			:on="state.modulesLogs === true"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state.modulesLogs"
 				:aria-label="
 					ts('guild_settings.modules.toggle_aria', {
@@ -41,25 +41,25 @@
 			{{ ts("guild_settings.channels.logging_channels_help") }}
 		</p>
 
-		<div class="console-card flex flex-wrap items-center gap-x-6 gap-y-3">
+		<div class="console-card flex flex-wrap items-end gap-x-4 gap-y-3">
 			<GuildSettingsLogsBulkChannel
-				class="min-w-0 flex-1"
+				class="flex-[1_1_16rem]"
+				stacked
 				:keys="LOG_KEYS"
 				:values="state"
 				:label="ts('guild_settings.channels.bulk.all_label')"
 				:help="ts('guild_settings.channels.bulk.all_help')"
 				@apply="applyChannel(LOG_KEYS, $event)"
 			/>
-			<UButton
+			<ManaButton
 				:id="selectToggleId"
-				color="neutral"
-				:variant="selecting ? 'soft' : 'outline'"
+				:variant="selecting ? 'active' : 'secondary'"
 				icon="heroicons:check-circle"
 				:aria-pressed="selecting"
 				@click="toggleSelecting"
 			>
 				{{ ts("guild_settings.channels.bulk.select_logs") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<GuildSettingsLogsSelectionBar
@@ -70,7 +70,7 @@
 			@cancel="stopSelecting"
 		/>
 
-		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-4">
 			<section
 				v-for="group in loggingGroups"
 				:key="group.id"
@@ -78,13 +78,13 @@
 				:aria-labelledby="`channels-${group.id}`"
 			>
 				<div class="mb-3 flex items-center gap-2.5">
-					<UCheckbox
+					<ManaCheckbox
 						v-if="selecting"
-						:model-value="groupTicked(group.keys)"
+						:model-value="groupTicked(group.keys) === 'all'"
+						:indeterminate="groupTicked(group.keys) === 'some'"
 						:aria-label="
 							ts('guild_settings.channels.bulk.select_group', { group: group.title })
 						"
-						:ui="{ base: 'size-4.5 rounded-[4px]' }"
 						@update:model-value="setTicked(group.keys, $event === true)"
 					/>
 					<h3 :id="`channels-${group.id}`" class="console-label">{{ group.title }}</h3>
@@ -103,7 +103,7 @@
 						:key="config.key"
 						class="flex items-center gap-3"
 					>
-						<UCheckbox
+						<ManaCheckbox
 							v-if="selecting"
 							:model-value="selected.has(config.key)"
 							:aria-label="
@@ -111,7 +111,6 @@
 									name: translateEntry(config, 'name'),
 								})
 							"
-							:ui="{ base: 'size-4.5 rounded-[4px]' }"
 							@update:model-value="setTicked([config.key], $event === true)"
 						/>
 						<SelectChannel
@@ -147,7 +146,7 @@
 			</div>
 			<div class="mt-2">
 				<GuildSettingsToggleRow
-					v-for="config in ConfigurableLogDeliveryToggles"
+					v-for="config in deliveryToggles"
 					:key="config.key"
 					v-model="state[config.key]"
 					:name="config.key"
@@ -197,12 +196,22 @@
 
 <script setup lang="ts">
 import type { SingleSettingKey } from "#shared/types";
+import { isGatedSetting } from "#shared/utils/experiments";
 // Explicit import: unimport misses identifiers referenced only inside nested
 // functions and the template, leaving them unbound in the compiled module.
 
 const { tc, ts } = useI18n();
 const { translateEntry } = useSettingsEntryI18n();
 const { guildData } = useGuildData();
+const { activeGuildId } = useActiveGuild();
+const { isAvailable } = useGuildExperiments(activeGuildId);
+
+// A setting behind an experiment of Ring is offered only to the servers in it:
+const deliveryToggles = computed(() =>
+	ConfigurableLogDeliveryToggles.filter(
+		(entry) => !isGatedSetting(entry.key) || isAvailable(entry.key),
+	),
+);
 
 const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	one: ConfigurableLoggingChannels.map((entry) => entry.key),
@@ -233,8 +242,8 @@ const LOG_KEYS: readonly SingleSettingKey[] = ConfigurableLoggingChannels.map((e
 
 // One card per kind of event, in the order the events are written to the log.
 const LOGGING_GROUPS = [
-	{ id: "members", pattern: /^logs(Member|Boosts|Prune)/ },
-	{ id: "messages", pattern: /^logs(Message|Image)/ },
+	{ id: "members", pattern: /^logs(Member|Boosts)/ },
+	{ id: "messages", pattern: /^logs(Message|Image|Prune)/ },
 	{ id: "reactions", pattern: /^logsReaction/ },
 	{ id: "roles", pattern: /^logsRole/ },
 	{ id: "channels", pattern: /^logs(Channel|Threads)/ },
@@ -268,9 +277,8 @@ function setTicked(keys: readonly SingleSettingKey[], ticked: boolean) {
 	selected.value = toggleLogSelection(selected.value, keys, ticked);
 }
 
-function groupTicked(keys: readonly SingleSettingKey[]): boolean | "indeterminate" {
-	const ticked = logSelectionState(selected.value, keys);
-	return ticked === "some" ? "indeterminate" : ticked === "all";
+function groupTicked(keys: readonly SingleSettingKey[]) {
+	return logSelectionState(selected.value, keys);
 }
 
 function toggleSelecting() {

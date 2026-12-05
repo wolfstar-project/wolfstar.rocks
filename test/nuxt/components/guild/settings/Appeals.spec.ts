@@ -1,4 +1,5 @@
 import type { GuildData } from "#server/database";
+import { ManaNumberInput } from "#components";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -59,23 +60,30 @@ describe("appeals guild settings", () => {
 		expect(wrapper.text()).toContain("The appeal form is in development");
 	});
 
-	it("is off until switched on, then shows the settings, the forms and the review queue", async () => {
+	it("keeps the settings, the forms and the review queue on view while off", async () => {
 		const wrapper = await mountReady();
 
-		expect(wrapper.text()).toContain("Appeals are off");
-		expect(wrapper.text()).not.toContain("What can be appealed");
-		expect(wrapper.findComponent({ name: "GuildAppealsForms" }).exists()).toBe(false);
-		expect(wrapper.findComponent({ name: "GuildAppealsQueue" }).exists()).toBe(false);
-
-		await wrapper.find('[aria-label="Let the members appeal"]').trigger("click");
-		await nextTick();
-
-		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({ appealsEnabled: true });
+		expect(
+			wrapper.find('[aria-label="Let the members appeal"]').attributes("aria-checked"),
+		).toBe("false");
+		expect(wrapper.text()).toContain("Nobody can appeal a case.");
 		expect(wrapper.text()).toContain("What can be appealed");
 		expect(wrapper.text()).toContain("Review");
 		expect(wrapper.text()).toContain("Limits");
 		expect(wrapper.findComponent({ name: "GuildAppealsForms" }).exists()).toBe(true);
 		expect(wrapper.findComponent({ name: "GuildAppealsQueue" }).exists()).toBe(true);
+
+		await wrapper.find('input[type="radio"][value="private"]').setValue(true);
+		await nextTick();
+		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({ appealsThread: "private" });
+
+		await wrapper.find('[aria-label="Let the members appeal"]').trigger("click");
+		await nextTick();
+		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
+			appealsEnabled: true,
+			appealsThread: "private",
+		});
+		expect(wrapper.text()).toContain("Members can appeal the cases chosen below.");
 	});
 
 	describe("while on", () => {
@@ -86,7 +94,7 @@ describe("appeals guild settings", () => {
 		it("stages the kind of thread picked for the staff", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="private"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="private"]').setValue(true);
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
@@ -107,7 +115,7 @@ describe("appeals guild settings", () => {
 			expect(field!.text()).toContain("days");
 			expect(field!.find("input").element.value).toBe("14");
 
-			field!.findComponent({ name: "UInputNumber" }).vm.$emit("update:modelValue", 400);
+			field!.findComponent(ManaNumberInput).vm.$emit("update:modelValue", 400);
 			await nextTick();
 			await nextTick();
 

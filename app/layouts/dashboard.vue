@@ -1,31 +1,58 @@
 <template>
 	<!-- On a phone one screen shows at a time: the list (servers and sections) or the page. -->
-	<div class="console" :class="{ 'console--page': screen === 'page' }">
-		<GuildServerRail
-			:current-guild-id="guildId ?? undefined"
-			:guilds="userGuilds"
-			:pending="userGuildsPending"
-			@select="goToGuild"
-			@home="goToGuild(null)"
-		/>
+	<!-- Mana's AppShell, laid out as its general-purpose example: a top bar, the server
+	     rail on the shell, the sidebar and the page in one rounded panel set into it,
+	     its edge running from the sidebar's corner as Discord's does, and a status bar. -->
+	<ManaAppShell
+		class="console"
+		:class="{ 'console--page': screen === 'page' }"
+		sidebar-style="surface"
+		surface-style="inset"
+		content-as="div"
+	>
+		<template #topBar>
+			<ManaAppTopBar class="console-topbar">
+				<template #leading>
+					<NuxtLink
+						to="/"
+						class="console-brand"
+						:aria-label="ts('header.home', { name: ts('header.brand') })"
+					>
+						<AppLogoMark class="h-9 w-36 fill-current" />
+					</NuxtLink>
+				</template>
+			</ManaAppTopBar>
+		</template>
 
-		<aside
-			v-if="guildId"
-			ref="consoleList"
-			class="console-sidebar"
-			:aria-label="ts('dashboard.nav_aria')"
-		>
-			<DashboardSidebar floating @navigate="openPageOnPhone" />
-		</aside>
-		<!-- No server open: the Home, with the bots' direct messages. -->
-		<aside
-			v-else
-			ref="consoleList"
-			class="console-sidebar"
-			:aria-label="ts('dashboard.dm.title')"
-		>
-			<DashboardDirectMessages floating @navigate="openPageOnPhone" />
-		</aside>
+		<template #rail>
+			<GuildServerRail
+				:current-guild-id="guildId ?? undefined"
+				:guilds="userGuilds"
+				:pending="userGuildsPending"
+				@select="goToGuild"
+				@home="goToGuild(null)"
+			/>
+		</template>
+
+		<template #sidebar>
+			<aside
+				v-if="guildId"
+				ref="consoleList"
+				class="console-sidebar"
+				:aria-label="ts('dashboard.nav_aria')"
+			>
+				<DashboardSidebar floating @navigate="openPageOnPhone" />
+			</aside>
+			<!-- No server open: the Home, with the bots' direct messages. -->
+			<aside
+				v-else
+				ref="consoleList"
+				class="console-sidebar"
+				:aria-label="ts('dashboard.dm.title')"
+			>
+				<DashboardDirectMessages floating @navigate="openPageOnPhone" />
+			</aside>
+		</template>
 
 		<div ref="consoleMain" class="console-main">
 			<!-- The page shows its own skeleton until the server's data is in. -->
@@ -81,44 +108,70 @@
 			<DashboardContextCard v-if="guildId && !showSaveChangesBar" />
 		</div>
 
-		<UModal
-			:open="leaveDialogOpen"
-			:title="ts('dashboard.unsaved_title')"
-			:description="ts('dashboard.unsaved_description')"
-			:dismissible="false"
-		>
-			<template #footer>
-				<div class="flex justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						class="dialog-cancel"
-						@click="stayOnPage"
+		<template #statusBar>
+			<ManaAppStatusBar class="console-statusbar">
+				<ManaText as="span" variant="body-xs/normal" color="text-muted" class="truncate">
+					{{ guildId ? (guildData?.name ?? "") : ts("dashboard.dm.title") }}
+				</ManaText>
+				<template #trailing>
+					<DashboardBuildInfo />
+					<span
+						class="console-status"
+						:data-unsaved="isReadyToSubmit ? 'true' : undefined"
 					>
-						{{ ts("dashboard.stay_on_page") }}
-					</UButton>
-					<UButton color="error" @click="discardAndLeave">
-						{{ ts("dashboard.discard_changes") }}
-					</UButton>
-				</div>
-			</template>
-		</UModal>
+						<span class="console-status-dot" aria-hidden="true"></span>
+						<ManaText as="span" variant="body-xs/normal" color="currentColor">
+							{{
+								isReadyToSubmit
+									? ts("dashboard.unsaved_title")
+									: ts("dashboard.status_saved")
+							}}
+						</ManaText>
+					</span>
+				</template>
+			</ManaAppStatusBar>
+		</template>
 
-		<!-- A newer build is out, or the cookie choice is still open. Held back while edits
+		<template #overlays>
+			<ManaModal
+				:open="leaveDialogOpen"
+				:title="ts('dashboard.unsaved_title')"
+				:subtitle="ts('dashboard.unsaved_description')"
+				:dismissable="false"
+			>
+				<template #footer>
+					<div class="flex justify-end gap-2">
+						<UButton
+							color="neutral"
+							variant="outline"
+							class="dialog-cancel"
+							@click="stayOnPage"
+						>
+							{{ ts("dashboard.stay_on_page") }}
+						</UButton>
+						<UButton color="error" @click="discardAndLeave">
+							{{ ts("dashboard.discard_changes") }}
+						</UButton>
+					</div>
+				</template>
+			</ManaModal>
+
+			<!-- A newer build is out, or the cookie choice is still open. Held back while edits
 		     are unsaved: the save bar takes that corner, and a reload would drop them. -->
-		<ClientOnly>
-			<DeferredMount>
-				<div v-show="!isReadyToSubmit" class="dashboard-update-prompt">
-					<LazyConsentManager />
-					<LazySkewPrompt />
-				</div>
-			</DeferredMount>
-		</ClientOnly>
+			<ClientOnly>
+				<DeferredMount>
+					<div v-show="!isReadyToSubmit" class="dashboard-update-prompt">
+						<LazyConsentManager />
+						<LazySkewPrompt />
+					</div>
+				</DeferredMount>
+			</ClientOnly>
 
-		<Transition name="dashboard-loader">
-			<DashboardLoader v-if="booting" />
-		</Transition>
-	</div>
+			<Transition name="dashboard-loader">
+				<DashboardLoader v-if="booting" />
+			</Transition>
+		</template>
+	</ManaAppShell>
 </template>
 
 <script setup lang="ts">
@@ -127,6 +180,8 @@ import { objectValues } from "@sapphire/utilities";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 import { objectToTuples } from "@sapphire/utilities/objectToTuples";
 import { parseError } from "evlog";
+// Mana UI's tokens, themes and component styles, for the dashboard only.
+import "~/assets/css/mana.css";
 
 function isSafeUrl(url: unknown): url is string {
 	if (typeof url !== "string") return false;
@@ -504,7 +559,8 @@ watch(guildId, (newGuildId, oldGuildId) => {
 .console {
 	--console-main: var(--ink-600);
 	--console-surface: var(--ink-700);
-	--console-rail: var(--ink-800);
+	/* The rail sits on Mana's shell, as the sidebar does. */
+	--console-rail: var(--background-base-lowest);
 	--console-input: var(--ink-500);
 	/* What floats or must not show through: the account card, the save bar, the
 	   server tiles. A colour theme turns the others into veils over its gradient. */
@@ -514,30 +570,60 @@ watch(guildId, (newGuildId, oldGuildId) => {
 	--console-active: oklch(100% 0 0 / 0.08);
 	--console-shadow-low:
 		0 1px 0 oklch(0% 0 0 / 0.2), 0 1.5px 0 oklch(0% 0 0 / 0.05), 0 2px 0 oklch(0% 0 0 / 0.05);
-	/* The lists' scroll areas: a slim thumb tinted from the theme's muted text,
-	   so it reads on every colour theme, as the page's own scrollbar does. */
-	--newt-scrollbar-thumb: color-mix(in oklab, var(--ui-text-muted) 45%, transparent);
-	--newt-scrollbar-thumb-hover: color-mix(in oklab, var(--ui-text-muted) 75%, transparent);
-	--newt-scrollbar-thumb-width: 5px;
+	/* Mana's scrollers: a slim thumb tinted from the theme's muted text on no
+	   track, so it reads on every colour theme, as the page's own scrollbar does. */
+	--scrollbar-thin-thumb: color-mix(in oklab, var(--ui-text-muted) 45%, transparent);
+	--scrollbar-thin-track: transparent;
 
 	color: var(--ui-text);
 }
 
 .console {
-	@apply relative flex h-dvh min-h-0 w-full overflow-hidden;
-	background-color: var(--console-main);
+	@apply h-dvh;
+	/* The shell behind the rail, the sidebar and the page's panel. */
+	background-color: var(--background-base-lowest);
 
 	/* The server rail and the sidebar read these; the account card floating
 	   over both is as wide as their sum. */
 	/* Discord's rail: 72px, with 40px icons and 16px on either side. */
 	--console-rail-width: 4.5rem;
-	--console-sidebar-width: 12.25rem;
+	--console-sidebar-width: 13.25rem;
+	/* Mana's shell sizes its rail and sidebar with its own variables. */
+	--mana-guild-list-width: var(--console-rail-width);
+	--mana-sidebar-width: var(--console-sidebar-width);
 }
 
-@variant md {
-	.console {
-		--console-sidebar-width: 13.25rem;
-	}
+/* The page's panel sits a little in from the shell, as in Mana's example. */
+.console {
+	--mana-inset-gap: 0.5rem;
+}
+
+.console-brand {
+	@apply flex items-center rounded-(--radius-xs);
+	color: var(--text-strong);
+}
+
+.console-brand:focus-visible {
+	outline: 2px solid var(--border-focus);
+	outline-offset: 2px;
+}
+
+.console-status {
+	@apply inline-flex items-center gap-1.5;
+	color: var(--text-muted);
+}
+
+.console-status-dot {
+	@apply size-1.5 rounded-full;
+	background-color: var(--status-positive);
+}
+
+.console-status[data-unsaved="true"] {
+	color: var(--text-feedback-warning);
+}
+
+.console-status[data-unsaved="true"] .console-status-dot {
+	background-color: var(--status-warning);
 }
 
 @variant lg {
@@ -550,7 +636,6 @@ watch(guildId, (newGuildId, oldGuildId) => {
 	.console {
 		--console-main: var(--color-base-100);
 		--console-surface: var(--color-base-100);
-		--console-rail: oklch(92.1% 0.005 258.3);
 		--console-input: oklch(94.5% 0.003 247.9);
 		--console-solid: oklch(94.5% 0.003 247.9);
 		--console-border: oklch(91% 0.006 275);
@@ -561,30 +646,55 @@ watch(guildId, (newGuildId, oldGuildId) => {
 }
 
 .console-sidebar {
-	@apply hidden h-full shrink-0 sm:block;
-	width: var(--console-sidebar-width);
-	background-color: var(--console-surface);
-	border-right: 1px solid var(--home-border-subtle);
+	@apply hidden h-full min-h-0 w-full sm:block;
 }
 
 .console-main {
 	@apply relative flex h-full min-h-0 min-w-0 flex-1 flex-col;
-	background-color: var(--console-main);
 }
 
 /* The phone's two screens. The list is the server rail and the sidebar, the
-   sidebar taking the width the page leaves; the page is the page alone. */
+   sidebar taking the width the page leaves; the page is the page alone. Both
+   fill the screen, with no panel edge or corner. */
 @variant max-sm {
 	.console:not(.console--page) :deep(.guild-rail) {
 		display: flex;
 	}
 
-	.console:not(.console--page) .console-sidebar {
-		@apply block min-w-0 flex-1;
+	.console:not(.console--page) :deep(.mana-shell-nav) {
+		@apply min-w-0 flex-1;
 	}
 
+	.console:not(.console--page) :deep(.mana-shell-nav-sidebar) {
+		@apply min-w-0 flex-1;
+	}
+
+	.console:not(.console--page) .console-sidebar {
+		@apply block;
+	}
+
+	.console:not(.console--page) :deep(.mana-shell-surface-wrap),
 	.console:not(.console--page) .console-main {
 		display: none;
+	}
+
+	.console--page :deep(.mana-shell-nav) {
+		display: none;
+	}
+
+	.console :deep(:is(.mana-shell-surface, .mana-shell-nav-sidebar)) {
+		border: none;
+		border-radius: 0;
+	}
+
+	/* A phone shows one screen at a time, with its own header: no top bar or status bar. */
+	.console-topbar,
+	.console-statusbar {
+		display: none;
+	}
+
+	.console {
+		--mana-inset-gap: 0px;
 	}
 }
 

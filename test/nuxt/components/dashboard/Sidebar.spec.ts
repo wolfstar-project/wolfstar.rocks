@@ -31,6 +31,15 @@ const discordUser = ref<DiscordProfileUser | null>({
 mockNuxtImport("useUser", () => () => ({ user: discordUser }));
 
 const GUILD_ID = "123456789012345678";
+const OTHER_GUILD_ID = "223456789012345678";
+
+function openGuild(id: string, name: string) {
+	useActiveGuild().selectGuild(id);
+	useGuildData().setGuildData(createMockOauthFlattenedGuild({ id, name }));
+	useGuildSettings().setGuildSettings(
+		createMockGuildData(id, { modulesRoles: false, modulesAutomod: true }),
+	);
+}
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended>>;
 
@@ -45,9 +54,9 @@ async function mountSidebar() {
 
 function rowFor(wrapper: Wrapper, label: string) {
 	const row = wrapper
-		.findAll(".dashboard-nav-row")
+		.findAll(".mana-app-sidebar-list > li")
 		.find((candidate: DOMWrapper<Element>) =>
-			candidate.find(".dashboard-nav-button").text().startsWith(label),
+			candidate.find(".mana-app-sidebar-item").text().startsWith(label),
 		);
 	expect(row, `expected a "${label}" row`).toBeDefined();
 	return row!;
@@ -90,20 +99,20 @@ describe("DashboardSidebar", () => {
 		expect(current[0]!.text()).toContain("Moderation");
 	});
 
-	it("counts the enabled modules and flags a module that is off", async () => {
+	it("counts the enabled modules, with no mark on a module that is off", async () => {
 		const wrapper = await mountSidebar();
 
 		// Automod, Moderation, the Events, the Honeypot and the Auto-* are on; Roles is off.
 		// Commands is not a module.
 		expect(rowFor(wrapper, "Modules").find(".dashboard-nav-count").text()).toBe("7");
-		expect(rowFor(wrapper, "Roles").find('[title="Module is off"]').exists()).toBe(true);
-		expect(rowFor(wrapper, "Moderation").find('[title="Module is off"]').exists()).toBe(false);
+		expect(rowFor(wrapper, "Roles").find(".mana-badge").exists()).toBe(false);
+		expect(rowFor(wrapper, "Roles").find(".rounded-full").exists()).toBe(false);
 	});
 
 	it("opens a section and says so, for a phone to show its page", async () => {
 		const wrapper = await mountSidebar();
 
-		await rowFor(wrapper, "Commands").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Commands").find(".mana-app-sidebar-item").trigger("click");
 
 		expect(useActiveGuild().section.value).toBe("commands");
 		expect(wrapper.emitted("navigate")).toHaveLength(1);
@@ -114,7 +123,7 @@ describe("DashboardSidebar", () => {
 		usePreferencesDialog().isOpen.value = false;
 		const wrapper = await mountSidebar();
 
-		await wrapper.get("button.account-user").trigger("click");
+		await wrapper.get("button.mana-user-dock-profile").trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);
 		expect(wrapper.emitted("navigate")).toBeUndefined();
@@ -126,7 +135,9 @@ describe("DashboardSidebar", () => {
 
 		await rowFor(wrapper, "Roles").find(".dashboard-nav-pin").trigger("click");
 
-		const modulesGroup = wrapper.findAll(".dashboard-nav-row").map((row) => row.text());
+		const modulesGroup = wrapper
+			.findAll(".mana-app-sidebar-list > li")
+			.map((row) => row.text());
 		expect(wrapper.text()).toContain("Pinned");
 		expect(modulesGroup.findIndex((text) => text.startsWith("Roles"))).toBeLessThan(
 			modulesGroup.findIndex((text) => text.startsWith("Auto Moderation")),
@@ -134,73 +145,100 @@ describe("DashboardSidebar", () => {
 		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
 			"true",
 		);
+
+		wrapper.unmount();
+		const reopened = await mountSidebar();
 		expect(
-			JSON.parse(localStorage.getItem("wolfstar-dashboard-nav") ?? "{}").pinned,
-		).toStrictEqual(["roles"]);
+			rowFor(reopened, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed"),
+		).toBe("true");
+	});
+
+	it("keeps each server's pins to that server", async () => {
+		const wrapper = await mountSidebar();
+		await rowFor(wrapper, "Roles").find(".dashboard-nav-pin").trigger("click");
+
+		openGuild(OTHER_GUILD_ID, "Other Den");
+		await nextTick();
+		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
+			"false",
+		);
+		expect(wrapper.text()).not.toContain("Pinned");
+
+		openGuild(GUILD_ID, "WolfStar HQ");
+		await nextTick();
+		expect(rowFor(wrapper, "Roles").find(".dashboard-nav-pin").attributes("aria-pressed")).toBe(
+			"true",
+		);
+	});
+
+	it("offers only the modules opened last on this server as shortcuts", async () => {
+		const wrapper = await mountSidebar();
+		await rowFor(wrapper, "Honeypot").find(".mana-app-sidebar-item").trigger("click");
+		await nextTick();
+		await rowFor(wrapper, "Roles").find(".mana-app-sidebar-item").trigger("click");
+		await nextTick();
+
+		openGuild(OTHER_GUILD_ID, "Other Den");
+		await nextTick();
+		expect(wrapper.findAll(".dashboard-nav-chip")).toHaveLength(0);
 	});
 
 	it("offers the modules opened last as shortcuts", async () => {
 		const wrapper = await mountSidebar();
 
-		await rowFor(wrapper, "Honeypot").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Honeypot").find(".mana-app-sidebar-item").trigger("click");
 		await nextTick();
-		await rowFor(wrapper, "Roles").find(".dashboard-nav-button").trigger("click");
+		await rowFor(wrapper, "Roles").find(".mana-app-sidebar-item").trigger("click");
 		await nextTick();
 
 		const chips = wrapper.findAll(".dashboard-nav-chip").map((chip) => chip.text());
 		// The open section is not repeated as a shortcut.
 		expect(chips).toStrictEqual(["Honeypot"]);
+		// They sit right above the categories of the modules.
+		const recent = wrapper.get(".dashboard-nav-recent").element;
+		expect(recent.nextElementSibling?.textContent).toContain("Moderation");
+		const firstGroup = wrapper.findAll(".mana-app-sidebar-group").at(0)!.element;
+		expect(
+			firstGroup.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 	});
 
-	it("folds the modules away and leaves Commands and Logs", async () => {
+	it("has no filter above the list", async () => {
+		const wrapper = await mountSidebar();
+
+		expect(wrapper.find(".mana-app-sidebar-search").exists()).toBe(false);
+		expect(wrapper.find('input[type="search"]').exists()).toBe(false);
+	});
+
+	it("folds a category away and leaves the others, Commands and Logs", async () => {
 		const wrapper = await mountSidebar();
 
 		const toggle = wrapper
-			.findAll(".dashboard-nav-label--toggle")
-			.find((button) => button.text().includes("Modules"));
+			.findAll(".mana-app-sidebar-group-toggle")
+			.find((button) => button.text().includes("Moderation"));
 		await toggle!.trigger("click");
 
 		expect(toggle!.attributes("aria-expanded")).toBe("false");
 		expect(wrapper.text()).not.toContain("Auto Moderation");
+		expect(rowFor(wrapper, "Roles").exists()).toBe(true);
 		expect(rowFor(wrapper, "Commands").exists()).toBe(true);
 		expect(rowFor(wrapper, "Logs").exists()).toBe(true);
 	});
 
-	it("flags the honeypot without a channel and the appeals while they are off", async () => {
+	it("sorts the modules under Moderation, Utility and Engagement, and puts Commands, Dashboard access and Logs at the top", async () => {
 		const wrapper = await mountSidebar();
 
-		expect(rowFor(wrapper, "Honeypot").find('[title="Module is off"]').exists()).toBe(true);
-		expect(rowFor(wrapper, "Appeals").find('[title="Module is off"]').exists()).toBe(true);
-
-		useGuildSettings().setGuildSettings(
-			createMockGuildData(GUILD_ID, {
-				appealsEnabled: true,
-				honeypotChannel: "234567890123456789",
-			}),
-		);
-		await nextTick();
-
-		expect(rowFor(wrapper, "Honeypot").find('[title="Module is off"]').exists()).toBe(false);
-		expect(rowFor(wrapper, "Appeals").find('[title="Module is off"]').exists()).toBe(false);
-	});
-
-	it("flags the Events while their switch is off", async () => {
-		const wrapper = await mountSidebar();
-
-		expect(rowFor(wrapper, "Events").find('[title="Module is off"]').exists()).toBe(false);
-
-		useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, { modulesLogs: false }));
-		await nextTick();
-
-		expect(rowFor(wrapper, "Events").find('[title="Module is off"]').exists()).toBe(true);
-	});
-
-	it("lists the events with the modules, and Commands and Logs in a group of their own", async () => {
-		const wrapper = await mountSidebar();
-
-		// Only the modules have a title and fold; the tools sit below a divider.
-		expect(wrapper.findAll(".dashboard-nav-label--toggle")).toHaveLength(1);
-		expect(wrapper.findAll(".dashboard-nav-divider").length).toBeGreaterThan(0);
+		// Only the categories have a title and fold; the tools are a group with none.
+		const titles = wrapper
+			.findAll(".mana-app-sidebar-group-toggle")
+			.map((toggle) => toggle.text());
+		expect(titles).toStrictEqual(["Moderation", "Utility", "Engagement"]);
+		// As in Mana's AppShell, the general entries come first: Home's group, then the tools.
+		const [, tools] = wrapper.findAll(".mana-app-sidebar-group");
+		expect(tools?.find(".mana-app-sidebar-group-header").exists()).toBe(false);
+		expect(tools?.text()).toContain("Commands");
+		expect(tools?.text()).toContain("Dashboard access");
+		expect(tools?.text()).toContain("Logs");
 
 		// The events are a module, so they can be pinned.
 		expect(rowFor(wrapper, "Events").find(".dashboard-nav-pin").exists()).toBe(true);
@@ -208,7 +246,6 @@ describe("DashboardSidebar", () => {
 		for (const label of ["Commands", "Logs"]) {
 			const row = rowFor(wrapper, label);
 			expect(row.find(".dashboard-nav-pin").exists()).toBe(false);
-			expect(row.find('[title="Module is off"]').exists()).toBe(false);
 		}
 	});
 
@@ -226,8 +263,8 @@ describe("DashboardSidebar", () => {
 
 		// `useUserSession()` cannot be mocked in browser mode, so the card is
 		// found by its class and the session's name is not checked.
-		const account = wrapper.get("button.account-user");
-		expect(account.attributes("aria-label")).toMatch(/^User settings for/);
+		const account = wrapper.get("button.mana-user-dock-profile");
+		expect(account.get(".sr-only").text()).toMatch(/^User settings for/);
 		await account.trigger("click");
 
 		expect(usePreferencesDialog().isOpen.value).toBe(true);

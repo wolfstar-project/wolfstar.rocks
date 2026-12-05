@@ -1,0 +1,423 @@
+/*
+ * Mana UI, Discord's design system as `discord-mana-ui` ships it
+ * (github.com/mufarodev/discord-mana, branch `mana-plus`): tokens, the
+ * dark, light and midnight themes, and the `mana-*` component styles, all in
+ * the `mana` cascade layer that `main.css` orders before Tailwind's utilities.
+ *
+ * The themes follow the page on their own: Mana keys them on
+ * `[data-theme="light" | "dark" | "midnight"]`, the same attribute
+ * @nuxtjs/color-mode writes on <html>. The Vue components that use these
+ * classes are in `app/components/mana/`.
+ *
+ * The blocks (messages, embeds, dividers, tags) ship in a stylesheet of their
+ * own, in the same layer: their rules are scoped to Mana's hashed classes.
+ */
+@import "discord-mana-ui/css/layered";
+@import "discord-mana-ui/blocks/layered.css";
+
+@layer mana {
+	:root {
+		/* Mana's text follows the app's typeface, as newt/ui's does. */
+		--font-primary: var(--default-font-family);
+	}
+}
+
+@layer mana {
+	/*
+	 * Nuxt UI's menus, selects, popovers and tooltips open in a portal on
+	 * <body> with no z-index, which Mana's modal backdrop (z-index 1100) would
+	 * paint over. Reka writes the wrapper's z-index inline, hence `!important`.
+	 */
+	[data-reka-popper-content-wrapper] {
+		z-index: 1200 !important;
+	}
+}
+
+@layer mana {
+	/*
+	 * Nuxt UI's modals, slideovers and drawers open in a portal on <body> with
+	 * no z-index too, so one opened from inside a Mana modal, such as the role
+	 * and channel picker, opened behind it. They take the backdrop's own
+	 * z-index: dialogs then stack in the order they opened, the later portal
+	 * painting over the earlier one, whichever library drew each.
+	 */
+	[data-slot="overlay"],
+	[data-slot="content"]:is([role="dialog"], [role="alertdialog"]) {
+		z-index: 1100;
+	}
+}
+
+@layer mana {
+	/*
+	 * Mana sizes the modal's frame at `100vh`. On a phone that is the screen with
+	 * the browser's bars retracted, taller than what is visible while they show,
+	 * so a tall dialog ran under the address bar and the bottom bar: its title
+	 * and its buttons were cut. `dvh` follows the bars; `vh` stays for a browser
+	 * without it.
+	 */
+	.mana-modal-outer {
+		height: 100vh;
+		height: 100dvh;
+	}
+}
+
+@layer mana {
+	/*
+	 * A field laid out `inline`: the control first, its label and description
+	 * beside it. Mana only lays a field out label first, with the control at
+	 * the far end of the row, which strands a switch in a grid of options.
+	 */
+	.mana-field-container[data-layout="inline"] {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: var(--space-12);
+		align-items: start;
+	}
+
+	.mana-field-container[data-layout="inline"] > .mana-field-control {
+		order: -1;
+	}
+
+	/* The label's first line sits on the middle of a 24px switch. */
+	.mana-field-container[data-layout="inline"] > .mana-field-label-container {
+		padding-block-start: 2px;
+	}
+
+	.mana-field-container[data-layout="inline"]:not([data-disabled="true"]) .mana-field-label {
+		cursor: pointer;
+	}
+}
+
+@layer mana {
+	/*
+	 * The checkbox's and the radio's input is visually hidden with
+	 * `position: absolute`, and Mana anchors it to nothing. In a list that
+	 * scrolls, an input then stays where its row was before the scroll, so
+	 * ticking a row near the end focused an input below the dialog and the
+	 * browser scrolled the whole dialog to reach it. Each input stays in its row.
+	 */
+	[data-mana-component="checkbox"],
+	.mana-radio-item {
+		position: relative;
+	}
+
+	/* Mana draws no focus ring on its checkbox: the box takes the ring Mana's buttons use. */
+	[data-mana-component="checkbox"]:has(> input:focus-visible) .mana-checkbox-box {
+		box-shadow: 0 0 0 3px var(--border-focus);
+		/* Forced colours drop the shadow; the outline then draws in the system colour. */
+		outline: 2px solid transparent;
+	}
+
+	.mana-checkbox-dash {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		color: var(--checkbox-icon-active);
+		opacity: 0;
+	}
+
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-dash {
+		opacity: 1;
+	}
+
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-stroke,
+	[data-mana-component="checkbox"][data-indeterminate="true"] .mana-checkbox-dot-svg {
+		opacity: 0;
+	}
+
+	.mana-checkbox-text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.mana-checkbox-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	/* The framed checkbox that Nuxt UI's `variant="card"` drew, in Mana's tokens. */
+	[data-mana-component="checkbox"][data-variant="card"] {
+		display: flex;
+		width: 100%;
+		padding: var(--space-12);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		transition: border-color 120ms ease;
+	}
+
+	[data-mana-component="checkbox"][data-variant="card"][data-selected="true"] {
+		border-color: var(--checkbox-border-selected-default);
+	}
+}
+
+@layer mana {
+	/* `ManaRadioGroup`: a bare fieldset around Mana's `BaseRadioGroup`. */
+	[data-mana-component="radio-group"] {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.mana-radio-group-legend {
+		margin-bottom: var(--space-8);
+		padding: 0;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] {
+		flex-flow: row wrap;
+	}
+
+	[data-mana-component="BaseRadioGroup"][data-orientation="horizontal"] > .mana-radio-item {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.mana-radio-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	/* The framed radio that Nuxt UI's `variant="card"` drew, in Mana's tokens. */
+	.mana-radio-item[data-variant="card"] {
+		border-color: var(--border-subtle);
+	}
+
+	.mana-radio-item[data-variant="card"][data-selected="true"] {
+		border-color: var(--control-primary-background-default);
+	}
+
+	/* Mana draws no focus ring on its radio: the dot takes the ring Mana's buttons use. */
+	.mana-radio-item:has(> input:focus-visible) .mana-radio-indicator {
+		box-shadow: 0 0 0 3px var(--border-focus);
+		outline: 2px solid transparent;
+	}
+}
+
+@layer mana {
+	/* An `AppSidebar` entry with a control beside it (the dashboard's pin). */
+	.mana-app-sidebar-row {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	.mana-app-sidebar-row > .mana-app-sidebar-item {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.mana-app-sidebar-empty {
+		margin: 0;
+		padding: var(--space-8);
+	}
+
+	/* Two groups without a heading in a row read as one list: a line parts
+	   them instead of Mana's wide gap, which looked like a missing row. */
+	.mana-app-sidebar-group:not([data-labelled]) + .mana-app-sidebar-group:not([data-labelled]) {
+		margin-top: var(--space-8);
+		padding-top: var(--space-8);
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	/* `ManaSelect` runs on Reka UI's select, which marks the option under the
+	   pointer or the keyboard with `data-highlighted` and a disabled one with
+	   `data-disabled`, where Mana's list box uses `data-focus-visible` and
+	   `aria-disabled`. */
+	.mana-select-content {
+		min-width: var(--reka-select-trigger-width);
+		max-height: var(--reka-select-content-available-height);
+	}
+
+	.mana-select-content .mana-listbox-option,
+	.mana-combobox-content .mana-listbox-option {
+		outline: none;
+	}
+
+	.mana-select-content .mana-listbox-option[data-highlighted]:not([data-disabled]),
+	.mana-combobox-content .mana-listbox-option[data-highlighted]:not([data-disabled]) {
+		background-color: var(--background-mod-normal);
+		transition: background-color 0.15s ease-out;
+	}
+
+	[data-mana-component="select-input-field"] {
+		background: transparent;
+		border: 0;
+		color: inherit;
+		font: inherit;
+		padding: 0;
+	}
+
+	[data-mana-component="select-input-field"]:focus-visible {
+		outline: 2px solid var(--custom-input-focus-border-color, var(--input-border-active));
+		outline-offset: -2px;
+	}
+}
+
+@layer mana {
+	/* `ManaComboBox`: Mana's combobox field and list, on Reka UI's combobox. */
+	.mana-combobox-anchor {
+		display: flex;
+		min-width: 0;
+	}
+
+	[data-mana-component="combobox"][data-full-width="true"] .mana-combobox-anchor {
+		width: 100%;
+	}
+
+	/* Mana's md input is 40px high, as its select is; the field held only the
+	   20px line of its input, and a smaller size or the settings field sets
+	   its own height on top of this. */
+	[data-mana-component="combobox"] .mana-input-field-wrapper {
+		min-height: var(--control-input-height-md, 40px);
+	}
+
+	.mana-combobox-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: 100%;
+		min-width: 0;
+		padding-inline-end: var(--space-4);
+	}
+
+	/* A single choice is one line: it and its input fill the field's height,
+	   so a click anywhere in the field types. Chips wrap, so the multiple
+	   choice keeps its own height. */
+	[data-mana-component="combobox"]:not([data-multiple="true"]) .mana-combobox-row,
+	[data-mana-component="combobox"]:not([data-multiple="true"]) .mana-combobox-input {
+		align-self: stretch;
+	}
+
+	[data-mana-component="combobox"][data-multiple="true"] .mana-combobox-row {
+		flex-wrap: wrap;
+		padding-block: var(--space-4);
+	}
+
+	.mana-combobox-tags {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		min-width: 0;
+		margin: 0;
+		padding: 0 0 0 var(--space-8);
+		list-style: none;
+	}
+
+	.mana-combobox-tags [data-mana-component="tag"] {
+		max-width: 100%;
+	}
+
+	.mana-combobox-more {
+		padding-inline: var(--space-4);
+	}
+
+	/* Reka's root is a div around the field. It takes no box of its own, so the
+	   `class` the field was given (a width, a flex basis) sizes the field itself
+	   and a parent's flex or grid reaches it; otherwise the field is as wide as
+	   its text and a percentage or `flex-1` on it is read against that. */
+	.mana-combobox-root {
+		display: contents;
+	}
+
+	/* A single choice's text gives way to the mark, the clear button and the
+	   chevron in a narrow field, and cuts itself short, so they stay inside the
+	   frame; a multiple choice keeps room to type next to its chips. */
+	.mana-combobox-input {
+		flex: 1 1 0;
+		min-width: 0;
+		height: auto;
+		text-overflow: ellipsis;
+	}
+
+	[data-mana-component="combobox"][data-multiple="true"] .mana-combobox-input {
+		flex-basis: 4rem;
+		min-width: 4rem;
+	}
+
+	/* The mark of the chosen value (a channel's #, a role's dot) sits where the
+	   text would start, and the text follows it at the row's gap. */
+	.mana-combobox-leading {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		padding-inline-start: var(--space-12);
+	}
+
+	.mana-combobox-leading:not(:empty) + .mana-combobox-input {
+		padding-inline-start: 0;
+	}
+
+	.mana-combobox-aside:empty,
+	[data-mana-component="combobox"] .mana-combobox-leading:empty {
+		display: none;
+	}
+
+	.mana-combobox-aside {
+		max-width: 40%;
+		overflow: hidden;
+		padding-inline: var(--space-8);
+		color: var(--text-subtle);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.mana-combobox-clear,
+	[data-mana-component="combobox"] .mana-select-chevron-btn {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--icon-subtle);
+		cursor: pointer;
+	}
+
+	.mana-combobox-clear:hover {
+		color: var(--icon-strong, var(--text-strong));
+	}
+
+	.mana-combobox-clear:focus-visible {
+		border-radius: var(--radius-round);
+		outline: 2px solid var(--border-focus);
+	}
+
+	.mana-combobox-spinner {
+		flex-shrink: 0;
+		width: 16px;
+		height: 16px;
+	}
+
+	.mana-combobox-content {
+		min-width: var(--reka-combobox-trigger-width);
+		max-height: var(--reka-combobox-content-available-height);
+	}
+
+	.mana-combobox-trailing {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		padding-inline-start: var(--space-8);
+	}
+
+	/* The tick of a multiple choice is Mana's checkbox; the option, not the box,
+	   takes the hover and the pointer. */
+	[data-mana-component="checkbox"].mana-combobox-check {
+		--custom-checkbox-size: 18px;
+		cursor: inherit;
+	}
+
+	/* The tick and the option's mark (a channel's #, a role's dot) sit apart. */
+	.mana-combobox-content .mana-listbox-option-leading {
+		gap: var(--space-8);
+	}
+}

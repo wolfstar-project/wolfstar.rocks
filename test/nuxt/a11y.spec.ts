@@ -56,6 +56,7 @@ import {
 	DashboardMyAppealDialog,
 	DashboardMyAppeals,
 	DashboardPageHeader,
+	DashboardBuildInfo,
 	DashboardSidebar,
 	DashboardSkeleton,
 	ErrorPage,
@@ -94,14 +95,34 @@ import {
 	GuildSettingsLogsSelectionBar,
 	GuildSettingsModeration,
 	GuildModerationWarnThresholds,
+	GuildOnboardingConflict,
+	GuildOnboardingStageEditor,
+	GuildSettingsOnboarding,
 	GuildSettingsSection,
 	GuildSettingsSocial,
 	GuildSetupWizard,
 	GuildSettingsToggleRow,
 	IconsApp,
 	IconsWolfstar,
+	ManaAppShell,
+	ManaAppSidebar,
+	ManaComboBox,
+	ManaHeaderBar,
+	ManaSelect,
+	ManaMobileChatInput,
+	ManaNavigationStack,
+	ManaNumberInput,
+	ManaRadioGroup,
+	ManaNavigatorHeader,
+	ManaUserDock,
+	ManaBadge,
+	ManaButton,
+	ManaModal,
+	ManaSwitch,
+	ManaTabs,
+	ManaTextInput,
 	SectionHeader,
-	SelectMember,
+	SelectChips,
 	Separator,
 	VerifyTrustMeter,
 
@@ -118,8 +139,9 @@ import {
 	UChart,
 } from "#components";
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
-import { describe, expect, it, vi } from "vitest";
+import { createError } from "nuxt/app";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
 import {
@@ -130,6 +152,7 @@ import {
 import { MOCK_AUDIT_ENTRY, MOCK_MODERATION_ENTRY } from "~~/test/mocks/auditLogs";
 import { createMockOauthFlattenedGuild, createMockRole } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
 import { runAxe } from "./utils/axe";
 
 const inviteUrl =
@@ -199,6 +222,276 @@ describe("component accessibility audits", () => {
 			expect(component.find("[aria-label='Mon 0, Tue 2, Wed 4']").exists()).toBe(true);
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("Mana components", () => {
+		it("ManaButton, with text and icon-only, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaButton },
+				template: `<div>
+					<ManaButton text="Save" />
+					<ManaButton variant="icon-only" icon="ph:gear" aria-label="Settings" />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaBadge, as NEW and BETA, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaBadge },
+				template: `<div>
+					<ManaBadge variant="critical">New</ManaBadge>
+					<ManaBadge variant="primary">Beta</ManaBadge>
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaSwitch and ManaTextInput, in their fields, have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaSwitch, ManaTextInput },
+				template: `<div>
+					<ManaSwitch :model-value="true" label="Moderation" description="Warns and bans." />
+					<ManaTextInput model-value="" label="Name" error-message="Too short" clearable />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaAppShell, with resizable panels, has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaAppShell, {
+				attachTo: document.body,
+				props: { resizableSidebar: true, resizableAside: true },
+				slots: {
+					sidebar: () => h("nav", { "aria-label": "Sections" }, "sidebar"),
+					default: () => h("p", "content"),
+					aside: () => h("div", "inspector"),
+				},
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("ManaSelect, closed and open, has no accessibility violations", async () => {
+			const component = await mountSuspended(
+				{
+					components: { ManaSelect },
+					setup: () => ({
+						items: [
+							{ label: "All", value: null },
+							{ label: "Open", value: "open" },
+							{ disabled: true, label: "Archived", value: "archived" },
+						],
+					}),
+					template: `<ManaSelect :items="items" model-value="open" aria-label="Status" />`,
+				},
+				{ attachTo: document.body },
+			);
+			expect((await runAxe(component)).violations).toEqual([]);
+
+			component.get("button[role='combobox']").element.dispatchEvent(
+				new PointerEvent("pointerdown", {
+					bubbles: true,
+					button: 0,
+					pointerType: "mouse",
+				}),
+			);
+			await vi.waitFor(() => {
+				expect(document.querySelectorAll("[role='option']")).toHaveLength(3);
+			});
+			const listbox = document.querySelector<HTMLElement>("[role='listbox']");
+			if (!listbox) throw new Error("expected the list of options");
+			expect((await runAxe(listbox)).violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("ManaNavigatorHeader and ManaMobileChatInput have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaMobileChatInput, ManaNavigatorHeader },
+				template: `<div>
+					<ManaNavigatorHeader back="button" :back-badge="99" title="Design Team" subtitle="2 Online" status-dot title-chevron />
+					<ManaMobileChatInput label="Message composer" placeholder="Message Design Team" floating />
+					<ManaMobileChatInput label="Message composer" model-value="hello" autocomplete aria-controls="none" :aria-expanded="false" />
+				</div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaNavigationStack, with a page over its root, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaNavigationStack },
+				setup: () => ({
+					stack: [
+						{ id: "list", title: "Settings" },
+						{ id: "appearance", title: "Appearance" },
+					],
+				}),
+				template: `<div style="height: 400px"><ManaNavigationStack :initial-stack="stack" root-action="close">
+					<template #screen="{ entry }"><p>{{ entry.id }}</p></template>
+				</ManaNavigationStack></div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaNumberInput, labelled and at the end of its range, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaNumberInput },
+				template: `<ManaNumberInput :model-value="20" :min="5" :max="20" label="Count" />`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaComboBox, single and multiple, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaComboBox },
+				template: `<div>
+					<ManaComboBox model-value="a" aria-label="Channel" clearable :items="[
+						{ value: 'a', label: 'general', group: 'Text' },
+						{ value: 'b', label: 'stage', group: 'Voice' },
+					]" />
+					<ManaComboBox :model-value="['a', 'b']" multiple aria-label="Ignored channels" :items="[
+						{ value: 'a', label: 'general' },
+						{ value: 'b', label: 'stage' },
+					]" />
+				</div>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaRadioGroup, as cards with a legend, has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaRadioGroup },
+				template: `<ManaRadioGroup model-value="b" legend="Action" variant="card" orientation="horizontal" :items="[
+					{ value: 'a', label: 'Ban', description: 'Removes the member.' },
+					{ value: 'b', label: 'Kick' },
+					{ value: 'c', label: 'Mute', disabled: true },
+				]" />`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaUserDock has no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaUserDock },
+				template: `<ManaUserDock name="RedStar" username="redstar071" status-text="Online" status="online" profile-label="User settings for RedStar">
+					<template #controls><button type="button" class="mana-user-dock-ctrl-btn" aria-label="Settings">S</button></template>
+				</ManaUserDock>`,
+			});
+			expect((await runAxe(component)).violations).toEqual([]);
+		});
+
+		it("ManaAppSidebar and ManaHeaderBar have no accessibility violations", async () => {
+			const component = await mountSuspended({
+				components: { ManaAppSidebar, ManaHeaderBar },
+				setup: () => ({
+					groups: [
+						{
+							id: "top",
+							items: [{ id: "overview", label: "Overview", icon: "ic:round-home" }],
+						},
+						{
+							collapsible: true,
+							id: "views",
+							items: [{ id: "team", label: "Team" }],
+							label: "Views",
+						},
+					],
+				}),
+				template: `<div>
+					<ManaAppSidebar :groups="groups" active-id="overview" label="Sections" searchable search-placeholder="Find a section" />
+					<ManaHeaderBar title="Overview" topic="WolfStar HQ" />
+				</div>`,
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaTabs has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaTabs, {
+				props: {
+					items: [
+						{ id: "general", label: "General" },
+						{ id: "roles", label: "Roles", count: 3 },
+					],
+					modelValue: "general",
+					ariaLabel: "Sections",
+				},
+				slots: { panel: "<p>General settings</p>" },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("ManaModal has no accessibility violations", async () => {
+			const component = await mountSuspended(ManaModal, {
+				props: { open: true, title: "Unsaved changes" },
+				slots: { default: "<p>Leave without saving?</p>" },
+				attachTo: document.body,
+			});
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			expect(dialog).not.toBeNull();
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("SelectChips' picker dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Ignored channels",
+					kind: "channel",
+					modelValue: ["2"],
+					options: [
+						{ label: "rules", value: "1" },
+						{ group: "Information", label: "welcome", value: "2" },
+						{ group: "Information", label: "announcements", value: "3" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(3),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("SelectChips' member dialog has no accessibility violations", async () => {
+			const component = await mountSuspended(SelectChips, {
+				props: {
+					label: "Members",
+					kind: "member",
+					remote: true,
+					query: "st",
+					modelValue: ["1"],
+					resolved: [{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" }],
+					options: [
+						{ label: "Stella", value: "1", note: "@stella", avatar: "/a.png" },
+						{ label: "Stan", value: "2", note: "@stan", avatar: "/b.png" },
+					],
+				},
+				attachTo: document.body,
+			});
+			await component.find(".select-chips-add").trigger("click");
+			await vi.waitFor(() =>
+				expect(
+					document.querySelectorAll('[role="dialog"] input[type="checkbox"]'),
+				).toHaveLength(2),
+			);
+			const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+			const results = await runAxe(dialog ?? document.body);
+			expect(results.violations).toEqual([]);
+			component.unmount();
 		});
 	});
 
@@ -860,6 +1153,14 @@ describe("component accessibility audits", () => {
 		});
 	});
 
+	describe("DashboardBuildInfo", () => {
+		it("should have no accessibility violations", async () => {
+			const component = await mountSuspended(DashboardBuildInfo);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
 	describe("DashboardDirectMessages", () => {
 		it("should have no accessibility violations", async () => {
 			const component = await mountSuspended(DashboardDirectMessages);
@@ -884,8 +1185,9 @@ describe("component accessibility audits", () => {
 			clearNuxtState(["dm:posts", "dm:status"]);
 			useDirectMessages().openThread("wolfstar");
 			const component = await mountSuspended(DashboardDirectMessageThread);
-			// The two posts and the card inside the second.
-			await vi.waitFor(() => expect(component.findAll("article")).toHaveLength(3));
+			// The two posts, and the app's card inside the second.
+			await vi.waitFor(() => expect(component.findAll('[role="article"]')).toHaveLength(2));
+			expect(component.text()).toContain("WolfStar Alpha");
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
@@ -940,33 +1242,6 @@ describe("component accessibility audits", () => {
 			});
 			const component = await mountSuspended(GuildMemberPicker, {
 				props: { ids: ["200000000000000099"], guildId: GUILD_ID, label: "Members" },
-			});
-			const results = await runAxe(component);
-			expect(results.violations).toEqual([]);
-		});
-	});
-
-	describe("SelectMember", () => {
-		const GUILD_ID = "123456789012345678";
-
-		it("should have no accessibility violations with a role and a member who left", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
-			const component = await mountSuspended(SelectMember, {
-				props: {
-					guild: createMockOauthFlattenedGuild({
-						id: GUILD_ID,
-						roles: [createMockRole({ id: "300000000000000001", name: "Moderator" })],
-					}),
-					guildId: GUILD_ID,
-					label: "Allowed",
-					memberIds: ["200000000000000099"],
-					multiple: true,
-					roleIds: ["300000000000000001"],
-					roles: true,
-				},
 			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
@@ -1232,6 +1507,7 @@ describe("component accessibility audits", () => {
 		it.each([
 			["set up", { honeypotChannel: "234567890123456789" }],
 			["not set up", {}],
+			["switched off", { modulesHoneypot: false }],
 		])("should have no accessibility violations while %s", async (_state, settings) => {
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
@@ -1285,6 +1561,20 @@ describe("component accessibility audits", () => {
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(
 				createMockGuildData(GUILD_ID, { appealsEnabled: true, appealsThread: "private" }),
+			);
+			const component = await mountSuspended(GuildSettingsAppeals, {
+				global: { stubs: { GuildAppealsForms: true, GuildAppealsQueue: true } },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("should have no accessibility violations with the appeals off", async () => {
+			const GUILD_ID = "123456789012345678";
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(
+				createMockGuildData(GUILD_ID, { appealsEnabled: false }),
 			);
 			const component = await mountSuspended(GuildSettingsAppeals, {
 				global: { stubs: { GuildAppealsForms: true, GuildAppealsQueue: true } },
@@ -1403,6 +1693,9 @@ describe("component accessibility audits", () => {
 		it("GuildSettingsJoinGuard has no accessibility violations while off", async () => {
 			openGuild({ joinGuardEnabled: false });
 			const component = await mountSuspended(GuildSettingsJoinGuard);
+			// Switched off, the rules, the checkpoint and the queue stay on view.
+			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
+			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
@@ -1492,6 +1785,95 @@ describe("component accessibility audits", () => {
 			});
 			const component = await mountSuspended(VerifyPage, { route: `/verify/${GUILD_ID}` });
 			await vi.waitFor(() => expect(component.text()).toContain("Sign in with Discord"));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("Onboarding", () => {
+		const GUILD_ID = "123456789012345671";
+		const ROLE_ID = "300000000000000002";
+		const stage = createMockOnboardingStage({
+			answers: ["yes"],
+			challenge: "Question",
+			failureAction: "Timeout",
+			failureTimeout: 600,
+			id: "2",
+			name: "Server rules",
+			position: 1,
+			question: "Did you read the rules?",
+			roleId: ROLE_ID,
+			trigger: "NativeOnboarding",
+		});
+
+		function openGuild() {
+			registerEndpoint(`/api/guilds/${GUILD_ID}/onboarding`, {
+				method: "GET",
+				handler: () =>
+					createMockOnboardingState({
+						blockers: [
+							{ code: "communityOff", stageIds: ["2"] },
+							{ code: "logPermissions", missing: ["SendMessages"] },
+						],
+						stages: [
+							createMockOnboardingStage({ failureAction: "Kick", id: "1" }),
+							stage,
+							createMockOnboardingStage({
+								enabled: false,
+								id: "3",
+								name: "Quick check",
+								position: 2,
+							}),
+						],
+						week: { failed: 11, passed: 148, waiting: 3 },
+						weekByStage: { "1": { failed: 9, passed: 131, waiting: 3 } },
+					}),
+			});
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(
+				createMockOauthFlattenedGuild({
+					id: GUILD_ID,
+					roles: [createMockRole({ id: ROLE_ID, name: "Member" })],
+				}),
+			);
+			useGuildSettings().setGuildSettings(
+				createMockGuildData(GUILD_ID, { onboardingEnabled: true }),
+			);
+		}
+
+		it("GuildSettingsOnboarding has no accessibility violations with stages and blockers", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildSettingsOnboarding);
+			await vi.waitFor(() => expect(component.text()).toContain("Server rules"));
+			expect(component.text()).toContain("What is blocked");
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildOnboardingStageEditor has no accessibility violations while open", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildOnboardingStageEditor, {
+				attachTo: document.body,
+				props: {
+					errorMessage:
+						"Another stage has that name, whatever its case. Pick another name.",
+					guild: createMockOauthFlattenedGuild({ id: GUILD_ID }),
+					open: true,
+					stage,
+				},
+			});
+			await vi.waitFor(() =>
+				expect(document.querySelector('[role="dialog"] form')).not.toBeNull(),
+			);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		});
+
+		it("GuildOnboardingConflict has no accessibility violations", async () => {
+			const component = await mountSuspended(GuildOnboardingConflict, {
+				props: { onboarding: { reload: () => Promise.resolve() } },
+			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
@@ -2088,15 +2470,22 @@ describe("component accessibility audits", () => {
 	});
 
 	describe("GuildReviewQueue", () => {
-		it("should have no accessibility violations", async () => {
+		// Each test registers the queue's answer itself, so either runs alone.
+		beforeEach(() => {
 			registerEndpoint("/api/guilds/123456789012345678/reports", {
 				method: "GET",
 				handler: () => ({
 					entries: [
 						{
+							action: null,
+							attachments: [],
+							caseId: null,
+							channelId: "323456789012345678",
 							closedAt: null,
+							content: "Buy followers here",
 							createdAt: "2026-10-14T12:32:00.000Z",
 							id: "412",
+							messageId: "423456789012345678",
 							reason: "Spamming the same link in #general",
 							status: "Open",
 							targetId: "223456789012345678",
@@ -2106,12 +2495,28 @@ describe("component accessibility audits", () => {
 					total: 1,
 				}),
 			});
+		});
+
+		it("should have no accessibility violations", async () => {
 			useActiveGuild().selectGuild("123456789012345678");
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
 			);
 			const component = await mountSuspended(GuildReviewQueue);
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("should have no accessibility violations with the details of a report open", async () => {
+			useActiveGuild().selectGuild("123456789012345678");
+			useGuildData().setGuildData(
+				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
+			);
+			const component = await mountSuspended(GuildReviewQueue);
+			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
+			await component.get("tbody button[aria-expanded]").trigger("click");
+			await vi.waitFor(() => expect(component.find(".review-detail").exists()).toBe(true));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
@@ -2232,9 +2637,6 @@ describe("component accessibility audits", () => {
 
 		it("gives the external links accessible names that announce a new tab", async () => {
 			const wrapper = await mountSuspended(AppFooter);
-			expect(
-				wrapper.find("[aria-label='Powered by Cloudflare - opens in new tab']").exists(),
-			).toBe(true);
 			expect(
 				wrapper.find("[aria-label='Visit WolfStar on GitHub - opens in new tab']").exists(),
 			).toBe(true);

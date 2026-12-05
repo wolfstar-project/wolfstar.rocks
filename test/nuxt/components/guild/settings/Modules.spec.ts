@@ -99,13 +99,14 @@ describe("modules guild settings", () => {
 
 		// Moderation, Roles and the Events are on; the honeypot is set up in
 		// Discord and the three lists of channels have no switch, so they always
-		// open; a module that is off has to be enabled first, and the appeals and
-		// the join guard are off until their switch is on. Staryl's Social opens too.
+		// open; a module that is off has to be enabled first, and the appeals, the
+		// join guard and the onboarding are off until their switch is on. Staryl's
+		// Social opens too.
 		expect(buttonsLabelled("Configure")).toHaveLength(8);
-		expect(buttonsLabelled("Enable first")).toHaveLength(GUILD_MODULES.length - 3 + 2);
-		// The flags of `Modules`, the honeypot, the appeals, the join guard, the three Auto-* modules
-		// and Staryl's Social.
-		expect(wrapper.findAll('[aria-label^="Toggle "]')).toHaveLength(GUILD_MODULES.length + 7);
+		expect(buttonsLabelled("Enable first")).toHaveLength(GUILD_MODULES.length - 3 + 3);
+		// The flags of `Modules`, the honeypot, the appeals, the join guard, the
+		// onboarding, the three Auto-* modules and Staryl's Social.
+		expect(wrapper.findAll('[aria-label^="Toggle "]')).toHaveLength(GUILD_MODULES.length + 8);
 	});
 
 	describe("Staryl's Social", () => {
@@ -192,11 +193,18 @@ describe("modules guild settings", () => {
 		});
 	});
 
-	it("tells whether the honeypot is set up, from its channel", async () => {
+	it("puts the switch of the honeypot and Auto-* cards right after their icon, with no badge between", async () => {
 		const wrapper = await mountSuspended(Modules);
 		await nextTick();
 
-		expect(wrapper.text()).toContain("Not set up");
+		// A status badge would sit before the switch, so the icon would not be its sibling.
+		const followsIcon = (title: string) =>
+			wrapper
+				.get(`[aria-label="Toggle ${title}"]`)
+				.element.previousElementSibling?.getAttribute("aria-hidden");
+
+		const titles = ["Honeypot", "Auto-Delete", "Auto-Purge", "Auto-Message"];
+		expect(titles.map(followsIcon)).toEqual(titles.map(() => "true"));
 
 		mockGuildSettings.value = createMockGuildData("123456789012345678", {
 			honeypotChannel: "234567890123456789",
@@ -204,8 +212,7 @@ describe("modules guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(wrapper.text()).not.toContain("Not set up");
-		expect(wrapper.text()).toContain("Set up");
+		expect(followsIcon("Honeypot")).toBe("true");
 	});
 
 	it("switches an Auto-* module, whose channels stay", async () => {
@@ -214,8 +221,6 @@ describe("modules guild settings", () => {
 
 		const autoDelete = wrapper.get('[aria-label="Toggle Auto-Delete"]');
 		expect(autoDelete.attributes("aria-checked")).toBe("true");
-		// The list of its channels is still told, beside the switch.
-		expect(wrapper.text()).toContain("No channel");
 
 		await autoDelete.trigger("click");
 		await nextTick();
@@ -280,7 +285,7 @@ describe("modules guild settings", () => {
 		expect(state.modulesLogs).toBe(true);
 		expect(enabledCount).toBe(7);
 		// The flags of `Modules`, and the switches of the modules with a table of their own.
-		expect(wrapper.text()).toContain("7 / 10 enabled");
+		expect(wrapper.text()).toContain("7 / 11 enabled");
 	});
 
 	it("enables and disables every module at once", async () => {
@@ -297,7 +302,7 @@ describe("modules guild settings", () => {
 
 		await enableAll!.trigger("click");
 		await nextTick();
-		expect(getSetupState(wrapper).enabledCount).toBe(GUILD_MODULES.length + 6);
+		expect(getSetupState(wrapper).enabledCount).toBe(GUILD_MODULES.length + 7);
 
 		await disableAll!.trigger("click");
 		await nextTick();

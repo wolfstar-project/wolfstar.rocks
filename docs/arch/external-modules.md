@@ -98,9 +98,12 @@ sequenceDiagram
   they are, and never as "off".
 - **Show what the service can do, and what it cannot yet.** The add dialog lists Twitch live and every
   platform Staryl answers as `manageable`. One Staryl has no credentials for (`configured: false`, or
-  `twitchLiveConfigured: false`) is listed, disabled, as "not on Staryl yet": an admin sees it exists,
-  and no add is sent that Staryl would refuse. The dashboard holds no list of its own, so `COPY.md`'s
-  claims about Staryl's platforms hold without a second place to edit.
+  `twitchLiveConfigured: false`) is listed, disabled, as "(not available)": an admin sees it exists,
+  and no add is sent that Staryl would refuse. The one list the dashboard holds is
+  `SOCIAL_PROVIDERS_TURNED_OFF` (`shared/utils/social.ts`): a platform in it gets the same state
+  whatever Staryl says, and the add route refuses it with 422 before calling Staryl. Take a platform
+  off it once Staryl can read it again. Apart from that, `COPY.md`'s claims about Staryl's platforms
+  hold without a second place to edit.
 
 ## Configuration
 
@@ -132,7 +135,7 @@ not available. Nothing else in the dashboard depends on them.
 
 1. In the service, add routes behind a secret. Answer an error as `{ "error": "<code>" }`. Hold the
    module's switch in the service, and answer a write with the value before it.
-2. Add the URL and the secret to `generateRuntimeConfig()` and to `.env.example`.
+2. Declare the URL and the secret, empty, in `runtimeConfig` in `nuxt.config.ts`, and add their `NUXT_*` variables to `.env.example`.
 3. Add `shared/utils/<module>.ts` with the schemas and the error codes.
 4. Add `server/utils/<module>/<service>.ts` with one function per call, each through
    `callExternalService()`.

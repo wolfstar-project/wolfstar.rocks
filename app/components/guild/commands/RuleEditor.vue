@@ -1,10 +1,11 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
-		:description="subtitle"
-		:dismissible="!saving"
-		:content="{ onCloseAutoFocus: returnFocus }"
-		:ui="{ content: contentClass }"
+		:subtitle="subtitle"
+		:dismissable="!saving"
+		@close-auto-focus="returnFocus"
+		full-screen-on-mobile
 	>
 		<template #title>
 			<template v-if="isEvery">{{
@@ -12,19 +13,18 @@
 			}}</template>
 			<template v-else>
 				{{ ts("guild_settings.command_rules.editor.title") }}
-				(<span class="font-mono">{{ name }}</span
-				>)
+				(<span class="font-mono">{{ name }}</span>)
 			</template>
 		</template>
 
-		<template #body>
+		<template #default>
 			<div v-if="loadFailed" role="alert" class="space-y-3">
 				<p class="text-sm">
 					{{ ts("guild_settings.command_rules.editor.load_failed", { name }) }}
 				</p>
-				<UButton color="neutral" variant="outline" @click="load(stagedEnabled)">
+				<ManaButton variant="secondary" @click="load(stagedEnabled)">
 					{{ ts("guild_settings.command_rules.editor.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="loading" class="space-y-5" aria-busy="true">
@@ -49,7 +49,7 @@
 							{{ enabledHint }}
 						</p>
 					</div>
-					<USwitch
+					<ManaSwitch
 						:id="enabledId"
 						v-model="draft.enabled"
 						:disabled="saving"
@@ -82,7 +82,7 @@
 								{{ ts("guild_settings.command_rules.editor.only_allowed_hint") }}
 							</p>
 						</div>
-						<USwitch
+						<ManaSwitch
 							:id="onlyAllowedId"
 							v-model="draft.onlyAllowed"
 							:disabled="saving"
@@ -122,7 +122,6 @@
 					<div class="rule-pair">
 						<GuildMemberPicker
 							class="rule-allowed"
-							field
 							:ids="draft.allowedUsers"
 							:guild-id="guildId"
 							:disabled="saving"
@@ -134,7 +133,6 @@
 						/>
 						<GuildMemberPicker
 							class="rule-ignored"
-							field
 							:ids="draft.ignoredUsers"
 							:guild-id="guildId"
 							:disabled="saving"
@@ -214,21 +212,21 @@
 					summary
 				}}</span>
 				<span v-else class="grow"></span>
-				<UButton color="neutral" variant="outline" :disabled="saving" @click="open = false">
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.command_rules.editor.cancel") }}
-				</UButton>
-				<UButton
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					type="submit"
 					:form="formId"
-					color="primary"
 					:loading="saving"
 					:disabled="loading || loadFailed"
 				>
 					{{ ts("guild_settings.command_rules.editor.save") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">
@@ -241,6 +239,7 @@ import type {
 } from "#shared/utils/command-rules";
 import type { RuleDiscordState } from "~/components/guild/commands/RuleDiscord.vue";
 import type { DisableableCommand } from "~/utils/command-settings";
+import { commandPermissionErrors, commandRuleErrors } from "#shared/errors";
 import { ChannelType } from "discord-api-types/v10";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -291,10 +290,6 @@ const enabledHintId = useId();
 const onlyAllowedId = useId();
 const onlyAllowedHintId = useId();
 const alsoApplyingId = useId();
-
-// A sheet from the bottom on a phone, as the dashboard's other panels are there.
-const contentClass =
-	"sm:max-w-155 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:max-h-[94dvh]";
 
 // The bot's `/commands` offers these: a command can run in a voice channel's
 // chat and in the threads of a forum, which are ruled as their forum.
@@ -616,7 +611,7 @@ async function saveInWolfStar(guild: string, ruled: string, state: CommandRuleSt
 		emit("saved", saved, guild);
 		return true;
 	} catch (error) {
-		if (errorCode(error) === "conflict") {
+		if (errorCode(error) === commandRuleErrors.CONFLICT.code) {
 			await reportConflict();
 		} else {
 			toast.add({
@@ -642,7 +637,7 @@ async function saveInDiscord(commandId: string, rows: Overwrite[]) {
 		const code = errorCode(error);
 		discordFailure.value = discordFailureMessage(code);
 		// Discord's set changed since it was read: read it again, so a save replaces it.
-		if (code === "conflict") await discordPermissions.refresh();
+		if (code === commandPermissionErrors.CONFLICT.code) await discordPermissions.refresh();
 		return false;
 	}
 }
@@ -650,30 +645,30 @@ async function saveInDiscord(commandId: string, rows: Overwrite[]) {
 // Literal keys, one per code the write answers with, so the i18n report sees each.
 function discordFailureMessage(code: string | undefined): string {
 	switch (code) {
-		case "conflict":
+		case commandPermissionErrors.CONFLICT.code:
 			return ts("guild_settings.command_rules.discord.error_conflict", {
 				name: discordName.value,
 			});
-		case "scope-missing":
+		case commandPermissionErrors.SCOPE_MISSING.code:
 			return ts("guild_settings.command_rules.discord.error_scope");
-		case "manage-guild":
-		case "manage-roles":
+		case commandPermissionErrors.MANAGE_GUILD.code:
+		case commandPermissionErrors.MANAGE_ROLES.code:
 			return ts("guild_settings.command_rules.discord.error_permissions");
-		case "command-unavailable":
+		case commandPermissionErrors.COMMAND_UNAVAILABLE.code:
 			return ts("guild_settings.command_rules.discord.error_command");
-		case "role-above":
+		case commandPermissionErrors.ROLE_ABOVE.code:
 			return ts("guild_settings.command_rules.discord.error_role_above");
-		case "channel-hidden":
+		case commandPermissionErrors.CHANNEL_HIDDEN.code:
 			return ts("guild_settings.command_rules.discord.error_channel");
-		case "unknown-role":
+		case commandPermissionErrors.UNKNOWN_ROLE.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_role");
-		case "unknown-channel":
+		case commandPermissionErrors.UNKNOWN_CHANNEL.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_channel");
-		case "discord-refused":
+		case commandPermissionErrors.DISCORD_REFUSED.code:
 			return ts("guild_settings.command_rules.discord.error_refused");
-		case "rate-limited":
+		case commandPermissionErrors.RATE_LIMITED.code:
 			return ts("guild_settings.command_rules.discord.error_rate_limited");
-		case "unknown-command":
+		case commandPermissionErrors.UNKNOWN_COMMAND.code:
 			return ts("guild_settings.command_rules.discord.error_unknown_command");
 		default:
 			return ts("guild_settings.please_try_again");
@@ -773,11 +768,11 @@ function returnFocus(event: Event) {
 }
 
 /* What the command allows and what it ignores read apart. */
-.rule-allowed :deep(:is(.select-chip, .member-picker-chip)) {
+.rule-allowed :deep(.select-chip) {
 	background-color: oklch(from var(--color-primary) l c h / 0.16);
 }
 
-.rule-ignored :deep(:is(.select-chip, .member-picker-chip)) {
+.rule-ignored :deep(.select-chip) {
 	background-color: oklch(from var(--color-error) l c h / 0.16);
 }
 </style>

@@ -21,13 +21,12 @@
 				{{ ts("guild_settings.joinguard.allow.nobody") }}
 			</p>
 
-			<div class="mt-4 grid gap-5 md:grid-cols-2">
+			<div class="mt-4 grid gap-5 @xl:grid-cols-2">
 				<GuildMemberPicker
 					v-if="guildData"
 					:ids="state.joinGuardAllowedUsers"
 					:guild-id="guildData.id"
 					:label="ts('guild_settings.joinguard.allow.members')"
-					:empty-label="ts('select.none')"
 					@update:ids="state.joinGuardAllowedUsers = $event"
 				/>
 				<SelectRoles

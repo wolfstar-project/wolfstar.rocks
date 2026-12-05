@@ -13,11 +13,12 @@
 		@refresh="refresh()"
 	>
 		<template #filter>
-			<USelect
+			<ManaSelect
 				v-model="filters.success"
 				:items="statusItems"
 				:aria-label="ts('guild_logs.filter_status')"
-				:ui="LOGS_FILTER_UI"
+				class="min-w-36.5"
+				:full-width="false"
 			/>
 		</template>
 

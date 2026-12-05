@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card" aria-labelledby="commands-heading">
+	<section class="@container console-card" aria-labelledby="commands-heading">
 		<h2 id="commands-heading" class="text-xl font-bold tracking-[0.01em]">
 			{{ ts("guild_settings.commands.title") }}
 		</h2>
@@ -11,8 +11,6 @@
 			type="button"
 			class="command-every"
 			aria-haspopup="dialog"
-			:aria-label="ts('guild_settings.commands.every_aria')"
-			:aria-describedby="everyId"
 			@click="openEditor(EVERY_COMMAND, $event)"
 		>
 			<span class="command-every-tile" aria-hidden="true">
@@ -26,7 +24,7 @@
 					{{ ts("guild_settings.commands.every_hint") }}
 				</span>
 			</span>
-			<span :id="everyId" class="command-every-pills">
+			<span class="command-every-pills">
 				<span class="command-pill">
 					{{ tc("guild_settings.command_rules.editor.count", everyRuleCount) }}
 				</span>
@@ -88,7 +86,7 @@
 
 					<template #content>
 						<div
-							class="grid grid-cols-1 gap-3 px-1 pt-3.5 pb-1.5 md:grid-cols-2 xl:grid-cols-4"
+							class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 px-1 pt-3.5 pb-1.5"
 						>
 							<button
 								v-for="command in getCommandsByCategory(category)"
@@ -97,12 +95,6 @@
 								class="command-tile"
 								:class="{ 'command-tile--off': !isOn(command) }"
 								aria-haspopup="dialog"
-								:aria-label="
-									ts('guild_settings.command_rules.editor.open_aria', {
-										name: command.label,
-									})
-								"
-								:aria-describedby="`${tileIdBase}-${command.name}`"
 								@click="openEditor(command, $event)"
 							>
 								<span class="min-w-0 flex-1">
@@ -115,10 +107,7 @@
 										{{ command.description }}
 									</span>
 								</span>
-								<span
-									:id="`${tileIdBase}-${command.name}`"
-									class="flex shrink-0 flex-col items-end gap-1"
-								>
+								<span class="flex shrink-0 flex-col items-end gap-1">
 									<span
 										class="command-state"
 										:class="
@@ -172,30 +161,27 @@
 						<div
 							class="mx-1 mt-1.5 flex flex-wrap justify-end gap-2 border-t border-(--home-border-subtle) pt-2 pb-2.5"
 						>
-							<UButton
-								color="neutral"
-								variant="solid"
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="toggleAllInCategory(category, true)"
 							>
 								{{ ts("guild_settings.commands.enable_all") }}
-							</UButton>
-							<UButton
-								color="neutral"
-								variant="solid"
+							</ManaButton>
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="toggleAllInCategory(category, false)"
 							>
 								{{ ts("guild_settings.commands.disable_all") }}
-							</UButton>
-							<UButton
-								color="neutral"
-								variant="outline"
+							</ManaButton>
+							<ManaButton
+								variant="secondary"
 								size="sm"
 								@click="resetCategory(category)"
 							>
 								{{ ts("guild_settings.commands.reset") }}
-							</UButton>
+							</ManaButton>
 						</div>
 					</template>
 				</UCollapsible>
@@ -280,8 +266,6 @@ const {
 } = useSettingsForm({ many: ConfigurableCommandChannels.map((entry) => entry.key) });
 
 const expandedCategory = ref<string | undefined>(DEFAULT_CATEGORY);
-const tileIdBase = useId();
-const everyId = useId();
 
 const editorOpen = ref(false);
 const editedCommand = ref<DisableableCommand | typeof EVERY_COMMAND | null>(null);
@@ -573,7 +557,7 @@ watch(
 @reference "@/assets/css/main.css";
 
 .command-every {
-	@apply mb-1.5 flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] px-3.5 py-3 text-left sm:flex-nowrap;
+	@apply mb-1.5 flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] px-3.5 py-3 text-left @xl:flex-nowrap;
 	border: 1px solid var(--field-border);
 	background-color: var(--console-surface, transparent);
 }
@@ -587,11 +571,11 @@ watch(
 	outline-offset: 2px;
 }
 
-/* On a phone the pills take a line of their own under the text, lined up with
+/* In a narrow card (a phone, or a tablet beside the sidebar) the pills take a line of their own under the text, lined up with
    it past the tile: kept on the row, they squeezed the text to a word a line
    and drew over it. */
 .command-every-pills {
-	@apply order-last flex w-full flex-wrap gap-1.5 ps-12 sm:order-none sm:w-auto sm:shrink-0 sm:justify-end sm:ps-0;
+	@apply order-last flex w-full flex-wrap gap-1.5 ps-12 @xl:order-none @xl:w-auto @xl:shrink-0 @xl:justify-end @xl:ps-0;
 }
 
 .command-every-tile {

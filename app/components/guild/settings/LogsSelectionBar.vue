@@ -16,23 +16,17 @@
 			@apply="emit('apply', $event)"
 		/>
 		<div class="flex items-center gap-2">
-			<UButton
-				color="neutral"
-				variant="outline"
-				icon="heroicons:no-symbol"
+			<ManaButton
+				variant="secondary"
 				:disabled="keys.length === 0"
 				@click="emit('apply', null)"
+				icon="heroicons:no-symbol"
 			>
 				{{ ts("guild_settings.channels.bulk.remove_channel") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="ghost"
-				icon="heroicons:x-mark"
-				@click="emit('cancel')"
-			>
+			</ManaButton>
+			<ManaButton variant="secondary" @click="emit('cancel')" icon="heroicons:x-mark">
 				{{ ts("guild_settings.channels.bulk.cancel_selection") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</div>
 </template>

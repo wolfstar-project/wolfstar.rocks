@@ -8,8 +8,48 @@ import {
 	toAnnouncements,
 	type ApplicationProfile,
 } from "#server/utils/announcements";
-import { runtimeConfig } from "#server/utils/runtimeConfig";
+import { useApi } from "#server/utils/shared";
+import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { useRuntimeConfig } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getAnnouncementsWolfstar",
+		description: "Return recent posts from the WolfStar announcement channel, oldest first.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "array",
+							items: {
+								type: "object",
+								properties: {
+									id: { type: "string" },
+									at: { type: "string" },
+									content: { type: "string" },
+									embeds: { type: "array", items: { type: "object" } },
+									components: { type: "array", items: {} },
+									images: { type: "array", items: { type: "object" } },
+									apps: { type: "array", items: { type: "object" } },
+									reactions: { type: "array", items: { type: "object" } },
+									url: { type: "string" },
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * An app's public profile, with its bot user's banner for the card's cover
@@ -35,7 +75,7 @@ async function readAppProfile(api: API, id: string): Promise<ApplicationProfile 
  */
 export default defineWrappedCachedResponseHandler(
 	async (event): Promise<Announcement[]> => {
-		const channelId = runtimeConfig.discord.announcementsChannelId;
+		const channelId = useRuntimeConfig().discord.announcementsChannelId;
 		useLogger(event).set({ channel: { id: channelId } });
 		const api = useApi();
 

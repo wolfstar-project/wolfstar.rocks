@@ -1,11 +1,11 @@
 /// <reference lib="WebWorker" />
 /// <reference types="vite/client" />
-import { CacheableResponsePlugin } from "workbox-cacheable-response";
-import { clientsClaim } from "workbox-core";
-import { ExpirationPlugin } from "workbox-expiration";
-import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
-import { registerRoute } from "workbox-routing";
-import { NetworkFirst } from "workbox-strategies";
+import { CacheableResponsePlugin } from "@vite-pwa/workbox-swkit/cacheable-response";
+import { clientsClaim } from "@vite-pwa/workbox-swkit/core";
+import { ExpirationPlugin } from "@vite-pwa/workbox-swkit/expiration";
+import { cleanupOutdatedCaches, precacheAndRoute } from "@vite-pwa/workbox-swkit/precaching";
+import { registerRoute } from "@vite-pwa/workbox-swkit/routing";
+import { NetworkFirst } from "@vite-pwa/workbox-swkit/strategies";
 
 declare const self: ServiceWorkerGlobalScope;
 

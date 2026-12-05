@@ -1,13 +1,13 @@
 <template>
-	<UModal
+	<ManaModal
+		size="xl"
 		:open="open"
 		:title="title"
-		:description="description"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-205' }"
+		:subtitle="description"
+		:dismissable="!saving"
 		@update:open="requestOpen"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="space-y-5" novalidate @submit.prevent="submit">
 				<template v-if="mode === 'rule'">
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -16,14 +16,13 @@
 							:error="nameError"
 							required
 						>
-							<UInput
+							<ManaTextInput
 								v-model="draft.name"
 								:maxlength="MaximumAutoModerationRuleNameLength"
 								:placeholder="
 									ts('guild_settings.automod.rules.editor.name_placeholder')
 								"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 
@@ -46,7 +45,7 @@
 					</div>
 
 					<UFormField :label="ts('guild_settings.automod.rules.editor.enabled')">
-						<USwitch
+						<ManaSwitch
 							v-model="draft.enabled"
 							:aria-label="ts('guild_settings.automod.rules.editor.enabled')"
 						/>
@@ -79,7 +78,7 @@
 								:label="field.label"
 								:class="field.kind === 'list' ? 'sm:col-span-2' : undefined"
 							>
-								<UInputNumber
+								<ManaNumberInput
 									v-if="field.kind === 'number'"
 									:model-value="numberOption(field.key)"
 									:min="field.minimum"
@@ -88,7 +87,7 @@
 									class="w-full"
 									@update:model-value="draft.options[field.key] = $event ?? 0"
 								/>
-								<USwitch
+								<ManaSwitch
 									v-else-if="field.kind === 'boolean'"
 									:model-value="draft.options[field.key] === true"
 									:aria-label="field.label"
@@ -118,15 +117,15 @@
 						{{ ts("guild_settings.automod.rules.editor.soft_actions_help") }}
 					</p>
 					<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softAlert"
 							:label="ts('guild_settings.automod.rules.editor.soft_alert')"
 						/>
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softLog"
 							:label="ts('guild_settings.automod.rules.editor.soft_log')"
 						/>
-						<USwitch
+						<ManaSwitch
 							v-model="draft.softDelete"
 							:label="ts('guild_settings.automod.rules.editor.soft_delete')"
 						/>
@@ -145,7 +144,7 @@
 						<UFormField
 							:label="ts('guild_settings.automod.rules.editor.threshold_maximum')"
 						>
-							<UInputNumber
+							<ManaNumberInput
 								v-model="draft.thresholdMaximum"
 								:min="AutoModerationRuleLimits.thresholdMaximum.minimum"
 								:max="AutoModerationRuleLimits.thresholdMaximum.maximum"
@@ -166,7 +165,7 @@
 							/>
 						</UFormField>
 						<UFormField :label="ts('guild_settings.automod.rules.editor.action')">
-							<USelect
+							<ManaSelect
 								v-model="draft.hardAction"
 								:items="hardActionItems"
 								class="w-full"
@@ -213,7 +212,7 @@
 									})
 								"
 							>
-								<USelect
+								<ManaSelect
 									v-model="step.action"
 									:items="escalationActionItems"
 									class="w-full"
@@ -228,10 +227,8 @@
 									:label="ts('guild_settings.automod.rules.editor.duration')"
 								/>
 							</UFormField>
-							<UButton
-								color="error"
-								variant="ghost"
-								icon="heroicons:trash"
+							<ManaButton
+								variant="icon-only"
 								:aria-label="
 									ts(
 										'guild_settings.automod.rules.editor.escalation_remove_aria',
@@ -241,6 +238,7 @@
 									)
 								"
 								@click="draft.escalation.splice(index, 1)"
+								icon="heroicons:trash"
 							/>
 						</li>
 					</ol>
@@ -284,15 +282,14 @@
 						"
 						:hint="`${draft.response.trim().length}/${MaximumAutoModerationRuleResponseLength}`"
 					>
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.response"
 							:maxlength="MaximumAutoModerationRuleResponseLength"
 							:placeholder="
 								ts('guild_settings.automod.rules.editor.response_placeholder')
 							"
 							:rows="2"
-							autoresize
-							class="w-full"
+							autosize
 						/>
 					</UFormField>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -350,40 +347,33 @@
 				<p class="grow text-sm">
 					{{ ts("guild_settings.automod.rules.editor.discard_prompt") }}
 				</p>
-				<UButton color="neutral" variant="outline" @click="confirmingDiscard = false">
+				<ManaButton variant="secondary" @click="confirmingDiscard = false">
 					{{ ts("guild_settings.automod.rules.editor.keep_editing") }}
-				</UButton>
-				<UButton color="error" @click="discard">
+				</ManaButton>
+				<ManaButton variant="critical-primary" @click="discard">
 					{{ ts("guild_settings.automod.rules.editor.discard") }}
-				</UButton>
+				</ManaButton>
 			</div>
 			<div v-else class="flex w-full items-center gap-2.5">
-				<UButton
+				<ManaButton
+					variant="secondary"
 					v-if="mode === 'rule' && rule === null"
-					color="neutral"
-					variant="ghost"
-					icon="ic:round-arrow-back"
 					:disabled="saving"
 					@click="emit('back')"
+					icon="ic:round-arrow-back"
 				>
 					{{ ts("guild_settings.automod.rules.editor.back") }}
-				</UButton>
+				</ManaButton>
 				<span class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="requestOpen(false)"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="requestOpen(false)">
 					{{ ts("guild_settings.automod.rules.editor.cancel") }}
-				</UButton>
-				<UButton type="submit" :form="formId" color="primary" :loading="saving">
+				</ManaButton>
+				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">
 					{{ saveLabel }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

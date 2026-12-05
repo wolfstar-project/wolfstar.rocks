@@ -25,36 +25,34 @@
 						})
 					}}
 				</h4>
-				<UButton
-					color="neutral"
-					variant="outline"
+				<ManaButton
+					variant="secondary"
 					size="sm"
-					icon="ic:round-upload"
 					:aria-expanded="importOpen"
 					@click="importOpen = !importOpen"
+					icon="ic:round-upload"
 				>
 					{{ ts("guild_settings.automod.words_editor.import.open") }}
-				</UButton>
-				<UButton
-					color="neutral"
-					variant="outline"
+				</ManaButton>
+				<ManaButton
+					variant="secondary"
 					size="sm"
-					icon="ic:round-download"
 					:disabled="words.length === 0"
 					@click="exportWords"
+					icon="ic:round-download"
 				>
 					{{ ts("guild_settings.automod.words_editor.import.export") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-if="importOpen" class="words-import space-y-3">
 				<UFormField :label="ts('guild_settings.automod.words_editor.import.field')">
-					<UTextarea
+					<ManaTextArea
 						v-model="importText"
 						:rows="4"
-						autoresize
+						autosize
 						spellcheck="false"
-						class="w-full font-mono"
+						class="[&_textarea]:font-mono"
 					/>
 				</UFormField>
 				<div class="flex flex-wrap items-center gap-2">
@@ -69,16 +67,16 @@
 						/>
 					</label>
 					<span class="grow"></span>
-					<UButton color="neutral" variant="ghost" @click="closeImport">
+					<ManaButton variant="secondary" @click="closeImport">
 						{{ ts("guild_settings.automod.words_editor.import.cancel") }}
-					</UButton>
-					<UButton
-						color="primary"
+					</ManaButton>
+					<ManaButton
+						variant="primary"
 						:disabled="importText.trim().length === 0"
 						@click="importWords"
 					>
 						{{ ts("guild_settings.automod.words_editor.import.confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</div>
 			<div v-if="importResult" class="text-[0.8125rem]" role="status">
@@ -88,16 +86,18 @@
 				</ul>
 			</div>
 
-			<UInput
+			<ManaTextInput
 				v-if="words.length > 0"
 				v-model="query"
 				type="search"
-				icon="ic:round-search"
 				:placeholder="ts('guild_settings.automod.words_editor.list.search')"
 				:aria-label="ts('guild_settings.automod.words_editor.list.search')"
-				class="w-full"
 				@keydown.enter.prevent
-			/>
+			>
+				<template #leading>
+					<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+				</template>
+			</ManaTextInput>
 
 			<p v-if="words.length === 0" class="words-empty">
 				{{ ts("guild_settings.automod.words_editor.list.empty") }}
@@ -131,27 +131,25 @@
 							}}
 						</p>
 					</div>
-					<UButton
-						color="neutral"
-						variant="ghost"
-						icon="ic:round-edit"
+					<ManaButton
+						variant="icon-only"
 						:aria-label="
 							ts('guild_settings.automod.words_editor.list.edit', {
 								word: entry.word,
 							})
 						"
 						@click="editingIndex = entry.index"
+						icon="ic:round-edit"
 					/>
-					<UButton
-						color="error"
-						variant="ghost"
-						icon="heroicons:trash"
+					<ManaButton
+						variant="icon-only"
 						:aria-label="
 							ts('guild_settings.automod.words_editor.list.remove', {
 								word: entry.word,
 							})
 						"
 						@click="removeWord(entry.index)"
+						icon="heroicons:trash"
 					/>
 				</li>
 			</ul>

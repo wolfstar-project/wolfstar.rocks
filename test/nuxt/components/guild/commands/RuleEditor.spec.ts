@@ -1,4 +1,5 @@
 import type { H3Event } from "h3";
+import { commandPermissionErrors, commandRuleErrors } from "#shared/errors";
 import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ import {
 	createMockOauthFlattenedGuild,
 	createMockRole,
 } from "~~/test/mocks/discord";
+import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
 const APP_ID = "500000000000000009";
@@ -56,7 +58,7 @@ function rule(lists: Record<string, string[]> = {}, command = "archive") {
 // h3's `readBody` needs Node's `Buffer`, which the browser runner lacks; the
 // stub hands the handler the web request, whose body reads as it is.
 async function readSentBody(event: H3Event): Promise<Record<string, unknown>> {
-	return (await event.web?.request?.json()) as Record<string, unknown>;
+	return (await event.req.json()) as Record<string, unknown>;
 }
 
 let stored = { command: "archive", enabled: true, onlyAllowed: false, rule: rule(), revision: 1 };
@@ -82,7 +84,8 @@ for (const target of ["archive", "*"]) {
 		method: "PUT",
 		handler: async (event) => {
 			rulePut = await readSentBody(event);
-			if (putStatus === 409) throw createError({ status: 409, data: { code: "conflict" } });
+			if (putStatus === 409)
+				throw createError({ status: 409, data: { code: commandRuleErrors.CONFLICT.code } });
 			return {
 				...stored,
 				enabled: rulePut.enabled,
@@ -276,9 +279,12 @@ describe("GuildCommandsRuleEditor", () => {
 	it("says there is no rule, with the fields empty", async () => {
 		await mount();
 		expect(dialog().textContent).toContain("No rules");
-		expect(dialog().textContent).toContain("Select Channel");
-		expect(dialog().textContent).toContain("Select Role");
-		expect(dialog().textContent).toContain("Add member");
+		expect(visibleText(dialog())).toContain("Select Channel");
+		expect(visibleText(dialog())).toContain("Select Role");
+		// Members are picked like roles and channels, in a dialog the button opens.
+		expect(
+			dialog().querySelector('button[aria-label^="Add to"][aria-label*="Members"]'),
+		).not.toBeNull();
 	});
 
 	it("hides the fields while the command is off, and keeps what they hold", async () => {
@@ -639,7 +645,7 @@ describe("GuildCommandsRuleEditor", () => {
 
 			// Someone clears the command's permissions in Discord meanwhile.
 			discordRows = [];
-			discordPutError = { status: 409, code: "conflict" };
+			discordPutError = { status: 409, code: commandPermissionErrors.CONFLICT.code };
 			button("Save rules").click();
 
 			await vi.waitFor(() => expect(discordPut).toBeDefined());
@@ -650,7 +656,7 @@ describe("GuildCommandsRuleEditor", () => {
 		});
 
 		it("keeps what WolfStar saved and says why when Discord refuses", async () => {
-			discordPutError = { status: 403, code: "role-above" };
+			discordPutError = { status: 403, code: commandPermissionErrors.ROLE_ABOVE.code };
 			const wrapper = await mountRead();
 
 			switchFor("Only the allowed roles and members")?.click();

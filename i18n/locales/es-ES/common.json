@@ -2,6 +2,7 @@
 	"$schema": "../../schemas/common.schema.json",
 	"a11y": {
 		"main_content": "Contenido principal",
+		"opens_new_tab": "",
 		"scroll_to_top": "Scroll to top",
 		"skip_to_content": "Saltar al contenido principal"
 	},
@@ -103,8 +104,6 @@
 		"legal": "Aviso legal",
 		"logo": "Logo de WolfStar",
 		"other_apps": "Otras apps",
-		"powered_by_cloudflare": "Con tecnología de Cloudflare",
-		"powered_by_cloudflare_aria": "Con tecnología de Cloudflare - se abre en una pestaña nueva",
 		"privacy": "Política de privacidad",
 		"product": "Producto",
 		"site_footer": "Pie de página del sitio",

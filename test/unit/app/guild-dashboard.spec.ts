@@ -1,3 +1,4 @@
+import { honeypotErrors } from "#shared/errors";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import {
@@ -117,15 +118,16 @@ describe("resolveGuildIconSrc", () => {
 describe("guild settings save failure feedback", () => {
 	it("says what to fix when the server refused the honeypot's channel", () => {
 		const t = (key: string) => key;
-		const refused = { data: { code: "honeypot-trap-permissions" } };
+		const refused = { data: { code: honeypotErrors.TRAP_PERMISSIONS.code } };
 
 		expect(guildSettingsSaveFailureToast(t, refused).description).toBe(
 			"guild_settings.honeypot.errors.trap_permissions",
 		);
 		// Nested as ofetch wraps an h3 error body.
 		expect(
-			guildSettingsSaveFailureToast(t, { data: { data: { code: "honeypot-same-channel" } } })
-				.description,
+			guildSettingsSaveFailureToast(t, {
+				data: { data: { code: honeypotErrors.SAME_CHANNEL.code } },
+			}).description,
 		).toBe("guild_settings.honeypot.errors.same_channel");
 		expect(guildSettingsSaveFailureToast(t, new Error("network")).description).toBe(
 			"dashboard.update_failed_why dashboard.update_failed_fix",

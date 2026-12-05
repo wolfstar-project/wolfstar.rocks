@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Descartar cambios",
 		"dm": {
+			"actions": "",
 			"app_invite": "",
 			"bot_tag": "",
 			"direct_message": "",
@@ -103,6 +104,7 @@
 				"title": ""
 			},
 			"empty_description": "",
+			"empty_hint": "",
 			"empty_title": "",
 			"errors": {
 				"appealed": "",
@@ -116,6 +118,8 @@
 				"unavailable": ""
 			},
 			"filter_aria": "",
+			"filter_empty_description": "",
+			"filter_empty_title": "",
 			"filters": {
 				"all": "",
 				"decided": "",
@@ -134,10 +138,10 @@
 			"load_failed": "",
 			"loading_aria": "",
 			"open_server": "",
-			"open_server_aria": "",
 			"pending_line": "",
 			"reason_none": "",
 			"retry": "",
+			"show_all": "",
 			"staff": "",
 			"status": {
 				"accepted": "",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "",
 			"summary_many": "",
-			"summary_none": "",
 			"summary_one": "",
 			"title": "",
 			"types": {
@@ -178,18 +181,23 @@
 			"logs": "Registros",
 			"moderation": "Moderación",
 			"modules": "",
+			"onboarding": "",
 			"overview": "",
 			"roles": "Roles",
 			"social": "",
 			"support_server": ""
 		},
+		"build_commit": "",
 		"nav_aria": "",
 		"nav_current_group": "",
 		"nav_groups": {
-			"modules": "",
-			"resources": ""
+			"engagement": "",
+			"moderation": "",
+			"resources": "",
+			"utility": ""
 		},
-		"nav_module_off": "",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "",
 		"nav_pinned": "",
 		"nav_recent": "",
@@ -216,7 +224,7 @@
 		"unauthorized_title": "No autorizado",
 		"unsaved_bar": "",
 		"unsaved_description": "Tienes cambios sin guardar que se perderán si abandonas esta página.",
-		"unsaved_short": "",
+		"status_saved": "",
 		"unsaved_title": "Cambios sin guardar",
 		"update_failed_fix": "Por favor, inténtalo más tarde. Si el problema persiste, contacta con soporte.",
 		"update_failed_message": "Error al actualizar la configuración del servidor",
@@ -240,7 +248,6 @@
 			"moderator": "",
 			"no_nickname": "",
 			"open_message": "",
-			"open_message_aria": "",
 			"previous_nickname": "",
 			"reason": "",
 			"role": "",
@@ -293,7 +300,7 @@
 			"outcome": "",
 			"reason": "Motivo",
 			"result": "",
-			"status": "",
+			"status": "Estado",
 			"type": "",
 			"user": "Usuario"
 		},
@@ -332,7 +339,7 @@
 		"result_succeeded": "",
 		"search_aria": "Buscar registros",
 		"search_placeholder": "Buscar registros...",
-		"showing_entries": "Mostrando {from}–{to} de {total}",
+		"showing_entries": "Mostrando {shown} de {total} entradas",
 		"status_all": "",
 		"status_failed": "Fallido",
 		"status_success": "Success",

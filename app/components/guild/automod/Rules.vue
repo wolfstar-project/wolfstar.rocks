@@ -1,9 +1,9 @@
 <template>
 	<section class="space-y-4" :aria-label="ts('guild_settings.automod.rules.title')">
 		<!-- Stacked on a phone, in a row from `sm` up. -->
-		<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-			<UButton
-				color="primary"
+		<div class="flex flex-col gap-2.5 @lg:flex-row @lg:flex-wrap @lg:items-center">
+			<ManaButton
+				variant="primary"
 				class="justify-center"
 				:disabled="isLoading || hasFailed || rules.length >= MaximumAutoModerationRules"
 				:title="
@@ -15,24 +15,22 @@
 				@click="openEditor(null)"
 			>
 				{{ ts("guild_settings.automod.rules.new") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="outline"
-				class="justify-center dialog-cancel"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
+				class="justify-center"
 				@click="openDefaults('escalation')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.escalation_title") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="outline"
-				class="justify-center dialog-cancel"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
+				class="justify-center"
 				@click="openDefaults('defaults')"
 			>
 				{{ ts("guild_settings.automod.rules.defaults.rule_title") }}
-			</UButton>
-			<span class="rules-count self-start sm:ml-auto sm:self-auto">
+			</ManaButton>
+			<span class="rules-count self-start @lg:ml-auto @lg:self-auto">
 				{{
 					ts("guild_settings.automod.rules.enabled_count", {
 						enabled: rules.filter((rule) => rule.enabled).length,
@@ -42,18 +40,21 @@
 			</span>
 		</div>
 
-		<UInput
+		<ManaTextInput
 			v-if="rules.length > 0"
 			v-model="query"
-			icon="ic:round-search"
+			type="search"
 			:placeholder="ts('guild_settings.automod.rules.search_placeholder')"
 			:aria-label="ts('guild_settings.automod.rules.search_placeholder')"
-			class="w-full"
-		/>
+		>
+			<template #leading>
+				<UIcon name="ic:round-search" class="size-4" aria-hidden="true" />
+			</template>
+		</ManaTextInput>
 
 		<div
 			v-if="isLoading"
-			class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+			class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3"
 			role="status"
 			:aria-label="ts('guild_settings.automod.rules.loading_aria')"
 		>
@@ -71,9 +72,9 @@
 				aria-hidden="true"
 			/>
 			<p class="text-toned">{{ ts("guild_settings.automod.rules.load_failed") }}</p>
-			<UButton color="neutral" variant="outline" @click="refresh()">
+			<ManaButton variant="secondary" @click="refresh()">
 				{{ ts("guild_settings.automod.rules.retry") }}
-			</UButton>
+			</ManaButton>
 		</div>
 
 		<div
@@ -97,7 +98,7 @@
 			{{ ts("guild_settings.automod.rules.no_match") }}
 		</p>
 
-		<ul v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<ul v-else class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<li
 				v-for="rule in shownRules"
 				:key="rule.id"
@@ -118,7 +119,7 @@
 						<!-- The tile says what kind of rule it is; a screen reader hears it. -->
 						<p class="sr-only">{{ ts(AUTOMOD_TYPE_NAME_KEYS[rule.type]) }}</p>
 					</div>
-					<USwitch
+					<ManaSwitch
 						:model-value="rule.enabled"
 						:disabled="busyRuleId === rule.id"
 						:aria-label="
@@ -152,30 +153,26 @@
 				</ul>
 
 				<div class="mt-auto flex gap-2 pt-1">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						size="sm"
-						class="rule-action"
 						:aria-label="
 							ts('guild_settings.automod.rules.edit_aria', { name: rule.name })
 						"
 						@click="openEditor(rule)"
 					>
 						{{ ts("guild_settings.automod.rules.edit") }}
-					</UButton>
-					<UButton
-						color="error"
-						variant="outline"
+					</ManaButton>
+					<ManaButton
+						variant="critical-secondary"
 						size="sm"
-						class="rule-action rule-action--danger"
 						:aria-label="
 							ts('guild_settings.automod.rules.delete_aria', { name: rule.name })
 						"
 						@click="ruleToDelete = rule"
 					>
 						{{ ts("guild_settings.automod.rules.delete") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</li>
 		</ul>
@@ -196,34 +193,28 @@
 			@save-defaults="saveDefaults"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="ruleToDelete !== null"
 			:title="ts('guild_settings.automod.rules.delete_title')"
-			:description="
+			:subtitle="
 				ts('guild_settings.automod.rules.delete_description', {
 					name: ruleToDelete?.name ?? '',
 				})
 			"
-			:dismissible="!saving"
+			:dismissable="!saving"
 			@update:open="!$event && (ruleToDelete = null)"
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						class="dialog-cancel"
-						:disabled="saving"
-						@click="ruleToDelete = null"
-					>
+					<ManaButton variant="secondary" :disabled="saving" @click="ruleToDelete = null">
 						{{ ts("guild_settings.automod.rules.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="saving" @click="confirmDelete">
+					</ManaButton>
+					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
 						{{ ts("guild_settings.automod.rules.delete") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 
@@ -443,27 +434,5 @@ async function confirmDelete() {
 /* The design system's soft badge: a blurple tint, the count in monospace. */
 .rules-count {
 	@apply inline-flex h-6.5 items-center rounded-full bg-primary/15 px-2.5 font-mono text-xs font-semibold text-primary theme-light:text-default;
-}
-
-/* A rule card's actions: compact, square-cornered and outlined. */
-.rule-action {
-	--btn-bg: transparent;
-	--btn-shadow: none;
-	@apply h-7 rounded-[5px] bg-transparent! px-3 text-xs font-medium ring-0;
-	border: 1px solid var(--field-border);
-	color: var(--ui-text-highlighted);
-}
-
-.rule-action:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--ui-text-highlighted) 6%, transparent) !important;
-}
-
-.rule-action--danger {
-	border-color: color-mix(in oklab, var(--color-error) 60%, transparent);
-	color: var(--color-error);
-}
-
-.rule-action--danger:hover:not(:disabled) {
-	background-color: color-mix(in oklab, var(--color-error) 10%, transparent) !important;
 }
 </style>

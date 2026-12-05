@@ -87,7 +87,7 @@ describe("GuildServerRail", () => {
 		expect(rail.findAll(".guild-rail-skeleton").length).toBeGreaterThan(0);
 	});
 
-	it("floats a short thumb over the servers that stops above the account card", async () => {
+	it("scrolls the servers with no bar, as Discord's server list does", async () => {
 		const guilds = Array.from({ length: 30 }, (_, index) =>
 			createMockOauthFlattenedGuild({ id: `1${String(index).padStart(17, "0")}` }),
 		);
@@ -100,18 +100,16 @@ describe("GuildServerRail", () => {
 		rail.style.display = "flex";
 		rail.style.height = "480px";
 
-		const track = wrapper.get("[data-scrollbar-track]").element as HTMLElement;
-		await vi.waitFor(() => expect(track.hidden).toBe(false));
-		const railBox = rail.getBoundingClientRect();
-		const thumbBox = track.firstElementChild!.getBoundingClientRect();
-		// No lane is kept for the thumb: the servers keep the rail's full width.
-		expect(wrapper.get(".guild-rail-list").element.getBoundingClientRect().width).toBe(
-			railBox.width,
+		const scroller = wrapper.get(".mana-scroller").element as HTMLElement;
+		expect(scroller.dataset.variant).toBe("none");
+		await vi.waitFor(() =>
+			expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight),
 		);
-		expect(thumbBox.width).toBe(3);
-		expect(thumbBox.height).toBeLessThanOrEqual(120);
-		// 4.75rem of account card, then 4px.
-		expect(railBox.bottom - track.getBoundingClientRect().bottom).toBe(80);
+		// No lane is kept for a bar: the servers keep the rail's full width.
+		expect(scroller.offsetWidth - scroller.clientWidth).toBe(0);
+		expect(wrapper.get(".guild-rail-list").element.getBoundingClientRect().width).toBe(
+			rail.getBoundingClientRect().width,
+		);
 
 		wrapper.unmount();
 	});

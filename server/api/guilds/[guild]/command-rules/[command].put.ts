@@ -1,5 +1,5 @@
 import type { CommandRule, CommandRuleSaved } from "#shared/utils/command-rules";
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import { writeSettingsTransaction } from "#server/database";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { findRuledCommand, getCommandRuleParam } from "#server/utils/command-rules/command";
@@ -8,7 +8,9 @@ import {
 	commandRuleConflict,
 } from "#server/utils/command-rules/write";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
-import { guildSettingsAccessDenied, guildSettingsUpdate } from "#shared/audit/actions";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { guildAudit } from "#shared/audit/actions";
+import { commandRuleErrors } from "#shared/errors";
 import { CommandRulePutSchema } from "#shared/schemas/command-rules";
 import {
 	COMMAND_RULE_LISTS,
@@ -20,8 +22,116 @@ import {
 	writeCommandRule,
 	type CommandRuleSettings,
 } from "#shared/utils/command-rules";
-import { createError, useLogger, withAuditMethods } from "evlog";
+import { useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildCommandRulesCommand",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							revision: { type: "integer", minimum: 0, maximum: 4294967295 },
+							enabled: { type: "boolean" },
+							onlyAllowed: { type: "boolean" },
+							allowedChannels: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredChannels: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							allowedRoles: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredRoles: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							allowedUsers: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+							ignoredUsers: {
+								type: "array",
+								items: { type: "string" },
+								maxItems: 500,
+							},
+						},
+						required: [
+							"revision",
+							"enabled",
+							"onlyAllowed",
+							"allowedChannels",
+							"ignoredChannels",
+							"allowedRoles",
+							"ignoredRoles",
+							"allowedUsers",
+							"ignoredUsers",
+						],
+					},
+				},
+			},
+			description: "Validated by CommandRulePutSchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								commandsDisabled: { type: "array", items: { type: "string" } },
+								commandsRestrictions: { type: "array", items: {} },
+								command: { type: "string" },
+								enabled: { type: "boolean" },
+								onlyAllowed: { type: "boolean" },
+								rule: {
+									type: "object",
+									properties: {
+										command: { type: "string" },
+										allowedChannels: {
+											type: "array",
+											items: { type: "string" },
+										},
+										ignoredChannels: {
+											type: "array",
+											items: { type: "string" },
+										},
+										allowedRoles: { type: "array", items: { type: "string" } },
+										ignoredRoles: { type: "array", items: { type: "string" } },
+										allowedUsers: { type: "array", items: { type: "string" } },
+										ignoredUsers: { type: "array", items: { type: "string" } },
+									},
+								},
+								revision: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 function ruleOf(settings: CommandRuleSettings, command: string, guildId: string): CommandRule {
 	return findCommandRule(readCommandRules(settings.commandsRestrictions, guildId), command);
@@ -64,7 +174,7 @@ function auditedChanges(
 function deniedProtected(event: H3Event, command: string): void {
 	const { guild, member } = useManagedGuild(event);
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsAccessDenied({
+		guildAudit.SETTINGS_ACCESS_DENIED({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			target: { type: "guild", id: guild.id },
 			outcome: "denied",
@@ -92,22 +202,14 @@ export default defineWrappedResponseHandler(
 			? { known: true, guarded: false }
 			: await findRuledCommand(command);
 		if (!known) {
-			throw createError({
-				message: "Unknown command",
-				status: 404,
-				code: "unknown-command",
+			throw commandRuleErrors.UNKNOWN_COMMAND({
 				why: `WolfStar has no command named ${command}`,
-				fix: "Reload the commands: the command may have been renamed or removed",
 			});
 		}
 		if (guarded || PROTECTED_COMMANDS.has(command)) {
 			deniedProtected(event, command);
-			throw createError({
-				message: "This command cannot be changed",
-				status: 403,
-				code: "protected",
+			throw commandRuleErrors.PROTECTED({
 				why: `${command} is how the other commands are turned back on`,
-				fix: "Leave this command on and without rules",
 			});
 		}
 
@@ -129,7 +231,7 @@ export default defineWrappedResponseHandler(
 		const changes = auditedChanges(before, trx.settings, command, guild.id);
 
 		withAuditMethods(useLogger(event)).audit(
-			guildSettingsUpdate({
+			guildAudit.SETTINGS_UPDATE({
 				actor: { type: "user", id: member.user.id, displayName: member.user.username },
 				target: { type: "guild", id: guild.id },
 				outcome: "success",

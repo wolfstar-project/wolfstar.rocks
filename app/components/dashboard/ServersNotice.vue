@@ -4,16 +4,15 @@
 	<div v-if="!pending && error" class="servers-notice servers-notice--error" role="alert">
 		<UIcon name="ic:round-error" class="size-5 shrink-0 text-error" aria-hidden="true" />
 		<p class="grow">{{ ts("dashboard.picker.error") }}</p>
-		<UButton
-			color="neutral"
-			variant="outline"
+		<ManaButton
+			variant="secondary"
 			size="sm"
-			icon="ic:round-refresh"
 			:loading="retrying"
 			@click="retry"
+			icon="ic:round-refresh"
 		>
 			{{ ts("common.retry") }}
-		</UButton>
+		</ManaButton>
 	</div>
 	<div v-else-if="!pending && !hasManageable" class="servers-notice" role="status">
 		<UIcon name="ic:round-info" class="size-5 shrink-0 text-info" aria-hidden="true" />

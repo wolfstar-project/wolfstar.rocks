@@ -1,5 +1,24 @@
 import { readSettings, serializeSettings } from "#server/database";
+import { getCurrentMember, resolveGuildForRequest, canManage } from "#server/utils/discord/index";
+import { getGuildParam } from "#server/utils/shared";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildSettings",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": { description: "OK", content: { "text/plain": { schema: { type: "string" } } } },
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 export default defineWrappedResponseHandler(
 	async (event) => {

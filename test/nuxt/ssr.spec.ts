@@ -36,7 +36,7 @@ interface TextNode {
 }
 
 /**
- * The text with the slash of each command name joined to it: newt/ui spaces the
+ * The text with the slash of each command name joined to it, in case a row spaces the
  * slash from the command path with a non-breaking space (`/` then U+00A0, then `warn`).
  */
 function commandText(node: TextNode) {
@@ -50,9 +50,9 @@ function findSuggestion(wrapper: Awaited<ReturnType<typeof mountSuspended>>, com
 		.find((suggestion: TextNode) => commandText(suggestion).includes(command));
 }
 
-/** The command path a suggestion announces, without the slash: `case archive`. */
-function suggestionPath(suggestion: { attributes(name: string): string | undefined }) {
-	return /slash command: \/(.+?)(?:\. |$)/.exec(suggestion.attributes("aria-label") ?? "")?.[1];
+/** The command path a suggestion shows, without the slash: `case archive`. */
+function suggestionPath(suggestion: { find(selector: string): { text(): string } }) {
+	return /^\/(.+)$/.exec(suggestion.find(".discord-slash-command-name").text())?.[1];
 }
 
 describe("component SSR rendering", () => {
@@ -377,8 +377,8 @@ describe("component SSR rendering", () => {
 				expect(footer.exists()).toBe(true);
 				expect(footer.text()).toContain("Only you can see this");
 
-				const dismissBtn = wrapper.find("button[aria-label='Dismiss ephemeral message']");
-				expect(dismissBtn.exists()).toBe(true);
+				const dismissBtn = footer.find("button");
+				expect(dismissBtn.text()).toBe("Dismiss message");
 			});
 
 			it("renders command context with user and command name", async () => {
@@ -737,7 +737,7 @@ describe("component SSR rendering", () => {
 
 		describe("DiscordChatMessageComposer", () => {
 			it("renders the channel placeholder and toolbar", async () => {
-				// The desktop bar: the phone bar swaps send for a microphone while empty.
+				// The desktop bar: the phone bar swaps send for the emoji while empty.
 				const wrapper = await mountSuspended(DiscordChatMessageComposer, {
 					props: { channelName: "mod-commands", layout: "default" },
 				});
@@ -953,7 +953,12 @@ describe("component SSR rendering", () => {
 			expect(wrapper.text()).toContain(
 				"This is the start of the #mod-commands channel. WolfStar moderation commands — try a slash command below.",
 			);
-			const channelHeader = wrapper.find(".discord-channel-header");
+			// The phone's header first (Mana's NavigatorHeader), then the desktop one.
+			const channelHeaders = wrapper.findAll(".discord-channel-header");
+			expect(channelHeaders).toHaveLength(2);
+			expect(channelHeaders[0]?.attributes("data-mana-component")).toBe("navigator-header");
+			const channelHeader = channelHeaders[1];
+			if (!channelHeader) throw new Error("expected the desktop header");
 			expect(channelHeader.text()).toContain(
 				"WolfStar moderation commands — try a slash command below.",
 			);
@@ -1343,8 +1348,10 @@ describe("component SSR rendering", () => {
 			expect(commandText(wrapper)).toContain("/warn");
 			expect(wrapper.find(".showcase-typed-command-message").exists()).toBe(false);
 
-			const warnRow = wrapper.find("[role='dialog'] button[aria-label^='/warn']");
-			expect(warnRow.exists()).toBe(true);
+			const warnRow = wrapper
+				.findAll("[role='dialog'] button")
+				.find((button) => button.text().startsWith("/warn"));
+			if (!warnRow) throw new Error("the /warn row is missing");
 			await warnRow.trigger("click");
 			await wrapper.vm.$nextTick();
 
@@ -1379,7 +1386,7 @@ describe("component SSR rendering", () => {
 
 			expect(wrapper.find(".discord-slash-command-suggestions").exists()).toBe(false);
 			expect((input.element as HTMLInputElement).value).toBe("");
-			// Idle again: nothing to send. The desktop bar disables send, the phone bar shows a microphone.
+			// Idle again: nothing to send. The desktop bar disables send, the phone bar shows the emoji.
 			expect(wrapper.find("button[aria-label='Send message']:enabled").exists()).toBe(false);
 			expect(document.activeElement).not.toBe(input.element);
 			// Channel history (used-reply + response) stays — Esc only exits slash mode.
@@ -1514,7 +1521,6 @@ describe("component SSR rendering", () => {
 			// Every row is Staryl's, with its avatar: none falls back to WolfStar's.
 			for (const suggestion of suggestions) {
 				expect(suggestion.find("img").attributes("src")).toContain("staryl");
-				expect(suggestion.attributes("aria-label")).toMatch(/^Staryl slash command: /);
 				expect(suggestion.text()).toMatch(/Staryl$/);
 			}
 

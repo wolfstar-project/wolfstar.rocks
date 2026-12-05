@@ -8,6 +8,11 @@ import type { ResultType } from "@prisma/orm-postgres/components/runtime";
 import type { APIGuildMember } from "discord-api-types/v10";
 import { db } from "#server/database/prisma";
 import { fallbackMember, resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { containsPattern } from "#server/utils/like-pattern";
+import { getGuildParam } from "#server/utils/shared";
+import { timestampStringToUtcIso, asTimestampString } from "#server/utils/timestamp-string";
+import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ModerationLogQuerySchema } from "#shared/schemas";
 import {
 	decodeModerationRecord,
@@ -20,7 +25,79 @@ import {
 import { parseModerationCaseExtra } from "#shared/utils/moderation-case";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { getValidatedQuery, getRequestURL } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildLogsModeration",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "limit",
+				in: "query",
+				required: false,
+				schema: { default: 30, type: "integer" },
+			},
+			{
+				name: "offset",
+				in: "query",
+				required: false,
+				schema: { default: 0, type: "integer" },
+			},
+			{
+				name: "userId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{
+				name: "moderatorId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{ name: "typeCode", in: "query", required: false, schema: { type: "integer" } },
+			{
+				name: "status",
+				in: "query",
+				required: false,
+				schema: { enum: ["open", "completed", "archived"], type: "string" },
+			},
+			{
+				name: "from",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 40 },
+			},
+			{ name: "to", in: "query", required: false, schema: { type: "string", maxLength: 40 } },
+			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								total: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 type ModerationRow = ResultType<typeof db.orm.public.ModerationAction>;
 type CaseDataRow = ResultType<typeof db.orm.public.ModerationCaseData>;
@@ -55,7 +132,7 @@ function mapModerationRow(
 		referenceId: row.referenceId ?? null,
 		duration: row.duration,
 		metadata,
-		status: moderationCaseStatus(metadata),
+		status: moderationCaseStatus(type, metadata),
 		extra: parseModerationCaseExtra(caseData?.extraData ?? null),
 		message:
 			channelId === null || messageId === null
@@ -78,19 +155,20 @@ function whereTypeAndStatus(
 ): ModerationCollection {
 	if (type === undefined && status === undefined) return collection;
 
-	const { encodedMetadata, legacyActions, legacyMetadata } = moderationRecordFilter(type, status);
+	const { encodedMetadata, legacy } = moderationRecordFilter(type, status);
 	return collection.where((row) => {
 		const encoded = row.metadata.in(encodedMetadata);
-		// No row written without the marker can hold this type.
-		if (legacyActions?.length === 0) return encoded;
+		if (legacy.length === 0) return encoded;
 
 		return or(
 			encoded,
-			and(
-				legacyMetadata === null
-					? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
-					: row.metadata.in(legacyMetadata),
-				...(legacyActions === null ? [] : [row.action.in(legacyActions)]),
+			...legacy.map(({ action, metadata }) =>
+				and(
+					metadata === null
+						? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
+						: row.metadata.in(metadata),
+					row.action.in([action]),
+				),
 			),
 		);
 	});

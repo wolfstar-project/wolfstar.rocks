@@ -42,6 +42,7 @@ moderation management. Built for you, the Super Admin.</sup>
 - [✨ Features](#-features)
 - [🛳 Self-Hosting WolfStar.rocks](#-self-hosting-wolfstarrocks)
 - [🚀 Self-Hosting WolfStar.rocks Requirements](#-self-hosting-wolfstarrocks-requirements)
+- [🉑 Translating WolfStar.rocks](#-translating-wolfstarrocks)
 - [⌨️ Local Development](#️-local-development)
 - [💻 Online Development](#-online-development)
 - [🤝 Contributing](#-contributing)
@@ -215,6 +216,17 @@ directly instead:
 - **Autonomous Problem-Solving** - Beast Mode with iterative refinement.
 - **Real-time Documentation** - Up-to-date library docs via Context7.
 - **Quality First** - Integrated Oxlint, Sentry, and testing workflows.
+
+</div>
+
+<div id="-translating-wolfstarrocks">
+
+## 🉑 Translating WolfStar.rocks <a href="https://app.tolgee.io/projects/33768/community" target="_blank"><img src="https://docs.tolgee.io/img/badges/translate-with-tolgee.svg" alt="Translate with Tolgee" align="right"></a>
+
+We use **Tolgee** to translate WolfStar.rocks into different languages. If you'd
+like to help by contributing new translations or improving existing ones,
+[**click here**](https://app.tolgee.io/projects/33768/community). Thanks for any
+contributions!
 
 </div>
 

@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Discard Changes",
 		"dm": {
+			"actions": "Message actions",
 			"app_invite": "Invite {name}",
 			"bot_tag": "APP",
 			"direct_message": "Direct message",
@@ -103,6 +104,7 @@
 				"title": "Appeal to {server}"
 			},
 			"empty_description": "No case of yours is in this list.",
+			"empty_hint": "Banned from a server? Open the link in the message WolfStar sent you once: this browser then keeps that server listed.",
 			"empty_title": "Nothing here",
 			"errors": {
 				"appealed": "This case already has an appeal.",
@@ -116,6 +118,8 @@
 				"unavailable": "Appeals cannot be sent from the website right now."
 			},
 			"filter_aria": "Filter your cases",
+			"filter_empty_description": "None of your cases is in this filter.",
+			"filter_empty_title": "Nothing here",
 			"filters": {
 				"all": "All",
 				"decided": "Decided",
@@ -134,10 +138,10 @@
 			"load_failed": "Your cases did not load.",
 			"loading_aria": "Loading your cases",
 			"open_server": "Open server",
-			"open_server_aria": "Open {server} in Discord",
 			"pending_line": "Sent {time} with the form {form}. The staff of {server} decides; WolfStar tells you in a direct message.",
 			"reason_none": "No reason given.",
 			"retry": "Load cases again",
+			"show_all": "Show all cases",
 			"staff": "The staff:",
 			"status": {
 				"accepted": "Accepted",
@@ -148,7 +152,6 @@
 			},
 			"subtitle": "Your bans, mutes and timeouts",
 			"summary_many": "{count} cases can be appealed",
-			"summary_none": "No case can be appealed",
 			"summary_one": "1 case can be appealed",
 			"title": "Appeals",
 			"types": {
@@ -178,18 +181,23 @@
 			"logs": "Logs",
 			"moderation": "Moderation",
 			"modules": "Modules",
+			"onboarding": "Onboarding",
 			"overview": "Overview",
 			"roles": "Roles",
 			"social": "Social",
 			"support_server": "Support Server"
 		},
+		"build_commit": "Commit {commit} on GitHub",
 		"nav_aria": "Server settings",
 		"nav_current_group": "The open page is in this group",
 		"nav_groups": {
-			"modules": "Modules",
-			"resources": "Resources"
+			"engagement": "Engagement",
+			"moderation": "Moderation",
+			"resources": "Resources",
+			"utility": "Utility"
 		},
-		"nav_module_off": "Module is off",
+		"nav_badge_beta": "Beta",
+		"nav_badge_new": "New",
 		"nav_pin": "Pin {name}",
 		"nav_pinned": "Pinned",
 		"nav_recent": "Recently opened",
@@ -216,7 +224,7 @@
 		"unauthorized_title": "Unauthorized",
 		"unsaved_bar": "Careful, you have unsaved changes.",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
-		"unsaved_short": "Unsaved",
+		"status_saved": "All changes saved",
 		"unsaved_title": "Unsaved Changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",
@@ -240,7 +248,6 @@
 			"moderator": "Moderator",
 			"no_nickname": "No nickname",
 			"open_message": "Open message in Discord",
-			"open_message_aria": "Open the message of case {id} in Discord, opens in new tab",
 			"previous_nickname": "Previous nickname",
 			"reason": "Reason",
 			"role": "Role",

@@ -12,13 +12,12 @@
 				})
 			"
 		>
-			<UTextarea
+			<ManaTextArea
 				v-model="message"
 				:maxlength="MaximumAutomodWordPreviewLength"
 				:placeholder="ts('guild_settings.automod.words_editor.preview.placeholder')"
 				:rows="2"
-				autoresize
-				class="w-full"
+				autosize
 			/>
 		</UFormField>
 

@@ -11,15 +11,15 @@
 					})
 				}}
 			</span>
-			<UButton
+			<ManaButton
+				variant="primary"
 				v-if="rules.length < MaximumJoinGuardRules"
-				color="primary"
 				size="sm"
 				:disabled="isLoading || hasFailed"
 				@click="openEditor(null)"
 			>
 				{{ ts("guild_settings.joinguard.rules.new") }}
-			</UButton>
+			</ManaButton>
 		</div>
 		<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">
 			{{ ts("guild_settings.joinguard.rules.help") }}
@@ -28,7 +28,7 @@
 		<div class="mt-4">
 			<div
 				v-if="isLoading"
-				class="grid grid-cols-1 gap-3 lg:grid-cols-2"
+				class="grid grid-cols-1 gap-3 @3xl:grid-cols-2"
 				role="status"
 				:aria-label="ts('guild_settings.joinguard.rules.loading_aria')"
 			>
@@ -37,9 +37,9 @@
 
 			<div v-else-if="hasFailed" class="jg-empty" role="alert">
 				<p class="text-toned">{{ ts("guild_settings.joinguard.rules.load_failed") }}</p>
-				<UButton color="neutral" variant="outline" @click="refresh()">
+				<ManaButton variant="secondary" @click="refresh()">
 					{{ ts("guild_settings.joinguard.rules.retry") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
 			<div v-else-if="rules.length === 0" class="jg-empty">
@@ -52,12 +52,12 @@
 				<p class="max-w-95 text-[0.8125rem] leading-[1.55] text-muted">
 					{{ ts("guild_settings.joinguard.rules.empty_description") }}
 				</p>
-				<UButton color="primary" size="sm" @click="openEditor(null)">
+				<ManaButton variant="primary" size="sm" @click="openEditor(null)">
 					{{ ts("guild_settings.joinguard.rules.new") }}
-				</UButton>
+				</ManaButton>
 			</div>
 
-			<ul v-else class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+			<ul v-else class="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
 				<li v-for="rule in rules" :key="rule.id" class="flex">
 					<GuildJoinguardRuleCard
 						class="w-full"
@@ -82,34 +82,28 @@
 			@delete="askDeleteFromEditor"
 		/>
 
-		<UModal
+		<ManaModal
 			:open="ruleToDelete !== null"
 			:title="ts('guild_settings.joinguard.rules.delete_title')"
-			:description="
+			:subtitle="
 				ts('guild_settings.joinguard.rules.delete_description', {
 					name: ruleToDelete?.name ?? '',
 				})
 			"
-			:dismissible="!saving"
+			:dismissable="!saving"
 			@update:open="!$event && (ruleToDelete = null)"
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						class="dialog-cancel"
-						:disabled="saving"
-						@click="ruleToDelete = null"
-					>
+					<ManaButton variant="secondary" :disabled="saving" @click="ruleToDelete = null">
 						{{ ts("guild_settings.joinguard.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="saving" @click="confirmDelete">
+					</ManaButton>
+					<ManaButton variant="critical-primary" :loading="saving" @click="confirmDelete">
 						{{ ts("guild_settings.joinguard.rules.delete_confirm") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 

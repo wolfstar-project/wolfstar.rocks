@@ -86,19 +86,21 @@ describe("decodeModerationRecord", () => {
 
 describe("moderationRecordFilter", () => {
 	it("selects a type that shares its action with others by its encoded values only", () => {
-		const { encodedMetadata, legacyActions } = moderationRecordFilter("Mute");
-		expect(legacyActions).toStrictEqual([]);
+		const { encodedMetadata, legacy } = moderationRecordFilter("Mute");
+		expect(legacy).toStrictEqual([]);
 		expect(encodedMetadata).toContain(encode("Mute"));
 		expect(encodedMetadata).toContain(encode("Mute", 0b11111));
 		expect(encodedMetadata).not.toContain(encode("RoleAdd"));
 	});
 
 	it("also selects unmarked rows through the actions that imply the type", () => {
-		expect(moderationRecordFilter("Warning").legacyActions).toStrictEqual([
+		expect(moderationRecordFilter("Warning").legacy.map(({ action }) => action)).toStrictEqual([
 			"AddWarning",
 			"RemoveWarning",
 		]);
-		expect(moderationRecordFilter("RoleAdd").legacyActions).toStrictEqual(["AddRole"]);
+		expect(moderationRecordFilter("RoleAdd").legacy.map(({ action }) => action)).toStrictEqual([
+			"AddRole",
+		]);
 	});
 
 	it("round-trips every case type", () => {
@@ -117,23 +119,53 @@ const ARCHIVED = 1 << 3;
 const COMPLETED = 1 << 4;
 
 describe("moderationCaseStatus", () => {
-	const status = (flags: number) => moderationCaseStatus(decodeModerationMetadata(flags));
+	const status = (type: (typeof MODERATION_CASE_TYPES)[number], flags: number) =>
+		moderationCaseStatus(type, decodeModerationMetadata(flags));
 
 	it("reads a case that is neither archived nor completed as open", () => {
-		expect(status(0)).toBe("open");
-		expect(status(TEMPORARY)).toBe("open");
-		expect(status(UNDO)).toBe("open");
+		expect(status("Ban", 0)).toBe("open");
+		expect(status("Mute", TEMPORARY)).toBe("open");
+		expect(status("Warning", 0)).toBe("open");
+		expect(status("Timeout", TEMPORARY)).toBe("open");
 	});
 
 	it("reads the completed flag", () => {
-		expect(status(COMPLETED)).toBe("completed");
-		expect(status(COMPLETED | TEMPORARY)).toBe("completed");
+		expect(status("Ban", COMPLETED)).toBe("completed");
+		expect(status("Mute", COMPLETED | TEMPORARY)).toBe("completed");
+	});
+
+	// An unban, an unmute or a lifted timeout has nothing left to run.
+	it("reads an undo as completed", () => {
+		for (const type of ["Ban", "Mute", "Timeout", "Warning", "VoiceMute"] as const) {
+			expect(status(type, UNDO)).toBe("completed");
+		}
+	});
+
+	it("reads an action that happens once as completed, unless it has a duration", () => {
+		for (const type of [
+			"Kick",
+			"Softban",
+			"VoiceKick",
+			"SetNickname",
+			"RoleAdd",
+			"RoleRemove",
+		] as const) {
+			expect(status(type, 0)).toBe("completed");
+			expect(status(type, TEMPORARY)).toBe("open");
+		}
+	});
+
+	it("keeps a punishment given without a duration open", () => {
+		for (const type of ["Ban", "Mute", "VoiceMute", "Warning", "RestrictedEmbed"] as const) {
+			expect(status(type, 0)).toBe("open");
+		}
 	});
 
 	// `/case archive` sets the flag on any case, a completed one included.
 	it("puts archived before completed", () => {
-		expect(status(ARCHIVED)).toBe("archived");
-		expect(status(ARCHIVED | COMPLETED)).toBe("archived");
+		expect(status("Ban", ARCHIVED)).toBe("archived");
+		expect(status("Ban", ARCHIVED | COMPLETED)).toBe("archived");
+		expect(status("Kick", ARCHIVED)).toBe("archived");
 	});
 
 	it("names the states the query string accepts", () => {
@@ -143,51 +175,63 @@ describe("moderationCaseStatus", () => {
 
 describe("moderationRecordFilter with a status", () => {
 	it("selects every type in the state when no type is asked for", () => {
-		const { encodedMetadata, legacyActions, legacyMetadata } = moderationRecordFilter(
-			undefined,
-			"archived",
-		);
+		const { encodedMetadata, legacy } = moderationRecordFilter(undefined, "archived");
 
-		expect(legacyActions).toBeNull();
 		expect(encodedMetadata).toContain(encode("Ban", ARCHIVED));
 		expect(encodedMetadata).toContain(encode("Timeout", ARCHIVED | COMPLETED));
 		expect(encodedMetadata).not.toContain(encode("Ban", COMPLETED));
-		expect(legacyMetadata).toContain(ARCHIVED | TEMPORARY);
-		expect(legacyMetadata).not.toContain(0);
+		const ban = legacy.find(({ action }) => action === "Ban");
+		expect(ban?.metadata).toContain(ARCHIVED | TEMPORARY);
+		expect(ban?.metadata).not.toContain(0);
 	});
 
 	it("selects one type in one state", () => {
-		const { encodedMetadata, legacyActions, legacyMetadata } = moderationRecordFilter(
-			"Warning",
-			"open",
-		);
+		const { encodedMetadata, legacy } = moderationRecordFilter("Warning", "open");
 
-		expect(legacyActions).toStrictEqual(["AddWarning", "RemoveWarning"]);
 		expect(encodedMetadata).toContain(encode("Warning"));
-		expect(encodedMetadata).toContain(encode("Warning", TEMPORARY | UNDO));
+		expect(encodedMetadata).toContain(encode("Warning", TEMPORARY));
+		// An undo is completed, so a removed warning is not an open one.
+		expect(encodedMetadata).not.toContain(encode("Warning", UNDO));
 		expect(encodedMetadata).not.toContain(encode("Warning", COMPLETED));
 		expect(encodedMetadata).not.toContain(encode("Ban"));
-		expect(legacyMetadata).toContain(0);
-		expect(legacyMetadata).not.toContain(COMPLETED);
+		// An unmarked row only is an undo through its action.
+		const add = legacy.find(({ action }) => action === "AddWarning");
+		const remove = legacy.find(({ action }) => action === "RemoveWarning");
+		expect(add?.metadata).toContain(0);
+		expect(add?.metadata).not.toContain(COMPLETED);
+		expect(remove).toBeUndefined();
+	});
+
+	it("leaves a type that happens once out of the open cases", () => {
+		const open = moderationRecordFilter("Kick", "open").encodedMetadata;
+		expect(open).not.toContain(encode("Kick"));
+		expect(open).toContain(encode("Kick", TEMPORARY));
+		expect(moderationRecordFilter("Kick", "completed").encodedMetadata).toContain(
+			encode("Kick"),
+		);
 	});
 
 	it("leaves any value below the marker when no state is asked for", () => {
-		expect(moderationRecordFilter("Ban").legacyMetadata).toBeNull();
+		expect(moderationRecordFilter("Ban").legacy).toStrictEqual([
+			{ action: "Ban", metadata: null },
+			{ action: "Unban", metadata: null },
+		]);
 	});
 
 	// Every value it selects decodes to the type and the state it was asked for.
 	it("round-trips every type and state", () => {
 		for (const status of MODERATION_CASE_STATUSES) {
-			const { encodedMetadata, legacyMetadata } = moderationRecordFilter(undefined, status);
+			const { encodedMetadata, legacy } = moderationRecordFilter(undefined, status);
 			for (const metadata of encodedMetadata) {
-				expect(
-					moderationCaseStatus(decodeModerationRecord("Kick", metadata).metadata),
-				).toBe(status);
+				const { type, metadata: flags } = decodeModerationRecord("Kick", metadata);
+				expect(type).not.toBe("Unknown");
+				expect(moderationCaseStatus(type, flags)).toBe(status);
 			}
-			for (const metadata of legacyMetadata ?? []) {
-				expect(
-					moderationCaseStatus(decodeModerationRecord("Kick", metadata).metadata),
-				).toBe(status);
+			for (const { action, metadata: stored } of legacy) {
+				for (const metadata of stored ?? []) {
+					const { type, metadata: flags } = decodeModerationRecord(action, metadata);
+					expect(moderationCaseStatus(type, flags)).toBe(status);
+				}
 			}
 		}
 	});

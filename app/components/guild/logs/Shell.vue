@@ -16,14 +16,13 @@
 			</label>
 			<slot name="filter" />
 			<span class="grow"></span>
-			<UButton
-				color="neutral"
-				variant="ghost"
-				icon="ic:round-refresh"
+			<ManaButton
+				variant="icon-only"
 				class="size-9 justify-center rounded-[5px] text-muted"
 				:loading="status === 'pending'"
 				:aria-label="refreshLabel"
 				@click="emit('refresh')"
+				icon="ic:round-refresh"
 			/>
 		</div>
 

@@ -7,7 +7,43 @@ import {
 	unwrapSocialResult,
 } from "#server/utils/social/route";
 import { removeSocialTwitch } from "#server/utils/social/staryl";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isSnowflake } from "#shared/utils/snowflake";
+import { defineRouteMeta } from "nitro";
+import { getRouterParam } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "deleteGuildsGuildSocialTwitchChannelSubscription",
+		description:
+			"Remove a Twitch notification from a channel and return the remaining guild Twitch subscriptions.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								twitch: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /** Staryl's ID of a shared Twitch subscription: a number, not a snowflake. */
 const SUBSCRIPTION_ID_PATTERN = /^\d{1,19}$/u;

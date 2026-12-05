@@ -1,13 +1,13 @@
 <template>
-	<UModal
+	<ManaModal
+		size="xl"
 		v-model:open="open"
 		:title="title"
-		:description="ts('guild_settings.appeals.editor.description')"
-		:dismissible="!saving"
-		:content="{ onOpenAutoFocus: focusName }"
-		:ui="{ content: 'sm:max-w-205' }"
+		:subtitle="ts('guild_settings.appeals.editor.description')"
+		:dismissable="!saving"
+		@open-auto-focus="focusName"
 	>
-		<template #body>
+		<template #default>
 			<form :id="formId" class="space-y-5" novalidate @submit.prevent="submit">
 				<fieldset class="space-y-4">
 					<legend class="editor-heading">
@@ -20,13 +20,12 @@
 							:error="nameError"
 							required
 						>
-							<UInput
+							<ManaTextInput
 								ref="nameField"
 								v-model="draft.name"
 								:maxlength="AppealFormLimits.name"
 								:placeholder="ts('guild_settings.appeals.editor.name_placeholder')"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 						<UFormField
@@ -47,15 +46,14 @@
 						:error="problemText('description')"
 						:hint="`${draft.description.trim().length}/${AppealFormLimits.description}`"
 					>
-						<UTextarea
+						<ManaTextArea
 							v-model="draft.description"
 							:maxlength="AppealFormLimits.description"
 							:placeholder="
 								ts('guild_settings.appeals.editor.form_description_placeholder')
 							"
 							:rows="2"
-							autoresize
-							class="w-full"
+							autosize
 						/>
 					</UFormField>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -63,7 +61,7 @@
 							:label="ts('guild_settings.appeals.editor.enabled')"
 							:help="ts('guild_settings.appeals.editor.enabled_help')"
 						>
-							<USwitch
+							<ManaSwitch
 								v-model="draft.enabled"
 								:aria-label="ts('guild_settings.appeals.editor.enabled')"
 							/>
@@ -74,11 +72,10 @@
 							:help="ts('guild_settings.appeals.editor.lock_reason_help')"
 							:error="problemText('lockReason')"
 						>
-							<UInput
+							<ManaTextInput
 								v-model="draft.lockReason"
 								:maxlength="AppealFormLimits.lockReason"
 								autocomplete="off"
-								class="w-full"
 							/>
 						</UFormField>
 					</div>
@@ -95,7 +92,7 @@
 							{{ ts("guild_settings.appeals.editor.case_types") }}
 						</legend>
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-							<USwitch
+							<ManaSwitch
 								v-for="name in AppealCaseTypeNames"
 								:key="name"
 								:model-value="draft.types.includes(AppealCaseTypes[name])"
@@ -187,25 +184,19 @@
 					{{ generalError }}
 				</p>
 				<span v-else class="grow"></span>
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.appeals.editor.cancel") }}
-				</UButton>
-				<UButton type="submit" :form="formId" color="primary" :loading="saving">
+				</ManaButton>
+				<ManaButton variant="primary" type="submit" :form="formId" :loading="saving">
 					{{
 						form
 							? ts("guild_settings.appeals.editor.save")
 							: ts("guild_settings.appeals.editor.create")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

@@ -84,7 +84,10 @@
 							</template>
 						</DiscordChat>
 
-						<div class="staryl-command-picker">
+						<div
+							class="staryl-command-picker"
+							:class="{ 'staryl-command-picker-picking': showCommandPicker }"
+						>
 							<DiscordChatInputCommandSuggestions
 								v-if="showCommandPicker"
 								id="staryl-slash-suggestions"
@@ -144,7 +147,7 @@
 											v-model="composerText"
 											type="text"
 											v-bind="inputProps"
-											class="discord-message-composer-input w-full min-w-0 flex-1 outline-none"
+											class="discord-message-composer-input w-full min-w-0 flex-1 text-ellipsis outline-none"
 											:class="{
 												'staryl-composer-slash-mirror': matchedCommand,
 											}"
@@ -515,6 +518,17 @@ onMounted(() => {
 	--newt-text-muted: var(--staryl-discord-muted-text);
 	--newt-bg-input: var(--staryl-discord-composer);
 
+	/* And for Mana's phone header and composer. */
+	--mana-navigator-background: var(--staryl-discord-chrome);
+	--mana-navigator-border: var(--staryl-discord-server);
+	--mana-chat-input-background: var(--staryl-discord-composer);
+	--mana-chat-input-scrim: var(--staryl-discord-chrome);
+	--mana-chat-input-text: var(--staryl-discord-composer-text);
+	--mana-chat-input-placeholder: var(--staryl-discord-composer-muted);
+	--mana-chat-input-icon: var(--staryl-discord-composer-muted);
+	--mana-chat-input-icon-hover: var(--staryl-discord-composer-text);
+	--mana-chat-input-border: var(--staryl-discord-server);
+
 	/* Neutralize DaisyUI / Nuxt UI theme surfaces inside the mock. */
 	--color-base-100: var(--staryl-discord-chrome);
 	--color-base-200: var(--staryl-discord-sidebar);
@@ -617,12 +631,18 @@ onMounted(() => {
 		height: 28rem;
 	}
 
+	/* Mana's floating composer: a 48px pill, 16px off the bottom edge. */
 	.staryl-discord-main > :deep(.discord-chat) {
-		padding-bottom: 3.5rem;
+		padding-bottom: 4.5rem;
 	}
 
+	/* The composer floats over the messages, with its scrim behind it. */
 	.staryl-command-picker {
 		@apply z-3;
+	}
+
+	/* Solid behind the flush picker and composer (no channel peek gap). */
+	.staryl-command-picker-picking {
 		background-color: var(--staryl-discord-chrome);
 	}
 

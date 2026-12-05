@@ -12,6 +12,8 @@ import LogsSelectionBar from "~/components/guild/settings/LogsSelectionBar.vue";
 import SelectChannel from "~/components/select/Channel.vue";
 import { createMockChannel, createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { visibleText } from "~~/test/nuxt/utils/fields";
+import "~/assets/css/mana.css";
 
 const GUILD_ID = "123456789012345678";
 const LOG_CHANNEL = "234567890123456789";
@@ -68,6 +70,13 @@ mockNuxtImport("useGuildData", () => () => ({
 
 mockNuxtImport("useToast", () => () => ({ add: vi.fn() }));
 
+const mockExperimentSettings = ref<string[]>(["logsComponentsLayout"]);
+
+mockNuxtImport("useGuildExperiments", () => () => ({
+	isAvailable: (setting: string) => mockExperimentSettings.value.includes(setting),
+	settings: mockExperimentSettings,
+}));
+
 type Wrapper = VueWrapper;
 
 function getState(wrapper: Wrapper) {
@@ -110,7 +119,10 @@ async function startSelecting(wrapper: Wrapper) {
 }
 
 async function tick(wrapper: Wrapper, ariaLabel: string) {
-	await wrapper.find(`[aria-label="${ariaLabel}"]`).trigger("click");
+	// The box is a native checkbox, and the section is not in the document, where
+	// a click would not fire its change: tick it as `setValue` does.
+	const box = wrapper.get<HTMLInputElement>(`[aria-label="${ariaLabel}"]`);
+	await box.setValue(!box.element.checked);
 	await flushPromises();
 }
 
@@ -120,6 +132,14 @@ const MEMBER_LOGS = [
 	"logsMemberNicknameUpdate",
 	"logsMemberUsernameUpdate",
 	"logsBoosts",
+] as const;
+
+const MESSAGE_LOGS = [
+	"logsMessageDelete",
+	"logsMessageDeleteNsfw",
+	"logsMessageUpdate",
+	"logsMessageUpdateNsfw",
+	"logsImage",
 	"logsPrune",
 ] as const;
 
@@ -128,6 +148,7 @@ describe("channels guild settings", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGuildSettings.value = createSettings();
+		mockExperimentSettings.value = ["logsComponentsLayout"];
 
 		if (import.meta.client) {
 			clearNuxtState();
@@ -145,7 +166,7 @@ describe("channels guild settings", () => {
 		expect(state.logsMemberAdd).toBe(LOG_CHANNEL);
 		expect(state.logsIgnoreAll).toStrictEqual([IGNORED_CHANNEL]);
 		expect(state.logsMessageDelete).toBeNull();
-		expect(wrapper.text()).toContain("join-log");
+		expect(visibleText(wrapper.element)).toContain("join-log");
 	});
 
 	it("does not stage anything on first render", async () => {
@@ -199,21 +220,89 @@ describe("channels guild settings", () => {
 	});
 
 	describe("bulk channel pickers", () => {
+		it("stacks the picker of every log above a full-width field, beside its button", async () => {
+			const wrapper = await mountReady();
+
+			const [all] = wrapper
+				.findAllComponents(LogsBulkChannel)
+				.toSorted((a, b) => b.props("keys").length - a.props("keys").length);
+			if (!all) throw new Error("No bulk channel picker");
+			expect(all.props("stacked")).toBe(true);
+			expect(all.findComponent(SelectChannel).props("layout")).toBe("stacked");
+
+			const group = findBulkPicker(wrapper, "All Members Logs");
+			expect(group.props("stacked")).toBe(false);
+			expect(group.findComponent(SelectChannel).props("layout")).toBe("row");
+		});
+
+		describe("layout of the all-logs row", () => {
+			// The dashboard's own width is what the row sees, not the window's, so
+			// the page is mounted in a box of the width under test.
+			async function mountAt(width: number) {
+				const host = await mountSuspended(
+					{
+						components: { Channels },
+						template: `<div style="width: ${width}px"><Channels /></div>`,
+					},
+					{ attachTo: document.body },
+				);
+				await flushPromises();
+				const toggle = host
+					.findAll("button")
+					.find((button) => button.text() === "Select logs")?.element;
+				if (!toggle) throw new Error("No Select logs button");
+				const card = toggle.parentElement;
+				const field = card?.querySelector<HTMLElement>(".mana-input-field-wrapper");
+				if (!card || !field) throw new Error("No all-logs picker beside the button");
+				return {
+					host,
+					card: card.getBoundingClientRect(),
+					field: field.getBoundingClientRect(),
+					button: toggle.getBoundingClientRect(),
+				};
+			}
+
+			it("puts the button on the select's bottom edge, at the same height", async () => {
+				const { host, field, button } = await mountAt(800);
+
+				expect(button.height).toBeCloseTo(field.height, 0);
+				expect(button.bottom).toBeCloseTo(field.bottom, 0);
+				expect(button.left).toBeGreaterThanOrEqual(field.right);
+				expect(field.width).toBeGreaterThan(button.width);
+				host.unmount();
+			});
+
+			it("gives the select the whole row on a phone, with the button under it", async () => {
+				const { host, card, field, button } = await mountAt(360);
+
+				expect(button.top).toBeGreaterThanOrEqual(field.bottom);
+				// The card's padding is 20px on each side.
+				expect(field.width).toBeGreaterThan(card.width - 48);
+				host.unmount();
+			});
+		});
+
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("mixed channels");
-			expect(findBulkPicker(wrapper, "All Messages logs").text()).toContain("not logged");
+			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+				"Mixed",
+			);
+			expect(visibleText(findBulkPicker(wrapper, "All Messages Logs").element)).toContain(
+				"Not logged",
+			);
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), LOG_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), LOG_CHANNEL);
 
-			expect(findBulkPicker(wrapper, "All Members logs").text()).toContain("join-log");
+			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+				"join-log",
+			);
 		});
 
 		it("sets the channel of every log of its group, and stages it", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -223,11 +312,21 @@ describe("channels guild settings", () => {
 			);
 		});
 
+		it("keeps the log of the messages deleted in bulk with the other logs of messages", async () => {
+			const wrapper = await mountReady();
+
+			await pickChannel(findBulkPicker(wrapper, "All Messages Logs"), OTHER_CHANNEL);
+
+			const state = getState(wrapper);
+			for (const key of MESSAGE_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
+			expect(state.logsMemberAdd).not.toBe(OTHER_CHANNEL);
+		});
+
 		it("removes the channel of every log of its group when cleared", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), OTHER_CHANNEL);
-			await pickChannel(findBulkPicker(wrapper, "All Members logs"), null);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), null);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBeNull();
@@ -236,7 +335,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log at once", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "Every log"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Every Log"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const entry of ConfigurableLoggingChannels) {
@@ -293,15 +392,14 @@ describe("channels guild settings", () => {
 			await tick(wrapper, "Select every log in Roles");
 
 			expect(wrapper.find('[role="status"]').text()).toBe("3 logs selected");
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("true");
+			const group = () =>
+				wrapper.get<HTMLInputElement>('[aria-label="Select every log in Roles"]').element;
+			expect(group().checked).toBe(true);
+			expect(group().indeterminate).toBe(false);
 
 			await tick(wrapper, "Select Role Update Logs");
 
-			expect(
-				wrapper.find('[aria-label="Select every log in Roles"]').attributes("aria-checked"),
-			).toBe("mixed");
+			expect(group().indeterminate).toBe(true);
 			expect(wrapper.find('[role="status"]').text()).toBe("2 logs selected");
 		});
 
@@ -330,6 +428,7 @@ describe("channels guild settings", () => {
 			mockGuildSettings.value = createMockGuildData(GUILD_ID, {
 				logsMessageUpdateStyle: "Separate",
 				logsWebhooks: true,
+				logsComponentsLayout: true,
 			});
 			const wrapper = await mountReady();
 
@@ -341,17 +440,44 @@ describe("channels guild settings", () => {
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
-				delivery.find('[role="radio"][value="Separate"]').attributes("aria-checked"),
+				delivery
+					.find('[aria-label="Toggle Experimental Logs Layout"]')
+					.attributes("aria-checked"),
 			).toBe("true");
+			expect(
+				delivery.find<HTMLInputElement>('input[type="radio"][value="Separate"]').element
+					.checked,
+			).toBe(true);
 			expect(delivery.text()).toContain(
 				"One text: what was removed struck through, what was added in bold.",
 			);
 		});
 
+		it("offers the experimental logs layout only to a server in the experiment", async () => {
+			mockExperimentSettings.value = [];
+			const wrapper = await mountReady();
+
+			expect(wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').exists()).toBe(
+				false,
+			);
+			expect(wrapper.find('[aria-label="Toggle Send Through Webhooks"]').exists()).toBe(true);
+		});
+
+		it("stages the experimental logs layout that is switched on", async () => {
+			const wrapper = await mountReady();
+
+			await wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').trigger("click");
+			await flushPromises();
+
+			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
+				logsComponentsLayout: true,
+			});
+		});
+
 		it("stages the style of edited messages that is picked", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="Separate"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="Separate"]').setValue(true);
 			await flushPromises();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

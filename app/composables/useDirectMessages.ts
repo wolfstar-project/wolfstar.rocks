@@ -1,5 +1,6 @@
 import type { Announcement } from "#shared/types/announcement";
 import type { DirectMessageThread, DirectMessageThreadId } from "~/utils/direct-messages";
+import { MaximumLinkedAppealGuilds } from "#shared/schemas/my-appeals";
 
 /** The pages of the Home: a bot's thread, or the member's own appeals. */
 export type HomePage = "thread" | "appeals";
@@ -20,6 +21,21 @@ export function useDirectMessages() {
 	const page = useState<HomePage>("home:page", () => "thread");
 	// The server of the bot's appeal link, listed even when the member is not in it.
 	const appealGuildId = useState<string | null>("home:appeal-guild", () => null);
+	// A banned member is in no list of Discord's: the servers they were linked from
+	// are kept in this browser, so the cases of a ban are still there after a reload.
+	const rememberedAppealGuilds = useLocalStorage<string[]>("wolfstar-appeal-guilds", [], {
+		flush: "sync",
+	});
+	/** The servers to list beside the member's own: the linked one first, then the remembered ones. */
+	const appealGuilds = computed(() =>
+		[
+			...new Set(
+				[appealGuildId.value, ...rememberedAppealGuilds.value].filter(
+					(id): id is string => typeof id === "string" && isValidGuildId(id),
+				),
+			),
+		].slice(0, MaximumLinkedAppealGuilds),
+	);
 	const lastRead = useLocalStorage<Partial<Record<DirectMessageThreadId, string>>>(
 		"wolfstar-dm-read",
 		{},
@@ -92,11 +108,17 @@ export function useDirectMessages() {
 	/** Opens the member's appeals, with the server of a link when they came from one. */
 	function openAppeals(guildId?: string) {
 		page.value = "appeals";
-		if (guildId) appealGuildId.value = guildId;
+		if (!guildId) return;
+		appealGuildId.value = guildId;
+		rememberedAppealGuilds.value = [
+			guildId,
+			...rememberedAppealGuilds.value.filter((id) => id !== guildId),
+		].slice(0, MaximumLinkedAppealGuilds);
 	}
 
 	return {
 		appealGuildId,
+		appealGuilds,
 		markRead,
 		openAppeals,
 		openThread,

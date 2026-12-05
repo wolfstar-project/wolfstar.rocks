@@ -1,3 +1,4 @@
+import { honeypotErrors, joinGuardErrors } from "#shared/errors";
 import { guildIconURL, type IconGuild } from "#shared/utils/discord";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 
@@ -71,17 +72,17 @@ export function guildSettingsSaveFailureToast(
 function settingsRefusalMessage(t: (key: string) => string, error: unknown): string | null {
 	const data = (error as { data?: { code?: unknown; data?: { code?: unknown } } } | null)?.data;
 	switch (data?.code ?? data?.data?.code) {
-		case "honeypot-same-channel":
+		case honeypotErrors.SAME_CHANNEL.code:
 			return t("guild_settings.honeypot.errors.same_channel");
-		case "honeypot-unknown-channel":
+		case honeypotErrors.UNKNOWN_CHANNEL.code:
 			return t("guild_settings.honeypot.errors.unknown_channel");
-		case "honeypot-trap-permissions":
+		case honeypotErrors.TRAP_PERMISSIONS.code:
 			return t("guild_settings.honeypot.errors.trap_permissions");
-		case "honeypot-log-permissions":
+		case honeypotErrors.LOG_PERMISSIONS.code:
 			return t("guild_settings.honeypot.errors.log_permissions");
-		case "join-guard-same-roles":
+		case joinGuardErrors.SAME_ROLES.code:
 			return t("guild_settings.joinguard.errors.same_roles");
-		case "join-guard-unmanageable-role":
+		case joinGuardErrors.UNMANAGEABLE_ROLE.code:
 			return t("guild_settings.joinguard.errors.unmanageable_role");
 		default:
 			return null;

@@ -1,8 +1,8 @@
 <template>
-	<section class="console-card" :aria-labelledby="headingId">
+	<section class="thresholds-card console-card" :aria-labelledby="headingId">
 		<div class="thresholds-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.warn_thresholds.title") }}</h2>
-			<span aria-hidden="true"></span>
+			<span class="thresholds-rule" aria-hidden="true"></span>
 			<UBadge color="neutral" variant="subtle">
 				{{
 					ts("guild_settings.warn_thresholds.count", {
@@ -27,6 +27,10 @@
 			>
 				<UInputNumber
 					v-model="draft.count"
+					color="neutral"
+					:ui="MANA_FIELD_UI"
+					:increment="{ color: 'neutral' }"
+					:decrement="{ color: 'neutral' }"
 					:min="WARN_THRESHOLD_COUNT.minimum"
 					:max="WARN_THRESHOLD_COUNT.maximum"
 					:step="1"
@@ -34,48 +38,60 @@
 				/>
 			</UFormField>
 			<UFormField
+				:label="ts('guild_settings.warn_thresholds.fields.period')"
+				:name="`${formId}-period`"
+				:help="ts('guild_settings.warn_thresholds.period_hint')"
+			>
+				<GuildAutomodDurationInput
+					v-model="draft.period"
+					nuxt-ui
+					:label="ts('guild_settings.warn_thresholds.fields.period')"
+				/>
+			</UFormField>
+			<UFormField
 				:label="ts('guild_settings.warn_thresholds.fields.action')"
 				:name="`${formId}-action`"
 			>
-				<USelect v-model="draft.action" :items="actionItems" class="w-full" />
+				<USelect
+					v-model="draft.action"
+					:items="actionItems"
+					color="neutral"
+					:ui="MANA_FIELD_UI"
+					class="w-full"
+				/>
 			</UFormField>
 			<UFormField
 				:label="ts('guild_settings.warn_thresholds.fields.duration')"
 				:name="`${formId}-duration`"
-				:hint="timed ? durationHint : undefined"
-				:help="muteMethod"
 			>
 				<GuildAutomodDurationInput
 					v-model="draft.duration"
+					nuxt-ui
 					:label="ts('guild_settings.warn_thresholds.fields.duration')"
 					:disabled="!timed"
 				/>
-			</UFormField>
-			<UFormField
-				:label="ts('guild_settings.warn_thresholds.fields.period')"
-				:name="`${formId}-period`"
-				:hint="ts('guild_settings.warn_thresholds.period_hint')"
-			>
-				<GuildAutomodDurationInput
-					v-model="draft.period"
-					:label="ts('guild_settings.warn_thresholds.fields.period')"
-				/>
+				<template v-if="timed" #help>
+					<span class="block">{{
+						ts("guild_settings.warn_thresholds.permanent_hint")
+					}}</span>
+					<span v-if="muteMethod" class="block">{{ muteMethod }}</span>
+				</template>
 			</UFormField>
 
 			<div class="thresholds-submit">
-				<UButton
+				<ManaButton
+					variant="primary"
 					type="submit"
-					color="primary"
-					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 					:loading="saving"
 					:disabled="atLimit"
+					:icon="replacing ? 'ic:round-check' : 'ic:round-add'"
 				>
 					{{
 						replacing
 							? ts("guild_settings.warn_thresholds.replace")
 							: ts("guild_settings.warn_thresholds.add")
 					}}
-				</UButton>
+				</ManaButton>
 			</div>
 		</form>
 
@@ -164,29 +180,27 @@
 								</td>
 								<td v-if="!usingDefaults">
 									<span class="flex justify-end gap-1">
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-edit"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.edit_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="edit(threshold)"
+											icon="ic:round-edit"
 										/>
-										<UButton
-											color="neutral"
-											variant="ghost"
+										<ManaButton
+											variant="icon-only"
 											size="sm"
-											icon="ic:round-close"
 											:aria-label="
 												ts('guild_settings.warn_thresholds.remove_aria', {
 													count: threshold.count,
 												})
 											"
 											@click="askRemove(threshold)"
+											icon="ic:round-close"
 										/>
 									</span>
 								</td>
@@ -197,38 +211,41 @@
 			</template>
 		</template>
 
-		<UModal
+		<ManaModal
 			:open="removeOpen"
 			:title="
 				ts('guild_settings.warn_thresholds.remove_title', { count: removing?.count ?? 0 })
 			"
-			:description="
+			:subtitle="
 				ts(
 					removingLast
 						? 'guild_settings.warn_thresholds.remove_last_description'
 						: 'guild_settings.warn_thresholds.remove_description',
 				)
 			"
-			:dismissible="removingCount === null"
+			:dismissable="removingCount === null"
 			@update:open="!$event && closeRemove()"
-			@after:leave="removing = null"
+			@after-leave="removing = null"
 		>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
+					<ManaButton
+						variant="secondary"
 						:disabled="removingCount !== null"
 						@click="closeRemove()"
 					>
 						{{ ts("guild_settings.auto.editor.cancel") }}
-					</UButton>
-					<UButton color="error" :loading="removingCount !== null" @click="confirmRemove">
+					</ManaButton>
+					<ManaButton
+						variant="critical-primary"
+						:loading="removingCount !== null"
+						@click="confirmRemove"
+					>
 						{{ ts("guild_settings.warn_thresholds.remove") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</template>
-		</UModal>
+		</ManaModal>
 	</section>
 </template>
 
@@ -282,7 +299,7 @@ const isLoading = computed(() => status.value === "pending" && thresholds.value.
 // The fields work in milliseconds; the API keeps whole seconds.
 const draft = reactive({
 	action: "Mute" as WarnThresholdAction,
-	count: 3 as number | null,
+	count: 3,
 	duration: 30 * 60 * 1000,
 	period: 0,
 });
@@ -299,7 +316,6 @@ const muteIsTimeout = computed(() => isMuteTimeout(muteSettings.value, draft.dur
 const needsMutedRole = computed(
 	() => draft.action === "Mute" && !hasMutedRole.value && !muteIsTimeout.value,
 );
-const durationHint = computed(() => ts("guild_settings.warn_thresholds.permanent_hint"));
 // Said only while the server asks for timeouts: turned off, a mute is the role.
 const muteMethod = computed(() => {
 	if (draft.action !== "Mute" || !muteSettings.value.moderationMuteTimeout) return undefined;
@@ -317,7 +333,6 @@ const toSeconds = (milliseconds: number) => Math.round(milliseconds / 1000);
 const clientError = computed(() => {
 	const count = draft.count;
 	if (
-		count === null ||
 		!Number.isInteger(count) ||
 		count < WARN_THRESHOLD_COUNT.minimum ||
 		count > WARN_THRESHOLD_COUNT.maximum
@@ -365,7 +380,7 @@ const SERVER_ERRORS = {
 
 async function submit() {
 	submitted.value = true;
-	if (clientError.value || draft.count === null || atLimit.value) return;
+	if (clientError.value || atLimit.value) return;
 
 	const count = draft.count;
 	const seconds = toSeconds(draft.duration);
@@ -448,18 +463,54 @@ async function confirmRemove() {
 	@apply text-[1.0625rem] font-semibold whitespace-nowrap;
 }
 
-.thresholds-heading > span {
+.thresholds-rule {
 	@apply h-px flex-1;
 	background-color: var(--console-border);
 }
 
-/* One field a row on a phone, two from `sm`, all of them on one row from `xl`. */
+/* The form asks the card how wide it is, not the viewport: the dashboard's sidebar takes room a media query cannot see. */
+.thresholds-card {
+	container-type: inline-size;
+}
+
+/*
+ * One field a row on a phone, two from 32rem, the four of the table's columns
+ * (warnings, counted within, action, duration) in one row from 52rem. Hints sit
+ * under the fields, so a long one never moves its neighbours.
+ */
 .thresholds-form {
-	@apply mt-4 grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[7rem_minmax(9rem,1fr)_minmax(14rem,1.4fr)_minmax(14rem,1.4fr)_auto];
+	@apply mt-4 grid grid-cols-1 items-start gap-x-4 gap-y-5;
+}
+
+@container (min-width: 32rem) {
+	.thresholds-form {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (min-width: 52rem) {
+	.thresholds-form {
+		grid-template-columns: minmax(9rem, 0.6fr) minmax(15rem, 1.4fr) minmax(9rem, 0.8fr) minmax(
+				15rem,
+				1.4fr
+			);
+	}
 }
 
 .thresholds-submit {
-	@apply flex sm:col-span-2 xl:col-span-1;
+	@apply col-span-full flex;
+}
+
+@container (min-width: 32rem) {
+	.thresholds-submit {
+		justify-content: flex-end;
+	}
+}
+
+@container (max-width: 31.999rem) {
+	.thresholds-submit > * {
+		width: 100%;
+	}
 }
 
 .thresholds-table {

@@ -32,6 +32,7 @@ vi.mock("evlog", async (importOriginal) => ({
 
 import type { H3Event } from "h3";
 import settingsPatchHandler from "#server/api/users/settings.patch";
+import { userAudit } from "#shared/audit/actions";
 
 const callHandler = settingsPatchHandler as unknown as (event: H3Event) => Promise<unknown>;
 
@@ -50,7 +51,7 @@ describe("users/settings.patch - audit", () => {
 		expect(mockAudit).toHaveBeenCalledOnce();
 		expect(mockAudit).toHaveBeenCalledWith(
 			expect.objectContaining({
-				action: "user.settings.update",
+				action: userAudit.SETTINGS_UPDATE.action,
 				actor: { type: "user", id: "123456789012345678", displayName: "alice" },
 				target: { type: "user", id: "123456789012345678" },
 				outcome: "success",
@@ -77,3 +78,22 @@ describe("users/settings.patch - audit", () => {
 		);
 	});
 });
+
+// Mock the explicit server imports at the same boundaries as the former globals.
+vi.mock("#server/utils/wrappedEventHandler", () => ({
+	defineWrappedResponseHandler: (...args: unknown[]) =>
+		(
+			Reflect.get(globalThis, "defineWrappedResponseHandler") as (
+				...args: unknown[]
+			) => unknown
+		)(...args),
+}));
+vi.mock("nuxt/server", async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
+	readValidatedBody: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "readValidatedBody") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("#server/utils/discord/index", () => ({
+	getCurrentUser: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getCurrentUser") as (...args: unknown[]) => unknown)(...args),
+}));

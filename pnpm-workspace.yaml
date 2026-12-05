@@ -23,23 +23,23 @@ allowBuilds:
 
 catalogs:
     msw:
-        msw: ^3.0.5
+        msw: ^3.0.8
 
     storybook:
-        "@storybook-vue/nuxt": 10.0.3
-        "@storybook/addon-a11y": ^10.6.7
-        "@storybook/addon-docs": ^10.6.7
-        "@storybook/addon-themes": ^10.6.7
+        "@storybook-vue/nuxt": 10.0.4
+        "@storybook/addon-a11y": ^10.6.9
+        "@storybook/addon-docs": ^10.6.9
+        "@storybook/addon-themes": ^10.6.9
         msw-storybook-addon: ^3.0.3
-        storybook: ^10.6.7
+        storybook: ^10.6.9
 
     vite-plus:
-        vite: npm:@voidzero-dev/vite-plus-core@0.3.3
-        vite-plus: 0.3.3
-        vitest: 4.1.11
-        "@vitest/browser-playwright": 4.1.11
-        "@vitest/coverage-v8": 4.1.11
-        "@vitest/ui": 4.1.11
+        vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+        vite-plus: 1.8.0
+        vitest: 5.1.1
+        "@vitest/browser-playwright": 5.1.1
+        "@vitest/coverage-v8": 5.1.1
+        "@vitest/ui": 5.1.1
 
 dedupePeers: true
 
@@ -60,22 +60,22 @@ minimumReleaseAgeExclude:
     - unhead
     - "@voidzero-dev/*"
     - vite-plus
-    - nitropack@2.13.6
+    - nitropack@2.13.6 || 2.14.0
     - unrouting@0.3.2
+    - discord-mana-ui@0.6.4
+    - "@wolfstar/experiments@0.1.1"
 
 overrides:
-    # Nuxt 4.6.4 resolves `devServer.host` to `{}` when no host is set, and
-    # @nuxt/cli 4.0.1 crashes on it (`options.hostname.toLowerCase is not a function`).
-    # 4.0.3 ignores the malformed value. Drop this once nuxt ships a cli >= 4.0.3.
-    "@nuxt/cli": 4.0.3
     # Keep a single discord-api-types instance; two copies make structurally
     # identical Discord payload types nominally incompatible during typecheck
     discord-api-types: 0.38.58
+    # @nuxt/content's types must name h3 v2's event, the one server code hands it.
+    "@nuxt/content>h3": ^2.0.8
     # Keep one unhead version (Nuxt 4.x still ships unhead/legacy) so Nitro cannot link the
     # server bundle to a different traced package copy that omits legacy.mjs.
-    "@unhead/vue": 3.4.3
-    "@unhead/bundler": 3.4.3
-    unhead: 3.4.3
+    "@unhead/vue": 3.5.4
+    "@unhead/bundler": 3.5.4
+    unhead: 3.5.4
     sharp: 0.35.5
     # prisma-orm-extension-typed-json is only published for rc.5: run it on the rc.13 packs the
     # contract needs, exactly as the bot does (wolfstar-project/wolfstar, V7).
@@ -93,11 +93,21 @@ shellEmulator: true
 # `@i18n-micro/path-strategy`: with the `no_prefix` strategy a language switch
 # keeps the current path. Upstream navigates to the page by name, which turned
 # an alias such as "/" into "/wolfstar" (see modules/i18n-no-prefix-aliases.ts).
-# nitropack: a cached function shares the call already running for a key with
-# the callers that come meanwhile. On Cloudflare Workers the runtime cancels
-# those callers as hung, so there the patch lets each call run on its own (see
-# docs/arch/cloudflare-workers.md).
+# ocache (the cache under Nitro v3): a cached function shares the call already
+# running for a key with the callers that come meanwhile. On Cloudflare Workers
+# the runtime cancels those callers as hung, so there the patch lets each call
+# run on its own (see docs/arch/cloudflare-workers.md).
+# nuxt-i18n-micro: in production it reads the dictionaries from `public/` one
+# level above its own file, but Nitro v3 bundles it deeper below `server/`, so
+# server-rendered pages showed raw keys. The patch walks up to the `public/`
+# that holds them.
+# @nuxt/test-utils: it looks for the h3 of `registerEndpoint` next to
+# `@nuxt/nitro-server`. The patch resolves `nitro` from the app instead, so the
+# stubbed endpoints get the same h3 v2 event as the server code.
 patchedDependencies:
+    "@nuxt/test-utils@4.4.0": patches/@nuxt__test-utils@4.4.0.patch
+    nuxt-studio@1.8.2: patches/nuxt-studio@1.8.2.patch
     "@i18n-micro/path-strategy@2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
-    nitropack@2.13.6: patches/nitropack@2.13.6.patch
+    nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
+    ocache@0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch

@@ -1,15 +1,15 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="ts('guild_settings.social.editor.title')"
-		:description="ts('guild_settings.social.editor.subtitle')"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts('guild_settings.social.editor.subtitle')"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-5">
 				<UFormField :label="ts('guild_settings.social.editor.provider')">
-					<USelect
+					<ManaSelect
 						v-model="source"
 						:items="sourceItems"
 						class="w-full"
@@ -22,9 +22,8 @@
 				</UFormField>
 
 				<UFormField :label="targetLabel" :help="targetHelp">
-					<UInput
+					<ManaTextInput
 						v-model="draft.target"
-						class="w-full"
 						autocomplete="off"
 						spellcheck="false"
 						:list="suggestionsId"
@@ -46,7 +45,7 @@
 					v-if="draft.source === 'TwitchLive'"
 					:label="ts('guild_settings.social.twitch.event')"
 				>
-					<URadioGroup
+					<ManaRadioGroup
 						v-model="draft.event"
 						:items="eventItems"
 						orientation="horizontal"
@@ -68,11 +67,10 @@
 					:help="messageHelp"
 					:required="messageRequired"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="draft.message"
 						:rows="2"
-						autoresize
-						class="w-full"
+						autosize
 						:maxlength="state.limits.messageLength"
 						:aria-label="ts('guild_settings.social.editor.message')"
 					/>
@@ -96,26 +94,20 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.social.editor.cancel") }}
-				</UButton>
-				<UButton
-					color="primary"
+				</ManaButton>
+				<ManaButton
+					variant="primary"
 					:loading="saving"
 					:disabled="problem !== null"
 					@click="save"
 				>
 					{{ ts("guild_settings.social.add") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

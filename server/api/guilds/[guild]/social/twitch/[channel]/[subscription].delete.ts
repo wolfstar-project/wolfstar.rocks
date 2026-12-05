@@ -16,7 +16,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "deleteGuildsGuildSocialTwitchChannelSubscription",
 		description:
-			"Staryl's ID of a shared Twitch subscription: a number, not a snowflake. */ const SUBSCRIPTION_ID_PATTERN = /^\\d{1,19}$/u;  /** `DELETE /api/guilds/:guild/social/twitch/:channel/:subscription`: stops a channel's Twitch live notification. It answers with the Twitch live subscriptions the server has left.",
+			"Remove a Twitch notification from a channel and return the remaining guild Twitch subscriptions.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		responses: {
 			"200": {

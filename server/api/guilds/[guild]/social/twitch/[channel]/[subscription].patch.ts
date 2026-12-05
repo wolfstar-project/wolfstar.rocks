@@ -18,7 +18,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "patchGuildsGuildSocialTwitchChannelSubscription",
 		description:
-			"Staryl's ID of a shared Twitch subscription: a number, not a snowflake. */ const SUBSCRIPTION_ID_PATTERN = /^\\d{1,19}$/u;  /** `PATCH /api/guilds/:guild/social/twitch/:channel/:subscription`: moves a Twitch live notification to another channel or changes its message. The streamer and the event stay, and an offline notification keeps a message. It answers with the server's Twitch live subscriptions.",
+			"Move a Twitch notification to another channel or update its message. The streamer and event stay the same. Return the updated guild Twitch subscriptions.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		requestBody: {
 			required: true,

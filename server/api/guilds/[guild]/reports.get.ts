@@ -17,7 +17,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "getGuildsGuildReports",
 		description:
-			"The largest value a BIGINT column holds. */ const MAX_SNOWFLAKE = 2n ** 63n - 1n;  type ReportRow = ResultType<typeof db.orm.public.Report>;  function mapReportRow(row: ReportRow): ReportEntry { return { id: String(row.id), targetId: String(row.targetId), targetTag: row.targetTag, reason: row.reason, content: row.content, attachments: [...row.attachments], channelId: row.channelId === null ? null : String(row.channelId), messageId: row.messageId === null ? null : String(row.messageId), status: row.status, action: row.action, caseId: row.caseId, createdAt: timestampStringToUtcIso(row.createdAt), closedAt: row.closedAt ? timestampStringToUtcIso(row.closedAt) : null, }; }  /** The member reports of a guild, newest first, for the review queue of the Moderation section. `q` finds a report by part of its reason or of the reported tag, or by the reported member's ID. Who filed a report is left out: a report can be anonymous, and the queue is about the reported member.",
+			"List guild reports with pagination and filters for status, reason, or reported member. Reporter identities are omitted.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },

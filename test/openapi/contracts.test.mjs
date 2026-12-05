@@ -36,3 +36,15 @@ test("onboarding captcha requires the JSON body and both fields", () => {
 		"verificationId",
 	]);
 });
+
+test("operation descriptions contain no source comments or declarations", () => {
+	for (const [path, operations] of Object.entries(paths)) {
+		for (const [method, operation] of Object.entries(operations)) {
+			assert.doesNotMatch(
+				operation.description ?? "",
+				/\/\*|\*\/|\b(?:const|let)\s+\w+\s*=|\bfunction\s+\w+\s*\(/,
+				method + " " + path,
+			);
+		}
+	}
+});

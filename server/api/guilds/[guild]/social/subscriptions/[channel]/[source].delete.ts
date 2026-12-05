@@ -16,7 +16,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "deleteGuildsGuildSocialSubscriptionsChannelSource",
 		description:
-			"Staryl's ID of a followed account or feed: a number, not a snowflake. */ const SOURCE_ID_PATTERN = /^\\d{1,19}$/u;  /** `DELETE /api/guilds/:guild/social/subscriptions/:channel/:source`: stops a channel following an account or a feed. It answers with the subscriptions the server has left.",
+			"Stop a channel from following an account or feed and return the remaining guild subscriptions.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		responses: {
 			"200": {

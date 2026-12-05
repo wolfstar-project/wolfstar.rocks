@@ -18,7 +18,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "patchGuildsGuildSocialSubscriptionsChannelSource",
 		description:
-			"Staryl's ID of a followed account or feed: a number, not a snowflake. */ const SOURCE_ID_PATTERN = /^\\d{1,19}$/u;  /** `PATCH /api/guilds/:guild/social/subscriptions/:channel/:source`: moves a subscription to another channel (`channelId`) or changes its `message`. The account and its filters stay. Staryl checks a new channel, and answers with the server's subscriptions.",
+			"Move an account or feed subscription to another channel or update its message. Return the updated guild subscriptions.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		requestBody: {
 			required: true,

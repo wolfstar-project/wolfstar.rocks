@@ -18,7 +18,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "getAnnouncementsWolfstar",
 		description:
-			"An app's public profile, with its bot user's banner for the card's cover when the app has none; `undefined` when Discord does not answer with one. / async function readAppProfile(api: API, id: string): Promise<ApplicationProfile | undefined> { const profile = await api.rest .get(`/applications/${id}/rpc`, { auth: false }) .catch(() => undefined); if (!isApplicationProfile(profile)) return undefined; if (profile.cover_image) return profile; // An app's bot user shares its id. A bot without a banner, or none at all, // leaves the card without a cover. const bot = await api.users.get(id).catch(() => undefined); return { ...profile, bot_banner: bot?.banner }; }  /** `GET /api/announcements/wolfstar`: the newest posts of WolfStar's announcement channel, oldest first, for the WolfStar thread of the Home. They are public, so every reader shares one cached copy, read from Discord at most every ten minutes.",
+			"Return recent posts from the WolfStar announcement channel, oldest first.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		responses: {
 			"200": {

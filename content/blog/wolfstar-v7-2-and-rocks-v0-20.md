@@ -42,7 +42,7 @@ The redesign also makes role, channel and member pickers easier to scan. In **Re
 
 ![The Reports review queue filtered to one matching report in a test server.](/assets/blog/wolfstar-v7-2-and-rocks-v0-20/dashboard-reports-search.jpg)
 
-*Dashboard screenshots from a test build with sample data.*
+_Dashboard screenshots from a test build with sample data._
 
 ## Before you update
 

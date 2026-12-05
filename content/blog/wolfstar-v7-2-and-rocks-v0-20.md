@@ -32,7 +32,17 @@ The bot also redraws the profiles shown by `/whois`. In event logs, it names who
 
 Open **Onboarding** in the [dashboard](/app) to choose which stages a new member must pass. Add and reorder stages, choose what happens when someone passes, and see what is blocking a stage before you turn it on. You can post or move the verification message from the same page. This is WolfStar's Onboarding module; it does not replace Discord's onboarding.
 
-The dashboard groups the sidebar by module category, makes role and channel pickers easier to scan, and gives moderators search and details in the Reports review queue. It also makes an appeal's decision easier to spot in its queue.
+## A redesigned dashboard
+
+The dashboard has a new layout built on Mana UI. The server rail and sidebar stay beside the main panel, so you can switch sections without losing sight of the server you're managing. Search the sidebar or browse its collapsible module categories. Pins and recent shortcuts stay with each server. On a phone, settings open one page at a time instead of squeezing both panes onto the screen.
+
+The redesign also makes role, channel and member pickers easier to scan. In **Reports**, you can search by reason or member and open a report to see its details. The **Appeals** queue makes decisions easier to spot.
+
+![The redesigned Reports settings with channel and role pickers, switches, and a blocked reporters list.](/assets/blog/wolfstar-v7-2-and-rocks-v0-20/dashboard-reports-settings.jpg)
+
+![The Reports review queue filtered to one matching report in a test server.](/assets/blog/wolfstar-v7-2-and-rocks-v0-20/dashboard-reports-search.jpg)
+
+*Dashboard screenshots from a test build with sample data.*
 
 ## Before you update
 

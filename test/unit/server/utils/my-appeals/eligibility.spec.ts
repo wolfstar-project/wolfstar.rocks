@@ -369,6 +369,27 @@ describe("decideCaseOpening", () => {
 		);
 	});
 
+	it("opens the oldest warning once the newest ten have an appeal", () => {
+		const warnings = Array.from({ length: MaximumAppealableWarnings + 1 }, (_, index) =>
+			caseOf(index + 1, "Warning"),
+		);
+		const decided = warnings
+			.slice(1)
+			.map((entry) =>
+				appeal({ caseId: entry.id, status: "denied", decidedAt: now - 30 * day }),
+			);
+		const oldest = warnings[0] as EligibleCase;
+
+		expect(
+			decide({
+				entry: oldest,
+				settings: { ...settings, appealsWarnings: true },
+				cases: warnings,
+				appeals: decided,
+			}),
+		).toStrictEqual({ status: "open" });
+	});
+
 	it("opens a case when one of the forms that take it is open", () => {
 		const forms = [form({ enabled: false }), form({ types: [AppealCaseTypes.Ban] })];
 

@@ -240,7 +240,8 @@ export function decideCaseOpening<Case extends EligibleCase>(input: {
 	if (!settings.appealsEnabled) return closed("off");
 	if (!isAppealableType(settings, entry.type)) return closed("type");
 
-	const cases = findAppealableCases(input.cases, settings);
+	const appealed = new Set(input.appeals.map((appeal) => appeal.caseId));
+	const cases = findAppealableCases(input.cases, settings, appealed);
 	const forms = input.forms.length === 0 ? [BuiltInEligibleForm] : input.forms;
 	// Only the forms that take this kind of case can say why it cannot be sent:
 	const takers = forms

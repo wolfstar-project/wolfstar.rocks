@@ -140,7 +140,7 @@ import {
 } from "#components";
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "nuxt/app";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
@@ -2470,15 +2470,22 @@ describe("component accessibility audits", () => {
 	});
 
 	describe("GuildReviewQueue", () => {
-		it("should have no accessibility violations", async () => {
+		// Each test registers the queue's answer itself, so either runs alone.
+		beforeEach(() => {
 			registerEndpoint("/api/guilds/123456789012345678/reports", {
 				method: "GET",
 				handler: () => ({
 					entries: [
 						{
+							action: null,
+							attachments: [],
+							caseId: null,
+							channelId: "323456789012345678",
 							closedAt: null,
+							content: "Buy followers here",
 							createdAt: "2026-10-14T12:32:00.000Z",
 							id: "412",
+							messageId: "423456789012345678",
 							reason: "Spamming the same link in #general",
 							status: "Open",
 							targetId: "223456789012345678",
@@ -2488,12 +2495,28 @@ describe("component accessibility audits", () => {
 					total: 1,
 				}),
 			});
+		});
+
+		it("should have no accessibility violations", async () => {
 			useActiveGuild().selectGuild("123456789012345678");
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
 			);
 			const component = await mountSuspended(GuildReviewQueue);
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("should have no accessibility violations with the details of a report open", async () => {
+			useActiveGuild().selectGuild("123456789012345678");
+			useGuildData().setGuildData(
+				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
+			);
+			const component = await mountSuspended(GuildReviewQueue);
+			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
+			await component.get("tbody button[aria-expanded]").trigger("click");
+			await vi.waitFor(() => expect(component.find(".review-detail").exists()).toBe(true));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

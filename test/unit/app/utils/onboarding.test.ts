@@ -19,7 +19,7 @@ function lookup(key: string): string {
 	for (const part of key.split(".")) {
 		node = (node as Record<string, unknown> | undefined)?.[part];
 	}
-	if (typeof node !== "string") throw new Error(`No English string for ${key}`);
+	if (typeof node !== "string") throw new TypeError(`No English string for ${key}`);
 	return node;
 }
 

@@ -105,4 +105,6 @@ export const ReportQuerySchema = object({
 	limit: optional(pipe(coercedNumber(1), maxValue(100)), 30),
 	offset: optional(coercedNumber(), 0),
 	status: optional(picklist(REPORT_STATUSES)),
+	/** Part of the reason or of the reported member's tag, or the reported member's ID. */
+	q: optionalString(200),
 });

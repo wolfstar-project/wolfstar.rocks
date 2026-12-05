@@ -259,7 +259,7 @@ const tableLabel = computed(() =>
 );
 
 const tableStyle = computed(() => ({
-	"--logs-min-width": warningsOnly ? "58.25rem" : "63.25rem",
+	"--logs-min-width": warningsOnly ? "62.25rem" : "67.25rem",
 }));
 
 function durationLabel(entry: ModerationLogEntry): string {
@@ -353,8 +353,13 @@ const columns = computed<TableColumn<Row>[]>(() => [
 	{
 		accessorKey: "action",
 		header: ts("guild_logs.columns.action"),
-		meta: logsColumnWidth("w-32"),
-		cell: ({ row }) => h(GuildLogsPill, { tone: row.original.tone }, () => row.original.action),
+		meta: logsColumnWidth("w-48"),
+		cell: ({ row }) =>
+			h(
+				GuildLogsPill,
+				{ tone: row.original.tone, title: row.original.action },
+				() => row.original.action,
+			),
 	},
 	{
 		accessorKey: "statusLabel",

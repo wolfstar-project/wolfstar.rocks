@@ -180,18 +180,25 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		expect(statusFilter).toMatchObject({ op: "or" });
 		if (statusFilter?.op !== "or") throw new Error("expected an `or` filter");
 
-		const [encoded, legacy] = statusFilter.args;
+		const [encoded, ...legacy] = statusFilter.args;
 		expect(encoded).toMatchObject({ column: "metadata", op: "in" });
 		const encodedValues = (encoded as { value: number[] }).value;
 		expect(encodedValues).toContain(muteMetadata(ARCHIVED));
 		expect(encodedValues).not.toContain(muteMetadata(COMPLETED));
 
-		// Unmarked rows: any action, flags that leave the case archived.
-		expect(legacy).toMatchObject({ op: "and" });
-		const legacyArgs = (legacy as { args: Expression[] }).args;
-		expect(legacyArgs).toHaveLength(1);
-		expect(legacyArgs[0]).toMatchObject({ column: "metadata", op: "in" });
-		expect((legacyArgs[0] as { value: number[] }).value).toContain(ARCHIVED);
+		// Unmarked rows: each action with the flags that leave the case archived.
+		expect(legacy).toHaveLength(11);
+		const ban = legacy.find((filter) =>
+			(filter as { args: Expression[] }).args.some(
+				(arg) =>
+					(arg as { column?: string; value?: unknown }).column === "action" &&
+					(arg as { value: string[] }).value[0] === "Ban",
+			),
+		);
+		expect(ban).toMatchObject({ op: "and" });
+		const banArgs = (ban as { args: Expression[] }).args;
+		expect(banArgs[0]).toMatchObject({ column: "metadata", op: "in" });
+		expect((banArgs[0] as { value: number[] }).value).toContain(ARCHIVED);
 	});
 
 	it("combines the type and the state in one filter", async () => {
@@ -200,11 +207,13 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 
 		const filter = lastActionFilters()[1];
 		if (filter?.op !== "or") throw new Error("expected an `or` filter");
+		// A removed warning is an undo, so only an unmarked `AddWarning` row can be open.
+		expect(filter.args).toHaveLength(2);
 		const legacyArgs = (filter.args[1] as { args: Expression[] }).args;
 		expect(legacyArgs[1]).toStrictEqual({
 			column: "action",
 			op: "in",
-			value: ["AddWarning", "RemoveWarning"],
+			value: ["AddWarning"],
 		});
 	});
 

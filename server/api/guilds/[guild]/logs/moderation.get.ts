@@ -61,7 +61,7 @@ function mapModerationRow(
 		referenceId: row.referenceId ?? null,
 		duration: row.duration,
 		metadata,
-		status: moderationCaseStatus(metadata),
+		status: moderationCaseStatus(type, metadata),
 		extra: parseModerationCaseExtra(caseData?.extraData ?? null),
 		message:
 			channelId === null || messageId === null
@@ -84,19 +84,20 @@ function whereTypeAndStatus(
 ): ModerationCollection {
 	if (type === undefined && status === undefined) return collection;
 
-	const { encodedMetadata, legacyActions, legacyMetadata } = moderationRecordFilter(type, status);
+	const { encodedMetadata, legacy } = moderationRecordFilter(type, status);
 	return collection.where((row) => {
 		const encoded = row.metadata.in(encodedMetadata);
-		// No row written without the marker can hold this type.
-		if (legacyActions?.length === 0) return encoded;
+		if (legacy.length === 0) return encoded;
 
 		return or(
 			encoded,
-			and(
-				legacyMetadata === null
-					? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
-					: row.metadata.in(legacyMetadata),
-				...(legacyActions === null ? [] : [row.action.in(legacyActions)]),
+			...legacy.map(({ action, metadata }) =>
+				and(
+					metadata === null
+						? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
+						: row.metadata.in(metadata),
+					row.action.in([action]),
+				),
 			),
 		);
 	});

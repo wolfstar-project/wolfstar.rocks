@@ -217,7 +217,6 @@
 				"accept_aria": "",
 				"case_number": "",
 				"decision": {
-					"at": "",
 					"by": "",
 					"reason": ""
 				},
@@ -1615,14 +1614,34 @@
 		},
 		"please_try_again": "Please try again.",
 		"reports": {
+			"blocked_help": "",
+			"blocked_title": "",
+			"blocked_too_many": "",
+			"module_description": "",
+			"module_title": "",
 			"queue": {
 				"columns": {
+					"details": "",
 					"filed": "",
 					"reason": "",
 					"status": "",
 					"target": ""
 				},
+				"detail": {
+					"actioned": "",
+					"actioned_case": "",
+					"attachments": "",
+					"dismissed": "",
+					"member": "",
+					"message": "",
+					"open_message": "",
+					"outcome": "",
+					"reason": ""
+				},
+				"details_toggle": "",
 				"empty_description": "",
+				"empty_search_description": "",
+				"empty_search_title": "",
 				"empty_status_description": "",
 				"empty_status_title": "",
 				"empty_title": "",
@@ -1630,6 +1649,8 @@
 				"load_failed": "",
 				"refresh": "",
 				"retry": "",
+				"search_aria": "",
+				"search_placeholder": "",
 				"status": {
 					"actioned": "",
 					"all": "",

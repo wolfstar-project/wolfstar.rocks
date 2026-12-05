@@ -17,8 +17,7 @@ import { useRuntimeConfig } from "nuxt/server";
 defineRouteMeta({
 	openAPI: {
 		operationId: "getAnnouncementsWolfstar",
-		description:
-			"Return recent posts from the WolfStar announcement channel, oldest first.",
+		description: "Return recent posts from the WolfStar announcement channel, oldest first.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		responses: {
 			"200": {

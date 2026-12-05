@@ -223,7 +223,7 @@
 				</thead>
 				<tbody>
 					<tr v-for="entry in auditEntries" :key="entry.id">
-						<td>
+						<td class="activity-cell-date">
 							<time
 								class="font-mono text-xs whitespace-nowrap text-toned"
 								:datetime="new Date(entry.timestamp).toISOString()"
@@ -232,7 +232,7 @@
 								{{ formatActivityTime(entry.timestamp, now, timeLocale) }}
 							</time>
 						</td>
-						<td>
+						<td class="activity-cell-user">
 							<div class="flex min-w-0 items-center gap-2.5">
 								<UAvatar
 									v-bind="auditLogMemberAvatar(entry.member)"
@@ -249,7 +249,7 @@
 								</div>
 							</div>
 						</td>
-						<td>
+						<td class="activity-cell-action">
 							<div class="flex min-w-0 items-center gap-2.5">
 								<span
 									class="min-w-0 flex-auto text-[0.8125rem] leading-[1.45] text-toned"
@@ -587,10 +587,14 @@ async function onError(event: FormErrorEvent) {
 /* Radii are spelled in pixels: this app's `rounded-lg` is 16px, twice the
    design's 8px.
    Date, user, action: a fixed first column and a 2:3 split of the rest. On
-   narrow screens the table scrolls sideways instead of crushing the columns. */
+   narrow screens the table scrolls sideways instead of crushing the columns.
+   Under 40rem of width (the table's own, not the window's) it stops being a
+   table: each row becomes a card, the person and the time on top and the
+   change below, wrapping however long its ids are. */
 .activity-table {
 	@apply overflow-x-auto rounded-[8px];
 	border: 1px solid var(--console-border);
+	container-type: inline-size;
 }
 
 .activity-table table {
@@ -617,5 +621,52 @@ async function onError(event: FormErrorEvent) {
 
 .activity-table-strong {
 	@apply font-semibold text-primary theme-light:text-default;
+}
+
+@container (max-width: 39.999rem) {
+	.activity-table table {
+		@apply block min-w-0;
+	}
+
+	/* Kept for screen readers; the card layout labels itself. */
+	.activity-table thead {
+		@apply sr-only;
+	}
+
+	.activity-table tbody {
+		@apply block;
+	}
+
+	.activity-table tr {
+		@apply grid gap-x-3 gap-y-2 px-3.5 py-3;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"user date"
+			"action action";
+		border-top: 1px solid var(--home-border-subtle);
+	}
+
+	.activity-table tbody tr:first-child {
+		border-top: 0;
+	}
+
+	.activity-table td {
+		@apply block min-w-0 p-0;
+		border-top: 0;
+	}
+
+	.activity-cell-user {
+		grid-area: user;
+	}
+
+	.activity-cell-date {
+		grid-area: date;
+		@apply self-start pt-0.5;
+	}
+
+	.activity-cell-action {
+		grid-area: action;
+		overflow-wrap: anywhere;
+	}
 }
 </style>

@@ -57,6 +57,7 @@ describe("guild modules registry", () => {
 			"modulesHoneypot",
 			"appealsEnabled",
 			"joinGuardEnabled",
+			"antiNukeEnabled",
 			"onboardingEnabled",
 			"modulesAutodelete",
 			"modulesAutopurge",

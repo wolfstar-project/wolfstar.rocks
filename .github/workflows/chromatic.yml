@@ -36,7 +36,7 @@ jobs:
           sfw: true
 
       - name: 🧪 Run Chromatic Visual and Accessibility Tests
-        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        uses: chromaui/action@7a465b13039e8ea0d067a1808b0e364edcfab201 # v18.15.6
         with:
           buildCommand: vp run build-storybook
           outputDir: storybook-static

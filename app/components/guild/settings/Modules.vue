@@ -48,6 +48,7 @@
 					</span>
 					<ManaSwitch
 						v-model="state[module.key]"
+						:disabled="isLocked(module.key)"
 						class="shrink-0"
 						:aria-label="
 							ts('guild_settings.modules.toggle_aria', {
@@ -231,6 +232,14 @@ const moduleCards: AnyModuleCard[] = [
 		section: "joinguard",
 	},
 	{
+		descriptionKey: "guild_settings.modules.descriptions.antinuke",
+		icon: "lucide:shield-alert",
+		key: "antiNukeEnabled",
+		kind: "switch",
+		labelKey: "dashboard.nav.antinuke",
+		section: "antinuke",
+	},
+	{
 		descriptionKey: "guild_settings.modules.descriptions.onboarding",
 		icon: "lucide:list-checks",
 		key: "onboardingEnabled",
@@ -297,8 +306,17 @@ const announcedModules = DASHBOARD_NAV.filter((item) => item.comingSoon);
 
 const enabledCount = computed(() => countEnabledModules(state));
 
+// The Anti-Nuke's switch is the owner's and the immune users': for anyone
+// else it stays as it is, which Enable all and Disable all leave alone too.
+const antiNuke = useAntiNukeAccess();
+
+function isLocked(key: (typeof MODULE_SWITCH_KEYS)[number]): boolean {
+	return key === "antiNukeEnabled" && !antiNuke.access.value.canEdit;
+}
+
 function setAll(enabled: boolean) {
 	for (const key of MODULE_SWITCH_KEYS) {
+		if (isLocked(key)) continue;
 		state[key] = enabled;
 	}
 }

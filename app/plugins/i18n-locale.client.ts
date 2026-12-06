@@ -7,13 +7,17 @@
 export default defineNuxtPlugin({
 	enforce: "post",
 	env: { islands: false },
-	async setup() {
-		const { getLocale, switchLocale } = useI18n();
-		const { preferredLocale } = usePreferredLocale();
-		const storedLocale = preferredLocale.value;
+	setup(nuxtApp) {
+		// SSR reads the locale cookie. Apply a newer browser preference only
+		// after Vue hydrates that server-rendered locale.
+		nuxtApp.hook("app:mounted", async () => {
+			const { getLocale, switchLocale } = useI18n();
+			const { preferredLocale } = usePreferredLocale();
+			const storedLocale = preferredLocale.value;
 
-		if (storedLocale && isAppLocaleCode(storedLocale) && storedLocale !== getLocale()) {
-			await switchLocale(storedLocale);
-		}
+			if (storedLocale && isAppLocaleCode(storedLocale) && storedLocale !== getLocale()) {
+				await switchLocale(storedLocale);
+			}
+		});
 	},
 });

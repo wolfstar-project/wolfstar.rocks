@@ -201,6 +201,9 @@
 								},
 								"type_timeout": {
 									"type": "string"
+								},
+								"type_warning": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false
@@ -477,6 +480,9 @@
 								},
 								"timeout": {
 									"type": "string"
+								},
+								"warning": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false
@@ -491,6 +497,9 @@
 									"type": "string"
 								},
 								"timed_out": {
+									"type": "string"
+								},
+								"warned": {
 									"type": "string"
 								}
 							},

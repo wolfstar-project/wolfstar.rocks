@@ -145,6 +145,7 @@ const TYPE_KEYS: Record<MyAppealEntry["case"]["type"], string> = {
 	Ban: "dashboard.my_appeals.types.ban",
 	Mute: "dashboard.my_appeals.types.mute",
 	Timeout: "dashboard.my_appeals.types.timeout",
+	Warning: "dashboard.my_appeals.types.warning",
 };
 
 const ERROR_KEYS: Record<MyAppealErrorCode, string> = {

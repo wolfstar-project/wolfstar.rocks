@@ -106,7 +106,7 @@ beforeEach(() => {
 		appealsEnabled: true,
 		appealsBans: true,
 		appealsMutes: true,
-		appealsTimeouts: true,
+		appealsWarnings: false,
 		appealsCooldownDays: 7,
 		appealsMaxActive: 1,
 	};

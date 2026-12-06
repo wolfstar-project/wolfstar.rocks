@@ -1,5 +1,4 @@
 import {
-	antiNukeErrors,
 	commandPermissionErrors,
 	commandRuleErrors,
 	honeypotErrors,
@@ -11,7 +10,6 @@ const PREFIX = /^[a-z]+(?:\.[a-z]+)*$/;
 const KEY = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/;
 
 const ERROR_CATALOGS = {
-	antiNukeErrors,
 	commandPermissionErrors,
 	commandRuleErrors,
 	honeypotErrors,

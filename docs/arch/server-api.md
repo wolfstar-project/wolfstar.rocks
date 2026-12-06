@@ -34,25 +34,12 @@ The bot caches each guild's settings, rules and automatic channels per process a
 
 The honeypot relies on it: the bot posts, moves or takes down the honeypot's warning when told that `honeypotChannel`, `honeypotAction` or `honeypotWarning` changed. So `settings.patch` and the settings import first refuse a honeypot the bot could not run (`assertHoneypotIsUsable()`, 422 with a `honeypot-*` code), as `/honeypot setup` would. A new path that writes `honeypotChannel`, `honeypotAction` or `honeypotLogChannel` must call it too.
 
-## Who may write the Anti-Nuke
-
-Only the owner and the users in `antiNukeImmuneUsers` change anything of the Anti-Nuke: an administrator is who the guard is against. Only the owner changes `antiNukeImmuneUsers` and `antiNukeImmuneRoles`. `getAntiNukeWriteDenial()` (`shared/utils/anti-nuke.ts`) decides, and the bot applies the same function to its own commands, menu and settings route.
-
-The decision is made on the immune users the database holds when the write runs, never on the ones the page loaded or the handler read earlier:
-
-- Every write of the Anti-Nuke runs in a transaction that first takes `pg_advisory_xact_lock` for the guild (`lockAntiNuke()`, `server/utils/anti-nuke/write.ts`), then reads the immune users from the table (`fetchAntiNukeImmuneUsers()`), then checks. A write that removes a user from the list commits before the next write reads it, so a user the owner removed meanwhile gets 403.
-- `settings.patch` passes `antiNukeWriteCheck()` as the `check` argument of `Transaction.submit()` when a key starts with `antiNuke`; `check` runs first in the transaction. The policy routes (`PUT` and `DELETE …/antinuke/policies/:category`) run `setAntiNukePolicy()` and `restoreAntiNukePolicy()`, which take the same lock.
-- A refusal is a 403 `antinuke.NOT_TRUSTED` or `antinuke.OWNER_ONLY`, audited as `guildAudit.SETTINGS_ACCESS_DENIED` (`auditAntiNukeDenial()`).
-- A write of a policy tells the bot with the key `antiNukePolicies`, which starts with `antiNuke` and names no column. The settings import cannot carry the Anti-Nuke: its keys are not in `TransferableSettings`, as in the bot's file format.
-- The page shows the controls read only, with the reason, to anyone the server would refuse (`useAntiNukeAccess()`). That only decides what the page offers.
-
 ## Error catalogs
 
 An error with a `code` is a contract: the client reads it from the response (`error.data.code`) and shows the matching copy. The codes live in typed evlog catalogs in `shared/errors/`, one file per bounded context, so the server and the client import the same constant and a rename is a TypeScript error instead of a silent break.
 
 | File                                   | Catalog                   | Prefix                | Thrown by                                                        |
 | -------------------------------------- | ------------------------- | --------------------- | ---------------------------------------------------------------- |
-| `shared/errors/anti-nuke.ts`           | `antiNukeErrors`          | `antinuke`            | a write of the Anti-Nuke's settings or policies                  |
 | `shared/errors/command-permissions.ts` | `commandPermissionErrors` | `command.permissions` | `PUT …/command-permissions/:command` and its editor requirements |
 | `shared/errors/command-rules.ts`       | `commandRuleErrors`       | `command.rules`       | `PUT …/command-rules/:command`                                   |
 | `shared/errors/honeypot.ts`            | `honeypotErrors`          | `honeypot`            | a settings change of the honeypot's channels or action           |

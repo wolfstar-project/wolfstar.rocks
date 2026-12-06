@@ -90,13 +90,6 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	},
 	{
 		group: "moderation",
-		icon: "ic:round-gpp-maybe",
-		labelKey: "dashboard.nav.antinuke",
-		moduleKey: "antiNukeEnabled",
-		slug: "antinuke",
-	},
-	{
-		group: "moderation",
 		icon: "ic:round-hive",
 		labelKey: "dashboard.nav.honeypot",
 		moduleKey: "modulesHoneypot",

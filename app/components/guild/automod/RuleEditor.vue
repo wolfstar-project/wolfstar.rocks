@@ -203,7 +203,7 @@
 						<li
 							v-for="(step, index) in draft.escalation"
 							:key="index"
-							class="editor-step grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+							class="editor-step grid grid-cols-1 items-start gap-3 sm:grid-cols-[1fr_1fr_auto]"
 						>
 							<UFormField
 								:label="

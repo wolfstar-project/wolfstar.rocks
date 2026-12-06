@@ -8,6 +8,7 @@ rules:
       # The org's .github repository publishes no tags; its reusable workflows
       # stay pinned to a commit hash.
       - labelsync.yml:15
+      - milestone-preview.yml:17
       - tolgee-sync.yml:19
   dangerous-triggers:
     ignore:

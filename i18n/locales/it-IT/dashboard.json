@@ -65,7 +65,8 @@
 				"off": "",
 				"type_ban": "",
 				"type_mute": "",
-				"type_timeout": ""
+				"type_timeout": "",
+				"type_warning": ""
 			},
 			"denied_again": "",
 			"denied_now": "",
@@ -157,12 +158,14 @@
 			"types": {
 				"ban": "",
 				"mute": "",
-				"timeout": ""
+				"timeout": "",
+				"warning": ""
 			},
 			"when": {
 				"banned": "",
 				"muted": "",
-				"timed_out": ""
+				"timed_out": "",
+				"warned": ""
 			},
 			"your_answers": ""
 		},

@@ -65,7 +65,8 @@
 				"off": "{server} does not take appeals.",
 				"type_ban": "{server} does not take appeals for bans.",
 				"type_mute": "{server} does not take appeals for mutes.",
-				"type_timeout": "{server} does not take appeals for timeouts."
+				"type_timeout": "{server} does not take appeals for timeouts.",
+				"type_warning": "{server} does not take appeals for warnings."
 			},
 			"denied_again": "Denied {time}. You can appeal again {again}.",
 			"denied_now": "Denied {time}. You can appeal again now.",
@@ -127,7 +128,7 @@
 				"pending": "Pending"
 			},
 			"form_builtin": "Appeal",
-			"intro": "Your bans, mutes and timeouts on the servers that use WolfStar, and the appeals you sent. Each server decides what can be appealed and asks its own questions.",
+			"intro": "Your bans, mutes, timeouts and warnings on the servers that use WolfStar, and the appeals you sent. Each server decides what can be appealed and asks its own questions.",
 			"length": {
 				"ended": "Ended",
 				"ends": "Ends {time}",
@@ -150,19 +151,21 @@
 				"open": "Can appeal",
 				"pending": "Pending"
 			},
-			"subtitle": "Your bans, mutes and timeouts",
+			"subtitle": "Your bans, mutes, timeouts and warnings",
 			"summary_many": "{count} cases can be appealed",
 			"summary_one": "1 case can be appealed",
 			"title": "Appeals",
 			"types": {
 				"ban": "Ban",
 				"mute": "Mute",
-				"timeout": "Timeout"
+				"timeout": "Timeout",
+				"warning": "Warning"
 			},
 			"when": {
 				"banned": "Banned {time}",
 				"muted": "Muted {time}",
-				"timed_out": "Timed out {time}"
+				"timed_out": "Timed out {time}",
+				"warned": "Warned {time}"
 			},
 			"your_answers": "Your answers"
 		},

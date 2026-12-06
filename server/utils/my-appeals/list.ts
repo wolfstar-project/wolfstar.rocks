@@ -109,7 +109,7 @@ function guildEntries(input: GuildEntriesInput): MyAppealEntry[] {
 	const eligibleAppeals = appeals.map((appeal) => toEligibleAppeal(appeal));
 	const byCase = new Map(appeals.map((appeal) => [appeal.caseId, appeal]));
 	const listed = new Set([
-		...findCasesInCourse(cases).map((entry) => entry.id),
+		...findCasesInCourse(cases, new Set(byCase.keys())).map((entry) => entry.id),
 		...byCase.keys(),
 	]);
 	const again = cooldownEnd(eligibleAppeals, context.settings);

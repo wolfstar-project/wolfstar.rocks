@@ -232,7 +232,7 @@ export const Columns = {
 		appealsChannel: ["channelId", "snowflake"],
 		appealsBans: ["bans", "value"],
 		appealsMutes: ["mutes", "value"],
-		appealsTimeouts: ["timeouts", "value"],
+		appealsWarnings: ["warnings", "value"],
 		// `questions` is not read: the bot stopped reading it for the forms,
 		// and the column waits for this app to stop selecting it before it goes.
 		appealsManagerRoles: ["managerRoles", "snowflakes"],

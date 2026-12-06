@@ -13,7 +13,7 @@ import type { AppealQuestion } from "#shared/utils/appeal-forms";
 import type { AppealQueueAnswer } from "#shared/utils/appeal-queue";
 
 /** The kinds of case a member can appeal. */
-export const MyAppealCaseTypes = ["Ban", "Mute", "Timeout"] as const;
+export const MyAppealCaseTypes = ["Ban", "Mute", "Timeout", "Warning"] as const;
 export type MyAppealCaseType = (typeof MyAppealCaseTypes)[number];
 
 /**

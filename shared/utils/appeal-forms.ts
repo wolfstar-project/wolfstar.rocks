@@ -46,19 +46,36 @@ export const AppealFormLimits = {
  * them (its `AppealableTypes`). A form takes a subset of them, or every one the
  * settings allow when its list is empty.
  */
-export const AppealCaseTypes = { Ban: 0, Mute: 2, Timeout: 15 } as const;
+export const AppealCaseTypes = { Ban: 0, Mute: 2, Warning: 6, Timeout: 15 } as const;
 export type AppealCaseTypeName = keyof typeof AppealCaseTypes;
 export type AppealCaseType = (typeof AppealCaseTypes)[AppealCaseTypeName];
 
-/** The names of {@link AppealCaseTypes}, in the order the settings list them. */
+/**
+ * The kinds a form is set up with, in the order the settings list them. A
+ * timeout is a mute that Discord keeps, so it is not a kind of its own: a form
+ * saved with its number is read as one that takes the mutes.
+ */
 export const AppealCaseTypeNames = [
 	"Ban",
 	"Mute",
-	"Timeout",
+	"Warning",
 ] as const satisfies readonly AppealCaseTypeName[];
 
 export function isAppealCaseType(value: unknown): value is AppealCaseType {
-	return AppealCaseTypeNames.some((name) => AppealCaseTypes[name] === value);
+	return Object.values(AppealCaseTypes).includes(value as AppealCaseType);
+}
+
+/** The number of the kind a case is appealed as: a timeout is a mute. */
+export function appealKindOf(name: AppealCaseTypeName): AppealCaseType {
+	return AppealCaseTypes[name === "Timeout" ? "Mute" : name];
+}
+
+/** The kinds of a form with the timeouts as mutes, once each, in the order of the settings. */
+export function normalizeAppealCaseTypes(types: readonly number[]): AppealCaseType[] {
+	const kinds = new Set(types.filter(isAppealCaseType).map((type) => (type === 15 ? 2 : type)));
+	return AppealCaseTypeNames.map((name) => AppealCaseTypes[name]).filter((type) =>
+		kinds.has(type),
+	);
 }
 
 /** What a question asks for, as the `kind` of its JSON says. */

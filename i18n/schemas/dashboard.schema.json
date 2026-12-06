@@ -508,9 +508,6 @@
 						"access": {
 							"type": "string"
 						},
-						"antinuke": {
-							"type": "string"
-						},
 						"appeals": {
 							"type": "string"
 						},

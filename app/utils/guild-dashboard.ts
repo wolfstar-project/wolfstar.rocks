@@ -1,4 +1,4 @@
-import { antiNukeErrors, honeypotErrors, joinGuardErrors } from "#shared/errors";
+import { honeypotErrors, joinGuardErrors } from "#shared/errors";
 import { guildIconURL, type IconGuild } from "#shared/utils/discord";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 
@@ -80,10 +80,6 @@ function settingsRefusalMessage(t: (key: string) => string, error: unknown): str
 			return t("guild_settings.honeypot.errors.trap_permissions");
 		case honeypotErrors.LOG_PERMISSIONS.code:
 			return t("guild_settings.honeypot.errors.log_permissions");
-		case antiNukeErrors.NOT_TRUSTED.code:
-			return t("guild_settings.antinuke.errors.not_trusted");
-		case antiNukeErrors.OWNER_ONLY.code:
-			return t("guild_settings.antinuke.errors.owner_only");
 		case joinGuardErrors.SAME_ROLES.code:
 			return t("guild_settings.joinguard.errors.same_roles");
 		case joinGuardErrors.UNMANAGEABLE_ROLE.code:

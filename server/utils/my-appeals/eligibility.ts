@@ -5,7 +5,7 @@ import type {
 	MyAppealClosedReason,
 } from "#shared/utils/my-appeals";
 import type { Snowflake } from "discord-api-types/v10";
-import { AppealCaseTypes } from "#shared/utils/appeal-forms";
+import { appealKindOf } from "#shared/utils/appeal-forms";
 
 // Ported from the bot (wolfstar-project/wolfstar, V7): `isAppealable` and
 // `findAppealableCases` of `projects/bot/src/lib/moderation/appeals.ts`, and
@@ -47,7 +47,7 @@ export interface AppealTypeSettings {
 	appealsEnabled: boolean;
 	appealsBans: boolean;
 	appealsMutes: boolean;
-	appealsTimeouts: boolean;
+	appealsWarnings: boolean;
 }
 
 export interface AppealLimitSettings {
@@ -69,34 +69,72 @@ const BuiltInEligibleForm: EligibleForm = {
 export function isAppealableType(settings: AppealTypeSettings, type: MyAppealCaseType): boolean {
 	if (!settings.appealsEnabled) return false;
 	if (type === "Ban") return settings.appealsBans;
-	if (type === "Mute") return settings.appealsMutes;
-	return settings.appealsTimeouts;
+	if (type === "Warning") return settings.appealsWarnings;
+	// A timeout is a mute that Discord keeps:
+	return settings.appealsMutes;
 }
 
 /**
- * The cases still in course: the latest of each kind, when it is not undone,
- * not ended and not archived. The bot's `findAppealableCases` without the
- * settings, which {@linkcode findAppealableCases} adds: a case the server does
- * not take is still listed, as one it takes no appeal for.
+ * The most warnings a member can appeal at once, the latest ones: warnings
+ * add up without end, and the listing does work for each. The bot's
+ * `MaximumAppealableWarnings`.
  */
-export function findCasesInCourse<Case extends EligibleCase>(cases: Iterable<Case>): Case[] {
+export const MaximumAppealableWarnings = 10;
+
+/** The kind a case is told apart by, once a timeout is a mute. */
+function kindOf(type: MyAppealCaseType): MyAppealCaseType {
+	return type === "Timeout" ? "Mute" : type;
+}
+
+/**
+ * The cases still in course: the latest of each type (a timeout is appealed
+ * like a mute, but is a case of its own),
+ * when it is not undone, not ended and not archived. Warnings are the
+ * exception: they add up, so every one in course is listed, up to
+ * {@linkcode MaximumAppealableWarnings} of the latest ones that have no
+ * appeal yet (the `appealed` case numbers do not take a place). The bot's
+ * `findAppealableCases` without the settings, which
+ * {@linkcode findAppealableCases} adds: a case the server does not take is
+ * still listed, as one it takes no appeal for.
+ */
+export function findCasesInCourse<Case extends EligibleCase>(
+	cases: Iterable<Case>,
+	appealed: ReadonlySet<number> = new Set(),
+): Case[] {
 	const latest = new Map<MyAppealCaseType, Case>();
+	const warnings: Case[] = [];
+	const answered: Case[] = [];
 	for (const entry of cases) {
 		if (entry.archived) continue;
+		const kind = kindOf(entry.type);
+		if (kind === "Warning") {
+			// The case a removal creates ends the warning it removes: it is no case in itself.
+			if (!entry.undo && !entry.completed) {
+				(appealed.has(entry.id) ? answered : warnings).push(entry);
+			}
+			continue;
+		}
+		// A role mute and a timeout can hold at once: each keeps its own latest case, so an ended timeout hides no mute.
 		const known = latest.get(entry.type);
 		if (known === undefined || entry.id > known.id) latest.set(entry.type, entry);
 	}
-	return [...latest.values()]
-		.filter((entry) => !entry.undo && !entry.completed)
-		.toSorted((a, b) => b.id - a.id);
+	return [
+		...[...latest.values()].filter((entry) => !entry.undo && !entry.completed),
+		...answered,
+		...warnings.toSorted((a, b) => b.id - a.id).slice(0, MaximumAppealableWarnings),
+	].toSorted((a, b) => b.id - a.id);
 }
 
 /** The cases a member can appeal in a server: the bot's `findAppealableCases`. */
 export function findAppealableCases<Case extends EligibleCase>(
 	cases: Iterable<Case>,
 	settings: AppealTypeSettings,
+	appealed: ReadonlySet<number> = new Set(),
 ): Case[] {
-	return findCasesInCourse([...cases].filter((entry) => isAppealableType(settings, entry.type)));
+	return findCasesInCourse(
+		[...cases].filter((entry) => isAppealableType(settings, entry.type)),
+		appealed,
+	);
 }
 
 export type EligibleFormAccess<Case extends EligibleCase> =
@@ -133,7 +171,7 @@ export function getAppealFormAccess<Case extends EligibleCase>(input: {
 	const cases = input.cases.filter(
 		(entry) =>
 			!appealed.has(entry.id) &&
-			(form.types.length === 0 || form.types.includes(AppealCaseTypes[entry.type])),
+			(form.types.length === 0 || form.types.includes(appealKindOf(entry.type))),
 	);
 	if (cases.length === 0) return { open: false, lock: "noEligibleCase" };
 
@@ -204,13 +242,12 @@ export function decideCaseOpening<Case extends EligibleCase>(input: {
 	if (!settings.appealsEnabled) return closed("off");
 	if (!isAppealableType(settings, entry.type)) return closed("type");
 
-	const cases = findAppealableCases(input.cases, settings);
+	const appealed = new Set(input.appeals.map((appeal) => appeal.caseId));
+	const cases = findAppealableCases(input.cases, settings, appealed);
 	const forms = input.forms.length === 0 ? [BuiltInEligibleForm] : input.forms;
 	// Only the forms that take this kind of case can say why it cannot be sent:
 	const takers = forms
-		.filter(
-			(form) => form.types.length === 0 || form.types.includes(AppealCaseTypes[entry.type]),
-		)
+		.filter((form) => form.types.length === 0 || form.types.includes(appealKindOf(entry.type)))
 		.map((form) =>
 			getAppealFormAccess({
 				form,

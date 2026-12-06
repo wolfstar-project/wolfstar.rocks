@@ -111,6 +111,7 @@ const CASE_TONES: Record<MyAppealCaseType, LogsPillTone> = {
 	Ban: "error",
 	Mute: "warning",
 	Timeout: "warning",
+	Warning: "warning",
 };
 
 const STATUS_TONES: Record<MyAppealStatus, LogsPillTone> = {
@@ -127,12 +128,14 @@ const CASE_TYPE_KEYS: Record<MyAppealCaseType, string> = {
 	Ban: "dashboard.my_appeals.types.ban",
 	Mute: "dashboard.my_appeals.types.mute",
 	Timeout: "dashboard.my_appeals.types.timeout",
+	Warning: "dashboard.my_appeals.types.warning",
 };
 
 const CASE_WHEN_KEYS: Record<MyAppealCaseType, string> = {
 	Ban: "dashboard.my_appeals.when.banned",
 	Mute: "dashboard.my_appeals.when.muted",
 	Timeout: "dashboard.my_appeals.when.timed_out",
+	Warning: "dashboard.my_appeals.when.warned",
 };
 
 const STATUS_KEYS: Record<MyAppealStatus, string> = {
@@ -154,6 +157,7 @@ const CLOSED_TYPE_KEYS: Record<MyAppealCaseType, string> = {
 	Ban: "dashboard.my_appeals.closed.type_ban",
 	Mute: "dashboard.my_appeals.closed.type_mute",
 	Timeout: "dashboard.my_appeals.closed.type_timeout",
+	Warning: "dashboard.my_appeals.closed.type_warning",
 };
 
 // A server with no icon shows its initials on one of the design's spectrum colours, the same for it every time.

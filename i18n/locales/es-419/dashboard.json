@@ -65,7 +65,8 @@
 				"off": "{server} no acepta apelaciones.",
 				"type_ban": "{server} no acepta apelaciones por prohibiciones.",
 				"type_mute": "{server} no acepta apelaciones por silenciamientos.",
-				"type_timeout": "{server} no acepta apelaciones por suspensiones temporales."
+				"type_timeout": "{server} no acepta apelaciones por suspensiones temporales.",
+				"type_warning": ""
 			},
 			"denied_again": "Denegada {time}. Puedes apelar de nuevo {again}.",
 			"denied_now": "Denegada {time}. Puedes apelar de nuevo ahora.",
@@ -157,18 +158,19 @@
 			"types": {
 				"ban": "Suspensión",
 				"mute": "Silenciamiento",
-				"timeout": "Tiempo de espera agotado"
+				"timeout": "Tiempo de espera agotado",
+				"warning": ""
 			},
 			"when": {
 				"banned": "Suspendido {time}",
 				"muted": "Silenciado {time}",
-				"timed_out": "Se te aplicó una suspensión temporal {time}"
+				"timed_out": "Se te aplicó una suspensión temporal {time}",
+				"warned": ""
 			},
 			"your_answers": "Tus respuestas"
 		},
 		"nav": {
 			"access": "Acceso al panel",
-			"antinuke": "",
 			"appeals": "Apelaciones",
 			"autodelete": "Eliminación automática",
 			"automessage": "Mensaje automático",

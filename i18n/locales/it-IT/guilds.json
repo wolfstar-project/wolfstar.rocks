@@ -47,172 +47,12 @@
 			"subtitle": "",
 			"title": ""
 		},
-		"antinuke": {
-			"access": {
-				"aria": "",
-				"immune_owner_only": "",
-				"not_trusted": "",
-				"title": ""
-			},
-			"actions": {
-				"bot_add": "",
-				"channel_create": "",
-				"channel_delete": "",
-				"channel_update": "",
-				"emoji_delete": "",
-				"guild_update": "",
-				"member_ban": "",
-				"member_kick": "",
-				"member_prune": "",
-				"overwrite_create": "",
-				"overwrite_delete": "",
-				"overwrite_update": "",
-				"role_create": "",
-				"role_delete": "",
-				"role_update": "",
-				"sound_delete": "",
-				"sticker_delete": "",
-				"unknown": "",
-				"webhook_create": "",
-				"webhook_delete": "",
-				"webhook_update": ""
-			},
-			"alerts": {
-				"form_aria": "",
-				"log": "",
-				"log_help": "",
-				"no_role": "",
-				"not_logged": "",
-				"notify_owner": "",
-				"notify_owner_help": "",
-				"role": "",
-				"role_help": "",
-				"title": "",
-				"watch_bots": "",
-				"watch_bots_help": ""
-			},
-			"categories": {
-				"bots": {
-					"help": "",
-					"label": ""
-				},
-				"channels": {
-					"help": "",
-					"label": ""
-				},
-				"expressions": {
-					"help": "",
-					"label": ""
-				},
-				"members": {
-					"help": "",
-					"label": ""
-				},
-				"roles": {
-					"help": "",
-					"label": ""
-				},
-				"server": {
-					"help": "",
-					"label": ""
-				},
-				"webhooks": {
-					"help": "",
-					"label": ""
-				}
-			},
-			"errors": {
-				"not_trusted": "",
-				"owner_only": ""
-			},
-			"form_aria": "",
-			"immune": {
-				"form_aria": "",
-				"help": "",
-				"members": "",
-				"nobody": "",
-				"roles": "",
-				"title": "",
-				"trusted_help": ""
-			},
-			"incidents": {
-				"actions": "",
-				"discord_note": "",
-				"dismissed": "",
-				"dismissed_by": "",
-				"empty": "",
-				"help": "",
-				"list_aria": "",
-				"load_failed": "",
-				"load_more": "",
-				"load_more_failed": "",
-				"load_more_retry": "",
-				"more_actions": "",
-				"open": "",
-				"outcomes": {
-					"failed": "",
-					"punished": "",
-					"reported": ""
-				},
-				"refresh": "",
-				"roles_returned": "",
-				"roles_returned_by": "",
-				"show_entries": "",
-				"summary": "",
-				"summary_punished": "",
-				"title": "",
-				"unknown_member": ""
-			},
-			"off_summary": "",
-			"on_summary": "",
-			"policies": {
-				"custom_badge": "",
-				"default_badge": "",
-				"duration": "",
-				"duration_help": "",
-				"enabled_aria": "",
-				"errors": {
-					"duration": "",
-					"generic": "",
-					"invalid": "",
-					"not_trusted": "",
-					"threshold": "",
-					"unknown": "",
-					"window": ""
-				},
-				"help": "",
-				"load_failed": "",
-				"punishment": "",
-				"restore": "",
-				"restore_aria": "",
-				"restored_title": "",
-				"save": "",
-				"save_aria": "",
-				"saved_description": "",
-				"saved_title": "",
-				"threshold": "",
-				"threshold_help": "",
-				"title": "",
-				"window": "",
-				"window_help": ""
-			},
-			"punishments": {
-				"ban": "",
-				"kick": "",
-				"strip_roles": "",
-				"timeout": ""
-			},
-			"retry": "",
-			"subtitle": "",
-			"switch_aria": "",
-			"title": ""
-		},
 		"appeals": {
 			"appealable_title": "",
 			"case_types": {
 				"ban": "",
 				"mute": "",
-				"timeout": ""
+				"warning": ""
 			},
 			"days": "",
 			"editor": {
@@ -1539,7 +1379,6 @@
 			"active_hint": "Il modulo è attivo su questo server.",
 			"configure": "Configura",
 			"descriptions": {
-				"antinuke": "",
 				"appeals": "",
 				"autodelete": "",
 				"automessage": "",
@@ -2154,7 +1993,7 @@
 				"description": "",
 				"name": ""
 			},
-			"appealsTimeouts": {
+			"appealsWarnings": {
 				"description": "",
 				"name": ""
 			},

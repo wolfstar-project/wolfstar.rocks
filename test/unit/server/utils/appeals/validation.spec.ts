@@ -36,9 +36,9 @@ const attachment = {
 const display = { id: "note", kind: "display", content: "Be honest." };
 
 describe("parseAppealFormPatch", () => {
-	it("reads only the fields that are given", () => {
-		expect(parseAppealFormPatch({ enabled: false, types: [0, 15, 0] })).toStrictEqual({
-			data: { enabled: false, types: [0, 15] },
+	it("reads only the fields that are given, a timeout becoming the mutes it is part of", () => {
+		expect(parseAppealFormPatch({ enabled: false, types: [0, 15, 0, 6] })).toStrictEqual({
+			data: { enabled: false, types: [0, 2, 6] },
 		});
 	});
 

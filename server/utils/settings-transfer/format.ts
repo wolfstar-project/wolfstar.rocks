@@ -53,7 +53,7 @@ export const TransferableSettings = [
 	["appeals.enabled", "appealsEnabled"],
 	["appeals.bans", "appealsBans"],
 	["appeals.mutes", "appealsMutes"],
-	["appeals.timeouts", "appealsTimeouts"],
+	["appeals.warnings", "appealsWarnings"],
 	["appeals.anonymous", "appealsAnonymous"],
 	["appeals.thread", "appealsThread"],
 	["appeals.cooldown-days", "appealsCooldownDays"],
@@ -112,9 +112,12 @@ export const BotOnlySettings: ReadonlySet<string> = new Set([
  * The settings the bot no longer has, which a file exported before may still
  * hold: an import leaves them out instead of reporting them. The questions of
  * the appeals became the first form of the guild, which a file does not carry.
+ * `appeals.timeouts` is `appeals.mutes` now: a timeout is a mute that Discord
+ * keeps.
  */
 export const RemovedSettings: ReadonlySet<string> = new Set([
 	"appeals.questions",
+	"appeals.timeouts",
 	"modules.commands",
 ]);
 

@@ -18,7 +18,6 @@ export const Tables = [
 	"GuildCommands",
 	"GuildHoneypot",
 	"GuildJoinGuard",
-	"GuildAntiNuke",
 	"GuildLogs",
 	"GuildLogsOptions",
 	"GuildModeration",
@@ -162,18 +161,6 @@ export const Columns = {
 		joinGuardAllowedUsers: ["allowedUsers", "snowflakes"],
 		joinGuardAllowedRoles: ["allowedRoles", "snowflakes"],
 	}),
-	// The policies and the incidents are rows of their own, see
-	// `settings/antinuke/storage.ts`. Only the owner and the immune users write
-	// these keys, and only the owner the two immune lists.
-	...columns("GuildAntiNuke", {
-		antiNukeEnabled: ["enabled", "value"],
-		antiNukeLogChannel: ["logChannelId", "snowflake"],
-		antiNukeAlertRole: ["alertRoleId", "snowflake"],
-		antiNukeNotifyOwner: ["notifyOwner", "value"],
-		antiNukeWatchBots: ["watchBots", "value"],
-		antiNukeImmuneUsers: ["immuneUsers", "snowflakes"],
-		antiNukeImmuneRoles: ["immuneRoles", "snowflakes"],
-	}),
 	// The stages and the log channel of the onboarding are written at once by
 	// routes of their own, against a revision: only its switch is a setting.
 	...columns("GuildOnboarding", {
@@ -245,7 +232,7 @@ export const Columns = {
 		appealsChannel: ["channelId", "snowflake"],
 		appealsBans: ["bans", "value"],
 		appealsMutes: ["mutes", "value"],
-		appealsTimeouts: ["timeouts", "value"],
+		appealsWarnings: ["warnings", "value"],
 		// `questions` is not read: the bot stopped reading it for the forms,
 		// and the column waits for this app to stop selecting it before it goes.
 		appealsManagerRoles: ["managerRoles", "snowflakes"],

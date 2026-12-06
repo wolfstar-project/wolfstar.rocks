@@ -103,6 +103,14 @@ describe("getAuditFieldMetadata", () => {
 		});
 	});
 
+	it("still reads the appealable timeouts of an audit row written before they joined the mutes", () => {
+		expect(getAuditFieldMetadata("appealsTimeouts")).toStrictEqual({
+			label: "Appealable Timeouts",
+			type: "boolean",
+			array: false,
+		});
+	});
+
 	it("returns humanized fallback for an unknown key", () => {
 		expect(getAuditFieldMetadata("foo.bar")).toStrictEqual({
 			label: "Foo Bar",

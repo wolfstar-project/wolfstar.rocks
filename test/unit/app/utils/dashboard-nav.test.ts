@@ -48,7 +48,6 @@ describe("DASHBOARD_NAV", () => {
 			"automod",
 			"moderation",
 			"joinguard",
-			"antinuke",
 			"honeypot",
 			"appeals",
 			"autodelete",
@@ -68,7 +67,6 @@ describe("DASHBOARD_NAV", () => {
 		expect(findDashboardNavItem("channels")?.moduleKey).toBe("modulesLogs");
 		expect(findDashboardNavItem("appeals")?.moduleKey).toBe("appealsEnabled");
 		expect(findDashboardNavItem("joinguard")?.moduleKey).toBe("joinGuardEnabled");
-		expect(findDashboardNavItem("antinuke")?.moduleKey).toBe("antiNukeEnabled");
 		expect(findDashboardNavItem("onboarding")?.moduleKey).toBe("onboardingEnabled");
 		expect(findDashboardNavItem("honeypot")?.requiredKey).toBe("honeypotChannel");
 	});

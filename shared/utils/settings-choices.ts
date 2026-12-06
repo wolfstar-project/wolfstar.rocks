@@ -65,9 +65,6 @@ export function clampSettingNumber(
  * `moderation.lockdown-channels` takes 25: `/lockdown` changes them one by one.
  */
 export const SETTING_LIST_LIMITS = {
-	// The bot's `MaximumAntiNukeImmuneEntries`.
-	antiNukeImmuneRoles: 25,
-	antiNukeImmuneUsers: 25,
 	moderationLockdownChannels: 25,
 	reportsBlockedUsers: 250,
 } as const satisfies {

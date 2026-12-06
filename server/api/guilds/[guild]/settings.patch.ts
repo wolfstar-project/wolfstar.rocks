@@ -1,8 +1,6 @@
 import type { ReadonlyGuildData } from "#server/database";
 import { serializeSettings, writeSettingsTransaction } from "#server/database";
 import { parseSettingsChanges } from "#server/database/settings/validation";
-import { auditAntiNukeDenial } from "#server/utils/anti-nuke/route";
-import { antiNukeWriteCheck } from "#server/utils/anti-nuke/write";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import {
 	assertCanEditDashboardAccess,
@@ -214,26 +212,7 @@ export default defineWrappedResponseHandler(
 			string,
 			unknown
 		>;
-		// The Anti-Nuke is changed by its owner and its immune users alone, and
-		// the immune lists by the owner alone, as the bot applies it to its own
-		// commands. The check runs first in the write's transaction, under the
-		// Anti-Nuke's lock, on the lists the database holds then: not the ones
-		// this page was loaded with, nor the ones read above.
-		const antiNukeCheck = antiNukeWriteCheck(
-			guild.id,
-			Object.keys(settingsData),
-			guild.owner_id,
-			member.user.id,
-		);
-		try {
-			await trx.write(settingsData).submit(undefined, antiNukeCheck ?? undefined);
-		} catch (error) {
-			auditAntiNukeDenial(event, error, {
-				guildId: guild.id,
-				userId: member.user.id,
-				username: member.user.username,
-			});
-		}
+		await trx.write(settingsData).submit();
 		const afterSettings = JSON.parse(serializeSettings(trx.settings)) as Record<
 			string,
 			unknown

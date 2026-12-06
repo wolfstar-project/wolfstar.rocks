@@ -48,23 +48,3 @@ test("operation descriptions contain no source comments or declarations", () => 
 		}
 	}
 });
-
-test("Anti-Nuke policies take the four punishments, and a duration only a timeout needs", () => {
-	const schema = jsonBody(guild + "/antinuke/policies/{category}", "put");
-	assert.deepEqual(
-		new Set(schema.properties.punishment.enum),
-		new Set(["StripRoles", "Timeout", "Kick", "Ban"]),
-	);
-	assert.deepEqual(schema.required.toSorted(), ["enabled", "punishment", "threshold", "window"]);
-	assert.ok(!schema.required.includes("duration"));
-});
-
-test("every write of the Anti-Nuke documents the 403 for a user who is not trusted", () => {
-	for (const [suffix, method] of [
-		["/antinuke/policies/{category}", "put"],
-		["/antinuke/policies/{category}", "delete"],
-		["/settings", "patch"],
-	]) {
-		assert.ok(paths[guild + suffix][method].responses["403"], method + " " + suffix);
-	}
-});

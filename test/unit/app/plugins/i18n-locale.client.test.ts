@@ -53,6 +53,7 @@ describe("i18n-locale.client plugin", () => {
 
 	it.each([
 		{ current: "en-US", stored: null },
+		{ current: "en-US", stored: "" },
 		{ current: "en-US", stored: "fr-FR" },
 		{ current: "it-IT", stored: "it-IT" },
 	])("leaves the current locale unchanged for $stored", async ({ current, stored }) => {

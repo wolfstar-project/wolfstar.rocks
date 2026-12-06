@@ -27,10 +27,14 @@ export function useAntiNukeIncidents(guildId: MaybeRefOrGetter<string | null | u
 	// The pages after the first, loaded one by one; a new first page drops them.
 	const later = shallowRef<AntiNukeIncidentPage[]>([]);
 	const loadingMore = ref(false);
+	// Whether the last request for an older page failed. The incidents already
+	// loaded stay, so this is kept apart from `error`, which is for the first page.
+	const loadMoreFailed = ref(false);
 	let generation = 0;
 	watch([id, () => asyncData.data.value], () => {
 		generation += 1;
 		later.value = [];
+		loadMoreFailed.value = false;
 	});
 
 	const incidents = computed<AntiNukeIncidentView[]>(() => {
@@ -56,13 +60,19 @@ export function useAntiNukeIncidents(guildId: MaybeRefOrGetter<string | null | u
 		if (!before || !guild || loadingMore.value) return;
 		const started = generation;
 		loadingMore.value = true;
+		loadMoreFailed.value = false;
 		try {
 			const page = await $fetch<AntiNukeIncidentPage>(
 				`/api/guilds/${guild}/antinuke/incidents`,
-				{ query: { before } },
+				{
+					query: { before },
+				},
 			);
 			if (id.value !== guild || generation !== started) return;
 			later.value = [...later.value, page];
+		} catch {
+			// Shown beside the button, which retries from the same page.
+			if (id.value === guild && generation === started) loadMoreFailed.value = true;
 		} finally {
 			loadingMore.value = false;
 		}
@@ -73,6 +83,7 @@ export function useAntiNukeIncidents(guildId: MaybeRefOrGetter<string | null | u
 		hasMore: computed(() => nextBefore.value !== null),
 		incidents,
 		loadMore,
+		loadMoreFailed,
 		loadingMore,
 		members,
 		refresh: asyncData.refresh,

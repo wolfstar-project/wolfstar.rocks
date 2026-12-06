@@ -1,10 +1,9 @@
 import type { AntiNukeIncidentPage, AntiNukeMember } from "#shared/utils/anti-nuke";
 import { db } from "#server/database/prisma";
 import { fetchAntiNukeIncidentPage } from "#server/database/settings/antinuke/storage";
-import { authorizeAntiNukeManager } from "#server/utils/anti-nuke/route";
+import { authorizeAntiNukeManager, parseAntiNukeQuery } from "#server/utils/anti-nuke/route";
 import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
 import { useManagedGuild } from "#server/utils/guilds/manager";
-import { parseJoinGuardInput } from "#server/utils/join-guard/route";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { AntiNukeIncidentQuerySchema } from "#shared/schemas/anti-nuke";
 import { avatarURL } from "#shared/utils/discord";
@@ -65,11 +64,7 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event): Promise<AntiNukeIncidentPage> => {
 		const { guild } = useManagedGuild(event);
-		const { before, limit } = parseJoinGuardInput(
-			AntiNukeIncidentQuerySchema,
-			getQuery(event),
-			"query",
-		);
+		const { before, limit } = parseAntiNukeQuery(AntiNukeIncidentQuerySchema, getQuery(event));
 
 		const page = await fetchAntiNukeIncidentPage(db.orm, guild.id, { before, limit });
 		const named = page.incidents.flatMap((incident) =>

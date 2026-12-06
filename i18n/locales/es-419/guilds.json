@@ -145,6 +145,8 @@
 				"list_aria": "",
 				"load_failed": "",
 				"load_more": "",
+				"load_more_failed": "",
+				"load_more_retry": "",
 				"more_actions": "",
 				"open": "",
 				"outcomes": {

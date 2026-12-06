@@ -111,9 +111,16 @@
 			</li>
 		</ul>
 
-		<div v-if="hasMore" class="mt-3 flex justify-center">
+		<div v-if="hasMore" class="mt-3 flex flex-col items-center gap-2">
+			<p v-if="loadMoreFailed" class="text-[0.8125rem] text-error" role="alert">
+				{{ ts("guild_settings.antinuke.incidents.load_more_failed") }}
+			</p>
 			<ManaButton variant="secondary" size="sm" :loading="loadingMore" @click="loadMore()">
-				{{ ts("guild_settings.antinuke.incidents.load_more") }}
+				{{
+					loadMoreFailed
+						? ts("guild_settings.antinuke.incidents.load_more_retry")
+						: ts("guild_settings.antinuke.incidents.load_more")
+				}}
 			</ManaButton>
 		</div>
 
@@ -135,8 +142,17 @@ import type { AntiNukeIncidentView } from "#shared/utils/anti-nuke";
 const { ts, tc } = useI18n();
 const { timeLocale } = useAppLocale();
 const { activeGuildId } = useActiveGuild();
-const { error, hasMore, incidents, loadMore, loadingMore, members, refresh, status } =
-	useAntiNukeIncidents(activeGuildId);
+const {
+	error,
+	hasMore,
+	incidents,
+	loadMore,
+	loadMoreFailed,
+	loadingMore,
+	members,
+	refresh,
+	status,
+} = useAntiNukeIncidents(activeGuildId);
 
 const headingId = useId();
 
@@ -151,7 +167,11 @@ function actionLabel(action: number): string {
 }
 
 function memberName(id: string): string {
-	return members.value[id]?.displayName ?? ts("guild_settings.antinuke.incidents.unknown_member");
+	// A member who left or was banned is no longer found; the ID still names them.
+	return (
+		members.value[id]?.displayName ??
+		ts("guild_settings.antinuke.incidents.unknown_member", { id })
+	);
 }
 
 function incidentSummary(incident: AntiNukeIncidentView): string {

@@ -145,6 +145,8 @@
 				"list_aria": "Anti-Nuke incidents",
 				"load_failed": "Couldn't load the incidents. Check your connection and retry.",
 				"load_more": "Show more incidents",
+				"load_more_failed": "Couldn't load older incidents. The ones above are still here.",
+				"load_more_retry": "Try again",
 				"more_actions": "{count} more actions are counted and not listed.",
 				"open": "Open",
 				"outcomes": {
@@ -159,7 +161,7 @@
 				"summary": "{count} counted.",
 				"summary_punished": "{count} counted. Punishment: {punishment}.",
 				"title": "Incidents",
-				"unknown_member": "Unknown member"
+				"unknown_member": "Unknown member {id}"
 			},
 			"off_summary": "Off. The Anti-Nuke counts no actions and acts on none.",
 			"on_summary": "On. Each category below counts the actions of one member and acts at its threshold.",

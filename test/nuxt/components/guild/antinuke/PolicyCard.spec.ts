@@ -86,6 +86,34 @@ describe("GuildAntinukePolicyCard", () => {
 		await vi.waitFor(() => expect(handlers.restore).toHaveBeenCalledOnce());
 	});
 
+	it("keeps an unsaved edit when the same policy is read again", async () => {
+		const wrapper = await mountSuspended(PolicyCard, {
+			props: { actions: actions(), canEdit: true, policy: POLICY },
+		});
+		await wrapper.find("input[type='number']").setValue(8);
+		await wrapper.find("input[type='number']").trigger("blur");
+
+		// Saving another category reads every policy again: new objects, same values.
+		await wrapper.setProps({ policy: { ...POLICY } });
+
+		expect((wrapper.find("input[type='number']").element as HTMLInputElement).value).toBe("8");
+		expect(
+			wrapper.find("button[aria-label='Save policy for Channels']").attributes("disabled"),
+		).toBeUndefined();
+	});
+
+	it("takes a policy that changed elsewhere as the new draft", async () => {
+		const wrapper = await mountSuspended(PolicyCard, {
+			props: { actions: actions(), canEdit: true, policy: POLICY },
+		});
+		await wrapper.find("input[type='number']").setValue(8);
+		await wrapper.find("input[type='number']").trigger("blur");
+
+		await wrapper.setProps({ policy: { ...POLICY, isDefault: false, threshold: 5 } });
+
+		expect((wrapper.find("input[type='number']").element as HTMLInputElement).value).toBe("5");
+	});
+
 	it("shows the policy and no button to a user who cannot edit", async () => {
 		const wrapper = await mountSuspended(PolicyCard, {
 			props: { actions: actions(), canEdit: false, policy: { ...POLICY, isDefault: false } },

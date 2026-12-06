@@ -1,5 +1,6 @@
 import type { AntiNukeIncidentPage, AntiNukeIncidentView } from "#shared/utils/anti-nuke";
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { createError, getQuery } from "h3";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Incidents from "~/components/guild/antinuke/Incidents.vue";
 
@@ -122,6 +123,60 @@ describe("GuildAntinukeIncidents", () => {
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Roles returned by Owner"));
 		expect(wrapper.text()).toContain("Dismissed");
 		expect(wrapper.text()).toContain("Open");
+	});
+
+	it("names an executor who left by the ID the incident saved", async () => {
+		serve({ incidents: [incident()], members: {} });
+		const wrapper = await mountSuspended(Incidents);
+
+		await vi.waitFor(() => expect(wrapper.text()).toContain(`Unknown member ${EXECUTOR}`));
+	});
+
+	it("says older incidents did not load, keeps the ones shown, and retries from the same page", async () => {
+		const befores: unknown[] = [];
+		let failing = true;
+		registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/incidents`, {
+			handler: (event): AntiNukeIncidentPage => {
+				const { before } = getQuery(event);
+				if (before === undefined) {
+					return {
+						incidents: [incident({ id: "20" })],
+						members: {
+							[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
+						},
+						nextBefore: "20",
+					};
+				}
+				befores.push(before);
+				if (failing) throw createError({ statusCode: 500 });
+				return {
+					incidents: [incident({ id: "19" })],
+					members: {},
+					nextBefore: null,
+				};
+			},
+			method: "GET",
+		});
+		const wrapper = await mountSuspended(Incidents);
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Show more incidents"));
+
+		await wrapper.find("button:not([aria-label])").trigger("click");
+		await vi.waitFor(() =>
+			expect(wrapper.find("[role='alert']").text()).toContain(
+				"Couldn't load older incidents",
+			),
+		);
+		expect(wrapper.findAll("li.an-row").length).toBe(1);
+
+		failing = false;
+		await wrapper
+			.findAll("button")
+			.find((button) => button.text() === "Try again")
+			?.trigger("click");
+		await vi.waitFor(() => expect(wrapper.findAll("li.an-row").length).toBe(2));
+		// ofetch retries a failed GET once, so count the pages asked for, not the calls.
+		expect(new Set(befores)).toEqual(new Set(["20"]));
+		expect(wrapper.find("[role='alert']").exists()).toBe(false);
 	});
 
 	it("has no button that returns the roles or dismisses an incident", async () => {

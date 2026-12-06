@@ -6,6 +6,7 @@ import { antiNukeErrors } from "#shared/errors";
 import { isAntiNukeCategory, type AntiNukeCategory } from "#shared/utils/anti-nuke";
 import { useLogger, withAuditMethods } from "evlog";
 import { createError as createH3Error, getRouterParam } from "nuxt/server";
+import { getDotPath, safeParse, type GenericSchema, type InferOutput } from "valibot";
 
 /**
  * `authorize` hook of the Anti-Nuke routes: who asks has to manage the guild of
@@ -23,14 +24,33 @@ export function readAntiNukeCategoryParam(event: H3Event): AntiNukeCategory {
 	return value;
 }
 
-/** Answers a request whose body the validator refused: 400 `{ code: "invalid", errors }`. */
-export function throwInvalidAntiNukeBody(errors: readonly string[]): never {
+/** Answers a request whose body or query the validator refused: 400 `{ code: "invalid", errors }`. */
+export function throwInvalidAntiNukeBody(
+	errors: readonly string[],
+	subject: "body" | "query" = "body",
+): never {
 	throw createH3Error({
 		data: { code: "invalid", errors },
-		message: "Invalid body",
+		message: `Invalid ${subject}`,
 		statusCode: 400,
-		statusMessage: "Invalid body",
+		statusMessage: `Invalid ${subject}`,
 	});
+}
+
+/**
+ * Reads the query of a request with a schema, or answers 400
+ * `{ code: "invalid", errors }` with one `<path>: <message>` per issue.
+ */
+export function parseAntiNukeQuery<const Schema extends GenericSchema>(
+	schema: Schema,
+	input: unknown,
+): InferOutput<Schema> {
+	const result = safeParse(schema, input);
+	if (result.success) return result.output;
+	return throwInvalidAntiNukeBody(
+		result.issues.map((issue) => `${getDotPath(issue) ?? "query"}: ${issue.message}`),
+		"query",
+	);
 }
 
 /** Who a write is made by, for the trust check: the owner of the server and the member who writes. */

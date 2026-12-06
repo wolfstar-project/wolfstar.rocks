@@ -163,10 +163,28 @@ function toDraft(source: AntiNukePolicyView): AntiNukePolicyData {
 
 const draft = reactive<AntiNukePolicyData>(toDraft(policy));
 
-// A saved or restored policy, or one read again, becomes the new draft.
+function sameStored(a: AntiNukePolicyView, b: AntiNukePolicyView): boolean {
+	const left = toDraft(a);
+	const right = toDraft(b);
+	return (
+		a.isDefault === b.isDefault &&
+		left.enabled === right.enabled &&
+		left.threshold === right.threshold &&
+		left.window === right.window &&
+		left.punishment === right.punishment &&
+		left.duration === right.duration
+	);
+}
+
+// A policy that was saved, restored or changed elsewhere becomes the new draft.
+// A read of the whole list after another category's save hands this card a new
+// object with the same values, and that must not discard what is typed here.
 watch(
 	() => policy,
-	(next) => Object.assign(draft, toDraft(next)),
+	(next, previous) => {
+		if (previous && sameStored(next, previous)) return;
+		Object.assign(draft, toDraft(next));
+	},
 );
 
 // The inputs speak milliseconds; the policy keeps seconds.

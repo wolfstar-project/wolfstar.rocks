@@ -548,8 +548,8 @@ importers:
         specifier: 1.4.0
         version: 1.4.0
       skilld:
-        specifier: 3.7.1
-        version: 3.7.1
+        specifier: 3.8.0
+        version: 3.8.0
       storybook:
         specifier: catalog:storybook
         version: 10.6.10(@types/react@19.2.17)(prettier@3.10.1)(react@19.3.1)(vite-plus@1.8.0)
@@ -11746,52 +11746,52 @@ packages:
     resolution: {integrity: sha512-UuyYlb6z2V697SV8aZLeO50MB1EgKcxvag2nepPwQVioyqcNy/F0zB21scwIJ/vxyDcP0E4C3N8wFAgIW6S+5w==}
     engines: {node: '>=18.0.0'}
 
-  skilld-cli-darwin-arm64@3.7.1:
-    resolution: {integrity: sha512-R9m7VlXMg4jW6dP7gQhxCqp4DqStHMGnBnMRVyIZs5ZDiX/bI5u5/K8aKcQkZXXYFtsPA2wnvbjFkrf1e2Rx/g==}
+  skilld-cli-darwin-arm64@3.8.0:
+    resolution: {integrity: sha512-TeRhPNYaoaf0yOaHEbhE3ap6fPMWc9qiBWZjzYqDXvnWxOsoQsJ6os0xlsNsP5x8LgNR2MHqmO6auITziusHtg==}
     cpu: [arm64]
     os: [darwin]
 
-  skilld-cli-darwin-x64@3.7.1:
-    resolution: {integrity: sha512-ENzN6gyrD5HOldVmWgZjwRGdf5g2B5aZzfYA1qe80AsSxiiRbL/59vR5Er5uY0x3yJLwVE8078F4DeEv3UTmDQ==}
+  skilld-cli-darwin-x64@3.8.0:
+    resolution: {integrity: sha512-xE5+NrOId3VdMwvsSutmR94w0MfzyP20SZ43osK3RFXngovNXVDmkFw+pEFgkNbZvpqiu/KvYc2yaR9Bweud2g==}
     cpu: [x64]
     os: [darwin]
 
-  skilld-cli-linux-arm64-gnu@3.7.1:
-    resolution: {integrity: sha512-ZV+Uu4TFYEXcs8N5VRhVBysR75SKZBnJG/bDVKgwddNbSViz6Yx4UF1F3fAZM1RD5yFABppd7mYHs48bIUIhsA==}
+  skilld-cli-linux-arm64-gnu@3.8.0:
+    resolution: {integrity: sha512-26e/Ipgn0cVJ7sS0iRGGN9uDRynR03tIXxxf985hYDbseT9J3wG3gqahNoq8AX20Y83zhSiib9n/8k/CIObdCg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  skilld-cli-linux-arm64-musl@3.7.1:
-    resolution: {integrity: sha512-6YxqtCDZOQCHuc+zaGJyaOA8v7eQfjbXEkxHC9VO64j1Dkr0GwmomsNy5qfyAYVVzMyOvw9h0vThVU3eZjrAwg==}
+  skilld-cli-linux-arm64-musl@3.8.0:
+    resolution: {integrity: sha512-wLk/pLqkiln6YSXiJrGUtRYkMgINLj3N0s5kbtFai0daB6CFTX41deCN8y2lkwQhY/y+t2xa7B0NTtD4EcjKCw==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  skilld-cli-linux-x64-gnu@3.7.1:
-    resolution: {integrity: sha512-rzYqHl5Gw8YP+WEw2YkuCdBGYa6m/43hguF8YfeaYNrB2kWDj5a+eytX4ua7PKAAZJC+E7zxU1ROtCQK9PyH/A==}
+  skilld-cli-linux-x64-gnu@3.8.0:
+    resolution: {integrity: sha512-jXW9semYKkNuKodXRzDXj9cKf3NpLW2dy3lEYpDtHsTALhwg7p7hxXy8fxAPcLrhgTCdPivnl7EbFm7ZNzP9YA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  skilld-cli-linux-x64-musl@3.7.1:
-    resolution: {integrity: sha512-gsLUhbSnDQJneOkcFfvDf35rETWuKHQNTmDT8wMCOucrtTYTOtTCl+Go+Fu35LDw4Khakw/NcQn8P8wCdfNPfw==}
+  skilld-cli-linux-x64-musl@3.8.0:
+    resolution: {integrity: sha512-3u/2YayGejdspRND/2BA+NVl3DTBDPpojpFOUCY1ic9RCtJwNPeVU5ltjR6rccpcu1dtFOvlTvZSGfFGjXrWQw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  skilld-cli-win32-arm64-msvc@3.7.1:
-    resolution: {integrity: sha512-CJjBibHAOT8hMTfdrCz0S+NWBBcsI/klV+oHsDmpZYra6XaDxzYfOZOoy8mb+av6lp88Tp9t4nwQOJKwj/F8jQ==}
+  skilld-cli-win32-arm64-msvc@3.8.0:
+    resolution: {integrity: sha512-3IgECt/aDzeV3qzps6Lpr7QjoD0IYoKIQNqKeebOZf+Hn9OX1ITgrl77ho7S58lADFOLcKTLadULknJ7g5Nv6A==}
     cpu: [arm64]
     os: [win32]
 
-  skilld-cli-win32-x64-msvc@3.7.1:
-    resolution: {integrity: sha512-SNjFtV3uR3zhtfVHTNlJQMuiA8+D778DIV0Zn//YuehBVZ62YF73u3Dz00LULrmH7f/XKbrhRrJqBKU8zAy8Og==}
+  skilld-cli-win32-x64-msvc@3.8.0:
+    resolution: {integrity: sha512-XplmxFL70wMO2PQD+/lH9UvAO9DGoFUjejc42bFSlR0RnzaEifu4fVVv1B8JOuZ21usZgtcUj6hXTgOiZKM7Lw==}
     cpu: [x64]
     os: [win32]
 
-  skilld@3.7.1:
-    resolution: {integrity: sha512-FH+yqsNrdhG0xchzuD/ii2AMlxaZ7j5/HWoktDwW3EMuYbzBW5EJPOys46KOHGxtZvWATOeo1XzLwpIV5ykpPA==}
+  skilld@3.8.0:
+    resolution: {integrity: sha512-cy+p47xdTEsiOJ+P3fgd5hY608g7VP8Z4JzFnhFFxBL6J3eTV6OtwjcoQz2a/lTzHOd93ZQjqkwRmEwecdUu0w==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -26194,40 +26194,40 @@ snapshots:
     dependencies:
       fast-xml-parser: 5.12.0
 
-  skilld-cli-darwin-arm64@3.7.1:
+  skilld-cli-darwin-arm64@3.8.0:
     optional: true
 
-  skilld-cli-darwin-x64@3.7.1:
+  skilld-cli-darwin-x64@3.8.0:
     optional: true
 
-  skilld-cli-linux-arm64-gnu@3.7.1:
+  skilld-cli-linux-arm64-gnu@3.8.0:
     optional: true
 
-  skilld-cli-linux-arm64-musl@3.7.1:
+  skilld-cli-linux-arm64-musl@3.8.0:
     optional: true
 
-  skilld-cli-linux-x64-gnu@3.7.1:
+  skilld-cli-linux-x64-gnu@3.8.0:
     optional: true
 
-  skilld-cli-linux-x64-musl@3.7.1:
+  skilld-cli-linux-x64-musl@3.8.0:
     optional: true
 
-  skilld-cli-win32-arm64-msvc@3.7.1:
+  skilld-cli-win32-arm64-msvc@3.8.0:
     optional: true
 
-  skilld-cli-win32-x64-msvc@3.7.1:
+  skilld-cli-win32-x64-msvc@3.8.0:
     optional: true
 
-  skilld@3.7.1:
+  skilld@3.8.0:
     optionalDependencies:
-      skilld-cli-darwin-arm64: 3.7.1
-      skilld-cli-darwin-x64: 3.7.1
-      skilld-cli-linux-arm64-gnu: 3.7.1
-      skilld-cli-linux-arm64-musl: 3.7.1
-      skilld-cli-linux-x64-gnu: 3.7.1
-      skilld-cli-linux-x64-musl: 3.7.1
-      skilld-cli-win32-arm64-msvc: 3.7.1
-      skilld-cli-win32-x64-msvc: 3.7.1
+      skilld-cli-darwin-arm64: 3.8.0
+      skilld-cli-darwin-x64: 3.8.0
+      skilld-cli-linux-arm64-gnu: 3.8.0
+      skilld-cli-linux-arm64-musl: 3.8.0
+      skilld-cli-linux-x64-gnu: 3.8.0
+      skilld-cli-linux-x64-musl: 3.8.0
+      skilld-cli-win32-arm64-msvc: 3.8.0
+      skilld-cli-win32-x64-msvc: 3.8.0
 
   skin-tone@2.0.0:
     dependencies:

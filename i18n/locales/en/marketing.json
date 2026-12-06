@@ -77,7 +77,7 @@
 				"ping_body": "Give the subscription a message and it goes above the notification. Mention a role in it and Staryl pings that role, as long as the role can be mentioned.",
 				"ping_role": "Stream Pings",
 				"ping_title": "Ping a role",
-				"post_body": "A Bluesky, Mastodon, or X subscription posts each new post of the account, with its text and a button to view it. You can leave out replies and reposts.",
+				"post_body": "A Bluesky or Mastodon subscription posts each new post of the account, with its text and a button to view it. You can leave out replies and reposts.",
 				"post_title": "New post",
 				"previous": "Previous notification",
 				"test_body": "A test goes through the same path as a real notification, so a missing permission shows up now and not at the next stream. It says it is a test.",
@@ -98,7 +98,7 @@
 				"setup_term": "Setup",
 				"setup_value": "Runs on {command}, no dashboard needed",
 				"sources_term": "Sources",
-				"sources_value": "Twitch, RSS and Atom feeds, Bluesky, Mastodon, and X",
+				"sources_value": "Twitch, YouTube, RSS and Atom feeds, Bluesky, and Mastodon",
 				"subtitle": "Staryl posts a message in the channel you choose when a Twitch streamer goes live, a feed publishes, or an account posts. Set it up from Discord.",
 				"title": "Social updates, where your server already is.",
 				"view_source": "View source"
@@ -126,7 +126,7 @@
 			},
 			"proof": {
 				"eyebrow": "What Staryl does",
-				"step_1_body": "Choose a Twitch streamer, an RSS or Atom feed, or a Bluesky, Mastodon, or X account.",
+				"step_1_body": "Choose a Twitch streamer, a YouTube channel, an RSS or Atom feed, or a Bluesky or Mastodon account.",
 				"step_1_title": "Pick the source",
 				"step_2_body": "Each subscription sends its updates to one channel, with its own message. Feeds and accounts can also filter by keyword.",
 				"step_2_title": "Route the update",
@@ -135,7 +135,7 @@
 				"title": "From source to server, in one hop."
 			},
 			"seo": {
-				"description": "Staryl is an open-source Discord app from the WolfStar Project that posts Twitch, feed, and social account notifications in the channel you choose.",
+				"description": "Staryl is an open-source Discord app from the WolfStar Project that posts Twitch, YouTube, RSS, Atom, Bluesky, and Mastodon updates in the channel you choose.",
 				"title": "Staryl"
 			},
 			"setup": {

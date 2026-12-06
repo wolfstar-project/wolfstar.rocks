@@ -14,6 +14,6 @@ jobs:
     permissions:
       issues: read # Read milestones, labels, and opted-in issues and pull requests.
       pull-requests: read # Discover the site's release PR.
-    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@e054abf12f49af0e04d57f26d9b4b4cfcd22a08d
+    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@e054abf12f49af0e04d57f26d9b4b4cfcd22a08d # zizmor: ignore[stale-action-refs] SHA pin is immutable; the shared workflow has no release tag yet.
     with:
       release-branch: release

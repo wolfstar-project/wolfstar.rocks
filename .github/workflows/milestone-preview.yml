@@ -5,59 +5,15 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: milestone-preview-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   preview:
-    name: Preview the next release milestone
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
-      issues: read
-      pull-requests: read
-    steps:
-      - name: Read the release PR, milestones and opted-in items
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const repository = { owner, repo };
-            const label = 'target:next';
-            const pulls = await github.paginate(github.rest.pulls.list, {
-              ...repository, state: 'open', base: 'release', head: owner + ':main', per_page: 100,
-            });
-            const releases = pulls.filter((pr) => pr.head.repo?.full_name === owner + '/' + repo);
-            const release = releases.length === 1 ? releases[0] : undefined;
-            const version = release?.title.match(/^chore: release (v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/)?.[1];
-            core.summary.addHeading('Milestone preview').addRaw('Read-only. No labels, issues, pull requests or milestones were changed.', true);
-            if (!release || !version) {
-              await core.summary.addRaw('No unique, versioned release PR from main to release. No changes proposed.', true).write();
-              return;
-            }
-            const milestones = await github.paginate(github.rest.issues.listMilestones, {
-              ...repository, state: 'all', per_page: 100,
-            });
-            const matching = milestones.filter((milestone) => milestone.title.toLowerCase() === version);
-            const milestone = matching.length === 1 ? matching[0] : undefined;
-            const blocked = matching.length > 1 || milestone?.state === 'closed';
-            let labelExists = true;
-            try {
-              await github.rest.issues.getLabel({ ...repository, name: label });
-            } catch (error) {
-              if (error.status !== 404) throw error;
-              labelExists = false;
-            }
-            const items = labelExists ? await github.paginate(github.rest.issues.listForRepo, {
-              ...repository, state: 'open', labels: label, per_page: 100,
-            }) : [];
-            const eligible = items.filter((item) => item.number !== release.number && item.milestone == null);
-            const preserved = items.filter((item) => item.number !== release.number && item.milestone != null);
-            const describe = (items) => items.map(({ number }) => '#' + number).join(', ') || 'none';
-            const plan = blocked ? 'blocked: target is closed or ambiguous'
-              : milestone ? 'reuse open milestone #' + milestone.number : 'would create milestone';
-            core.summary.addList([
-              'Release PR: #' + release.number + ' (' + version + ')',
-              'Milestone: ' + plan,
-              'Opt-in label: ' + label + (labelExists ? '' : ' (not configured)'),
-              'Would assign (' + (blocked ? 0 : eligible.length) + '): ' + describe(blocked ? [] : eligible),
-              'Existing assignments kept (' + preserved.length + '): ' + describe(preserved),
-            ]);
-            await core.summary.write();
+      issues: read # Read milestones, labels, and opted-in issues and pull requests.
+      pull-requests: read # Discover the site's release PR.
+    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@fa7a55cbda9cf68dc204182b2f2d1507fd4d6fa1
+    with:
+      release-branch: release

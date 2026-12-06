@@ -87,7 +87,8 @@ function kindOf(type: MyAppealCaseType): MyAppealCaseType {
 }
 
 /**
- * The cases still in course: the latest of each kind (a timeout is a mute),
+ * The cases still in course: the latest of each type (a timeout is appealed
+ * like a mute, but is a case of its own),
  * when it is not undone, not ended and not archived. Warnings are the
  * exception: they add up, so every one in course is listed, up to
  * {@linkcode MaximumAppealableWarnings} of the latest ones that have no
@@ -113,8 +114,9 @@ export function findCasesInCourse<Case extends EligibleCase>(
 			}
 			continue;
 		}
-		const known = latest.get(kind);
-		if (known === undefined || entry.id > known.id) latest.set(kind, entry);
+		// A role mute and a timeout can hold at once: each keeps its own latest case, so an ended timeout hides no mute.
+		const known = latest.get(entry.type);
+		if (known === undefined || entry.id > known.id) latest.set(entry.type, entry);
 	}
 	return [
 		...[...latest.values()].filter((entry) => !entry.undo && !entry.completed),

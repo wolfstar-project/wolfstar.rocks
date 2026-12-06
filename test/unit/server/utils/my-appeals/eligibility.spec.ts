@@ -92,17 +92,27 @@ describe("findAppealableCases", () => {
 		expect(findAppealableCases(cases, typeSettings).map((item) => item.id)).toStrictEqual([2]);
 	});
 
-	it("counts a timeout and a mute as one kind, and the latest of them wins", () => {
+	it("shares one setting for a timeout and a mute, and keeps the latest case of each", () => {
 		const enabled = { ...typeSettings, appealsMutes: true };
 
 		expect(
 			findAppealableCases([caseOf(1, "Timeout"), caseOf(2, "Mute")], enabled).map(
 				(item) => item.id,
 			),
-		).toStrictEqual([2]);
+		).toStrictEqual([2, 1]);
+		// A mute that ended does not hide the timeout that still stands:
 		expect(
-			findAppealableCases([caseOf(1, "Timeout"), caseOf(2, "Mute", "undo")], enabled),
-		).toStrictEqual([]);
+			findAppealableCases([caseOf(1, "Timeout"), caseOf(2, "Mute", "undo")], enabled).map(
+				(item) => item.id,
+			),
+		).toStrictEqual([1]);
+	});
+
+	it("keeps a role mute appealable once a later timeout has ended", () => {
+		const enabled = { ...typeSettings, appealsMutes: true };
+		const cases = [caseOf(1, "Mute"), caseOf(2, "Timeout"), caseOf(3, "Timeout", "undo")];
+
+		expect(findAppealableCases(cases, enabled).map((item) => item.id)).toStrictEqual([1]);
 	});
 
 	it("appeals a warning only when the server takes warnings, until it is removed", () => {

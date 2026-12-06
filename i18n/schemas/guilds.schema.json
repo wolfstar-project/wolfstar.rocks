@@ -439,6 +439,12 @@
 								"load_more": {
 									"type": "string"
 								},
+								"load_more_failed": {
+									"type": "string"
+								},
+								"load_more_retry": {
+									"type": "string"
+								},
 								"more_actions": {
 									"type": "string"
 								},

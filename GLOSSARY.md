@@ -15,37 +15,41 @@ identifiers" at the end.
 
 ## Map
 
-| Term                | Owner                              | Relation                       | Customer word         |
-| ------------------- | ---------------------------------- | ------------------------------ | --------------------- |
-| WolfStar            | `wolfstar-project/wolfstar`        | WolfStar 1—N server            | "WolfStar"            |
-| Staryl              | WolfStar Project                   | Staryl 1—N server              | "Staryl"              |
-| WolfStar.rocks      | this repository                    | one                            | "WolfStar.rocks"      |
-| server              | Discord                            | server 1—N channel, 1—N case   | "server"              |
-| dashboard           | `app/pages/(app)`                  | account 1—N manageable server  | "dashboard"           |
-| settings            | the bot's per-server configuration | server 1—1 settings            | "settings"            |
-| filter              | `guild_settings.filter`            | server 1—N filter              | "filter"              |
-| case                | the bot's moderation record        | server 1—N case                | "case"                |
-| appeal              | the bot's `Appeal`                 | case 1—1 appeal (unique index) | "appeal"              |
-| honeypot            | the bot's `GuildHoneypot`          | server 1—1 honeypot channel    | "Honeypot"            |
-| Onboarding          | the bot's `GuildOnboarding`        | server 1—N stage (max 5)       | "Onboarding"          |
-| stage               | the bot's `GuildOnboardingStage`   | stage 1—1 challenge            | "stage"               |
-| Auto-Delete         | the bot's `GuildAutoDelete`        | channel 1—1 (unique index)     | "Auto-Delete"         |
-| Auto-Purge          | the bot's `GuildAutoPurge`         | channel 1—1 (unique index)     | "Auto-Purge"          |
-| Auto-Message        | the bot's `GuildAutoMessage`       | channel 1—1 (unique index)     | "Auto-Message"        |
-| moderation history  | `/guilds/[id]/logs`                | server 1—N case                | "Moderation history"  |
-| command history     | `CommandLog`                       | server 1—N command run         | "Command history"     |
-| settings activity   | `AuditEvent`                       | server 1—N audit event         | "Settings activity"   |
-| logging channel     | server settings                    | log event N—1 channel          | "logging channel"     |
-| subscription        | Staryl                             | server 1—N subscription        | "subscription"        |
-| Social              | Staryl's guild API                 | server 1—1 switch              | "Social"              |
-| invite              | Discord OAuth                      | bot 1—N server                 | "Invite"              |
-| sign in             | `better-auth`, Discord OAuth       | account 1—1 Discord user       | "Sign in"             |
-| dashboard access    | `permissions.users`/`.roles` rules | server 1—N rule                | "Dashboard access"    |
-| command permissions | Discord, per bot command           | command 1—N row (max 100)      | "Discord permissions" |
-| command rules       | the bot's `/commands`              | command 1—1 rule               | "Command rules"       |
-| Updates             | `/updates`                         | lists posts and entries        | "Updates"             |
-| blog post           | `content/blog`                     | blog 1—N post                  | "post"                |
-| changelog entry     | `content/changelog`                | changelog 1—N entry            | "Changelog"           |
+| Term                | Owner                              | Relation                              | Customer word         |
+| ------------------- | ---------------------------------- | ------------------------------------- | --------------------- |
+| WolfStar            | `wolfstar-project/wolfstar`        | WolfStar 1—N server                   | "WolfStar"            |
+| Staryl              | WolfStar Project                   | Staryl 1—N server                     | "Staryl"              |
+| WolfStar.rocks      | this repository                    | one                                   | "WolfStar.rocks"      |
+| server              | Discord                            | server 1—N channel, 1—N case          | "server"              |
+| dashboard           | `app/pages/(app)`                  | account 1—N manageable server         | "dashboard"           |
+| settings            | the bot's per-server configuration | server 1—1 settings                   | "settings"            |
+| filter              | `guild_settings.filter`            | server 1—N filter                     | "filter"              |
+| case                | the bot's moderation record        | server 1—N case                       | "case"                |
+| appeal              | the bot's `Appeal`                 | case 1—1 appeal (unique index)        | "appeal"              |
+| honeypot            | the bot's `GuildHoneypot`          | server 1—1 honeypot channel           | "Honeypot"            |
+| Onboarding          | the bot's `GuildOnboarding`        | server 1—N stage (max 5)              | "Onboarding"          |
+| stage               | the bot's `GuildOnboardingStage`   | stage 1—1 challenge                   | "stage"               |
+| Auto-Delete         | the bot's `GuildAutoDelete`        | channel 1—1 (unique index)            | "Auto-Delete"         |
+| Auto-Purge          | the bot's `GuildAutoPurge`         | channel 1—1 (unique index)            | "Auto-Purge"          |
+| Auto-Message        | the bot's `GuildAutoMessage`       | channel 1—1 (unique index)            | "Auto-Message"        |
+| Anti-Nuke           | the bot's `GuildAntiNuke`          | server 1—1 Anti-Nuke                  | "Anti-Nuke"           |
+| policy              | the bot's `GuildAntiNukePolicy`    | server 1—N policy (one each category) | "policy"              |
+| incident            | the bot's `AntiNukeIncident`       | server 1—N incident                   | "incident"            |
+| immune              | the bot's `GuildAntiNuke` lists    | server 1—N immune member or role      | "immune"              |
+| moderation history  | `/guilds/[id]/logs`                | server 1—N case                       | "Moderation history"  |
+| command history     | `CommandLog`                       | server 1—N command run                | "Command history"     |
+| settings activity   | `AuditEvent`                       | server 1—N audit event                | "Settings activity"   |
+| logging channel     | server settings                    | log event N—1 channel                 | "logging channel"     |
+| subscription        | Staryl                             | server 1—N subscription               | "subscription"        |
+| Social              | Staryl's guild API                 | server 1—1 switch                     | "Social"              |
+| invite              | Discord OAuth                      | bot 1—N server                        | "Invite"              |
+| sign in             | `better-auth`, Discord OAuth       | account 1—1 Discord user              | "Sign in"             |
+| dashboard access    | `permissions.users`/`.roles` rules | server 1—N rule                       | "Dashboard access"    |
+| command permissions | Discord, per bot command           | command 1—N row (max 100)             | "Discord permissions" |
+| command rules       | the bot's `/commands`              | command 1—1 rule                      | "Command rules"       |
+| Updates             | `/updates`                         | lists posts and entries               | "Updates"             |
+| blog post           | `content/blog`                     | blog 1—N post                         | "post"                |
+| changelog entry     | `content/changelog`                | changelog 1—N entry                   | "Changelog"           |
 
 Collisions
 
@@ -155,7 +159,7 @@ marketing prose.
 **Is:** one recorded moderation action in a server, with an id, a type, a member, a moderator, a reason, and
 a date. Shown as "Case {id}".
 
-**Never:** ticket, incident, infraction (an infraction is the message that broke a filter, not the record).
+**Never:** ticket, infraction (an infraction is the message that broke a filter, not the record). Never "incident" for a case: an incident is the Anti-Nuke's own record.
 
 ### appeal
 
@@ -256,6 +260,44 @@ the channel is still its own. Set with `/automessage`, one per channel.
 **Never:** announcement (a Discord channel type), reminder, broadcast, scheduled message.
 
 **Casing:** `Auto-Message` in the UI, `automessage` in identifiers and the section slug.
+
+### Anti-Nuke
+
+**Is:** the bot's guard against a member or an app that deletes, bans or changes a server in bulk. It counts
+the actions of each executor by category, and acts when one crosses the threshold of the category's policy.
+The owner and the immune users change it. Nobody else does, administrators included.
+
+**Use for:** the "Anti-Nuke" section and module, "the Anti-Nuke of a server".
+
+**Never:** raid protection (a raid is members joining, which is the Join Guard), nuke guard, server shield.
+
+**Casing:** `Anti-Nuke` in the UI, `antinuke` in identifiers and the section slug, `antiNuke` in settings keys.
+
+### policy
+
+**Is:** what the Anti-Nuke does about one category of actions: the threshold, the window the actions are counted
+in, and the punishment, with a length for a timeout. One per category. A category with no policy of its own uses
+the default of the bot, and "Restore default" removes the policy.
+
+**Use for:** "policy", "category", "threshold" and "window" in the Anti-Nuke section. "Punishment" is the label
+of the field, as in the bot.
+
+**Never:** rule (a rule is an Auto Moderation rule or a Join Guard rule), preset, profile.
+
+### incident
+
+**Is:** what the Anti-Nuke records when an executor crosses a threshold: who, which category, how many actions
+(`actionCount`), what the Anti-Nuke did about it, and whether somebody closed it. Kept 90 days. Read only here:
+returning the roles and dismissing it are buttons in Discord.
+
+**Never:** case (a case is a moderation action and has its own history), alert (the message the bot posts about it).
+
+### immune
+
+**Is:** a member or a role the Anti-Nuke never counts and never acts on. A member who is immune also changes the
+Anti-Nuke. Only the owner changes who is immune.
+
+**Never:** whitelist, allowlist (the Join Guard has an allow list, which is another thing), exempt, trusted.
 
 ### moderation action
 

@@ -69,6 +69,7 @@ const OWN_TABLE_MODULE_SWITCHES = [
 	"modulesHoneypot",
 	"appealsEnabled",
 	"joinGuardEnabled",
+	"antiNukeEnabled",
 	"onboardingEnabled",
 	"modulesAutodelete",
 	"modulesAutopurge",

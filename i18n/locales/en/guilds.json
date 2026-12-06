@@ -47,6 +47,166 @@
 			"subtitle": "Let roles and members open this server's dashboard, or keep them out of it.",
 			"title": "Dashboard access"
 		},
+		"antinuke": {
+			"access": {
+				"aria": "Anti-Nuke access",
+				"immune_owner_only": "Only the owner changes who is immune.",
+				"not_trusted": "Only the owner and the immune users change the Anti-Nuke. Ask the server owner to change it, or to make you immune.",
+				"title": "Read only"
+			},
+			"actions": {
+				"bot_add": "App added",
+				"channel_create": "Channel created",
+				"channel_delete": "Channel deleted",
+				"channel_update": "Channel updated",
+				"emoji_delete": "Emoji deleted",
+				"guild_update": "Server updated",
+				"member_ban": "Member banned",
+				"member_kick": "Member kicked",
+				"member_prune": "Members pruned",
+				"overwrite_create": "Channel permission created",
+				"overwrite_delete": "Channel permission deleted",
+				"overwrite_update": "Channel permission updated",
+				"role_create": "Role created",
+				"role_delete": "Role deleted",
+				"role_update": "Role updated",
+				"sound_delete": "Sound deleted",
+				"sticker_delete": "Sticker deleted",
+				"unknown": "Action {code}",
+				"webhook_create": "Webhook created",
+				"webhook_delete": "Webhook deleted",
+				"webhook_update": "Webhook updated"
+			},
+			"alerts": {
+				"form_aria": "Anti-Nuke alerts form",
+				"log": "Alert channel",
+				"log_help": "The channel where the Anti-Nuke reports each incident.",
+				"no_role": "No role",
+				"not_logged": "No alert channel",
+				"notify_owner": "Message the owner",
+				"notify_owner_help": "Sends the server owner a direct message for each incident.",
+				"role": "Alert role",
+				"role_help": "The role the Anti-Nuke mentions in an alert.",
+				"title": "Alerts",
+				"watch_bots": "Act on apps",
+				"watch_bots_help": "While this is off, the Anti-Nuke only reports the actions of apps and takes no action against them. Turn it on to punish apps like members."
+			},
+			"categories": {
+				"bots": {
+					"help": "Adding apps to the server.",
+					"label": "Apps"
+				},
+				"channels": {
+					"help": "Creating, changing and deleting channels and channel permissions.",
+					"label": "Channels"
+				},
+				"expressions": {
+					"help": "Deleting emoji, stickers and soundboard sounds.",
+					"label": "Expressions"
+				},
+				"members": {
+					"help": "Kicking, banning and pruning members.",
+					"label": "Members"
+				},
+				"roles": {
+					"help": "Creating, changing and deleting roles.",
+					"label": "Roles"
+				},
+				"server": {
+					"help": "Changing the settings of the server.",
+					"label": "Server"
+				},
+				"webhooks": {
+					"help": "Creating, changing and deleting webhooks.",
+					"label": "Webhooks"
+				}
+			},
+			"errors": {
+				"not_trusted": "Only the owner and the immune users change the Anti-Nuke.",
+				"owner_only": "Only the owner changes who is immune to the Anti-Nuke."
+			},
+			"form_aria": "Anti-Nuke settings form",
+			"immune": {
+				"form_aria": "Anti-Nuke immunity form",
+				"help": "The Anti-Nuke never counts or acts on an immune member, or on a member with an immune role.",
+				"members": "Immune members",
+				"nobody": "Nobody is immune yet.",
+				"roles": "Immune roles",
+				"title": "Immune members and roles",
+				"trusted_help": "A member on this list also changes the Anti-Nuke. A role on the list does not. Only the owner changes the lists."
+			},
+			"incidents": {
+				"actions": "No actions | 1 action | {count} actions",
+				"discord_note": "Returning the roles and dismissing an incident happen in Discord, with the buttons of the alert.",
+				"dismissed": "Dismissed",
+				"dismissed_by": "Dismissed by {name}",
+				"empty": "No incidents yet. The Anti-Nuke records one when a member crosses a threshold.",
+				"help": "Incidents of the last {days} days, newest first.",
+				"list_aria": "Anti-Nuke incidents",
+				"load_failed": "Couldn't load the incidents. Check your connection and retry.",
+				"load_more": "Show more incidents",
+				"load_more_failed": "Couldn't load older incidents. The ones above are still here.",
+				"load_more_retry": "Try again",
+				"more_actions": "{count} more actions are counted and not listed.",
+				"open": "Open",
+				"outcomes": {
+					"failed": "Failed",
+					"punished": "Punished",
+					"reported": "Reported"
+				},
+				"refresh": "Refresh incidents",
+				"roles_returned": "Roles returned",
+				"roles_returned_by": "Roles returned by {name}",
+				"show_entries": "Show actions | Show 1 action | Show {count} actions",
+				"summary": "{count} counted.",
+				"summary_punished": "{count} counted. Punishment: {punishment}.",
+				"title": "Incidents",
+				"unknown_member": "Unknown member {id}"
+			},
+			"off_summary": "Off. The Anti-Nuke counts no actions and acts on none.",
+			"on_summary": "On. Each category below counts the actions of one member and acts at its threshold.",
+			"policies": {
+				"custom_badge": "Custom",
+				"default_badge": "Default",
+				"duration": "Timeout length",
+				"duration_help": "How long the timeout lasts, from 1 minute to 28 days.",
+				"enabled_aria": "Enable the {category} policy",
+				"errors": {
+					"duration": "Use a timeout from 1 minute to 28 days.",
+					"generic": "Couldn't save the policy. Check your connection and retry.",
+					"invalid": "A value is out of range. Check the fields and try again.",
+					"not_trusted": "Only the owner and the immune users change a policy.",
+					"threshold": "Use a whole number from {min} to {max}.",
+					"unknown": "This category already uses the default.",
+					"window": "Use a window from 10 seconds to 1 hour."
+				},
+				"help": "One policy per category. A category with no policy of its own uses the default of the bot.",
+				"load_failed": "Couldn't load the policies. Check your connection and retry.",
+				"punishment": "Punishment",
+				"restore": "Restore default",
+				"restore_aria": "Restore default for {category}",
+				"restored_title": "{category} policy restored",
+				"save": "Save policy",
+				"save_aria": "Save policy for {category}",
+				"saved_description": "The bot uses it from now on.",
+				"saved_title": "{category} policy saved",
+				"threshold": "Threshold",
+				"threshold_help": "How many actions of one member trigger the Anti-Nuke, from {min} to {max}.",
+				"title": "Policies",
+				"window": "Window",
+				"window_help": "The time the actions are counted in, from 10 seconds to 1 hour."
+			},
+			"punishments": {
+				"ban": "Ban",
+				"kick": "Kick",
+				"strip_roles": "Remove roles",
+				"timeout": "Timeout"
+			},
+			"retry": "Try again",
+			"subtitle": "Stop a member or an app that bans, deletes or changes things in bulk.",
+			"switch_aria": "Enable the Anti-Nuke",
+			"title": "Anti-Nuke"
+		},
 		"appeals": {
 			"appealable_title": "What can be appealed",
 			"case_types": {
@@ -1379,6 +1539,7 @@
 			"active_hint": "Module is active on this server.",
 			"configure": "Configure",
 			"descriptions": {
+				"antinuke": "Stop a member or an app that bans, deletes or changes things in bulk.",
 				"appeals": "Members appeal their bans, mutes and warnings on WolfStar.rocks.",
 				"autodelete": "Delete the messages of a channel as they are sent, or a delay after.",
 				"automessage": "Send a message in a channel again and again.",

@@ -134,6 +134,7 @@
 		"@storybook-vue/nuxt": "catalog:storybook",
 		"@storybook/addon-a11y": "catalog:storybook",
 		"@storybook/addon-docs": "catalog:storybook",
+		"@storybook/addon-mcp": "catalog:storybook",
 		"@storybook/addon-themes": "catalog:storybook",
 		"@tailwindcss/typography": "0.5.20",
 		"@takumi-rs/core": "2.22.1",

@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"storybook": {
+			"type": "http",
+			"url": "http://localhost:6006/mcp"
+		},
+		"chromatic": {
+			"type": "http",
+			"url": "https://mcp.chromatic.com/mcp"
+		}
+	}
+}

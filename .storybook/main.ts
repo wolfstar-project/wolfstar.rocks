@@ -8,16 +8,22 @@ const config = {
 		"../app/storybook/welcome.mdx",
 		"../app/**/*.@(mdx|stories.@(js|ts))",
 	],
-	addons: ["@storybook/addon-a11y", "@storybook/addon-docs", "@storybook/addon-themes"],
+	addons: [
+		"@storybook/addon-a11y",
+		"@storybook/addon-docs",
+		"@storybook/addon-mcp",
+		"@storybook/addon-themes",
+	],
 	framework: "@storybook-vue/nuxt",
 	staticDirs: ["./.public", { from: "../public", to: "/" }],
 	features: {
 		backgrounds: false,
 	},
-	async viteFinal(newConfig) {
-		// Nuxt 5's client entry overrides Storybook's iframe entry after the configs merge.
+	async viteFinal(newConfig, { configType }) {
+		// In static builds Nuxt's client entry would replace Storybook's iframe entry.
+		// Dev mode still needs it for Nuxt's configResolved hook.
 		const clientBuild = newConfig.environments?.client?.build;
-		if (clientBuild) {
+		if (configType === "PRODUCTION" && clientBuild) {
 			delete clientBuild.rolldownOptions?.input;
 			delete clientBuild.rollupOptions?.input;
 		}
@@ -46,26 +52,6 @@ const config = {
 					/export function createClientOnly\((\w+)\)\s*\{/,
 					"export function createClientOnly($1) { return $1;",
 				);
-				return patched === code ? null : patched;
-			},
-		});
-
-		// Nuxt 4.6 keeps client-side app contexts in its own registry
-		// (`globalThis.__nuxt_app_ctx__`) instead of unctx, so the
-		// `getContext("nuxt-app").set(nuxt)` that @storybook-vue/nuxt's preview
-		// performs no longer reaches it. Plugins then run under the story's
-		// `nuxt-app-<canvas id>` context while composables such as `useState()`
-		// look up the default `nuxt-app` one, and every story fails with
-		// NUXT_E1001. Creating the story app under the default id makes Nuxt's own
-		// `callWithNuxt()` register it where those composables look; the preview
-		// already treated `nuxt-app` as a per-story singleton, so isolation is
-		// unchanged. The regex no-ops if a future release changes the call.
-		newConfig.plugins.unshift({
-			name: "storybook-nuxt-default-app-id",
-			enforce: "pre",
-			transform(code: string, id: string) {
-				if (!id.includes("@storybook-vue/nuxt/dist/preview")) return null;
-				const patched = code.replace(/\bid:\s*storyNuxtAppId\b/, 'id: "nuxt-app"');
 				return patched === code ? null : patched;
 			},
 		});
@@ -187,61 +173,19 @@ try {
 			},
 		});
 
-		// Bridge compatibility between Storybook v10 core and v9 @storybook-vue/nuxt
-		// v10 expects module federation globals that v9 doesn't provide
-		newConfig.plugins.push({
-			name: "storybook-v10-compat",
-			transformIndexHtml: {
-				order: "pre",
-				handler() {
-					return [
-						{
-							tag: "script",
-							injectTo: "head-prepend" as const,
-							children: [
-								"// Minimal shims for Storybook v10 module federation system",
-								"// These will be replaced when Storybook runtime loads",
-								"window.__STORYBOOK_MODULE_GLOBAL__ = { global: window };",
-								"window.__STORYBOOK_MODULE_CLIENT_LOGGER__ = {",
-								"  deprecate: console.warn.bind(console, '[deprecated]'),",
-								"  once: console.log.bind(console),",
-								"  logger: console",
-								"};",
-								"window.__STORYBOOK_MODULE_CHANNELS__ = {",
-								"  Channel: class { on() {} off() {} emit() {} once() {} },",
-								"  createBrowserChannel: () => new window.__STORYBOOK_MODULE_CHANNELS__.Channel()",
-								"};",
-								"// storybook/internal/preview-errors is externalized to this global by the",
-								"// v10 builder; the rolldown-vite build references it in the preview before",
-								"// the runtime loads. Back it with Error subclasses so constructing any",
-								"// preview error does not throw a ReferenceError during story extraction.",
-								"window.__STORYBOOK_MODULE_CORE_EVENTS_PREVIEW_ERRORS__ = (function () {",
-								"  var cache = {};",
-								"  return new Proxy({}, {",
-								"    get: function (_target, prop) {",
-								"      if (typeof prop !== 'string') return undefined;",
-								"      if (!cache[prop]) cache[prop] = class extends Error {};",
-								"      return cache[prop];",
-								"    }",
-								"  });",
-								"})();",
-								"// Nuxt's asset-path helpers (__publicAssetsURL/__buildAssetsURL) and the",
-								"// global $fetch bootstrap read window.__NUXT__.config.app at module-eval",
-								"// time. @storybook-vue/nuxt only sets __NUXT__ inside its render-time",
-								"// setup(), so during Chromatic story extraction (no story renders) it is",
-								"// undefined and reading `.app` throws, aborting extraction. Seed a minimal",
-								"// config here; the render-time setup() later overwrites it with the full",
-								"// runtime config.",
-								"window.__NUXT__ = window.__NUXT__ || {",
-								"  serverRendered: false,",
-								"  config: { public: {}, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },",
-								"  data: {},",
-								"  state: {}",
-								"};",
-							].join("\n"),
-						},
-					];
-				},
+		// In the Storybook client bundle, Rolldown checks Nuxt's server-only cookie
+		// imports before tree shaking. H3 v2 no longer exports splitCookiesString.
+		// Use cookie-es's equivalent in that one Nuxt module without changing Nitro.
+		newConfig.plugins.unshift({
+			name: "storybook-nuxt-cookie-helper",
+			enforce: "pre",
+			transform(code: string, id: string) {
+				if (!id.includes("/nuxt/dist/app/composables/cookie.js")) return null;
+				const patched = code.replace(
+					', splitCookiesString } from "@nuxt/nitro-server/h3";',
+					' } from "@nuxt/nitro-server/h3";\nimport { splitSetCookieString as splitCookiesString } from "cookie-es";',
+				);
+				return patched === code ? null : patched;
 			},
 		});
 

@@ -190,6 +190,12 @@ pnpm test:browser:prebuilt --update-snapshots  # Update Playwright snapshots
 - Guild permission checks (`canManage()`) belong in the `authorize` option, not the handler body, so they still run when the response is served from cache
 - Client-side log data access lives in focused composables (`useAuditLog`, `useCommandLog`, `useModerationLog`) that accept `MaybeRefOrGetter` inputs and expose computed `entries` and `total`
 
+## Storybook
+
+- For component docs and story changes, use the installed `component-docs` and `write-stories` skills. Use `ui-review` for changes that affect rendered UI.
+- Start `pnpm storybook` from the repository root before using the local Storybook MCP. Use the Chromatic MCP for published visual comparisons.
+- Keep the existing Vitest and Chromatic checks. The `test-stories` skill requires Storybook's Vitest addon for test execution through MCP; this project does not enable that addon.
+
 ## Pre-commit Checklist
 
 Before committing changes, always run:

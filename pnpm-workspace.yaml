@@ -68,6 +68,10 @@ minimumReleaseAgeExclude:
     - "@storybook-vue/nuxt@11.0.0"
 
 overrides:
+    # Storybook renders MDX in React even for Vue stories. React and React DOM
+    # must match exactly or the published Docs canvas fails with React #527.
+    "@storybook/addon-docs>react": 19.3.1
+    "@storybook/addon-docs>react-dom": 19.3.1
     # Keep a single discord-api-types instance; two copies make structurally
     # identical Discord payload types nominally incompatible during typecheck
     discord-api-types: 0.38.58

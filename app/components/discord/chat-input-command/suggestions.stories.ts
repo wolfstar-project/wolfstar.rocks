@@ -1,4 +1,3 @@
-import type { StoryObj } from "@storybook-vue/nuxt";
 import { frequentlyUsedShowcaseCommands } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../../.storybook/decorators";
 import preview from "../../../../.storybook/preview";
@@ -16,11 +15,11 @@ const meta = preview.meta({
 		selectedApp: null,
 	},
 });
-type Story = StoryObj<typeof meta>;
+type SuggestionsProps = InstanceType<typeof DiscordChatInputCommandSuggestions>["$props"];
 
 /** The frequently used list with a matched command, in a box of the given width class. */
-function renderFrequentlyUsed(width: string): Story["render"] {
-	return (args) => ({
+function renderFrequentlyUsed(width: string) {
+	return (args: SuggestionsProps) => ({
 		components: {
 			DiscordChatInputCommandSuggestions,
 			DiscordChatInputCommandSuggestion,

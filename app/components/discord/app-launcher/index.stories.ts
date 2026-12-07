@@ -30,8 +30,8 @@ export const Main = meta.story({
 });
 
 export const MobileSheet = meta.story({
-	parameters: {
-		viewport: { defaultViewport: "mobile1" },
+	globals: {
+		viewport: { value: "mobile1", isRotated: false },
 	},
 	args: {
 		initialSheetSnap: "half",
@@ -53,8 +53,8 @@ export const MobileSheet = meta.story({
 });
 
 export const MobileSheetFull = meta.story({
-	parameters: {
-		viewport: { defaultViewport: "mobile1" },
+	globals: {
+		viewport: { value: "mobile1", isRotated: false },
 	},
 	args: {
 		initialSheetSnap: "full",

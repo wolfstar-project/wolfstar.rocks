@@ -1,45 +1,25 @@
+import { expect } from "storybook/test";
 import { useActiveGuild } from "~/composables/useActiveGuild";
-import { useGuildData } from "~/composables/useGuildData";
-import { useGuildSettings } from "~/composables/useGuildSettings";
-import { mockGuild } from "~/storybook/mocks/fixtures";
-import { createMockGuildData } from "~~/test/mocks/guildData";
+import DashboardLayout from "~/layouts/dashboard.vue";
+import { createDashboardHandlers, dashboardGuildId } from "~/storybook/mocks/dashboard";
 import preview from "../../.storybook/preview";
 import AppPage from "./app.vue";
-
-const MOCK_GUILD_ID = "123456789012345678";
 
 const meta = preview.meta({
 	component: AppPage,
 	title: "Pages/Dashboard/App",
+	beforeEach({ msw }) {
+		msw.use(...createDashboardHandlers());
+	},
 	decorators: [
 		() => ({
+			components: { DashboardLayout },
 			setup() {
-				// The dashboard layout normally fetches and seeds the guild data
-				// and settings before rendering. This story renders the page in
-				// isolation, so pick the guild and seed the shared state the page
-				// (and its sections, e.g. General.vue) read from.
-				const { selectGuild } = useActiveGuild();
-				const { setGuildData } = useGuildData();
-				const { setGuildSettings } = useGuildSettings();
-				selectGuild(MOCK_GUILD_ID);
-				setGuildData(mockGuild);
-				setGuildSettings(createMockGuildData(MOCK_GUILD_ID));
+				// Start at a known server, then let the real layout load its settings
+				// from the story's mocked API, just as the live dashboard does.
+				useActiveGuild().selectGuild(dashboardGuildId);
 			},
-			template: `
-				<UDashboardGroup unit="rem">
-					<UDashboardSidebar
-						id="default"
-						collapsible
-						resizable
-						:ui="{
-							header: 'bg-muted/80',
-							body: 'bg-muted/80 border-r border-muted',
-							footer: 'bg-muted/80 border-t border-b border-muted',
-						}"
-					/>
-					<story />
-				</UDashboardGroup>
-			`,
+			template: "<DashboardLayout><story /></DashboardLayout>",
 		}),
 	],
 	parameters: {
@@ -50,4 +30,14 @@ const meta = preview.meta({
 	},
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+	async play({ canvas }) {
+		await expect(
+			await canvas.findByRole("button", { name: "WolfStar Dev" }, { timeout: 15_000 }),
+		).toBeVisible();
+		await expect(
+			await canvas.findByRole("heading", { name: "Overview" }, { timeout: 15_000 }),
+		).toBeVisible();
+		await expect(await canvas.findByText("Preview Moderator")).toBeVisible();
+	},
+});

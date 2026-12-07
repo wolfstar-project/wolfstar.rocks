@@ -2,6 +2,13 @@ import { http, HttpResponse } from "msw/http";
 import { mockCommands, mockGuild, mockGuildList, mockUser } from "./fixtures";
 
 export const handlers = [
+	// Standalone Storybook has no Nitro locale route. All WolfStar messages are
+	// global, so serve Nuxt's generated English dictionary for any story route.
+	http.get(/\/_locales\/[^/]+\/en-US\/data\.json$/, async () => {
+		const { default: messages } = await import("~~/i18n/.locales-build/en-US.json");
+		return HttpResponse.json(messages);
+	}),
+
 	// Better Auth fetches its own session on startup. A null result keeps the
 	// preview anonymous; dashboard stories seed their own guild state.
 	http.get(/\/api\/auth\/get-session$/, () => HttpResponse.json(null)),

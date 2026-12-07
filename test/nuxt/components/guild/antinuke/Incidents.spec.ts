@@ -92,6 +92,35 @@ describe("GuildAntinukeIncidents", () => {
 		expect(wrapper.html()).not.toContain("<strong>bold</strong>");
 	});
 
+	it("labels a deleted sound without mislabeling other audit actions", async () => {
+		serve({
+			incidents: [
+				incident({
+					entries: [
+						{
+							action: 132,
+							at: 1_796_000_000_000,
+							id: "sound",
+							targetId: null,
+							targetName: null,
+						},
+						{
+							action: 133,
+							at: 1_796_000_001_000,
+							id: "other",
+							targetId: null,
+							targetName: null,
+						},
+					],
+				}),
+			],
+		});
+		const wrapper = await mountSuspended(Incidents);
+
+		await vi.waitFor(() => expect(wrapper.text()).toContain("Sound deleted"));
+		expect(wrapper.text()).toContain("Action 133");
+	});
+
 	it("names an action it does not know by its number", async () => {
 		serve({ incidents: [incident()] });
 		const wrapper = await mountSuspended(Incidents);

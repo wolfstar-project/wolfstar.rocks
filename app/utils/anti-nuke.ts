@@ -30,7 +30,7 @@ export const ANTI_NUKE_ACTION_KEYS: Readonly<Record<number, string>> = {
 	52: "guild_settings.antinuke.actions.webhook_delete",
 	62: "guild_settings.antinuke.actions.emoji_delete",
 	92: "guild_settings.antinuke.actions.sticker_delete",
-	133: "guild_settings.antinuke.actions.sound_delete",
+	132: "guild_settings.antinuke.actions.sound_delete",
 };
 
 export const ANTI_NUKE_CATEGORY_ICONS: Readonly<Record<AntiNukeCategory, string>> = {

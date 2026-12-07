@@ -70,6 +70,41 @@ describe("GuildAntinukePolicyCard", () => {
 		);
 	});
 
+	it("prompts before leaving a dirty policy for another section or server", async () => {
+		const guild = "111111111111111111";
+		const otherGuild = "222222222222222222";
+		const { selectGuild, setSection } = useActiveGuild();
+		const { cancelPendingNavigation, goToGuild, goToSection, pendingNavigation, section } =
+			useDashboardNavigation();
+		const { hasUnsavedPolicyDrafts } = useAntiNukePolicyDrafts();
+		selectGuild(guild);
+		setSection("antinuke");
+
+		const wrapper = await mountSuspended(PolicyCard, {
+			props: { actions: actions(), canEdit: true, policy: POLICY },
+		});
+		const threshold = wrapper.find<HTMLInputElement>("input[type='number']");
+		await threshold.setValue(8);
+		await threshold.trigger("blur");
+		expect(hasUnsavedPolicyDrafts.value).toBe(true);
+
+		goToSection("channels");
+		expect(section.value).toBe("antinuke");
+		expect(pendingNavigation.value).toStrictEqual({ section: "channels" });
+		cancelPendingNavigation();
+		expect(threshold.element.value).toBe("8");
+
+		goToGuild(otherGuild);
+		expect(pendingNavigation.value).toStrictEqual({ guildId: otherGuild });
+		cancelPendingNavigation();
+
+		wrapper.unmount();
+		expect(hasUnsavedPolicyDrafts.value).toBe(false);
+		goToSection("channels");
+		expect(section.value).toBe("channels");
+		selectGuild(null);
+	});
+
 	it("restores the default of a category that has a policy of its own", async () => {
 		const handlers = actions();
 		const wrapper = await mountSuspended(PolicyCard, {

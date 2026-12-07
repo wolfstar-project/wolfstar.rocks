@@ -249,6 +249,8 @@ const dirty = computed(() => {
 	);
 });
 
+useAntiNukePolicyDrafts().track(headingId, () => canEdit && dirty.value);
+
 const busy = ref(false);
 const failure = ref<string | null>(null);
 

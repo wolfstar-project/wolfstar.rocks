@@ -1,5 +1,4 @@
 import type { GuildData } from "#server/database";
-import { ChannelType } from "discord-api-types/v10";
 import { http, HttpResponse } from "msw/http";
 import { createMockGuildData } from "~~/test/mocks/guildData";
 import { mockGuild, mockUser } from "./fixtures";
@@ -7,6 +6,8 @@ import { mockGuild, mockUser } from "./fixtures";
 export const dashboardGuildId = mockGuild.id;
 
 const previewUser = { ...mockUser, username: "preview", globalName: "Preview Moderator" };
+// Discord ChannelType.GuildText; avoid loading the enum through Vite CJS interop.
+const guildTextChannelType = 0;
 const guilds = [
 	{
 		...mockGuild,
@@ -16,14 +17,14 @@ const guilds = [
 			{
 				id: "200000000000000001",
 				name: "general",
-				type: ChannelType.GuildText,
+				type: guildTextChannelType,
 				parentId: null,
 				position: 0,
 			},
 			{
 				id: "200000000000000002",
 				name: "moderation",
-				type: ChannelType.GuildText,
+				type: guildTextChannelType,
 				parentId: null,
 				position: 1,
 			},

@@ -55,7 +55,11 @@ async function resume() {
 	pending.value = true;
 	failed.value = false;
 	try {
-		await $fetch("/api/storybook/session", { method: "POST" });
+		const response = await fetch("/api/storybook/session", { method: "POST" });
+		if (!response.ok) {
+			failed.value = true;
+			return;
+		}
 		await fetchSession({ force: true });
 		failed.value = !loggedIn.value;
 	} catch {

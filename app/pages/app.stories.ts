@@ -42,11 +42,7 @@ export const AuthFlow = meta.story({
 	parameters: { chromatic: { disableSnapshot: true } },
 	async play({ canvas }) {
 		await userEvent.click(
-			await canvas.findByRole(
-				"button",
-				{ name: "Sign out", exact: true },
-				{ timeout: 30_000 },
-			),
+			await canvas.findByRole("button", { name: "Sign out" }, { timeout: 30_000 }),
 		);
 		await expect(await canvas.findByText("Signed out of the Storybook demo")).toBeVisible();
 		await userEvent.click(await canvas.findByRole("button", { name: "Sign in to demo" }));

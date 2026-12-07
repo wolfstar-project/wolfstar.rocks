@@ -17,6 +17,15 @@ pnpm storybook
 Visual snapshots are captured by [Chromatic](https://www.chromatic.com/) on every pull request.
 Approved baselines are stored in Chromatic and used to catch unintentional regressions.
 
+## Agent tools
+
+The project’s `.mcp.json` declares two HTTP servers for MCP-compatible clients:
+
+- **Storybook:** start `pnpm storybook` first so the local addon can serve `http://localhost:6006/mcp`.
+- **Chromatic:** sign in when your MCP client prompts for OAuth. No project token is stored in this repository.
+
+The repository’s Storybook skills are maintained with `npx storybook automigrate skills`.
+
 ## Folder structure
 
 ```

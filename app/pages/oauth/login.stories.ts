@@ -6,6 +6,7 @@ import preview from "../../../.storybook/preview";
  */
 const meta = preview.meta({
 	title: "Pages/OAuth/Login",
+	tags: ["!autodocs"],
 	parameters: {
 		layout: "padded",
 		chromatic: { disableSnapshot: true },

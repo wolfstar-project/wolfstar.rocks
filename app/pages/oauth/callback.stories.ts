@@ -7,6 +7,7 @@ import preview from "../../../.storybook/preview";
  */
 const meta = preview.meta({
 	title: "Pages/OAuth/Callback",
+	tags: ["!autodocs"],
 	parameters: {
 		layout: "padded",
 		chromatic: { disableSnapshot: true },

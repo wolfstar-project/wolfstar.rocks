@@ -5,6 +5,7 @@ import WolfStarPage from "./index.vue";
 const meta = preview.meta({
 	component: WolfStarPage,
 	title: "Pages/Marketing/WolfStar",
+	tags: ["!autodocs"],
 	decorators: [pageDecorator],
 	parameters: {
 		layout: "fullscreen",

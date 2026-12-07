@@ -39,33 +39,52 @@ const guilds = [
 ];
 
 export function createDashboardHandlers() {
+	let signedIn = true;
+	let report = true;
 	const settings = new Map(
 		guilds.map(({ id }) => [id, createMockGuildData(id, { language: "en-US" })]),
 	);
 
 	return [
 		http.get("*/api/auth/get-session", () =>
-			HttpResponse.json({
-				user: {
-					id: previewUser.id,
-					name: previewUser.globalName,
-					email: "preview@example.test",
-					image: "/avatars/wolfstar.png",
-					emailVerified: true,
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
-				},
-				session: {
-					id: "storybook-session",
-					userId: previewUser.id,
-					token: "storybook-only",
-					expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
-				},
-			}),
+			HttpResponse.json(
+				signedIn
+					? {
+							user: {
+								id: previewUser.id,
+								name: previewUser.globalName,
+								email: "preview@example.test",
+								image: "/avatars/wolfstar.png",
+								emailVerified: true,
+								createdAt: "2026-01-01T00:00:00.000Z",
+								updatedAt: "2026-01-01T00:00:00.000Z",
+							},
+							session: {
+								id: "storybook-session",
+								userId: previewUser.id,
+								token: "storybook-only",
+								expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+								createdAt: "2026-01-01T00:00:00.000Z",
+								updatedAt: "2026-01-01T00:00:00.000Z",
+							},
+						}
+					: null,
+			),
 		),
-		http.post("*/api/auth/sign-out", () => HttpResponse.json({ success: true })),
+		http.post("*/api/auth/sign-out", () => {
+			signedIn = false;
+			return HttpResponse.json({ success: true });
+		}),
+		http.post("*/api/storybook/session", () => {
+			signedIn = true;
+			return HttpResponse.json({ success: true });
+		}),
+		http.get("*/api/users/settings", () => HttpResponse.json({ report })),
+		http.patch("*/api/users/settings", async ({ request }) => {
+			const data = (await request.json()) as { report?: boolean };
+			if (typeof data.report === "boolean") report = data.report;
+			return HttpResponse.json({ report });
+		}),
 		http.get("*/api/users", () =>
 			HttpResponse.json({
 				user: { ...previewUser, global_name: previewUser.globalName },

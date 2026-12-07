@@ -1,8 +1,8 @@
-import type { StorybookConfig } from "@storybook-vue/nuxt";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { defineMain } from "@storybook-vue/nuxt/node";
 
-const config = {
+export default defineMain({
 	stories: [
 		// List welcome first in sidebar
 		"../app/storybook/welcome.mdx",
@@ -228,6 +228,4 @@ try {
 
 		return newConfig;
 	},
-} satisfies StorybookConfig;
-
-export default config;
+});

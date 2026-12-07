@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { useActiveGuild } from "~/composables/useActiveGuild";
 import { useGuildData } from "~/composables/useGuildData";
 import { useGuildSettings } from "~/composables/useGuildSettings";
 import { mockGuild } from "~/storybook/mocks/fixtures";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import preview from "../../.storybook/preview";
 import AppPage from "./app.vue";
 
 const MOCK_GUILD_ID = "123456789012345678";
 
-const meta: Meta<typeof AppPage> = {
+const meta = preview.meta({
 	component: AppPage,
 	title: "Pages/Dashboard/App",
 	decorators: [
@@ -48,9 +48,6 @@ const meta: Meta<typeof AppPage> = {
 			route: "/app",
 		},
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

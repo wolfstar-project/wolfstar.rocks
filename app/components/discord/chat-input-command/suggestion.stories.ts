@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChatInputCommandSuggestion from "./suggestion.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatInputCommandSuggestion,
 	title: "Components/Discord/ChatInputCommandSuggestion",
 	decorators: [discordDecorator],
@@ -13,12 +13,9 @@ const meta = {
 		active: true,
 		disabled: false,
 	},
-} satisfies Meta<typeof DiscordChatInputCommandSuggestion>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Active: Story = {
+export const Active = meta.story({
 	render: (args) => ({
 		components: { DiscordChatInputCommandSuggestion },
 		setup: () => ({ args }),
@@ -28,9 +25,9 @@ export const Active: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const Inactive: Story = {
+export const Inactive = meta.story({
 	args: {
 		active: false,
 		name: "ban",
@@ -45,9 +42,9 @@ export const Inactive: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
 	args: {
 		active: false,
 		disabled: true,
@@ -64,4 +61,4 @@ export const Disabled: Story = {
 			</div>
 		`,
 	}),
-};
+});

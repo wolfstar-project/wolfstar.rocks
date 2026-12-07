@@ -1,12 +1,13 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
+import type { StoryObj } from "@storybook-vue/nuxt";
 import { frequentlyUsedShowcaseCommands } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChatInputCommandGroup from "./group.vue";
 import DiscordChatInputCommandMatched from "./matched.vue";
 import DiscordChatInputCommandSuggestion from "./suggestion.vue";
 import DiscordChatInputCommandSuggestions from "./suggestions.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatInputCommandSuggestions,
 	title: "Components/Discord/ChatInputCommandSuggestions",
 	decorators: [discordDecorator],
@@ -14,9 +15,7 @@ const meta = {
 		prefix: "/war",
 		selectedApp: null,
 	},
-} satisfies Meta<typeof DiscordChatInputCommandSuggestions>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
 /** The frequently used list with a matched command, in a box of the given width class. */
@@ -67,16 +66,16 @@ function renderFrequentlyUsed(width: string): Story["render"] {
 	});
 }
 
-export const FrequentlyUsed: Story = {
+export const FrequentlyUsed = meta.story({
 	render: renderFrequentlyUsed("max-w-2xl"),
-};
+});
 
 /** A picker 360px wide: under 480px of its own width, the rail moves under the list. */
-export const Narrow: Story = {
+export const Narrow = meta.story({
 	render: renderFrequentlyUsed("max-w-[360px]"),
-};
+});
 
-export const AppFilter: Story = {
+export const AppFilter = meta.story({
 	args: {
 		selectedApp: "wolfstar",
 		prefix: "/",
@@ -110,4 +109,4 @@ export const AppFilter: Story = {
 			</div>
 		`,
 	}),
-};
+});

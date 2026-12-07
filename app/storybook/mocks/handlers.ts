@@ -2,6 +2,10 @@ import { http, HttpResponse } from "msw/http";
 import { mockCommands, mockGuild, mockGuildList, mockUser } from "./fixtures";
 
 export const handlers = [
+	// Better Auth fetches its own session on startup. A null result keeps the
+	// preview anonymous; dashboard stories seed their own guild state.
+	http.get(/\/api\/auth\/get-session$/, () => HttpResponse.json(null)),
+
 	http.get("/api/auth/session", () =>
 		HttpResponse.json({
 			user: mockUser,

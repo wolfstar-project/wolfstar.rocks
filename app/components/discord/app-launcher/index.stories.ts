@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { ref } from "vue";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordAppLauncher from "./index.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordAppLauncher,
 	title: "Components/Discord/AppLauncher",
 	decorators: [discordDecorator],
 	args: {
 		open: true,
 	},
-} satisfies Meta<typeof DiscordAppLauncher>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Main: Story = {
+export const Main = meta.story({
 	render: (args) => ({
 		components: { DiscordAppLauncher },
 		setup: () => {
@@ -30,9 +27,9 @@ export const Main: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const MobileSheet: Story = {
+export const MobileSheet = meta.story({
 	parameters: {
 		viewport: { defaultViewport: "mobile1" },
 	},
@@ -53,9 +50,9 @@ export const MobileSheet: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const MobileSheetFull: Story = {
+export const MobileSheetFull = meta.story({
 	parameters: {
 		viewport: { defaultViewport: "mobile1" },
 	},
@@ -76,9 +73,9 @@ export const MobileSheetFull: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const Closed: Story = {
+export const Closed = meta.story({
 	args: {
 		open: false,
 	},
@@ -101,4 +98,4 @@ export const Closed: Story = {
 			</div>
 		`,
 	}),
-};
+});

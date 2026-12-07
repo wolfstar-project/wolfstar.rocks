@@ -1,31 +1,28 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { http, HttpResponse } from "msw/http";
 import { delay } from "msw/utils/delay";
 import { pageDecorator } from "../../.storybook/decorators";
+import preview from "../../.storybook/preview";
 import { mockCommands } from "../storybook/mocks/fixtures";
 import CommandsPage from "./commands.vue";
 
-const meta: Meta<typeof CommandsPage> = {
+const meta = preview.meta({
 	component: CommandsPage,
 	title: "Pages/Commands",
 	decorators: [pageDecorator],
 	parameters: {
 		layout: "fullscreen",
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const WithCommands = meta.story();
 
-export const WithCommands: Story = {};
-
-export const Empty: Story = {
+export const Empty = meta.story({
 	beforeEach({ msw }) {
 		msw.use(http.get(/\/commands$/, () => HttpResponse.json([])));
 	},
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
 	beforeEach({ msw }) {
 		// Keep loading stable throughout snapshot capture.
 		msw.use(
@@ -35,4 +32,4 @@ export const Loading: Story = {
 			}),
 		);
 	},
-};
+});

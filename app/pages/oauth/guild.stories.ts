@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
+import preview from "../../../.storybook/preview";
 
 /**
  * The guild OAuth page reads the guild_id query parameter and redirects.
  * Stories use inline render functions to display each visual state statically,
  * without mounting the full page and triggering navigation.
  */
-const meta: Meta = {
+const meta = preview.meta({
 	title: "Pages/OAuth/Guild",
 	parameters: {
 		layout: "padded",
 		chromatic: { disableSnapshot: true },
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NoGuildId: Story = {
+export const NoGuildId = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -35,9 +32,9 @@ export const NoGuildId: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const SetupError: Story = {
+export const SetupError = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -58,9 +55,9 @@ export const SetupError: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const Redirecting: Story = {
+export const Redirecting = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -75,4 +72,4 @@ export const Redirecting: Story = {
 			</div>
 		`,
 	}),
-};
+});

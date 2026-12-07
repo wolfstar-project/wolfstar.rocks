@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChatInputCommandGroup from "./group.vue";
 import DiscordChatInputCommandSuggestion from "./suggestion.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatInputCommandGroup,
 	title: "Components/Discord/ChatInputCommandGroup",
 	decorators: [discordDecorator],
@@ -11,12 +11,9 @@ const meta = {
 		app: "wolfstar",
 		label: "WolfStar",
 	},
-} satisfies Meta<typeof DiscordChatInputCommandGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: (args) => ({
 		components: { DiscordChatInputCommandGroup, DiscordChatInputCommandSuggestion },
 		setup: () => ({ args }),
@@ -36,4 +33,4 @@ export const Default: Story = {
 			</div>
 		`,
 	}),
-};
+});

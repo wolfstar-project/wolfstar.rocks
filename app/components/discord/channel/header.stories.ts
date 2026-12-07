@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChannelHeader from "./header.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChannelHeader,
 	title: "Components/Discord/ChannelHeader",
 	decorators: [discordDecorator],
@@ -15,9 +15,6 @@ const meta = {
 		notificationCount: 48,
 		membersOpen: true,
 	},
-} satisfies Meta<typeof DiscordChannelHeader>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

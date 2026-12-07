@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
+import preview from "../../../.storybook/preview";
 
 /**
  * The login page initiates Discord OAuth on mount and shows a loading status
  * panel while the browser redirects.
  */
-const meta: Meta = {
+const meta = preview.meta({
 	title: "Pages/OAuth/Login",
 	parameters: {
 		layout: "padded",
@@ -17,12 +17,9 @@ const meta: Meta = {
 			},
 		},
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -40,4 +37,4 @@ export const Default: Story = {
 			</div>
 		`,
 	}),
-};
+});

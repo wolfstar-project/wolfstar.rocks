@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordChatInputCommand from "./chat-input-command/index.vue";
 import DiscordChatMessageComposer from "./chat-message-composer.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatMessageComposer,
 	title: "Components/Discord/ChatMessageComposer",
 	decorators: [discordDecorator],
@@ -18,21 +18,18 @@ const meta = {
 			options: ["default", "narrow"],
 		},
 	},
-} satisfies Meta<typeof DiscordChatMessageComposer>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Empty = meta.story();
 
-export const Empty: Story = {};
-
-export const WithSlash: Story = {
+export const WithSlash = meta.story({
 	args: {
 		modelValue: "/warn",
 	},
-};
+});
 
 /** A field of its own: the command as a chip, then an input for its last option. */
-export const WithCommand: Story = {
+export const WithCommand = meta.story({
 	args: {
 		placeholder: "Reason for the warning",
 	},
@@ -57,10 +54,10 @@ export const WithCommand: Story = {
 			</DiscordChatMessageComposer>
 		`,
 	}),
-};
+});
 
 /** The phone bar: apps beside the pill, the emoji until there is text. */
-export const Narrow: Story = {
+export const Narrow = meta.story({
 	args: {
 		layout: "narrow",
 	},
@@ -73,12 +70,12 @@ export const Narrow: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const NarrowWithSlash: Story = {
-	...Narrow,
+export const NarrowWithSlash = meta.story({
+	...Narrow.input,
 	args: {
 		layout: "narrow",
 		modelValue: "/warn",
 	},
-};
+});

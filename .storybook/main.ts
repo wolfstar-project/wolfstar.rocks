@@ -1,8 +1,8 @@
-import type { StorybookConfig } from "@storybook-vue/nuxt";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { defineMain } from "@storybook-vue/nuxt/node";
 
-const config = {
+export default defineMain({
 	stories: [
 		// List welcome first in sidebar
 		"../app/storybook/welcome.mdx",
@@ -153,6 +153,9 @@ try {
 				while ((match = re.exec(dts)) !== null) {
 					const [, name, rel] = match;
 					if (!name || !rel) continue;
+					// OG image renderers import aliases from a module disabled in Storybook.
+					// Dev serves every export of this virtual module before tree shaking.
+					if (rel.endsWith(".takumi.vue")) continue;
 					// Virtual module IDs (e.g. \0virtual:client-wrapper:*) are not real
 					// file paths — resolve() would produce an invalid absolute path.
 					// Re-export them verbatim so Nuxt's registered Vite plugin
@@ -228,6 +231,4 @@ try {
 
 		return newConfig;
 	},
-} satisfies StorybookConfig;
-
-export default config;
+});

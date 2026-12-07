@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChatInputCommand from "./index.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatInputCommand,
 	title: "Components/Discord/ChatInputCommand",
 	decorators: [discordDecorator],
@@ -13,26 +13,23 @@ const meta = {
 			{ name: "reason", value: "spam", focused: true },
 		],
 	},
-} satisfies Meta<typeof DiscordChatInputCommand>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Warn = meta.story();
 
-export const Warn: Story = {};
-
-export const WithSubcommand: Story = {
+export const WithSubcommand = meta.story({
 	args: {
 		name: "conf",
 		subcommand: "menu",
 		options: [],
 	},
-};
+});
 
-export const WithSubcommandGroup: Story = {
+export const WithSubcommandGroup = meta.story({
 	args: {
 		name: "moderation",
 		subcommandGroup: "case",
 		subcommand: "view",
 		options: [{ name: "case", value: "3", focused: true }],
 	},
-};
+});

@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordMention from "./mention.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordMention,
 	title: "Components/Discord/Mention",
 	decorators: [discordDecorator],
 	args: {
 		kind: "mention",
 	},
-} satisfies Meta<typeof DiscordMention>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const User: Story = {
+export const User = meta.story({
 	args: {
 		avatar: "/avatars/wolfstar.png",
 	},
@@ -23,17 +20,17 @@ export const User: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordMention v-bind="args">Wolfy</DiscordMention>`,
 	}),
-};
+});
 
-export const UserWithoutAvatar: Story = {
+export const UserWithoutAvatar = meta.story({
 	render: (args) => ({
 		components: { DiscordMention },
 		setup: () => ({ args }),
 		template: `<DiscordMention v-bind="args">baddie</DiscordMention>`,
 	}),
-};
+});
 
-export const App: Story = {
+export const App = meta.story({
 	args: {
 		kind: "app",
 	},
@@ -42,4 +39,4 @@ export const App: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordMention v-bind="args">WolfStar</DiscordMention>`,
 	}),
-};
+});

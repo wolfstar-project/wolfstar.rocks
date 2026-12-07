@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordOfflineMembers, discordOnlineMembers } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChannelInfo from "./info.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChannelInfo,
 	title: "Components/Discord/ChannelInfo",
 	decorators: [discordDecorator],
@@ -24,21 +24,18 @@ const meta = {
 			</div>
 		`,
 	}),
-} satisfies Meta<typeof DiscordChannelInfo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Members = meta.story();
 
-export const Members: Story = {};
-
-export const ThreadsEmpty: Story = {
+export const ThreadsEmpty = meta.story({
 	args: {
 		initialTab: "threads",
 	},
-};
+});
 
-export const MediaEmpty: Story = {
+export const MediaEmpty = meta.story({
 	args: {
 		initialTab: "media",
 	},
-};
+});

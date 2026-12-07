@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordChatMessages } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordChat from "./chat.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChat,
 	title: "Components/Discord/Chat",
 	decorators: [discordDecorator],
@@ -13,12 +13,9 @@ const meta = {
 		dateTime: "2026-07-16",
 		messages: discordChatMessages,
 	},
-} satisfies Meta<typeof DiscordChat>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: (args) => ({
 		components: { DiscordChat },
 		setup: () => ({ args }),
@@ -28,4 +25,4 @@ export const Default: Story = {
 			</div>
 		`,
 	}),
-};
+});

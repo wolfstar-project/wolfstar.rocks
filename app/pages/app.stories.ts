@@ -7,6 +7,7 @@ import AppPage from "./app.vue";
 const meta = preview.meta({
 	component: AppPage,
 	title: "Pages/Dashboard/App",
+	tags: ["!autodocs"],
 	beforeEach({ msw }) {
 		msw.use(...createDashboardHandlers());
 	},

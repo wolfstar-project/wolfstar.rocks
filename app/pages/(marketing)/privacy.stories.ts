@@ -5,6 +5,7 @@ import PrivacyPage from "./privacy.vue";
 const meta = preview.meta({
 	component: PrivacyPage,
 	title: "Pages/Marketing/Privacy",
+	tags: ["!autodocs"],
 	decorators: [pageDecorator],
 	parameters: {
 		layout: "fullscreen",

@@ -18,6 +18,7 @@ import "./discord-chrome.css";
 globalThis.defineOgImage = fn();
 
 export default definePreview({
+	tags: ["autodocs"],
 	parameters: {
 		controls: {
 			matchers: {

@@ -8,6 +8,7 @@ import CommandsPage from "./commands.vue";
 const meta = preview.meta({
 	component: CommandsPage,
 	title: "Pages/Commands",
+	tags: ["!autodocs"],
 	decorators: [pageDecorator],
 	parameters: {
 		layout: "fullscreen",

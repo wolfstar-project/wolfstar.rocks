@@ -394,8 +394,8 @@ importers:
         specifier: 1.8.2
         version: 1.8.2(patch_hash=4277d31bab9ebc1bb1543793883aeffd5673c7595f2a33ecd30329e55dac11c9)(@nuxt/schema@4.7.1)(@oxc-project/types@0.158.0)(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001)(aws4fetch@1.0.20)(confbox@0.3.2)(db0@0.3.4)(dotenv@18.0.10)(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.68.8)(srvx@1.0.8)(vue@3.5.46)(webpack@5.112.2)
       nuxt-vitalizer:
-        specifier: ^4.0.0
-        version: 4.0.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.4.0)(unplugin@3.7.0)
+        specifier: ^5.0.0
+        version: 5.0.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.4.0)(unplugin@3.7.0)
       ocache:
         specifier: 0.3.2
         version: 0.3.2(patch_hash=912bde292109b09b0200244d7b1823ddd950e5215c69eec5f22c214692def278)
@@ -10678,8 +10678,8 @@ packages:
   nuxt-studio@1.8.2:
     resolution: {integrity: sha512-EipQx6om+zb0IMnTrxUxBL+iu3amvvC6dFlTqSqoAGc0kJ2cAyxha+5TuULEb0UA8CTXG5ecnsj7pYpUyX6BsQ==}
 
-  nuxt-vitalizer@4.0.0:
-    resolution: {integrity: sha512-iSvM9GUtm1v4+1keYQ0xTQd/o/Z6b7WVYKxa9gVQIGy5038Ydw+iG4Z5mDbAO+B6h5Jw8g6oomGUTK0bGTUzKQ==}
+  nuxt-vitalizer@5.0.0:
+    resolution: {integrity: sha512-rra3rxcWiLxeMkpTvcd19Olb3pz7jWdNUR9uIZ00EWQA6z96c4lGa4NaI0a7/96e85I4u3Wk7t6FVvc2GcXt1g==}
 
   nuxt@4.7.1:
     resolution: {integrity: sha512-VcXdf665AufKXfoNY3wnomAqi764KHL5zMYkTyeBLgrjI6tTW7mKfbiBsDuqg8wIrS51H4jkQnQzddtNzhWuYA==}
@@ -24412,7 +24412,7 @@ snapshots:
       - vue
       - webpack
 
-  nuxt-vitalizer@4.0.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.4.0)(unplugin@3.7.0):
+  nuxt-vitalizer@5.0.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.4.0)(unplugin@3.7.0):
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.4.0)(unplugin@3.7.0)
     transitivePeerDependencies:

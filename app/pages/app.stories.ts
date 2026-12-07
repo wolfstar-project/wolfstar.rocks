@@ -45,7 +45,7 @@ const meta: Meta<typeof AppPage> = {
 	parameters: {
 		layout: "fullscreen",
 		nuxt: {
-			route: { path: "/app" },
+			route: "/app",
 		},
 	},
 };

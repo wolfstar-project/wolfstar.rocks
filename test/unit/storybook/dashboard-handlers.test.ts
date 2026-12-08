@@ -216,6 +216,22 @@ describe("dashboard preview APIs", () => {
 		});
 	});
 
+	it.each([
+		"",
+		"?revision=",
+		"?revision=%20",
+		"?revision=0.5",
+		"?revision=-1",
+		"?revision=1000000000",
+	])("refuses an onboarding deletion with an invalid revision: %s", async (query) => {
+		const response = await fetch(`${base}/onboarding/stages/1${query}`, {
+			method: "DELETE",
+		});
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ data: { code: "invalid" } });
+		expect(await json(`${base}/onboarding`)).toMatchObject({ revision: 0, stages: [] });
+	});
+
 	it("keeps onboarding writes, revisions and server state separate", async () => {
 		const stage = {
 			name: "Demo stage",

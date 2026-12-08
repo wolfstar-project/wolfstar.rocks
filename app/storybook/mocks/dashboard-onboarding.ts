@@ -5,6 +5,7 @@ import {
 	OnboardingStageOrderBodySchema,
 	OnboardingSettingsBodySchema,
 	OnboardingMessageBodySchema,
+	OnboardingRevisionQuerySchema,
 } from "#shared/schemas/onboarding";
 import { http, HttpResponse } from "msw/http";
 import { safeParse } from "valibot";
@@ -46,10 +47,16 @@ export function createDashboardOnboardingHandlers(guildIds: string[]) {
 			method(`${path}${suffix}`, async ({ params, request }) => {
 				const state = states.get(String(params.guildId));
 				if (!state) return dashboardNotFound();
-				const body =
+				const query =
 					request.method === "DELETE"
-						? { revision: Number(new URL(request.url).searchParams.get("revision")) }
-						: readDashboardBody(await request.json());
+						? safeParse(OnboardingRevisionQuerySchema, {
+								revision: new URL(request.url).searchParams.get("revision"),
+							})
+						: null;
+				if (query && !query.success) return dashboardInvalid();
+				const body = query?.success
+					? query.output
+					: readDashboardBody(await request.json());
 				if (!body) return dashboardInvalid();
 				if (body.revision !== state.revision)
 					return HttpResponse.json({ data: { code: "conflict" } }, { status: 409 });

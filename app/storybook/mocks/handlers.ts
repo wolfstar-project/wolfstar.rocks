@@ -21,8 +21,12 @@ export const handlers = [
 	// Chromatic and standalone Storybook serve the original files, but run no Nitro
 	// image proxy. Serve any `/_ipx/<modifiers>/<path>` from `/<path>` instead.
 	http.get(/\/_ipx\/[^/]+\/(?!https?(?::|%3A))(.+)$/, ({ request }) => {
-		const path = new URL(request.url).pathname.replace(/^\/_ipx\/[^/]+\//, "");
-		return fetch(new URL(`/${path}`, request.url));
+		const target = new URL(request.url);
+		// Set the pathname on the request's own URL so a path that starts with `/`
+		// can never turn into another host.
+		target.pathname = `/${target.pathname.replace(/^\/_ipx\/[^/]+\/+/, "")}`;
+		target.search = "";
+		return fetch(target);
 	}),
 
 	// Better Auth fetches its own session on startup. A null result keeps the

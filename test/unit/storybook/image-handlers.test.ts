@@ -10,6 +10,8 @@ const server = setupServer(
 	http.get("http://storybook.test/avatars/wolfstar.png", () =>
 		HttpResponse.text("wolfstar-bytes"),
 	),
+	http.get("http://other-host.test/x.png", () => HttpResponse.text("foreign")),
+	http.get("http://storybook.test/other-host.test/x.png", () => HttpResponse.text("local")),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -24,5 +26,10 @@ describe("Storybook image requests", () => {
 		const response = await fetch(`http://storybook.test${path}`);
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe(body);
+	});
+
+	it("keeps a leading-slash path on the Storybook host", async () => {
+		const response = await fetch("http://storybook.test/_ipx/_//other-host.test/x.png");
+		expect(await response.text()).toBe("local");
 	});
 });

@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordOfflineMembers, discordOnlineMembers } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordMemberList from "./member-list.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordMemberList,
 	title: "Components/Discord/MemberList",
 	decorators: [discordDecorator],
@@ -13,12 +13,9 @@ const meta = {
 		label: "Server members",
 		showRoles: true,
 	},
-} satisfies Meta<typeof DiscordMemberList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: (args) => ({
 		components: { DiscordMemberList },
 		setup: () => ({ args }),
@@ -28,4 +25,4 @@ export const Default: Story = {
 			</div>
 		`,
 	}),
-};
+});

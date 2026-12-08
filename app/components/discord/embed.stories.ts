@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { caseEmbedColor } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordEmbed from "./embed.vue";
 import DiscordMention from "./mention.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordEmbed,
 	title: "Components/Discord/Embed",
 	decorators: [discordDecorator],
@@ -20,12 +20,9 @@ const meta = {
 		},
 		timestamp: 1_721_145_000_000,
 	},
-} satisfies Meta<typeof DiscordEmbed>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Case: Story = {
+export const Case = meta.story({
 	render: (args) => ({
 		components: { DiscordEmbed, DiscordMention },
 		setup: () => ({ args }),
@@ -46,9 +43,9 @@ export const Case: Story = {
 			</DiscordEmbed>
 		`,
 	}),
-};
+});
 
-export const WithTitle: Story = {
+export const WithTitle = meta.story({
 	args: {
 		title: "Moderation case",
 		author: undefined,
@@ -75,9 +72,9 @@ export const WithTitle: Story = {
 			</DiscordEmbed>
 		`,
 	}),
-};
+});
 
-export const WithAuthor: Story = {
+export const WithAuthor = meta.story({
 	args: {
 		title: undefined,
 		author: {
@@ -92,10 +89,10 @@ export const WithAuthor: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordEmbed v-bind="args">Configuration saved successfully.</DiscordEmbed>`,
 	}),
-};
+});
 
 /** No colour: the bar is neutral, as Discord draws an embed that sets none. */
-export const WithoutColor: Story = {
+export const WithoutColor = meta.story({
 	args: {
 		color: undefined,
 		title: "Configuration saved",
@@ -108,4 +105,4 @@ export const WithoutColor: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordEmbed v-bind="args">The prefix is now <code>!</code>.</DiscordEmbed>`,
 	}),
-};
+});

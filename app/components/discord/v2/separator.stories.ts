@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordV2Separator from "./separator.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordV2Separator,
 	title: "Components/Discord/V2/Separator",
 	decorators: [discordDecorator],
@@ -10,21 +10,18 @@ const meta = {
 		spacing: "small",
 		divider: true,
 	},
-} satisfies Meta<typeof DiscordV2Separator>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Small = meta.story();
 
-export const Small: Story = {};
-
-export const Large: Story = {
+export const Large = meta.story({
 	args: {
 		spacing: "large",
 	},
-};
+});
 
-export const WithoutDivider: Story = {
+export const WithoutDivider = meta.story({
 	args: {
 		divider: false,
 	},
-};
+});

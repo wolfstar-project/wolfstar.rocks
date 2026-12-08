@@ -1,56 +1,52 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
-import { useActiveGuild } from "~/composables/useActiveGuild";
-import { useGuildData } from "~/composables/useGuildData";
-import { useGuildSettings } from "~/composables/useGuildSettings";
-import { mockGuild } from "~/storybook/mocks/fixtures";
-import { createMockGuildData } from "~~/test/mocks/guildData";
+import { expect, userEvent } from "storybook/test";
+import DashboardPreview from "~/storybook/DashboardPreview.vue";
+import { createDashboardHandlers } from "~/storybook/mocks/dashboard";
+import preview from "../../.storybook/preview";
 import AppPage from "./app.vue";
 
-const MOCK_GUILD_ID = "123456789012345678";
-
-const meta: Meta<typeof AppPage> = {
+const meta = preview.meta({
 	component: AppPage,
 	title: "Pages/Dashboard/App",
+	tags: ["!autodocs"],
+	beforeEach({ msw }) {
+		msw.use(...createDashboardHandlers());
+	},
 	decorators: [
 		() => ({
-			setup() {
-				// The dashboard layout normally fetches and seeds the guild data
-				// and settings before rendering. This story renders the page in
-				// isolation, so pick the guild and seed the shared state the page
-				// (and its sections, e.g. General.vue) read from.
-				const { selectGuild } = useActiveGuild();
-				const { setGuildData } = useGuildData();
-				const { setGuildSettings } = useGuildSettings();
-				selectGuild(MOCK_GUILD_ID);
-				setGuildData(mockGuild);
-				setGuildSettings(createMockGuildData(MOCK_GUILD_ID));
-			},
-			template: `
-				<UDashboardGroup unit="rem">
-					<UDashboardSidebar
-						id="default"
-						collapsible
-						resizable
-						:ui="{
-							header: 'bg-muted/80',
-							body: 'bg-muted/80 border-r border-muted',
-							footer: 'bg-muted/80 border-t border-b border-muted',
-						}"
-					/>
-					<story />
-				</UDashboardGroup>
-			`,
+			components: { DashboardPreview },
+			template: "<DashboardPreview><story /></DashboardPreview>",
 		}),
 	],
 	parameters: {
 		layout: "fullscreen",
 		nuxt: {
 			route: "/app",
+			// A mock sign-out should stay inside the preview instead of navigating to the site.
+			runtimeConfig: { public: { auth: { redirects: { logout: "" } } } },
 		},
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story({
+	async play({ canvas }) {
+		await expect(
+			await canvas.findByRole("button", { name: "WolfStar Dev" }, { timeout: 15_000 }),
+		).toBeInTheDocument();
+		await expect(
+			await canvas.findByRole("heading", { name: "General Settings" }, { timeout: 30_000 }),
+		).toBeInTheDocument();
+		await expect(await canvas.findByText("Preview Moderator")).toBeInTheDocument();
+	},
+});
 
-export const Default: Story = {};
+export const AuthFlow = meta.story({
+	parameters: { chromatic: { disableSnapshot: true } },
+	async play({ canvas }) {
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Sign out" }, { timeout: 30_000 }),
+		);
+		await expect(await canvas.findByText("Signed out of the Storybook demo")).toBeVisible();
+		await userEvent.click(await canvas.findByRole("button", { name: "Sign in to demo" }));
+		await expect(await canvas.findByText("Preview Moderator", { exact: true })).toBeVisible();
+	},
+});

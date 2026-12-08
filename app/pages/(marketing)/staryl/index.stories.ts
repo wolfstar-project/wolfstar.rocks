@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { pageDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import StarylPage from "./index.vue";
 
-const meta: Meta<typeof StarylPage> = {
+const meta = preview.meta({
 	component: StarylPage,
 	title: "Pages/Marketing/Staryl",
+	tags: ["!autodocs"],
 	decorators: [pageDecorator],
 	parameters: {
 		layout: "fullscreen",
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

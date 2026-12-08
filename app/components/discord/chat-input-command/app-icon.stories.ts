@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordChatInputCommandAppIcon from "./app-icon.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordChatInputCommandAppIcon,
 	title: "Components/Discord/ChatInputCommandAppIcon",
 	decorators: [discordDecorator],
@@ -20,21 +20,18 @@ const meta = {
 			options: ["header", "rail", "row"],
 		},
 	},
-} satisfies Meta<typeof DiscordChatInputCommandAppIcon>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Row = meta.story();
 
-export const Row: Story = {};
-
-export const Rail: Story = {
+export const Rail = meta.story({
 	args: {
 		size: "rail",
 	},
-};
+});
 
-export const Header: Story = {
+export const Header = meta.story({
 	args: {
 		size: "header",
 	},
-};
+});

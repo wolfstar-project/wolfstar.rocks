@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { confSelectOptions } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordStringSelectMenu from "./string-select-menu.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordStringSelectMenu,
 	title: "Components/Discord/StringSelectMenu",
 	decorators: [discordDecorator],
@@ -13,12 +13,9 @@ const meta = {
 		disabled: false,
 		ariaLabel: "Select an option",
 	},
-} satisfies Meta<typeof DiscordStringSelectMenu>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: (args) => ({
 		components: { DiscordStringSelectMenu },
 		setup: () => ({ args }),
@@ -28,10 +25,10 @@ export const Default: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
 /** Near the composer the listbox opens upwards, as Discord's does. Near the top it flips down. */
-export const NearComposer: Story = {
+export const NearComposer = meta.story({
 	render: (args) => ({
 		components: { DiscordStringSelectMenu },
 		setup: () => ({ args }),
@@ -42,10 +39,10 @@ export const NearComposer: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
 /** Unicode emoji, which newt/ui draws itself in the row and on the trigger. */
-export const UnicodeEmoji: Story = {
+export const UnicodeEmoji = meta.story({
 	args: {
 		options: [
 			{ value: "news", label: "Announcements", emoji: "📣" },
@@ -63,9 +60,9 @@ export const UnicodeEmoji: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
 	args: {
 		disabled: true,
 	},
@@ -78,4 +75,4 @@ export const Disabled: Story = {
 			</div>
 		`,
 	}),
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordButton from "./button.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordButton,
 	title: "Components/Discord/Button",
 	decorators: [discordDecorator],
@@ -17,47 +17,44 @@ const meta = {
 			options: ["primary", "secondary", "success", "danger", "link"],
 		},
 	},
-} satisfies Meta<typeof DiscordButton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Primary = meta.story();
 
-export const Primary: Story = {};
-
-export const Secondary: Story = {
+export const Secondary = meta.story({
 	args: {
 		label: "Cancel",
 		variant: "secondary",
 	},
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
 	args: {
 		label: "Confirm",
 		variant: "success",
 	},
-};
+});
 
-export const Danger: Story = {
+export const Danger = meta.story({
 	args: {
 		label: "Stop",
 		variant: "danger",
 		icon: "ph:stop-fill",
 	},
-};
+});
 
-export const Link: Story = {
+export const Link = meta.story({
 	args: {
 		label: "Learn more",
 		variant: "link",
 	},
-};
+});
 
 /** An icon and no label, as the reset button of `/settings server`: no empty label box. */
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
 	args: {
 		label: undefined,
 		variant: "secondary",
 		icon: "twemoji:counterclockwise-arrows-button",
 	},
-};
+});

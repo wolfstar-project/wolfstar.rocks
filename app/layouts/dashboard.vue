@@ -162,7 +162,7 @@
 				<DeferredMount>
 					<div v-show="!isReadyToSubmit" class="dashboard-update-prompt">
 						<LazyConsentManager />
-						<LazySkewPrompt />
+						<LazySkewPrompt v-if="skewProtectionEnabled" />
 					</div>
 				</DeferredMount>
 			</ClientOnly>
@@ -194,6 +194,8 @@ function isSafeUrl(url: unknown): url is string {
 }
 
 const { ts } = useI18n();
+// Standalone previews do not load the deployment-version module.
+const skewProtectionEnabled = Boolean(useRuntimeConfig().public.skewProtection);
 
 // The guild is dashboard state, not a route param: `/app` is one page.
 const {

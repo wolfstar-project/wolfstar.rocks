@@ -12,6 +12,17 @@ Component library and visual regression tests for [wolfstar.rocks](https://wolfs
 pnpm storybook
 ```
 
+This repository uses the standalone Storybook CLI. It does not mount a Storybook route in
+`nuxt dev`.
+
+## Writing Nuxt stories
+
+Use the shared `.storybook/preview.ts` with `preview.meta(...)` and `meta.story(...)`. The preview
+keeps the existing Nuxt UI providers, themes, and MSW fixtures. With Nuxt Storybook 11, every story
+has its own Nuxt app and an in-memory router. Set `parameters.nuxt.route` to a string when a story
+needs to open on a particular route. Navigation is blocked by default; only opt in for stories
+that need to test it.
+
 ## How visual tests work
 
 Visual snapshots are captured by [Chromatic](https://www.chromatic.com/) on every pull request.

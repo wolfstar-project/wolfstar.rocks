@@ -87,6 +87,8 @@ function getSetupState(wrapper: Awaited<ReturnType<typeof mountSuspended>>) {
 	return instance.setupState;
 }
 
+const GUILD_ID = "123456789012345678";
+
 describe("modules guild settings", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -99,6 +101,8 @@ describe("modules guild settings", () => {
 		if (import.meta.client) {
 			clearNuxtState();
 		}
+
+		useActiveGuild().selectGuild(GUILD_ID);
 	});
 
 	it("renders a toggle for every module and a configure button for the enabled ones", async () => {
@@ -185,7 +189,9 @@ describe("modules guild settings", () => {
 			expect(wrapper.find('[aria-label="Toggle Social"]').exists()).toBe(false);
 			expect(wrapper.text()).toContain("Staryl is not in this server");
 			const invite = wrapper.findAll("a").find((link) => link.text() === "Invite Staryl");
-			expect(invite?.attributes("href")).toBe(useInvites().Staryl);
+			const href = new URL(invite?.attributes("href") ?? "");
+			expect(href.searchParams.get("guild_id")).toBe(GUILD_ID);
+			expect(href.searchParams.get("disable_guild_select")).toBe("true");
 		});
 
 		it("says Social is not available when Staryl cannot be reached, and tries again", async () => {

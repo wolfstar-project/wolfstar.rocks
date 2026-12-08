@@ -61,6 +61,8 @@ import {
 	DashboardSkeleton,
 	ErrorPage,
 	OauthStatusPanel,
+	GuildAntinukeIncidents,
+	GuildAntinukePolicyCard,
 	GuildAppealsEmojiPicker,
 	GuildAppealsFormEditor,
 	GuildAppealsQueue,
@@ -83,6 +85,7 @@ import {
 	GuildExternalModuleCard,
 	GuildServerRail,
 	GuildSettingsAccess,
+	GuildSettingsAntiNuke,
 	GuildSettingsAppeals,
 	GuildSettingsAutoDelete,
 	GuildSettingsAutoMessage,
@@ -1270,6 +1273,109 @@ describe("component accessibility audits", () => {
 				}),
 			);
 			const component = await mountSuspended(GuildSettingsAccess);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("Anti-Nuke", () => {
+		const GUILD_ID = "123456789012345678";
+		const EXECUTOR = "200000000000000001";
+		const policy = {
+			category: "Members",
+			duration: 3600,
+			enabled: true,
+			isDefault: false,
+			punishment: "Timeout",
+			threshold: 5,
+			window: 60,
+		} as const;
+		const actions = {
+			restore: async () => ({ ok: true as const, value: policy }),
+			save: async () => ({ ok: true as const, value: policy }),
+		};
+
+		function openGuild() {
+			clearNuxtData();
+			registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/policies`, {
+				method: "GET",
+				handler: () => [policy, { ...policy, category: "Roles", isDefault: true }],
+			});
+			registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/incidents`, {
+				method: "GET",
+				handler: () => ({
+					incidents: [
+						{
+							actionCount: 12,
+							caseId: null,
+							category: "Channels",
+							createdAt: "2026-12-04T10:00:00.000Z",
+							detail: null,
+							entries: [
+								{
+									action: 12,
+									at: 1_796_000_000_000,
+									id: "e1",
+									targetId: null,
+									targetName: "general",
+								},
+							],
+							executorId: EXECUTOR,
+							id: "10",
+							outcome: "Punished",
+							punishment: "Ban",
+							resolution: null,
+							resolvedAt: null,
+							resolvedBy: null,
+							takenRoles: [],
+						},
+					],
+					members: {
+						[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
+					},
+					nextBefore: null,
+				}),
+			});
+			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
+				method: "GET",
+				handler: () => [],
+			});
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(
+				createMockGuildData(GUILD_ID, { antiNukeEnabled: true }),
+			);
+		}
+
+		it("GuildSettingsAntiNuke has no accessibility violations for a user who cannot edit", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildSettingsAntiNuke);
+			await vi.waitFor(() => expect(component.text()).toContain("Raider"));
+			await vi.waitFor(() => expect(component.text()).toContain("Members"));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildAntinukePolicyCard has no accessibility violations while it can be edited", async () => {
+			const component = await mountSuspended(GuildAntinukePolicyCard, {
+				props: { actions, canEdit: true, policy },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildAntinukePolicyCard has no accessibility violations while it is read only", async () => {
+			const component = await mountSuspended(GuildAntinukePolicyCard, {
+				props: { actions, canEdit: false, policy: { ...policy, isDefault: true } },
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildAntinukeIncidents has no accessibility violations with an incident", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildAntinukeIncidents);
+			await vi.waitFor(() => expect(component.text()).toContain("Raider"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

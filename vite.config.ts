@@ -556,6 +556,40 @@ export default defineConfig({
 			() =>
 				defineVitestProject({
 					test: {
+						environment: "nuxt",
+						environmentOptions: {
+							nuxt: {
+								domEnvironment: "happy-dom",
+								overrides: {
+									runtimeConfig: {
+										public: {
+											clientId: "test-discord-client-id",
+										},
+									},
+									vue: { runtimeCompiler: true },
+									experimental: {
+										payloadExtraction: false,
+									},
+									pwa: { pwaAssets: { disabled: true } },
+									// Use nuxt-msw's Node server helper only in the Nuxt test project.
+									msw: { enable: true, testUtils: true },
+									sentry: { enabled: false },
+									sitemap: { enabled: false },
+									ogImage: { enabled: false },
+								},
+								rootDir,
+							},
+						},
+						include: ["test/nuxt/**/*.{test,spec}.ts"],
+						exclude: ["test/nuxt/**/*.browser.spec.ts"],
+						setupFiles: ["test/nuxt/setup.ts"],
+						name: "nuxt",
+					},
+				}),
+			// Specs that measure layout or computed styles: happy-dom draws nothing.
+			() =>
+				defineVitestProject({
+					test: {
 						browser: {
 							enabled: true,
 							instances: [{ browser: "chromium", headless: true }],
@@ -579,8 +613,6 @@ export default defineConfig({
 										payloadExtraction: false,
 									},
 									pwa: { pwaAssets: { disabled: true } },
-									// Use nuxt-msw's Node server helper only in the Nuxt test project.
-									msw: { enable: true, testUtils: true },
 									sentry: { enabled: false },
 									sitemap: { enabled: false },
 									ogImage: { enabled: false },
@@ -588,9 +620,9 @@ export default defineConfig({
 								rootDir,
 							},
 						},
-						include: ["test/nuxt/**/*.{test,spec}.ts"],
-						setupFiles: ["test/nuxt/setup.ts"],
-						name: "nuxt",
+						include: ["test/nuxt/**/*.browser.spec.ts"],
+						setupFiles: ["test/nuxt/setup-browser.ts"],
+						name: "nuxt-browser",
 					},
 				}),
 		],

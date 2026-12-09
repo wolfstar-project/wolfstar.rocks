@@ -1,8 +1,10 @@
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, ref } from "vue";
 import DashboardLayout from "~/layouts/dashboard.vue";
 import { createMockChannel, createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
+import { server } from "~~/test/nuxt/msw";
 import { mockAuth } from "../utils/auth";
 
 const GUILD_ID = "254360814063058944";
@@ -18,14 +20,14 @@ mockNuxtImport("useUser", () => () => ({
 // The server list sends each server without its channels.
 const listed = () => createMockOauthFlattenedGuild({ id: GUILD_ID, channels: [] });
 
-registerEndpoint(`/api/guilds/${GUILD_ID}`, {
-	method: "GET",
-	handler: () => createMockOauthFlattenedGuild({ id: GUILD_ID, channels: [createMockChannel()] }),
-});
-registerEndpoint(`/api/guilds/${GUILD_ID}/settings`, {
-	method: "GET",
-	handler: () => "{}",
-});
+server.use(
+	http.get(`/api/guilds/${GUILD_ID}`, () =>
+		HttpResponse.json(
+			createMockOauthFlattenedGuild({ id: GUILD_ID, channels: [createMockChannel()] }),
+		),
+	),
+);
+server.use(http.get(`/api/guilds/${GUILD_ID}/settings`, () => HttpResponse.json("{}")));
 
 describe("the open server's data", () => {
 	afterEach(() => {

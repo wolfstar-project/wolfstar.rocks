@@ -1,5 +1,6 @@
 import type { CommandRule } from "#shared/utils/command-rules";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import RuleList from "~/components/guild/commands/RuleList.vue";
 import {
@@ -7,6 +8,7 @@ import {
 	createMockOauthFlattenedGuild,
 	createMockRole,
 } from "~~/test/mocks/discord";
+import { server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 const HIGH = "300000000000000001";
@@ -28,7 +30,7 @@ mockNuxtImport("useGuildData", () => () => ({
 	),
 }));
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, { method: "GET", handler: () => [] });
+server.use(http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])));
 
 function rule(command: string, lists: Partial<Omit<CommandRule, "command">> = {}): CommandRule {
 	return {

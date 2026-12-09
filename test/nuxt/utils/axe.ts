@@ -43,6 +43,15 @@ export async function runAxe(
 	for (const element of options?.include ?? []) {
 		container.appendChild(element.cloneNode(true));
 	}
+	// happy-dom loads no stylesheet: drop what Tailwind's `hidden` utility hides
+	// from everyone in the browser, or axe audits markup no one can reach.
+	for (const hidden of container.querySelectorAll(".hidden")) hidden.remove();
+	// An open modal hides the rest of the page with `aria-hidden` (marked by
+	// `data-aria-hidden`) and traps focus in the dialog. Audit what the modal
+	// leaves reachable: the page behind it is audited by the closed-state tests.
+	for (const hiddenByModal of container.querySelectorAll("[data-aria-hidden]")) {
+		hiddenByModal.remove();
+	}
 
 	try {
 		return await axe.run(container, axeRunOptions);

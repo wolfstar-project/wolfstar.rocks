@@ -1,25 +1,25 @@
 import type { OnboardingStageInput, OnboardingState } from "#shared/utils/onboarding";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "666666666666666666";
 const BASE = `/api/guilds/${GUILD_ID}/onboarding`;
 
 // What the server holds: a write with an older revision than this is refused.
-let server: OnboardingState = createMockOnboardingState();
+let stored: OnboardingState = createMockOnboardingState();
 let bodies: unknown[] = [];
 
 function refuse(statusCode: number, data: Record<string, unknown>): never {
-	throw createError({ data, statusCode });
+	throw errorResponse({ data, statusCode });
 }
 
 /** Refuses an old revision as the routes do, then stores the change at the next one. */
 function write(revision: unknown, change: (current: OnboardingState) => Partial<OnboardingState>) {
-	if (revision !== server.revision) refuse(409, { code: "conflict" });
-	server = { ...server, ...change(server), revision: server.revision + 1 };
-	return server;
+	if (revision !== stored.revision) refuse(409, { code: "conflict" });
+	stored = { ...stored, ...change(stored), revision: stored.revision + 1 };
+	return stored;
 }
 
 const stageInput: OnboardingStageInput = {
@@ -36,80 +36,81 @@ const stageInput: OnboardingStageInput = {
 	trigger: "Join",
 };
 
-registerEndpoint(BASE, { handler: () => server, method: "GET" });
+server.use(http.get(BASE, () => HttpResponse.json(stored)));
 
-// h3's `readBody` needs Node's `Buffer`, which the browser has not: the body
-// is read off the web request the event carries.
-registerEndpoint(BASE, {
-	handler: async (event) => {
-		const body = (await event.req.json()) as { revision: number; logChannelId: string | null };
+server.use(
+	http.patch(BASE, async ({ request }) => {
+		const body = (await request.json()) as { revision: number; logChannelId: string | null };
 		bodies.push(body);
 		if (body.logChannelId === "999") {
 			refuse(422, { code: "logPermissions", missing: ["SendMessages"] });
 		}
-		return write(body.revision, () => ({ logChannelId: body.logChannelId }));
-	},
-	method: "PATCH",
-});
+		return HttpResponse.json(write(body.revision, () => ({ logChannelId: body.logChannelId })));
+	}),
+);
 
-registerEndpoint(`${BASE}/stages`, {
-	handler: async (event) => {
-		const body = (await event.req.json()) as { revision: number; stage: OnboardingStageInput };
+server.use(
+	http.post(`${BASE}/stages`, async ({ request }) => {
+		const body = (await request.json()) as { revision: number; stage: OnboardingStageInput };
 		bodies.push(body);
-		return write(body.revision, (current) => ({
-			stages: [
-				...current.stages,
-				createMockOnboardingStage({
-					...body.stage,
-					id: String(current.stages.length + 1),
-					position: current.stages.length,
+		return HttpResponse.json(
+			write(body.revision, (current) => ({
+				stages: [
+					...current.stages,
+					createMockOnboardingStage({
+						...body.stage,
+						id: String(current.stages.length + 1),
+						position: current.stages.length,
+					}),
+				],
+			})),
+		);
+	}),
+);
+
+server.use(
+	http.put(`${BASE}/stages/order`, async ({ request }) => {
+		const body = (await request.json()) as { revision: number; order: string[] };
+		bodies.push(body);
+		return HttpResponse.json(
+			write(body.revision, (current) => ({
+				stages: body.order.flatMap((id, position) => {
+					const stage = current.stages.find((entry) => entry.id === id);
+					return stage ? [{ ...stage, position }] : [];
 				}),
-			],
-		}));
-	},
-	method: "POST",
-});
+			})),
+		);
+	}),
+);
 
-registerEndpoint(`${BASE}/stages/order`, {
-	handler: async (event) => {
-		const body = (await event.req.json()) as { revision: number; order: string[] };
-		bodies.push(body);
-		return write(body.revision, (current) => ({
-			stages: body.order.flatMap((id, position) => {
-				const stage = current.stages.find((entry) => entry.id === id);
-				return stage ? [{ ...stage, position }] : [];
-			}),
-		}));
-	},
-	method: "PUT",
-});
-
-registerEndpoint(`${BASE}/stages/1`, {
-	handler: async (event) => {
-		const body = (await event.req.json()) as {
+server.use(
+	http.patch(`${BASE}/stages/1`, async ({ request }) => {
+		const body = (await request.json()) as {
 			revision: number;
 			stage: Partial<OnboardingStageInput>;
 		};
 		bodies.push(body);
-		return write(body.revision, (current) => ({
-			stages: current.stages.map((stage) =>
-				stage.id === "1" ? { ...stage, ...body.stage } : stage,
-			),
-		}));
-	},
-	method: "PATCH",
-});
+		return HttpResponse.json(
+			write(body.revision, (current) => ({
+				stages: current.stages.map((stage) =>
+					stage.id === "1" ? { ...stage, ...body.stage } : stage,
+				),
+			})),
+		);
+	}),
+);
 
-registerEndpoint(`${BASE}/stages/1`, {
-	handler: (event) => {
-		const revision = Number(getQuery(event).revision);
+server.use(
+	http.delete(`${BASE}/stages/1`, ({ request }) => {
+		const revision = Number(new URL(request.url).searchParams.get("revision"));
 		bodies.push({ revision });
-		return write(revision, (current) => ({
-			stages: current.stages.filter((stage) => stage.id !== "1"),
-		}));
-	},
-	method: "DELETE",
-});
+		return HttpResponse.json(
+			write(revision, (current) => ({
+				stages: current.stages.filter((stage) => stage.id !== "1"),
+			})),
+		);
+	}),
+);
 
 async function openOnboarding() {
 	const onboarding = useOnboarding(GUILD_ID);
@@ -119,7 +120,7 @@ async function openOnboarding() {
 
 describe("useOnboarding", () => {
 	beforeEach(() => {
-		server = createMockOnboardingState({
+		stored = createMockOnboardingState({
 			revision: 4,
 			stages: [
 				createMockOnboardingStage({ id: "1", name: "Are you human?" }),
@@ -172,20 +173,20 @@ describe("useOnboarding", () => {
 	it("turns the conflict on when someone else wrote first, and keeps what the page showed", async () => {
 		const onboarding = await openOnboarding();
 		// Another administrator saves from the bot's panel.
-		server = { ...server, logChannelId: "777", revision: 5 };
+		stored = { ...stored, logChannelId: "777", revision: 5 };
 
 		const result = await onboarding.updateStage("1", { enabled: false });
 
 		expect(result).toStrictEqual({ error: { code: "conflict" }, ok: false });
 		expect(onboarding.conflict.value).toBe(true);
 		expect(onboarding.state.value?.revision).toBe(4);
-		expect(server.stages[0]?.enabled).toBe(true);
+		expect(stored.stages[0]?.enabled).toBe(true);
 	});
 
 	it("sends the revision a draft was opened on, and refuses it once the onboarding moved on", async () => {
 		const onboarding = await openOnboarding();
 		// The page reads again behind the editor, which was opened at revision 4.
-		server = { ...server, revision: 5 };
+		stored = { ...stored, revision: 5 };
 		await onboarding.refresh();
 		await vi.waitFor(() => expect(onboarding.state.value?.revision).toBe(5));
 
@@ -198,7 +199,7 @@ describe("useOnboarding", () => {
 
 	it("ends the conflict by reading the onboarding again", async () => {
 		const onboarding = await openOnboarding();
-		server = { ...server, logChannelId: "777", revision: 5 };
+		stored = { ...stored, logChannelId: "777", revision: 5 };
 		await onboarding.updateStage("1", { enabled: false });
 
 		await onboarding.reload();

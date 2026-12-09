@@ -1,7 +1,7 @@
 import { AppPreferencesDialog } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page } from "~~/test/nuxt/interaction";
 
 const screens = () => [
 	...document.body.querySelectorAll<HTMLElement>(

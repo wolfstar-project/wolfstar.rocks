@@ -2,12 +2,13 @@ import type {
 	ConfigurationImportResponse,
 	ConfigurationNotice,
 } from "#shared/utils/settings-transfer";
-import type { H3Event } from "h3";
 import { getNoticesDigest } from "#shared/utils/settings-transfer";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import Transfer from "~/components/guild/settings/Transfer.vue";
+import { jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 
@@ -31,16 +32,16 @@ let answer: ConfigurationImportResponse = {
 let requests = 0;
 let lastBody: Record<string, unknown> | undefined;
 
-// h3's `readBody` needs Node's `Buffer`, which the browser runner lacks; the
-// handler reads the web request as it is.
-registerEndpoint(`/api/guilds/${GUILD_ID}/settings/import`, {
-	method: "POST",
-	handler: async (event: H3Event) => {
-		requests += 1;
-		lastBody = (await event.req.json()) as Record<string, unknown>;
-		return answer;
-	},
-});
+server.use(
+	http.post(
+		`/api/guilds/${GUILD_ID}/settings/import`,
+		jsonResolver(async (request) => {
+			requests += 1;
+			lastBody = (await request.json()) as Record<string, unknown>;
+			return answer;
+		}),
+	),
+);
 
 async function chooseFile(wrapper: Awaited<ReturnType<typeof mountSuspended>>, text: string) {
 	const root: Element = wrapper.element;

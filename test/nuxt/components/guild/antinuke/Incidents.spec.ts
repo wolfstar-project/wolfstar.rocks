@@ -1,8 +1,9 @@
 import type { AntiNukeIncidentPage, AntiNukeIncidentView } from "#shared/utils/anti-nuke";
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getQuery } from "h3";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Incidents from "~/components/guild/antinuke/Incidents.vue";
+import { errorResponse, jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 const EXECUTOR = "200000000000000001";
@@ -42,18 +43,19 @@ function incident(overrides: Partial<AntiNukeIncidentView> = {}): AntiNukeIncide
 }
 
 function serve(page: Partial<AntiNukeIncidentPage>) {
-	registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/incidents`, {
-		handler: (): AntiNukeIncidentPage => ({
-			incidents: [],
-			members: {
-				[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
-				[RESOLVER]: { avatarUrl: null, displayName: "Owner", id: RESOLVER },
-			},
-			nextBefore: null,
-			...page,
-		}),
-		method: "GET",
-	});
+	server.use(
+		http.get(`/api/guilds/${GUILD_ID}/antinuke/incidents`, () =>
+			HttpResponse.json({
+				incidents: [],
+				members: {
+					[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
+					[RESOLVER]: { avatarUrl: null, displayName: "Owner", id: RESOLVER },
+				},
+				nextBefore: null,
+				...page,
+			}),
+		),
+	);
 }
 
 // Accessibility audits for GuildAntinukeIncidents live in test/nuxt/a11y.spec.ts.
@@ -164,28 +166,34 @@ describe("GuildAntinukeIncidents", () => {
 	it("says older incidents did not load, keeps the ones shown, and retries from the same page", async () => {
 		const befores: unknown[] = [];
 		let failing = true;
-		registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/incidents`, {
-			handler: (event): AntiNukeIncidentPage => {
-				const { before } = getQuery(event);
-				if (before === undefined) {
+		server.use(
+			http.get(
+				`/api/guilds/${GUILD_ID}/antinuke/incidents`,
+				jsonResolver((request) => {
+					const { before } = Object.fromEntries(new URL(request.url).searchParams);
+					if (before === undefined) {
+						return {
+							incidents: [incident({ id: "20" })],
+							members: {
+								[EXECUTOR]: {
+									avatarUrl: null,
+									displayName: "Raider",
+									id: EXECUTOR,
+								},
+							},
+							nextBefore: "20",
+						};
+					}
+					befores.push(before);
+					if (failing) throw errorResponse({ statusCode: 500 });
 					return {
-						incidents: [incident({ id: "20" })],
-						members: {
-							[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
-						},
-						nextBefore: "20",
+						incidents: [incident({ id: "19" })],
+						members: {},
+						nextBefore: null,
 					};
-				}
-				befores.push(before);
-				if (failing) throw createError({ statusCode: 500 });
-				return {
-					incidents: [incident({ id: "19" })],
-					members: {},
-					nextBefore: null,
-				};
-			},
-			method: "GET",
-		});
+				}),
+			),
+		);
 		const wrapper = await mountSuspended(Incidents);
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Show more incidents"));
 

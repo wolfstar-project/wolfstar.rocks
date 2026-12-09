@@ -1,27 +1,21 @@
 import type { DashboardAuditEntry } from "#shared/types/audit-log";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { MOCK_AUDIT_ENTRY } from "~~/test/mocks/auditLogs";
 import { GUILD_ID, authHeaders, requireTestSession } from "~~/test/nuxt/api/_helpers";
+import { server } from "~~/test/nuxt/msw";
 
 const LOGS_URL = `/api/guilds/${GUILD_ID}/logs`;
 
-registerEndpoint(LOGS_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return { entries: [MOCK_AUDIT_ENTRY], total: 1 };
-	},
-});
+// MSW matches the path alone, so this handler also answers the filtered URL.
+server.use(
+	http.get(LOGS_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json({ entries: [MOCK_AUDIT_ENTRY], total: 1 });
+	}),
+);
 
 const ACTOR_FILTER_URL = `${LOGS_URL}?actorId=987654321098765432`;
-registerEndpoint(ACTOR_FILTER_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return { entries: [MOCK_AUDIT_ENTRY], total: 1 };
-	},
-});
 
 describe(`GET ${LOGS_URL}`, () => {
 	describe("authentication", () => {

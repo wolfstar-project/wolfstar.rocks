@@ -22,8 +22,7 @@
  * resolution). See plan Open Question #1.
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery, setResponseHeader } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_CHANNELS, FIXTURE_GUILD } from "~~/test/nuxt/api/_fixtures";
 import {
@@ -32,44 +31,38 @@ import {
 	authHeaders,
 	requireTestSession,
 } from "~~/test/nuxt/api/_helpers";
+import { server } from "~~/test/nuxt/msw";
 
 const GUILD_URL = `/api/guilds/${GUILD_ID}`;
 
 // Mock guild endpoint
-registerEndpoint(GUILD_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
+server.use(
+	http.get(GUILD_URL, ({ request }) => {
+		requireTestSession(request);
 
 		// Simulate the rate-limit headers emitted by defineWrappedResponseHandler.
 		// This allows the rate-limit header assertion tests to work without starting a
 		// real Nuxt server. The values are static; the test only verifies header presence.
-		setResponseHeader(event, "x-ratelimit-limit", "2");
-		setResponseHeader(event, "x-ratelimit-remaining", "1");
-		setResponseHeader(
-			event,
-			"x-ratelimit-reset",
-			String(Math.floor((Date.now() + 5_000) / 1_000)),
-		);
+		const headers = {
+			"x-ratelimit-limit": "2",
+			"x-ratelimit-remaining": "1",
+			"x-ratelimit-reset": String(Math.floor((Date.now() + 5_000) / 1_000)),
+		};
 
-		const { shouldSerialize } = getQuery(event);
+		const shouldSerialize = new URL(request.url).searchParams.get("shouldSerialize");
 
 		if (shouldSerialize === "true" || shouldSerialize === "1") {
 			// Simulates the `transformGuild` path
-			return {
-				...FIXTURE_GUILD,
-				channels: FIXTURE_CHANNELS,
-				serialized: true,
-			};
+			return HttpResponse.json(
+				{ ...FIXTURE_GUILD, channels: FIXTURE_CHANNELS, serialized: true },
+				{ headers },
+			);
 		}
 
 		// Default: simulates flattenGuild path
-		return {
-			...FIXTURE_GUILD,
-			channels: FIXTURE_CHANNELS,
-		};
-	},
-});
+		return HttpResponse.json({ ...FIXTURE_GUILD, channels: FIXTURE_CHANNELS }, { headers });
+	}),
+);
 
 describe(`GET ${GUILD_URL}`, () => {
 	describe("authentication", () => {

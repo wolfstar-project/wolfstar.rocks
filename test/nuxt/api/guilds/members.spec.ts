@@ -15,8 +15,7 @@
  * become a 404 instead. The test below documents the current expectation.
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { createMockRole } from "~~/test/mocks/discord";
 import {
@@ -25,6 +24,7 @@ import {
 	authHeaders,
 	requireTestSession,
 } from "~~/test/nuxt/api/_helpers";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const MEMBER_LIST_URL = `/api/guilds/${GUILD_ID}/members`;
 const EXISTING_MEMBER_ID = MEMBER_USER_ID; // "111111111111111111"
@@ -51,35 +51,25 @@ const FIXTURE_FLAT_MEMBER = {
 };
 
 // Member list mock
-registerEndpoint(MEMBER_LIST_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return [FIXTURE_FLAT_MEMBER];
-	},
-});
-
-// Single member mocks – exact static URLs; registerEndpoint does not support :param
-registerEndpoint(SINGLE_MEMBER_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return FIXTURE_FLAT_MEMBER;
-	},
-});
-
-registerEndpoint(MISSING_MEMBER_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
+server.use(
+	http.get(MEMBER_LIST_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json([FIXTURE_FLAT_MEMBER]);
+	}),
+	http.get(SINGLE_MEMBER_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json(FIXTURE_FLAT_MEMBER);
+	}),
+	http.get(MISSING_MEMBER_URL, ({ request }) => {
+		requireTestSession(request);
 		// Real handler propagates Discord 10007 as 500; document that here.
-		throw createError({
+		return errorResponse({
 			message: "Unknown Member",
 			status: 500,
 			statusMessage: "Internal Server Error",
 		});
-	},
-});
+	}),
+);
 
 describe(`GET ${MEMBER_LIST_URL}`, () => {
 	describe("authentication", () => {

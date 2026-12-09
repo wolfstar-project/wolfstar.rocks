@@ -1,24 +1,22 @@
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { MOCK_MODERATION_ENTRY } from "~~/test/mocks/auditLogs";
 import { GUILD_ID, authHeaders, requireTestSession } from "~~/test/nuxt/api/_helpers";
+import { server } from "~~/test/nuxt/msw";
 
 const URL = `/api/guilds/${GUILD_ID}/logs/moderation`;
 
-// Single handler dispatches based on query params since registerEndpoint matches path only.
-registerEndpoint(URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		const query = getQuery(event);
-		if (query["moderatorId"] === "999") {
-			return { entries: [], total: 0 };
+// MSW matches the path only, so one handler dispatches on the query params.
+server.use(
+	http.get(URL, ({ request }) => {
+		requireTestSession(request);
+		if (new globalThis.URL(request.url).searchParams.get("moderatorId") === "999") {
+			return HttpResponse.json({ entries: [], total: 0 });
 		}
-		return { entries: [MOCK_MODERATION_ENTRY], total: 1 };
-	},
-});
+		return HttpResponse.json({ entries: [MOCK_MODERATION_ENTRY], total: 1 });
+	}),
+);
 
 describe(`GET ${URL}`, () => {
 	describe("authentication", () => {

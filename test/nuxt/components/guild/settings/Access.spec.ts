@@ -1,10 +1,12 @@
 import type { GuildData } from "#server/database";
 import { createAccessEntry } from "#shared/utils/dashboard-access";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Access from "~/components/guild/settings/Access.vue";
 import { createMockOauthFlattenedGuild, createMockRole } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 const OWNER_ID = "987654321098765432";
@@ -48,7 +50,7 @@ mockNuxtImport("useDiscordAccount", () => () => ({
 	discordUser: computed(() => ({ id: currentUserId.value })),
 }));
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, { method: "GET", handler: () => [] });
+server.use(http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])));
 
 function withNodes(roles: GuildData["permissionsRoles"]) {
 	mockGuildSettings.value = createMockGuildData(GUILD_ID, { permissionsRoles: roles });
@@ -127,14 +129,16 @@ describe("GuildSettingsAccess", () => {
 		withNodes([legacy]);
 		mockOriginalSettings.value = mockGuildSettings.value;
 		mockStagedChanges.value = { permissionsRoles: [rule, legacy] } as unknown as GuildData;
-		registerEndpoint(`/api/guilds/${GUILD_ID}/access/legacy`, {
-			method: "DELETE",
-			handler: () => {
-				// The admin switches servers while the removal is on its way.
-				mockOriginalSettings.value = createMockGuildData(OTHER_GUILD);
-				return { removed: 1 };
-			},
-		});
+		server.use(
+			http.delete(
+				`/api/guilds/${GUILD_ID}/access/legacy`,
+				jsonResolver(() => {
+					// The admin switches servers while the removal is on its way.
+					mockOriginalSettings.value = createMockGuildData(OTHER_GUILD);
+					return { removed: 1 };
+				}),
+			),
+		);
 
 		const wrapper = await mountSuspended(Access);
 		await wrapper

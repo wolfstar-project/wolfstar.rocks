@@ -75,25 +75,34 @@ describe("GuildAutomodDurationInput", () => {
 		wrapper.unmount();
 	});
 
-	it("puts back the duration from before the edit, not one typed on the way", async () => {
-		const wrapper = await mountSuspended(DurationInput, {
-			props: {
-				"label": "For",
-				"modelValue": 600_000,
-				"onUpdate:modelValue": (value: number) => wrapper.setProps({ modelValue: value }),
-			},
-		});
-		const field = wrapper.get<HTMLInputElement>("input");
+	// Enter submits the editor's form without a blur, so it settles the field too.
+	it.each([
+		["blur", { type: "blur" }],
+		["Enter", { type: "keydown", key: "Enter" }],
+	] as const)(
+		"puts back the duration from before the edit on %s, not one typed on the way",
+		async (_name, event) => {
+			const wrapper = await mountSuspended(DurationInput, {
+				props: {
+					"label": "For",
+					"modelValue": 600_000,
+					"onUpdate:modelValue": (value: number) =>
+						wrapper.setProps({ modelValue: value }),
+				},
+			});
+			const field = wrapper.get<HTMLInputElement>("input");
 
-		await field.trigger("focus");
-		await field.setValue("1");
-		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([60_000]);
-		await field.setValue("1 ora");
-		await field.trigger("blur");
-		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([600_000]);
+			await field.trigger("focus");
+			await field.setValue("1");
+			expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([60_000]);
+			await field.setValue("1 ora");
+			await field.trigger(event.type, "key" in event ? { key: event.key } : {});
+			expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([600_000]);
+			expect(field.element.value).toBe("10m");
 
-		wrapper.unmount();
-	});
+			wrapper.unmount();
+		},
+	);
 
 	it("writes 0 when the field is emptied", async () => {
 		const wrapper = await mount({ modelValue: 600_000 });

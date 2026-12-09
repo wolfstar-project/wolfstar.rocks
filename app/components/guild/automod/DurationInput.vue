@@ -16,7 +16,8 @@
 			class="w-full"
 			@update:model-value="onInput(String($event))"
 			@focus="onFocus"
-			@blur="onBlur"
+			@blur="settle"
+			@keydown.enter="settle"
 		/>
 		<ManaTextInput
 			v-else
@@ -30,7 +31,8 @@
 			spellcheck="false"
 			@update:model-value="onInput"
 			@focus="onFocus"
-			@blur="onBlur"
+			@blur="settle"
+			@keydown.enter="settle"
 		/>
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
 			<div
@@ -137,13 +139,15 @@ function onFocus() {
 
 // A keystroke can write a duration on its way to text the field cannot read
 // (`1` of `1 ora`), so that text puts back the duration from before the
-// edit. What the field shows is then always what a save sends.
-function onBlur() {
+// edit. What the field shows is then always what a save sends. Enter runs it
+// too: it submits the editor's form without a blur.
+function settle() {
 	if (reading.value._tag === "Invalid") {
 		problem.value = text.value.trim();
 		milliseconds.value = atFocus;
 	}
 	text.value = shown(milliseconds.value);
+	atFocus = milliseconds.value;
 }
 
 function add(step: number) {

@@ -513,6 +513,8 @@ export default defineNuxtConfig({
 		early404: true,
 		// Reject $fetch/useFetch calls to paths no server route answers.
 		strictRouteTypes: true,
+		// Registers page tools with browsers that ship WebMCP; a no-op elsewhere.
+		webmcp: true,
 	},
 
 	compatibilityDate: "2025-09-20",

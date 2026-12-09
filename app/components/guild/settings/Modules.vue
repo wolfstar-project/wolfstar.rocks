@@ -162,7 +162,6 @@ import type { ExternalModuleCardStatus } from "~/components/guild/ExternalModule
 import type { AutoChannelSlug } from "~/composables/useAutoChannels";
 const { tc, ts } = useI18n();
 const toast = useToast();
-const invites = useInvites();
 const { goToSection } = useDashboardNavigation();
 const { guildSettings } = useGuildSettings();
 
@@ -341,7 +340,7 @@ const externalStatus = computed<
 						),
 					}
 				: status.kind === "not-installed"
-					? { kind: "not-installed", inviteUrl: invites.Staryl }
+					? { kind: "not-installed", inviteUrl: starylInviteURL(activeGuildId.value) }
 					: status,
 	};
 });

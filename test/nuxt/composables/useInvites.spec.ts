@@ -16,6 +16,22 @@ describe("useInvites", () => {
 		expect(invite.searchParams.get("scope")).toBe("bot applications.commands");
 	});
 
+	it("opens Staryl's invite on the given server, with the server picker locked", () => {
+		const invite = new URL(starylInviteURL("123456789012345678"));
+
+		expect(invite.searchParams.get("client_id")).toBe("1489991104672567386");
+		expect(invite.searchParams.get("permissions")).toBe("19456");
+		expect(invite.searchParams.get("guild_id")).toBe("123456789012345678");
+		expect(invite.searchParams.get("disable_guild_select")).toBe("true");
+	});
+
+	it("leaves the server to pick when Staryl is invited without one", () => {
+		const invite = new URL(useInvites().Staryl);
+
+		expect(invite.searchParams.has("guild_id")).toBe(false);
+		expect(invite.searchParams.has("disable_guild_select")).toBe(false);
+	});
+
 	it("should have WolfStar invite as a Discord authorize URL", () => {
 		const invites = useInvites();
 		expect(invites.WolfStar).toContain("https://discord.com/oauth2/authorize");

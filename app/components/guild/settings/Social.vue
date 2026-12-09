@@ -51,7 +51,7 @@
 			variant="primary"
 			class="mt-2"
 			size="sm"
-			:to="invites.Staryl"
+			:to="starylInviteURL(activeGuildId)"
 			target="_blank"
 			external
 		>
@@ -373,7 +373,6 @@ import type { SocialDraftRequest, SocialEditTarget } from "~/utils/social";
 
 const { tc, ts } = useI18n();
 const toast = useToast();
-const invites = useInvites();
 const { activeGuildId } = useActiveGuild();
 const { guildData } = useGuildData();
 const {

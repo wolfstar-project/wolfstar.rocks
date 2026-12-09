@@ -12,6 +12,7 @@ import {
 	type AutoDeleteAllowKind,
 	type AutoPurgeFilter,
 } from "#shared/utils/auto-channels";
+import { spellDuration } from "~/utils/duration-units";
 
 /** The most rows each table holds for a server. */
 export const AUTO_CHANNEL_MAXIMUMS: Record<AutoChannelSlug, number> = {
@@ -20,35 +21,14 @@ export const AUTO_CHANNEL_MAXIMUMS: Record<AutoChannelSlug, number> = {
 	autopurge: MAXIMUM_AUTO_PURGES,
 };
 
-const UNITS = [
-	["day", 86_400],
-	["hour", 3600],
-	["minute", 60],
-	["second", 1],
-] as const;
-
-/** The largest unit that holds `seconds` as a whole number, and how many of it. */
-function wholeUnit(seconds: number) {
-	for (const [unit, size] of UNITS) {
-		if (seconds % size === 0) return { amount: seconds / size, unit };
-	}
-	return { amount: seconds, unit: "second" as const };
-}
-
-/** `43200` as "12 hours", in `locale`; the forms Auto-Message and the editor show. */
+/** `43200` as "12 hours" and `5400` as "1 hour, 30 minutes", in `locale`. */
 export function spellSeconds(seconds: number, locale: string): string {
-	const { amount, unit } = wholeUnit(seconds);
-	return new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(
-		amount,
-	);
+	return spellDuration(seconds * 1000, locale);
 }
 
-/** `43200` as "12h", in `locale`; the form the tables show. */
+/** `43200` as "12h" and `5400` as "1h 30m", in `locale`; the form the tables show. */
 export function compactSeconds(seconds: number, locale: string): string {
-	const { amount, unit } = wholeUnit(seconds);
-	return new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "narrow" }).format(
-		amount,
-	);
+	return spellDuration(seconds * 1000, locale, "narrow");
 }
 
 /** When a schedule runs next, from `now`: "in 3 hours", "tomorrow". */
@@ -178,3 +158,6 @@ export function autoChannelBody(slug: AutoChannelSlug, draft: AutoChannelDraft) 
 			return { content: draft.content, interval: draft.interval, mentions: draft.mentions };
 	}
 }
+
+/** What the `+` buttons of the Auto-Delete delay add: it is at most a day. */
+export const AUTO_DELETE_STEPS = [10_000, 60_000, 600_000, 3_600_000] as const;

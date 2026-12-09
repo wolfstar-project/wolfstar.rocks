@@ -579,6 +579,8 @@ export default defineConfig({
 										payloadExtraction: false,
 									},
 									pwa: { pwaAssets: { disabled: true } },
+									// Use nuxt-msw's Node server helper only in the Nuxt test project.
+									msw: { enable: true, testUtils: true },
 									sentry: { enabled: false },
 									sitemap: { enabled: false },
 									ogImage: { enabled: false },

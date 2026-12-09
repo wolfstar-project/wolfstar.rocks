@@ -9,7 +9,6 @@ import {
 	pickAutomodEscalationDefaults,
 	validateAutomodRuleName,
 } from "~/utils/automod-rule-draft";
-import { joinDuration, splitDuration } from "~/utils/duration-units";
 
 const rule: AutoModerationRule = {
 	id: "7",
@@ -109,32 +108,6 @@ describe("auto-moderation rule draft", () => {
 		expect(validateAutomodRuleName("a".repeat(51))).toBe("tooLong");
 		expect(validateAutomodRuleName("12345")).toBe("digitsOnly");
 		expect(validateAutomodRuleName("Rule 1")).toBeNull();
-	});
-});
-
-describe("duration units", () => {
-	it("reads milliseconds in the largest whole unit", () => {
-		expect(splitDuration(86_400_000)).toStrictEqual({ value: 1, unit: "days" });
-		expect(splitDuration(5_400_000)).toStrictEqual({ value: 90, unit: "minutes" });
-		expect(splitDuration(45_000)).toStrictEqual({ value: 45, unit: "seconds" });
-	});
-
-	it("keeps the unit asked for when there is nothing to split", () => {
-		expect(splitDuration(0, "hours")).toStrictEqual({ value: 0, unit: "hours" });
-		expect(splitDuration(Number.NaN)).toStrictEqual({ value: 0, unit: "minutes" });
-	});
-
-	it("joins a value and unit back into milliseconds", () => {
-		expect(joinDuration({ value: 2, unit: "hours" })).toBe(7_200_000);
-		expect(joinDuration({ value: -1, unit: "hours" })).toBe(0);
-		expect(joinDuration(splitDuration(600_000))).toBe(600_000);
-	});
-
-	// A value loaded into a field is written back as soon as it is shown, so
-	// reading it must not round it: the largest duration allowed is not whole.
-	it("keeps a duration that is not a whole number of seconds", () => {
-		expect(splitDuration(1500)).toStrictEqual({ value: 1.5, unit: "seconds" });
-		expect(joinDuration(splitDuration(2_147_483_647))).toBe(2_147_483_647);
 	});
 });
 

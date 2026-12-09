@@ -26,9 +26,7 @@
 				:disabled="isDisabled"
 				:required="required || field?.required"
 				:aria-invalid="hasError || undefined"
-				:aria-describedby="
-					field?.describedById ?? formField.ariaAttrs.value?.['aria-describedby']
-				"
+				:aria-describedby="describedBy"
 				class="mana-text-input-native"
 				@input="onInput"
 				@compositionend="onInput"
@@ -105,6 +103,16 @@ const formField = useFormField({
 		return id;
 	},
 });
+// An `aria-describedby` given to the control adds to the field's own.
+const describedBy = computed(
+	() =>
+		[
+			field?.value.describedById ?? formField.ariaAttrs.value?.["aria-describedby"],
+			attrs["aria-describedby"],
+		]
+			.filter((id) => typeof id === "string" && id !== "")
+			.join(" ") || undefined,
+);
 const input = useTemplateRef("input");
 // A disabled field disables the control inside it.
 const isDisabled = computed(

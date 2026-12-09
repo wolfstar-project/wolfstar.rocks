@@ -25,6 +25,8 @@
 		"not_found_description": "The page you are looking for doesn't exist or may have been moved. Check the link or head back home.",
 		"generic_title": "Unexpected error",
 		"generic_description": "Something didn't go as planned. You can try again or head back home.",
+		"section_unavailable": "",
+		"section_unavailable_description": "",
 		"back_to_home": "Back to home"
 	}
 }

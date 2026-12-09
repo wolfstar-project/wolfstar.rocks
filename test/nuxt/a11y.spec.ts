@@ -60,6 +60,7 @@ import {
 	DashboardSidebar,
 	DashboardSkeleton,
 	ErrorPage,
+	SectionBoundary,
 	OauthStatusPanel,
 	GuildAntinukeIncidents,
 	GuildAntinukePolicyCard,
@@ -144,7 +145,7 @@ import {
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
 import { createError } from "nuxt/app";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { h } from "vue";
+import { defineComponent, h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
 import {
@@ -3100,6 +3101,39 @@ describe("component accessibility audits", () => {
 							message: "fetch failed",
 						}),
 					},
+				});
+				const results = await runAxe(component);
+				expect(results.violations).toEqual([]);
+			});
+		});
+
+		describe("SectionBoundary", () => {
+			const BrokenSection = defineComponent({
+				setup() {
+					throw new Error("render failed");
+				},
+			});
+
+			it("should have no accessibility violations when its section renders", async () => {
+				const component = await mountSuspended(SectionBoundary, {
+					slots: { default: () => h("section", [h("h2", "Section"), h("p", "Content")]) },
+				});
+				const results = await runAxe(component);
+				expect(results.violations).toEqual([]);
+			});
+
+			it("should have no accessibility violations in its notice", async () => {
+				const component = await mountSuspended(SectionBoundary, {
+					slots: { default: () => h(BrokenSection) },
+				});
+				const results = await runAxe(component);
+				expect(results.violations).toEqual([]);
+			});
+
+			it("should have no accessibility violations in its notice inside an article", async () => {
+				const component = await mountSuspended(SectionBoundary, {
+					props: { contained: false },
+					slots: { default: () => h(BrokenSection) },
 				});
 				const results = await runAxe(component);
 				expect(results.violations).toEqual([]);

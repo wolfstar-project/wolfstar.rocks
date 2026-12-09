@@ -104,6 +104,28 @@ describe("GuildAutomodDurationInput", () => {
 		},
 	);
 
+	// Enter keeps the focus, so the next edit starts from the settled duration.
+	it("puts back the settled duration on a second Enter in the same focus", async () => {
+		const wrapper = await mountSuspended(DurationInput, {
+			props: {
+				"label": "For",
+				"modelValue": 600_000,
+				"onUpdate:modelValue": (value: number) => wrapper.setProps({ modelValue: value }),
+			},
+		});
+		const field = wrapper.get<HTMLInputElement>("input");
+
+		await field.trigger("focus");
+		for (const typed of ["1", "1 ora", "5", "5 xx"]) {
+			await field.setValue(typed);
+			if (typed.includes(" ")) await field.trigger("keydown", { key: "Enter" });
+		}
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([600_000]);
+		expect(field.element.value).toBe("10m");
+
+		wrapper.unmount();
+	});
+
 	it("writes 0 when the field is emptied", async () => {
 		const wrapper = await mount({ modelValue: 600_000 });
 		await wrapper.get("input").setValue("");

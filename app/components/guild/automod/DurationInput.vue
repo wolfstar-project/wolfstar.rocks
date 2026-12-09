@@ -141,13 +141,17 @@ function onFocus() {
 // (`1` of `1 ora`), so that text puts back the duration from before the
 // edit. What the field shows is then always what a save sends. Enter runs it
 // too: it submits the editor's form without a blur.
+//
+// The settled duration is computed once: under `v-model`, `milliseconds`
+// keeps the old prop until the parent renders, so reading it back after the
+// write would give the duration the keystroke wrote.
 function settle() {
-	if (reading.value._tag === "Invalid") {
-		problem.value = text.value.trim();
-		milliseconds.value = atFocus;
-	}
-	text.value = shown(milliseconds.value);
-	atFocus = milliseconds.value;
+	const unreadable = reading.value._tag === "Invalid";
+	const settled = unreadable ? atFocus : milliseconds.value;
+	if (unreadable) problem.value = text.value.trim();
+	milliseconds.value = settled;
+	text.value = shown(settled);
+	atFocus = settled;
 }
 
 function add(step: number) {

@@ -16,6 +16,7 @@ import {
 	UpdatesPostCard,
 	ConsentManager,
 	ConsentSettingsDialog,
+	FeedbackModal,
 
 	// #region Wolfstar components
 	WolfstarCommandsSection,
@@ -209,6 +210,25 @@ describe("component accessibility audits", () => {
 			isModalActive.value = false;
 			component.unmount();
 		});
+	});
+
+	describe("Feedback dialog", () => {
+		it("should have no accessibility violations for the open feedback dialog", async () => {
+			const component = await mountSuspended(FeedbackModal, {
+				props: { open: true },
+				attachTo: document.body,
+			});
+			await vi.waitFor(
+				() => expect(document.querySelector('[role="dialog"] form')).not.toBeNull(),
+				{
+					timeout: 15_000,
+				},
+			);
+			const panel = document.querySelector('[role="dialog"]');
+			const results = await runAxe(component, { include: panel ? [panel] : [] });
+			expect(results.violations).toEqual([]);
+			component.unmount();
+		}, 30_000);
 	});
 
 	describe("UChart of the overview", () => {

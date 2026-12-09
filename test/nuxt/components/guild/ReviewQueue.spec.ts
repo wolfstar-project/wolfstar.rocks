@@ -1,9 +1,11 @@
 import type { ReportEntry } from "#shared/types/report";
 import { GuildReviewQueue } from "#components";
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getQuery } from "h3";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { enableAutoUnmount } from "@vue/test-utils";
+import { http } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
+import { errorResponse, jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 
@@ -53,23 +55,34 @@ const requestedOffsets: number[] = [];
 let serverTotal: number | null = null;
 let failReads = false;
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/reports`, {
-	method: "GET",
-	handler: (event) => {
-		const status = getQuery(event)["status"] as string | undefined;
-		requestedStatuses.push(status);
-		const q = getQuery(event)["q"] as string | undefined;
-		requestedSearches.push(q);
-		if (failReads) throw createError({ statusCode: 500, statusMessage: "Down" });
-		requestedOffsets.push(Number(getQuery(event)["offset"] ?? 0));
-		const entries = REPORTS.filter(
-			(entry) =>
-				(!status || entry.status === status) &&
-				(!q || entry.targetTag.includes(q) || entry.reason.includes(q)),
-		);
-		return { entries, total: serverTotal ?? entries.length };
-	},
-});
+server.use(
+	http.get(
+		`/api/guilds/${GUILD_ID}/reports`,
+		jsonResolver((request) => {
+			const status = Object.fromEntries(new URL(request.url).searchParams)["status"] as
+				| string
+				| undefined;
+			requestedStatuses.push(status);
+			const q = Object.fromEntries(new URL(request.url).searchParams)["q"] as
+				| string
+				| undefined;
+			requestedSearches.push(q);
+			if (failReads) throw errorResponse({ statusCode: 500, statusMessage: "Down" });
+			requestedOffsets.push(
+				Number(Object.fromEntries(new URL(request.url).searchParams)["offset"] ?? 0),
+			);
+			const entries = REPORTS.filter(
+				(entry) =>
+					(!status || entry.status === status) &&
+					(!q || entry.targetTag.includes(q) || entry.reason.includes(q)),
+			);
+			return { entries, total: serverTotal ?? entries.length };
+		}),
+	),
+);
+
+// A queue left mounted would answer the next test's reads from its own.
+enableAutoUnmount(afterEach);
 
 // Accessibility audits for GuildReviewQueue live in test/nuxt/a11y.spec.ts.
 describe("GuildReviewQueue", () => {

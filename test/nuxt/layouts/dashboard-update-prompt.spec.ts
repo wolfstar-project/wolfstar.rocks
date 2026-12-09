@@ -1,9 +1,11 @@
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
 import DashboardLayout from "~/layouts/dashboard.vue";
 import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { server } from "~~/test/nuxt/msw";
 import { mockAuth } from "../utils/auth";
 
 mockAuth({ name: "Wolf" });
@@ -15,9 +17,15 @@ mockNuxtImport("useUser", () => () => ({
 
 const GUILD_ID = "123456789012345678";
 // The open server must load, or the layout drops it and the staged changes with it.
-registerEndpoint(`/api/guilds/${GUILD_ID}`, () => createMockOauthFlattenedGuild({ id: GUILD_ID }));
-registerEndpoint(`/api/guilds/${GUILD_ID}/settings`, () =>
-	JSON.stringify(createMockGuildData(GUILD_ID)),
+server.use(
+	http.all(`/api/guilds/${GUILD_ID}`, () =>
+		HttpResponse.json(createMockOauthFlattenedGuild({ id: GUILD_ID })),
+	),
+);
+server.use(
+	http.all(`/api/guilds/${GUILD_ID}/settings`, () =>
+		HttpResponse.json(createMockGuildData(GUILD_ID)),
+	),
 );
 
 const Page = defineComponent({ render: () => h("h1", "page") });

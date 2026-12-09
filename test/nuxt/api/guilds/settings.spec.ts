@@ -19,46 +19,35 @@
  * - 200 for a valid authenticated PATCH
  *
  * ## Note on body parsing
- * `registerEndpoint` mock handlers run in a Nitro server that does not expose
- * the browser-originated request body to `readBody`/`readRawBody` – the stream
- * is always empty. We therefore use the presence of a `Content-Type: application/json`
- * header as a proxy: `ofetch` sets it only when `body` is a non-null object,
+ * The handlers use the presence of a `Content-Type: application/json`
+ * header as a proxy for a body: `ofetch` sets it only when `body` is a non-null object,
  * so "no Content-Type" reliably means "no body was sent". Field-level validation
  * (empty `data` array, etc.) is covered by real handler unit tests, not here.
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getHeader } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_SERIALIZED_SETTINGS } from "~~/test/nuxt/api/_fixtures";
 import { GUILD_ID, authHeaders, requireTestSession } from "~~/test/nuxt/api/_helpers";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const SETTINGS_URL = `/api/guilds/${GUILD_ID}/settings`;
 
 // GET mock
-registerEndpoint(SETTINGS_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return FIXTURE_SERIALIZED_SETTINGS;
-	},
-});
+server.use(
+	http.get(SETTINGS_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json(FIXTURE_SERIALIZED_SETTINGS);
+	}),
+	// PATCH mock: Content-Type header presence stands for the body.
+	//   "Content-Type: application/json" → ofetch sent a non-null body  → 200
+	//   no Content-Type                  → ofetch sent undefined/null    → 400
+	http.patch(SETTINGS_URL, ({ request }) => {
+		requireTestSession(request);
 
-// PATCH mock
-//
-// Body stream is not available in registerEndpoint context (browser-to-Nitro
-// path does not forward the body buffer to the mock handler). We use
-// Content-Type header presence as a proxy instead:
-//   "Content-Type: application/json" → ofetch sent a non-null body  → 200
-//   no Content-Type                  → ofetch sent undefined/null    → 400
-registerEndpoint(SETTINGS_URL, {
-	method: "PATCH",
-	handler: (event) => {
-		requireTestSession(event);
-
-		const contentType = getHeader(event, "content-type") ?? "";
+		const contentType = request.headers.get("content-type") ?? "";
 		if (!contentType.includes("application/json")) {
-			throw createError({
+			return errorResponse({
 				message: "Invalid request body or missing data",
 				status: 400,
 				statusMessage: "Bad Request",
@@ -67,9 +56,9 @@ registerEndpoint(SETTINGS_URL, {
 
 		// Return fixture settings unchanged; the real handler's field-level
 		// validation and merge logic is covered by unit tests, not here.
-		return FIXTURE_SERIALIZED_SETTINGS;
-	},
-});
+		return HttpResponse.json(FIXTURE_SERIALIZED_SETTINGS);
+	}),
+);
 
 describe(`GET ${SETTINGS_URL}`, () => {
 	describe("authentication", () => {

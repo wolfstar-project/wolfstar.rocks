@@ -1,7 +1,7 @@
 import type { JoinGuardQueuePage, JoinGuardRequestState } from "#shared/utils/join-guard";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "555555555555555555";
 const BASE = `/api/guilds/${GUILD_ID}/joinguard`;
@@ -12,32 +12,39 @@ let posted: unknown[] = [];
 let looks = 0;
 let requestError: JoinGuardRequestState["error"] = null;
 
-registerEndpoint(`${BASE}/checkpoints`, {
-	method: "GET",
-	handler: (event): JoinGuardQueuePage => {
-		const query = getQuery(event);
+server.use(
+	http.get(`${BASE}/checkpoints`, ({ request }) => {
+		const query = Object.fromEntries(new URL(request.url).searchParams);
 		queries.push(query);
-		return { counts, entries: [], nextCursor: query.cursor ? null : "cursor-2", waiting: 3 };
-	},
-});
+		const page: JoinGuardQueuePage = {
+			counts,
+			entries: [],
+			nextCursor: query.cursor ? null : "cursor-2",
+			waiting: 3,
+		};
+		return HttpResponse.json(page);
+	}),
+);
 
-// h3's `readBody` needs Node's `Buffer`, which the browser has not: the body
-// is read off the web request the event carries.
-registerEndpoint(`${BASE}/requests`, {
-	method: "POST",
-	handler: async (event) => {
-		posted.push(await event.req.json());
-		return { id: "req-1" };
-	},
-});
+server.use(
+	http.post(`${BASE}/requests`, async ({ request }) => {
+		posted.push(await request.json());
+		return HttpResponse.json({ id: "req-1" });
+	}),
+);
 
-registerEndpoint(`${BASE}/requests/req-1`, {
-	method: "GET",
-	handler: (): JoinGuardRequestState => {
+server.use(
+	http.get(`${BASE}/requests/req-1`, () => {
 		looks += 1;
-		return { error: requestError, id: "req-1", kind: "Kick", processed: looks >= 2 };
-	},
-});
+		const state: JoinGuardRequestState = {
+			error: requestError,
+			id: "req-1",
+			kind: "Kick",
+			processed: looks >= 2,
+		};
+		return HttpResponse.json(state);
+	}),
+);
 
 const noWait = { delays: [0, 0, 0, 0], wait: () => Promise.resolve() };
 

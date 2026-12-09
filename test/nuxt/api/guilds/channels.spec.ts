@@ -12,7 +12,7 @@
  * `[channel].get.ts` does NOT query Discord directly. Instead it calls
  * `$fetch('/api/guilds/:guild/channels', { headers })` to get the list, then
  * finds the requested channel ID within that list. In tests this is handled
- * transparently: the same `/api/guilds/:guild/channels` `registerEndpoint`
+ * transparently: the same `/api/guilds/:guild/channels` MSW handler
  * serves both the list and the look-up through-call.
  *
  * ## Endpoints tested
@@ -22,10 +22,11 @@
  *   - Returns 404 when channel ID is not in the list
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_CHANNEL, FIXTURE_CHANNELS } from "~~/test/nuxt/api/_fixtures";
 import { GUILD_ID, authHeaders, requireTestSession } from "~~/test/nuxt/api/_helpers";
+import { server } from "~~/test/nuxt/msw";
 
 const CHANNEL_LIST_URL = `/api/guilds/${GUILD_ID}/channels`;
 const EXISTING_CHANNEL_ID = FIXTURE_CHANNEL.id; // "333333333333333330"
@@ -34,22 +35,17 @@ const SINGLE_CHANNEL_URL = `${CHANNEL_LIST_URL}/${EXISTING_CHANNEL_ID}`;
 const MISSING_CHANNEL_URL = `${CHANNEL_LIST_URL}/${MISSING_CHANNEL_ID}`;
 
 // Channel list mock (also serves the internal $fetch from [channel].get.ts)
-registerEndpoint(CHANNEL_LIST_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return FIXTURE_CHANNELS;
-	},
-});
-
-// Single channel mock – exact static URL; missing URL is unregistered (→ 404)
-registerEndpoint(SINGLE_CHANNEL_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return FIXTURE_CHANNEL;
-	},
-});
+server.use(
+	http.get(CHANNEL_LIST_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json(FIXTURE_CHANNELS);
+	}),
+	// Single channel mock – exact static URL; missing URL has no handler (→ 404)
+	http.get(SINGLE_CHANNEL_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json(FIXTURE_CHANNEL);
+	}),
+);
 
 describe(`GET ${CHANNEL_LIST_URL}`, () => {
 	describe("authentication", () => {

@@ -15,32 +15,28 @@
  * is never shared between tests.
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { setResponseHeader } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
+import { server } from "~~/test/nuxt/msw";
 import { FIXTURE_PARTIAL_GUILD, FIXTURE_USER, FIXTURE_USERS_RESPONSE } from "./_fixtures";
 import { TEST_AUTH_HEADER, authHeaders, requireTestSession } from "./_helpers";
 
 // Mock endpoint – simulates `server/api/users/index.get.ts` behaviour
-registerEndpoint("/api/users", {
-	method: "GET",
-	handler: (event) => {
+server.use(
+	http.get("/api/users", ({ request }) => {
 		// Throws 401 when TEST_AUTH_HEADER is absent (mirrors requireUserSession)
-		const userId = requireTestSession(event);
+		const userId = requireTestSession(request);
 
-		setResponseHeader(
-			event,
-			"Cache-Control",
-			"private, max-age=30, stale-while-revalidate=300",
+		return HttpResponse.json(
+			{
+				guilds: [FIXTURE_PARTIAL_GUILD],
+				transformedGuilds: [FIXTURE_PARTIAL_GUILD],
+				user: { ...FIXTURE_USER, id: userId },
+			},
+			{ headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=300" } },
 		);
-
-		return {
-			guilds: [FIXTURE_PARTIAL_GUILD],
-			transformedGuilds: [FIXTURE_PARTIAL_GUILD],
-			user: { ...FIXTURE_USER, id: userId },
-		};
-	},
-});
+	}),
+);
 
 describe("GET /api/users", () => {
 	describe("authentication", () => {

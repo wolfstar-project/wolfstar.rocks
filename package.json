@@ -126,7 +126,7 @@
 		"@nuxt/devtools": "4.3.0",
 		"@nuxt/hints": "1.1.6",
 		"@nuxt/test-utils": "4.4.0",
-		"@redstardev/nuxt-msw": "2.0.0",
+		"@redstardev/nuxt-msw": "2.2.0",
 		"@sapphire/bitfield": "2.0.0",
 		"@sapphire/snowflake": "4.0.0",
 		"@sapphire/time-utilities": "2.0.0",

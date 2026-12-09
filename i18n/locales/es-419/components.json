@@ -141,20 +141,30 @@
 		}
 	},
 	"feedback": {
+		"add_images": "",
 		"description": "Reporta un error o comparte tus comentarios con el equipo de WolfStar.",
+		"drop_hint": "",
 		"email": "Correo electrónico",
 		"email_placeholder": "tu@correo.com",
+		"image_limit_error": "",
+		"image_size_error": "",
+		"image_type_error": "",
+		"images": "",
+		"images_help": "",
 		"message": "Mensaje",
 		"message_placeholder": "¿Qué pasó? ¿Qué esperabas que pasara?",
 		"name": "Nombre",
 		"name_placeholder": "Tu nombre",
+		"remove_image": "",
 		"send": "Enviar comentarios",
 		"send_failed_description": "No se pudieron enviar los comentarios. {message}",
 		"send_failed_title": "Error al enviar comentarios",
 		"sent_description": "Gracias por ayudar a mejorar WolfStar.",
 		"sent_title": "Comentarios enviados",
 		"sent_toast_description": "Tus comentarios se enviaron. ¡Gracias!",
-		"title": "Enviar comentarios"
+		"submit": "",
+		"title": "Enviar comentarios",
+		"unavailable": ""
 	},
 	"pwa": {
 		"dismiss": "Descartar",

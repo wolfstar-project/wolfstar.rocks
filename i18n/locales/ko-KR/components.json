@@ -141,20 +141,30 @@
 		}
 	},
 	"feedback": {
+		"add_images": "",
 		"description": "",
+		"drop_hint": "",
 		"email": "",
 		"email_placeholder": "",
+		"image_limit_error": "",
+		"image_size_error": "",
+		"image_type_error": "",
+		"images": "",
+		"images_help": "",
 		"message": "",
 		"message_placeholder": "",
 		"name": "",
 		"name_placeholder": "",
+		"remove_image": "",
 		"send": "",
 		"send_failed_description": "",
 		"send_failed_title": "",
 		"sent_description": "",
 		"sent_title": "",
 		"sent_toast_description": "",
-		"title": ""
+		"submit": "",
+		"title": "",
+		"unavailable": ""
 	},
 	"pwa": {
 		"dismiss": "",

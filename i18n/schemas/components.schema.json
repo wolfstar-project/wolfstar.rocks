@@ -511,9 +511,6 @@
 				"clear_selected": {
 					"type": "string"
 				},
-				"days": {
-					"type": "string"
-				},
 				"dialog_help_channel": {
 					"type": "string"
 				},
@@ -529,9 +526,6 @@
 				"group_count": {
 					"type": "string"
 				},
-				"hours": {
-					"type": "string"
-				},
 				"keyboard_hint": {
 					"type": "string"
 				},
@@ -539,9 +533,6 @@
 					"type": "string"
 				},
 				"min_duration": {
-					"type": "string"
-				},
-				"minutes": {
 					"type": "string"
 				},
 				"no_channel_matches": {
@@ -575,9 +566,6 @@
 					"type": "string"
 				},
 				"searching": {
-					"type": "string"
-				},
-				"seconds": {
 					"type": "string"
 				},
 				"selected": {

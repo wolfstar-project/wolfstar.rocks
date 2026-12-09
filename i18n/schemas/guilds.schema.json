@@ -1939,7 +1939,16 @@
 										"duration": {
 											"type": "string"
 										},
-										"duration_unit_aria": {
+										"duration_add": {
+											"type": "string"
+										},
+										"duration_add_group": {
+											"type": "string"
+										},
+										"duration_hint": {
+											"type": "string"
+										},
+										"duration_unreadable": {
 											"type": "string"
 										},
 										"edit_title": {

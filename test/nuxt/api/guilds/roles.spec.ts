@@ -11,37 +11,32 @@
  * - 500 when the role ID does not exist (Discord propagates an error)
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_ROLE } from "~~/test/nuxt/api/_fixtures";
 import { GUILD_ID, authHeaders, requireTestSession } from "~~/test/nuxt/api/_helpers";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const EXISTING_ROLE_ID = FIXTURE_ROLE.id; // "444444444444444440"
 const MISSING_ROLE_ID = "000000000000000000";
 const ROLE_URL = `/api/guilds/${GUILD_ID}/roles/${EXISTING_ROLE_ID}`;
 const MISSING_ROLE_URL = `/api/guilds/${GUILD_ID}/roles/${MISSING_ROLE_ID}`;
 
-// Mock role endpoints – exact static URLs; registerEndpoint does not support :param
-registerEndpoint(ROLE_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		return FIXTURE_ROLE;
-	},
-});
-
-registerEndpoint(MISSING_ROLE_URL, {
-	method: "GET",
-	handler: (event) => {
-		requireTestSession(event);
-		throw createError({
+// Mock role endpoints at exact static URLs.
+server.use(
+	http.get(ROLE_URL, ({ request }) => {
+		requireTestSession(request);
+		return HttpResponse.json(FIXTURE_ROLE);
+	}),
+	http.get(MISSING_ROLE_URL, ({ request }) => {
+		requireTestSession(request);
+		return errorResponse({
 			message: "Unknown Role",
 			status: 500,
 			statusMessage: "Internal Server Error",
 		});
-	},
-});
+	}),
+);
 
 describe(`GET /api/guilds/:guild/roles/:role`, () => {
 	describe("authentication", () => {

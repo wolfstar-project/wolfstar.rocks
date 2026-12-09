@@ -1,8 +1,8 @@
 import type { SocialState, SocialSubscription } from "#shared/utils/social";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
-import { createError } from "h3";
+import { HttpResponse, http, type JsonBodyType } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD = "779";
 const CHANNEL = "234567890123456789";
@@ -40,35 +40,27 @@ function socialState(overrides: Partial<SocialState> = {}): SocialState {
 
 /** A refusal as the routes make one: its code in the `data` of the error. */
 function refusal(statusCode: number, code: string) {
-	return createError({ data: { code }, statusCode, statusMessage: "Refused" });
+	return errorResponse({ data: { code }, statusCode, statusMessage: "Refused" });
 }
 
 let stored: SocialState = socialState();
 let readFails = false;
-let writeAnswer: () => unknown = () => null;
+let writeAnswer: () => JsonBodyType = () => null;
 
-registerEndpoint(BASE, {
-	method: "GET",
-	handler: () => {
+const write = () => HttpResponse.json(writeAnswer());
+
+server.use(
+	http.get(BASE, () => {
 		if (readFails) throw refusal(503, "unavailable");
-		return stored;
-	},
-});
-registerEndpoint(BASE, { method: "PATCH", handler: () => writeAnswer() });
-registerEndpoint(`${BASE}/subscriptions`, { method: "POST", handler: () => writeAnswer() });
-registerEndpoint(`${BASE}/twitch`, { method: "POST", handler: () => writeAnswer() });
-registerEndpoint(`${BASE}/twitch/${CHANNEL}/7`, {
-	method: "DELETE",
-	handler: () => writeAnswer(),
-});
-registerEndpoint(`${BASE}/subscriptions/${CHANNEL}/5`, {
-	method: "DELETE",
-	handler: () => writeAnswer(),
-});
-registerEndpoint(`${BASE}/subscriptions/${CHANNEL}/5`, {
-	method: "PATCH",
-	handler: () => writeAnswer(),
-});
+		return HttpResponse.json(stored);
+	}),
+	http.patch(BASE, write),
+	http.post(`${BASE}/subscriptions`, write),
+	http.post(`${BASE}/twitch`, write),
+	http.delete(`${BASE}/twitch/${CHANNEL}/7`, write),
+	http.delete(`${BASE}/subscriptions/${CHANNEL}/5`, write),
+	http.patch(`${BASE}/subscriptions/${CHANNEL}/5`, write),
+);
 
 describe("useSocialModule", () => {
 	beforeEach(() => {
@@ -178,7 +170,7 @@ describe("useSocialModule", () => {
 		await vi.waitFor(() => expect(status.value.kind).toBe("ready"));
 
 		writeAnswer = () => {
-			throw createError({ statusCode: 500, statusMessage: "Internal Server Error" });
+			throw errorResponse({ statusCode: 500, statusMessage: "Internal Server Error" });
 		};
 
 		await expect(setEnabled(false)).resolves.toStrictEqual({ code: "generic", ok: false });

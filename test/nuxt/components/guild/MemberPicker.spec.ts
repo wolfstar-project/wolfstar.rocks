@@ -1,8 +1,9 @@
 import { GuildMemberPicker } from "#components";
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery } from "h3";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { http } from "msw";
 import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { userEvent } from "~~/test/nuxt/interaction";
+import { jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 const KNOWN = "200000000000000001";
@@ -20,16 +21,18 @@ function member(id: string, username: string, globalName: string) {
 	};
 }
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-	method: "GET",
-	handler: (event) => {
-		const query = getQuery(event);
-		if (query["query"] === "zzz" || String(query["query"]).startsWith("@")) return [];
-		if (query["query"]) return [member(FOUND, "stella", "Stella")];
-		const ids = String(query["ids"] ?? "").split(",");
-		return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
-	},
-});
+server.use(
+	http.get(
+		`/api/guilds/${GUILD_ID}/members/search`,
+		jsonResolver((request) => {
+			const query = Object.fromEntries(new URL(request.url).searchParams);
+			if (query["query"] === "zzz" || String(query["query"]).startsWith("@")) return [];
+			if (query["query"]) return [member(FOUND, "stella", "Stella")];
+			const ids = String(query["ids"] ?? "").split(",");
+			return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
+		}),
+	),
+);
 
 // Accessibility audits for GuildMemberPicker live in test/nuxt/a11y.spec.ts.
 describe("GuildMemberPicker", () => {

@@ -26,6 +26,15 @@ const axeRunOptions: RunOptions = {
 	},
 };
 
+const RESPONSIVE_DISPLAY_CLASS =
+	/^(?:[\w-]+:)*(?:block|contents|flex|flow-root|grid|inline|inline-block|inline-flex|inline-grid|list-item|table|table-cell|table-row)$/;
+
+function showsAtBreakpoint(element: Element): boolean {
+	return [...element.classList].some(
+		(name) => name.includes(":") && RESPONSIVE_DISPLAY_CLASS.test(name),
+	);
+}
+
 /**
  * Run an axe accessibility audit against a mounted component.
  * The element is cloned into a throwaway container appended to the document so
@@ -42,6 +51,18 @@ export async function runAxe(
 	container.appendChild((target instanceof Element ? target : target.element).cloneNode(true));
 	for (const element of options?.include ?? []) {
 		container.appendChild(element.cloneNode(true));
+	}
+	// happy-dom loads no stylesheet: drop what Tailwind's `hidden` utility hides
+	// from everyone in the browser, or axe audits markup no one can reach. An
+	// element that a breakpoint shows again (`hidden md:flex`) stays audited.
+	for (const hidden of container.querySelectorAll(".hidden")) {
+		if (!showsAtBreakpoint(hidden)) hidden.remove();
+	}
+	// An open modal hides the rest of the page with `aria-hidden` (marked by
+	// `data-aria-hidden`) and traps focus in the dialog. Audit what the modal
+	// leaves reachable: the page behind it is audited by the closed-state tests.
+	for (const hiddenByModal of container.querySelectorAll("[data-aria-hidden]")) {
+		hiddenByModal.remove();
 	}
 
 	try {

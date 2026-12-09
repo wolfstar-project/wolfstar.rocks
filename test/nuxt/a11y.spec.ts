@@ -142,9 +142,11 @@ import {
 	// #endregion
 	UChart,
 } from "#components";
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { enableAutoUnmount } from "@vue/test-utils";
+import { HttpResponse, http } from "msw";
 import { createError } from "nuxt/app";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
 import { moderationActivityChart } from "~/utils/moderation-activity";
@@ -157,6 +159,7 @@ import { MOCK_AUDIT_ENTRY, MOCK_MODERATION_ENTRY } from "~~/test/mocks/auditLogs
 import { createMockOauthFlattenedGuild, createMockRole } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
 import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
+import { errorResponse, exactPath, jsonResolver, server } from "~~/test/nuxt/msw";
 import { runAxe } from "./utils/axe";
 
 const inviteUrl =
@@ -175,6 +178,9 @@ function mountAppHeader() {
 		global: { stubs: { AppHeaderAuth: SignInStub, LazyAppHeaderAuth: SignInStub } },
 	});
 }
+
+// A component left mounted by a failed audit would stay in the document of the next.
+enableAutoUnmount(afterEach);
 
 describe("component accessibility audits", () => {
 	describe("Cookie consent", () => {
@@ -1175,17 +1181,18 @@ describe("component accessibility audits", () => {
 
 	describe("DashboardDirectMessageThread", () => {
 		it("should have no accessibility violations with posts and an app's card", async () => {
-			registerEndpoint("/api/announcements/wolfstar", {
-				method: "GET",
-				handler: () => [
-					MOCK_ANNOUNCEMENTS[0],
-					{
-						...MOCK_ANNOUNCEMENTS[1],
-						apps: [MOCK_APP_INVITE],
-						components: MOCK_COMPONENTS_V2,
-					},
-				],
-			});
+			server.use(
+				http.get("/api/announcements/wolfstar", () =>
+					HttpResponse.json([
+						MOCK_ANNOUNCEMENTS[0],
+						{
+							...MOCK_ANNOUNCEMENTS[1],
+							apps: [MOCK_APP_INVITE],
+							components: MOCK_COMPONENTS_V2,
+						},
+					]),
+				),
+			);
 			clearNuxtState(["dm:posts", "dm:status"]);
 			useDirectMessages().openThread("wolfstar");
 			const component = await mountSuspended(DashboardDirectMessageThread);
@@ -1240,10 +1247,9 @@ describe("component accessibility audits", () => {
 		const GUILD_ID = "123456789012345678";
 
 		it("should have no accessibility violations with a member who left", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
+			);
 			const component = await mountSuspended(GuildMemberPicker, {
 				props: { ids: ["200000000000000099"], guildId: GUILD_ID, label: "Members" },
 			});
@@ -1256,10 +1262,9 @@ describe("component accessibility audits", () => {
 		const GUILD_ID = "123456789012345678";
 
 		it("should have no accessibility violations with legacy nodes", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(
@@ -1298,49 +1303,50 @@ describe("component accessibility audits", () => {
 
 		function openGuild() {
 			clearNuxtData();
-			registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/policies`, {
-				method: "GET",
-				handler: () => [policy, { ...policy, category: "Roles", isDefault: true }],
-			});
-			registerEndpoint(`/api/guilds/${GUILD_ID}/antinuke/incidents`, {
-				method: "GET",
-				handler: () => ({
-					incidents: [
-						{
-							actionCount: 12,
-							caseId: null,
-							category: "Channels",
-							createdAt: "2026-12-04T10:00:00.000Z",
-							detail: null,
-							entries: [
-								{
-									action: 12,
-									at: 1_796_000_000_000,
-									id: "e1",
-									targetId: null,
-									targetName: "general",
-								},
-							],
-							executorId: EXECUTOR,
-							id: "10",
-							outcome: "Punished",
-							punishment: "Ban",
-							resolution: null,
-							resolvedAt: null,
-							resolvedBy: null,
-							takenRoles: [],
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/antinuke/policies`, () =>
+					HttpResponse.json([policy, { ...policy, category: "Roles", isDefault: true }]),
+				),
+			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/antinuke/incidents`, () =>
+					HttpResponse.json({
+						incidents: [
+							{
+								actionCount: 12,
+								caseId: null,
+								category: "Channels",
+								createdAt: "2026-12-04T10:00:00.000Z",
+								detail: null,
+								entries: [
+									{
+										action: 12,
+										at: 1_796_000_000_000,
+										id: "e1",
+										targetId: null,
+										targetName: "general",
+									},
+								],
+								executorId: EXECUTOR,
+								id: "10",
+								outcome: "Punished",
+								punishment: "Ban",
+								resolution: null,
+								resolvedAt: null,
+								resolvedBy: null,
+								takenRoles: [],
+							},
+						],
+						members: {
+							[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
 						},
-					],
-					members: {
-						[EXECUTOR]: { avatarUrl: null, displayName: "Raider", id: EXECUTOR },
-					},
-					nextBefore: null,
-				}),
-			});
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
+						nextBefore: null,
+					}),
+				),
+			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(
@@ -1387,28 +1393,29 @@ describe("component accessibility audits", () => {
 
 		it("should have no accessibility violations with the row of every command", async () => {
 			clearNuxtData();
-			registerEndpoint(`/api/guilds/${GUILD_ID}/command-permissions`, {
-				method: "GET",
-				handler: () => ({
-					applicationId: "500000000000000001",
-					commands: [
-						{
-							id: "600000000000000001",
-							name: "ban",
-							command: "ban",
-							category: "Moderation",
-							description: "Ban a member",
-						},
-					],
-					permissions: {
-						"600000000000000001": [
-							{ id: "300000000000000001", type: 1, permission: true },
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/command-permissions`, () =>
+					HttpResponse.json({
+						applicationId: "500000000000000001",
+						commands: [
+							{
+								id: "600000000000000001",
+								name: "ban",
+								command: "ban",
+								category: "Moderation",
+								description: "Ban a member",
+							},
 						],
-					},
-					snapshot: "x",
-					authorization: { scopeGranted: true, manageGuild: true, manageRoles: true },
-				}),
-			});
+						permissions: {
+							"600000000000000001": [
+								{ id: "300000000000000001", type: 1, permission: true },
+							],
+						},
+						snapshot: "x",
+						authorization: { scopeGranted: true, manageGuild: true, manageRoles: true },
+					}),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(
@@ -1472,55 +1479,56 @@ describe("component accessibility audits", () => {
 
 		function withDiscord(scopeGranted: boolean, registered: boolean) {
 			clearNuxtData();
-			registerEndpoint(`/api/guilds/${GUILD_ID}/command-permissions`, {
-				method: "GET",
-				handler: () => ({
-					applicationId: APP_ID,
-					commands: [
-						{
-							id: registered ? "600000000000000001" : null,
-							name: "archive",
-							command: "archive",
-							category: "Moderation",
-							description: "Archive",
-						},
-					],
-					// Not the rule as stored: the editor says so.
-					permissions: {
-						"600000000000000001": [
-							{ id: "300000000000000002", type: 1, permission: true },
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/command-permissions`, () =>
+					HttpResponse.json({
+						applicationId: APP_ID,
+						commands: [
+							{
+								id: registered ? "600000000000000001" : null,
+								name: "archive",
+								command: "archive",
+								category: "Moderation",
+								description: "Archive",
+							},
 						],
-						[APP_ID]: [{ id: "333333333333333333", type: 3, permission: false }],
-					},
-					snapshot: "x",
-					authorization: { scopeGranted, manageGuild: true, manageRoles: true },
-				}),
-			});
+						// Not the rule as stored: the editor says so.
+						permissions: {
+							"600000000000000001": [
+								{ id: "300000000000000002", type: 1, permission: true },
+							],
+							[APP_ID]: [{ id: "333333333333333333", type: 3, permission: false }],
+						},
+						snapshot: "x",
+						authorization: { scopeGranted, manageGuild: true, manageRoles: true },
+					}),
+				),
+			);
 		}
 
 		function withRule(target: string) {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/command-rules/${target}`, {
-				method: "GET",
-				handler: () => ({
-					command: target,
-					enabled: true,
-					onlyAllowed: true,
-					rule: {
+			server.use(
+				http.get(exactPath(`/api/guilds/${GUILD_ID}/command-rules/${target}`), () =>
+					HttpResponse.json({
 						command: target,
-						allowedChannels: ["333333333333333333"],
-						ignoredChannels: [],
-						allowedRoles: ["300000000000000002"],
-						ignoredRoles: ["300000000000000001"],
-						allowedUsers: ["200000000000000001"],
-						ignoredUsers: [],
-					},
-					revision: 1,
-				}),
-			});
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
+						enabled: true,
+						onlyAllowed: true,
+						rule: {
+							command: target,
+							allowedChannels: ["333333333333333333"],
+							ignoredChannels: [],
+							allowedRoles: ["300000000000000002"],
+							ignoredRoles: ["300000000000000001"],
+							allowedUsers: ["200000000000000001"],
+							ignoredUsers: [],
+						},
+						revision: 1,
+					}),
+				),
+			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
+			);
 		}
 
 		async function auditOpenEditor(
@@ -1644,13 +1652,14 @@ describe("component accessibility audits", () => {
 	describe("GuildModerationWarnThresholds", () => {
 		it("should have no accessibility violations with thresholds set", async () => {
 			const GUILD_ID = "123456789012345678";
-			registerEndpoint(`/api/guilds/${GUILD_ID}/warn-thresholds`, {
-				method: "GET",
-				handler: () => [
-					{ action: "Mute", count: 3, duration: 1800, period: 0 },
-					{ action: "Ban", count: 5, duration: null, period: 604_800 },
-				],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/warn-thresholds`, () =>
+					HttpResponse.json([
+						{ action: "Mute", count: 3, duration: 1800, period: 0 },
+						{ action: "Ban", count: 5, duration: null, period: 604_800 },
+					]),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID));
@@ -1746,31 +1755,32 @@ describe("component accessibility audits", () => {
 		};
 
 		function openGuild(settings: Record<string, unknown> = {}) {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/joinguard/rules`, {
-				method: "GET",
-				handler: () => ({
-					rules: [
-						rule,
-						{
-							...rule,
-							enabled: false,
-							id: "r2",
-							name: "Bots",
-							hardAction: "Kick",
-							roleId: null,
-							sendToCheckpoint: false,
-						},
-					],
-				}),
-			});
-			registerEndpoint(`/api/guilds/${GUILD_ID}/joinguard/checkpoints`, {
-				method: "GET",
-				handler: () => queuePage,
-			});
-			registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-				method: "GET",
-				handler: () => [],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/joinguard/rules`, () =>
+					HttpResponse.json({
+						rules: [
+							rule,
+							{
+								...rule,
+								enabled: false,
+								id: "r2",
+								name: "Bots",
+								hardAction: "Kick",
+								roleId: null,
+								sendToCheckpoint: false,
+							},
+						],
+					}),
+				),
+			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/joinguard/checkpoints`, () =>
+					HttpResponse.json(queuePage),
+				),
+			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({
@@ -1884,12 +1894,11 @@ describe("component accessibility audits", () => {
 		});
 
 		it("the verification page has no accessibility violations for a visitor", async () => {
-			registerEndpoint(`/api/verify/${GUILD_ID}`, {
-				method: "GET",
-				handler: () => {
-					throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
-				},
-			});
+			server.use(
+				http.get(`/api/verify/${GUILD_ID}`, () =>
+					errorResponse({ statusCode: 401, statusMessage: "Unauthorized" }),
+				),
+			);
 			const component = await mountSuspended(VerifyPage, { route: `/verify/${GUILD_ID}` });
 			await vi.waitFor(() => expect(component.text()).toContain("Sign in with Discord"));
 			const results = await runAxe(component);
@@ -1914,28 +1923,30 @@ describe("component accessibility audits", () => {
 		});
 
 		function openGuild() {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/onboarding`, {
-				method: "GET",
-				handler: () =>
-					createMockOnboardingState({
-						blockers: [
-							{ code: "communityOff", stageIds: ["2"] },
-							{ code: "logPermissions", missing: ["SendMessages"] },
-						],
-						stages: [
-							createMockOnboardingStage({ failureAction: "Kick", id: "1" }),
-							stage,
-							createMockOnboardingStage({
-								enabled: false,
-								id: "3",
-								name: "Quick check",
-								position: 2,
-							}),
-						],
-						week: { failed: 11, passed: 148, waiting: 3 },
-						weekByStage: { "1": { failed: 9, passed: 131, waiting: 3 } },
-					}),
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/onboarding`, () =>
+					HttpResponse.json(
+						createMockOnboardingState({
+							blockers: [
+								{ code: "communityOff", stageIds: ["2"] },
+								{ code: "logPermissions", missing: ["SendMessages"] },
+							],
+							stages: [
+								createMockOnboardingStage({ failureAction: "Kick", id: "1" }),
+								stage,
+								createMockOnboardingStage({
+									enabled: false,
+									id: "3",
+									name: "Quick check",
+									position: 2,
+								}),
+							],
+							week: { failed: 11, passed: 148, waiting: 3 },
+							weekByStage: { "1": { failed: 9, passed: 131, waiting: 3 } },
+						}),
+					),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({
@@ -1997,39 +2008,40 @@ describe("component accessibility audits", () => {
 				maxLength: 1000,
 				required: true,
 			};
-			registerEndpoint(`/api/guilds/${GUILD_ID}/appeals/forms`, {
-				method: "GET",
-				handler: () => [
-					{
-						id: "1",
-						guildId: GUILD_ID,
-						name: "Ban appeal",
-						description: "For bans only.",
-						icon: "🔨",
-						enabled: true,
-						lockReason: null,
-						types: [0],
-						requiredRoles: [],
-						restrictedRoles: [],
-						questions: [question],
-						position: 0,
-					},
-					{
-						id: "2",
-						guildId: GUILD_ID,
-						name: "Mute appeal",
-						description: null,
-						icon: null,
-						enabled: false,
-						lockReason: "Closed for the week.",
-						types: [],
-						requiredRoles: [],
-						restrictedRoles: [],
-						questions: [question],
-						position: 1,
-					},
-				],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/appeals/forms`, () =>
+					HttpResponse.json([
+						{
+							id: "1",
+							guildId: GUILD_ID,
+							name: "Ban appeal",
+							description: "For bans only.",
+							icon: "🔨",
+							enabled: true,
+							lockReason: null,
+							types: [0],
+							requiredRoles: [],
+							restrictedRoles: [],
+							questions: [question],
+							position: 0,
+						},
+						{
+							id: "2",
+							guildId: GUILD_ID,
+							name: "Mute appeal",
+							description: null,
+							icon: null,
+							enabled: false,
+							lockReason: "Closed for the week.",
+							types: [],
+							requiredRoles: [],
+							restrictedRoles: [],
+							questions: [question],
+							position: 1,
+						},
+					]),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			const component = await mountSuspended(GuildAppealsForms);
@@ -2043,59 +2055,69 @@ describe("component accessibility audits", () => {
 		it("should have no accessibility violations with a pending and a decided appeal", async () => {
 			const GUILD_ID = "123456789012345680";
 			const user = { id: "111111111111111111", displayName: "alt_account", avatar: null };
-			registerEndpoint(`/api/guilds/${GUILD_ID}/appeals`, {
-				method: "GET",
-				handler: () => ({
-					entries: [
-						{
-							id: "1",
-							caseId: 42,
-							caseType: "Ban",
-							formName: "Ban appeal",
-							user,
-							status: "pending",
-							answers: [
-								{
-									questionId: "a",
-									label: "What happened?",
-									value: "That was my brother.",
+			server.use(
+				http.get(
+					`/api/guilds/${GUILD_ID}/appeals`,
+					jsonResolver(() => ({
+						entries: [
+							{
+								id: "1",
+								caseId: 42,
+								caseType: "Ban",
+								formName: "Ban appeal",
+								user,
+								status: "pending",
+								answers: [
+									{
+										questionId: "a",
+										label: "What happened?",
+										value: "That was my brother.",
+									},
+									{
+										questionId: "b",
+										label: "What will change?",
+										value: "I changed my password.",
+									},
+								],
+								reason: null,
+								reviewer: null,
+								createdAt: "2026-11-04T10:02:00.000Z",
+								decidedAt: null,
+							},
+							{
+								id: "2",
+								caseId: 46,
+								caseType: "Timeout",
+								formName: null,
+								user: {
+									...user,
+									id: "222222222222222222",
+									displayName: "loud_user",
 								},
-								{
-									questionId: "b",
-									label: "What will change?",
-									value: "I changed my password.",
+								status: "denied",
+								answers: [
+									{
+										questionId: "a",
+										label: "Why?",
+										value: "I was hyped for the event.",
+									},
+								],
+								reason: "Too soon.",
+								reviewer: {
+									...user,
+									id: "333333333333333333",
+									displayName: "mod_one",
 								},
-							],
-							reason: null,
-							reviewer: null,
-							createdAt: "2026-11-04T10:02:00.000Z",
-							decidedAt: null,
-						},
-						{
-							id: "2",
-							caseId: 46,
-							caseType: "Timeout",
-							formName: null,
-							user: { ...user, id: "222222222222222222", displayName: "loud_user" },
-							status: "denied",
-							answers: [
-								{
-									questionId: "a",
-									label: "Why?",
-									value: "I was hyped for the event.",
-								},
-							],
-							reason: "Too soon.",
-							reviewer: { ...user, id: "333333333333333333", displayName: "mod_one" },
-							createdAt: "2026-11-03T16:20:00.000Z",
-							decidedAt: "2026-11-03T18:00:00.000Z",
-						},
-					],
-					total: 2,
-					counts: { accepted: 0, denied: 1, pending: 1 },
-					canReview: true,
-				}),
-			});
+								createdAt: "2026-11-03T16:20:00.000Z",
+								decidedAt: "2026-11-03T18:00:00.000Z",
+							},
+						],
+						total: 2,
+						counts: { accepted: 0, denied: 1, pending: 1 },
+						canReview: true,
+					})),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			const component = await mountSuspended(GuildAppealsQueue);
@@ -2118,44 +2140,45 @@ describe("component accessibility audits", () => {
 		};
 
 		it("should have no accessibility violations with an open and a pending case", async () => {
-			registerEndpoint("/api/users/appeals", {
-				method: "GET",
-				handler: () => ({
-					entries: [
-						{
-							key: "a",
-							guild,
-							case: banCase,
-							status: "open",
-							appeal: null,
-							againAt: null,
-							closed: null,
-						},
-						{
-							key: "b",
-							guild: { ...guild, id: "123456789012345682", name: "Game Night" },
-							case: { ...banCase, id: 88, type: "Timeout", duration: 86_400_000 },
-							status: "pending",
-							appeal: {
-								formName: "Mute or timeout",
-								answers: [
-									{
-										questionId: "why",
-										label: "Why?",
-										value: "Sorry for the spam.",
-									},
-								],
-								createdAt: "2026-11-02T12:00:00.000Z",
-								decidedAt: null,
-								reason: null,
+			server.use(
+				http.get("/api/users/appeals", () =>
+					HttpResponse.json({
+						entries: [
+							{
+								key: "a",
+								guild,
+								case: banCase,
+								status: "open",
+								appeal: null,
+								againAt: null,
+								closed: null,
 							},
-							againAt: null,
-							closed: null,
-						},
-					],
-					openCount: 1,
-				}),
-			});
+							{
+								key: "b",
+								guild: { ...guild, id: "123456789012345682", name: "Game Night" },
+								case: { ...banCase, id: 88, type: "Timeout", duration: 86_400_000 },
+								status: "pending",
+								appeal: {
+									formName: "Mute or timeout",
+									answers: [
+										{
+											questionId: "why",
+											label: "Why?",
+											value: "Sorry for the spam.",
+										},
+									],
+									createdAt: "2026-11-02T12:00:00.000Z",
+									decidedAt: null,
+									reason: null,
+								},
+								againAt: null,
+								closed: null,
+							},
+						],
+						openCount: 1,
+					}),
+				),
+			);
 			const component = await mountSuspended(DashboardMyAppeals);
 			await vi.waitFor(() => expect(component.findAll("article")).toHaveLength(2));
 			const results = await runAxe(component);
@@ -2361,12 +2384,13 @@ describe("component accessibility audits", () => {
 		}
 
 		it("should have no accessibility violations on Auto-Delete", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/autodelete`, {
-				method: "GET",
-				handler: () => [
-					{ allow: ["links"], bots: true, channelId: CHANNEL, delay: 60, id: "1" },
-				],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/autodelete`, () =>
+					HttpResponse.json([
+						{ allow: ["links"], bots: true, channelId: CHANNEL, delay: 60, id: "1" },
+					]),
+				),
+			);
 			prepare();
 			const component = await mountSuspended(GuildSettingsAutoDelete);
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
@@ -2375,19 +2399,20 @@ describe("component accessibility audits", () => {
 		});
 
 		it("should have no accessibility violations on Auto-Purge", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/autopurge`, {
-				method: "GET",
-				handler: () => [
-					{
-						channelId: CHANNEL,
-						filter: "contains",
-						id: "1",
-						interval: 86_400,
-						nextRunAt: "2026-10-23T04:00:00.000Z",
-						value: "discord.gg/",
-					},
-				],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/autopurge`, () =>
+					HttpResponse.json([
+						{
+							channelId: CHANNEL,
+							filter: "contains",
+							id: "1",
+							interval: 86_400,
+							nextRunAt: "2026-10-23T04:00:00.000Z",
+							value: "discord.gg/",
+						},
+					]),
+				),
+			);
 			prepare();
 			const component = await mountSuspended(GuildSettingsAutoPurge);
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
@@ -2396,19 +2421,20 @@ describe("component accessibility audits", () => {
 		});
 
 		it("should have no accessibility violations on Auto-Message", async () => {
-			registerEndpoint(`/api/guilds/${GUILD_ID}/automessage`, {
-				method: "GET",
-				handler: () => [
-					{
-						channelId: CHANNEL,
-						content: "Read the rules before posting.",
-						id: "1",
-						interval: 86_400,
-						mentions: false,
-						nextRunAt: "2026-10-23T09:00:00.000Z",
-					},
-				],
-			});
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/automessage`, () =>
+					HttpResponse.json([
+						{
+							channelId: CHANNEL,
+							content: "Read the rules before posting.",
+							id: "1",
+							interval: 86_400,
+							mentions: false,
+							nextRunAt: "2026-10-23T09:00:00.000Z",
+						},
+					]),
+				),
+			);
 			prepare();
 			const component = await mountSuspended(GuildSettingsAutoMessage);
 			await vi.waitFor(() => expect(component.find("li").exists()).toBe(true));
@@ -2422,23 +2448,24 @@ describe("component accessibility audits", () => {
 
 		// Each state has a server of its own: the answer of one is kept under its ID.
 		function socialState(guildId: string, state: Record<string, unknown>) {
-			registerEndpoint(`/api/guilds/${guildId}/social`, {
-				method: "GET",
-				handler: () => ({
-					enabled: true,
-					installed: true,
-					limits: {
-						messageLength: 200,
-						subscriptions: 25,
-						targetLength: 500,
-						xAccounts: 2,
-					},
-					providers: [{ configured: true, manageable: true, name: "Rss" }],
-					subscriptions: [],
-					twitch: [],
-					...state,
-				}),
-			});
+			server.use(
+				http.get(`/api/guilds/${guildId}/social`, () =>
+					HttpResponse.json({
+						enabled: true,
+						installed: true,
+						limits: {
+							messageLength: 200,
+							subscriptions: 25,
+							targetLength: 500,
+							xAccounts: 2,
+						},
+						providers: [{ configured: true, manageable: true, name: "Rss" }],
+						subscriptions: [],
+						twitch: [],
+						...state,
+					}),
+				),
+			);
 			useActiveGuild().selectGuild(guildId);
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: guildId }));
 		}
@@ -2579,29 +2606,30 @@ describe("component accessibility audits", () => {
 	describe("GuildReviewQueue", () => {
 		// Each test registers the queue's answer itself, so either runs alone.
 		beforeEach(() => {
-			registerEndpoint("/api/guilds/123456789012345678/reports", {
-				method: "GET",
-				handler: () => ({
-					entries: [
-						{
-							action: null,
-							attachments: [],
-							caseId: null,
-							channelId: "323456789012345678",
-							closedAt: null,
-							content: "Buy followers here",
-							createdAt: "2026-10-14T12:32:00.000Z",
-							id: "412",
-							messageId: "423456789012345678",
-							reason: "Spamming the same link in #general",
-							status: "Open",
-							targetId: "223456789012345678",
-							targetTag: "loud-user",
-						},
-					],
-					total: 1,
-				}),
-			});
+			server.use(
+				http.get("/api/guilds/123456789012345678/reports", () =>
+					HttpResponse.json({
+						entries: [
+							{
+								action: null,
+								attachments: [],
+								caseId: null,
+								channelId: "323456789012345678",
+								closedAt: null,
+								content: "Buy followers here",
+								createdAt: "2026-10-14T12:32:00.000Z",
+								id: "412",
+								messageId: "423456789012345678",
+								reason: "Spamming the same link in #general",
+								status: "Open",
+								targetId: "223456789012345678",
+								targetTag: "loud-user",
+							},
+						],
+						total: 1,
+					}),
+				),
+			);
 		});
 
 		it("should have no accessibility violations", async () => {

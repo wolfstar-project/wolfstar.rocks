@@ -1,8 +1,8 @@
 import { ManaComboBox, UForm, UFormField } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
 import { defineComponent, h, nextTick } from "vue";
+import { userEvent } from "~~/test/nuxt/interaction";
 
 const ITEMS = [
 	{ group: "Text", label: "general", value: "1" },

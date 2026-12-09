@@ -52,7 +52,7 @@ const config: KnipConfig = {
 				"!server/database/generated/**",
 			],
 			msw: {
-				entry: [".storybook/.public/mockServiceWorker.js"],
+				entry: [".storybook/.public/mockServiceWorker.js", "app/msw/worker.ts"],
 			},
 			/** The bot's repository (git submodule): only its contract is read, and its
 			 * own test and config files must not be picked up as entries of this app. */

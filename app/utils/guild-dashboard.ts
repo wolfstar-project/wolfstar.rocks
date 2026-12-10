@@ -147,8 +147,15 @@ export function selectDashboardRailGuilds(
  */
 export function resolveLegacyDashboardSection(slug: string): string {
 	if (slug.startsWith("moderation/")) return "automod";
+	// The cases were a section of their own for a day; they are a tab of the logs.
+	if (slug === "cases") return "logs";
 	if (slug === "events") return "moderation";
 	// Reports had a page of their own before they moved in with the cases.
 	if (slug === "reports") return "moderation";
 	return slug;
+}
+
+/** The tab of the logs that a legacy section slug stands for, `null` when it names none. */
+export function resolveLegacyLogsTab(slug: string): string | null {
+	return slug === "cases" ? "cases" : null;
 }

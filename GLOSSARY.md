@@ -36,7 +36,7 @@ identifiers" at the end.
 | policy              | the bot's `GuildAntiNukePolicy`    | server 1—N policy (one each category) | "policy"              |
 | incident            | the bot's `AntiNukeIncident`       | server 1—N incident                   | "incident"            |
 | immune              | the bot's `GuildAntiNuke` lists    | server 1—N immune member or role      | "immune"              |
-| moderation history  | `/app`, section Cases              | server 1—N case                       | "Cases"               |
+| moderation history  | `/app`, section Logs, tab Cases    | server 1—N case                       | "Cases"               |
 | command history     | `CommandLog`                       | server 1—N command run                | "Command history"     |
 | settings activity   | `AuditEvent`                       | server 1—N audit event                | "Settings activity"   |
 | logging channel     | server settings                    | log event N—1 channel                 | "logging channel"     |
@@ -55,7 +55,7 @@ Collisions
 
 - "Audit log" is Discord's own record. Ours is "settings activity" in the product and "audit trail" in
   engineering writing. Never mix them.
-- "Cases" is the dashboard section that lists them, "moderation history" its name in engineering writing. A "moderation log channel" is a Discord channel that
+- "Cases" is the tab of the Logs that lists them, "moderation history" its name in engineering writing. A "moderation log channel" is a Discord channel that
   receives live messages. One is a place to search, the other a place to watch.
 - "Alert" is a filter's soft action. See the open questions for how it meets Staryl's notifications.
 - An Auto-Purge's "messages to purge" picks which messages a channel clears. It is not a filter: a filter
@@ -129,7 +129,7 @@ repeated messages, words, mentions, reactions, attachments. A filter has soft ac
 whole set of filters. UI panels keep "filter".
 
 **Dashboard section:** "Auto Moderation" holds the filters. The section that routes log events to their
-logging channels is "Events", the cases are in "Cases", and the history of commands and settings activity is "Logs".
+logging channels is "Events", the cases are the first tab of "Logs", beside the history of commands and settings activity.
 
 **Never:** automod rule, spam rule, content rule.
 
@@ -307,7 +307,7 @@ Anti-Nuke. Only the owner changes who is immune.
 
 ### moderation history
 
-**Is:** the dashboard section, named "Cases" in the sidebar, that lists a server's cases, newest first, searched by
+**Is:** the tab of the Logs section named "Cases", the first one, that lists a server's cases, newest first, searched by
 member ID, moderator ID or reason and filtered by member, moderator, type or state. A case opens in a dialog
 with its details and the history of its edits.
 

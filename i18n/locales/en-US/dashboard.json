@@ -177,7 +177,6 @@
 			"automessage": "",
 			"automod": "",
 			"autopurge": "",
-			"cases": "",
 			"channels": "",
 			"commands": "Commands",
 			"home": "Home",
@@ -324,7 +323,6 @@
 			"status_open": "",
 			"title": ""
 		},
-		"page_subtitle": "",
 		"page_title": "",
 		"refresh": "",
 		"search_aria": "",

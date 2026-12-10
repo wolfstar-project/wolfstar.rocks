@@ -1,9 +1,4 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_cases.page_title')"
-		:description="ts('guild_cases.page_subtitle')"
-	/>
-
 	<!-- Punishments given by hand only become cases when one of the four switches is on. -->
 	<UAlert
 		v-if="tracksNothing"

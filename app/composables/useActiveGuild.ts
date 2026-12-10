@@ -24,7 +24,7 @@ export function isValidGuildId(id: unknown): id is string {
 export function useActiveGuild() {
 	const activeGuildId = useState<string | null>("app:active-guild", () => null);
 	const section = useState<string>("app:section", () => DEFAULT_DASHBOARD_SECTION);
-	const logsTab = useState<string>("app:logs-tab", () => "commands");
+	const logsTab = useState<string>("app:logs-tab", () => "cases");
 	const pendingNavigation = useState<PendingDashboardNavigation | null>(
 		"app:pending-navigation",
 		() => null,

@@ -25,13 +25,10 @@ if (import.meta.client) {
 	const id = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id;
 	const tab = Array.isArray(route.params.tab) ? route.params.tab[0] : route.params.tab;
 	selectGuild(id ?? null);
-	// The moderation log and the warnings became the Cases section.
-	if (tab === "moderation" || tab === "warnings") {
-		setSection("cases");
-	} else {
-		setSection("logs");
-		if (tab) logsTab.value = tab;
-	}
+	setSection("logs");
+	// The moderation log and the warnings became the Cases tab.
+	if (tab === "moderation" || tab === "warnings") logsTab.value = "cases";
+	else if (tab) logsTab.value = tab;
 	await navigateTo({ path: "/app", query: route.query }, { replace: true });
 }
 </script>

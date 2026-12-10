@@ -57,7 +57,7 @@ describe("DASHBOARD_NAV", () => {
 		]);
 		expect(slugsOf("utility")).toStrictEqual(["roles", "automessage"]);
 		expect(slugsOf("engagement")).toStrictEqual(["onboarding", "social"]);
-		expect(slugsOf("tools")).toStrictEqual(["commands", "access", "cases", "logs"]);
+		expect(slugsOf("tools")).toStrictEqual(["commands", "access", "logs"]);
 		expect(findDashboardNavItem("commands")?.moduleKey).toBeUndefined();
 	});
 

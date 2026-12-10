@@ -2763,7 +2763,13 @@ describe("component accessibility audits", () => {
 			...MOCK_MODERATION_ENTRY,
 			typeName: "Mute" as const,
 			duration: 3600,
-			metadata: { archived: false, completed: false, temporary: true, undo: false },
+			metadata: {
+				archived: false,
+				completed: false,
+				temporary: true,
+				undo: false,
+				native: false,
+			},
 			status: "open" as const,
 		};
 

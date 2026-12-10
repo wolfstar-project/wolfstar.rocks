@@ -1512,6 +1512,12 @@
 				"unverified_bot": "una cuenta de aplicación no verificada"
 			},
 			"switch_aria": "Activar o desactivar Join Guard",
+			"tabs": {
+				"aria": "",
+				"checkpoint": "",
+				"queue": "",
+				"rules": ""
+			},
 			"title": "Unirse a Guard",
 			"trust": {
 				"0": "No confiable",

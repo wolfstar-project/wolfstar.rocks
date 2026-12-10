@@ -4540,6 +4540,24 @@
 						"switch_aria": {
 							"type": "string"
 						},
+						"tabs": {
+							"type": "object",
+							"properties": {
+								"aria": {
+									"type": "string"
+								},
+								"checkpoint": {
+									"type": "string"
+								},
+								"queue": {
+									"type": "string"
+								},
+								"rules": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
 						"title": {
 							"type": "string"
 						},

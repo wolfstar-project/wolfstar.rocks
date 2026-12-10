@@ -6,7 +6,7 @@ import { memberPermissions } from "#server/utils/discord/admin";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { isCaseModerator } from "#server/utils/moderation/access";
 import { guildAudit } from "#shared/audit/actions";
-import { createError, useLogger, withAuditMethods } from "evlog";
+import { useLogger, withAuditMethods } from "evlog";
 import { createError as createH3Error, getRouterParam } from "nuxt/server";
 
 /**
@@ -67,11 +67,8 @@ export async function authorizeCaseModerator(event: H3Event): Promise<void> {
 			target: { type: "guild", id: guild.id },
 		}),
 	);
-	throw createError({
-		message: "Only moderators can change a case",
-		status: 403,
-		why: "The member is not at the moderator level of the server",
-		fix: "Ask a moderator of the server",
+	throw caseError(403, "Only moderators can change a case", {
+		code: "forbidden" satisfies CaseWriteErrorCode,
 	});
 }
 

@@ -256,7 +256,10 @@ describe("who may change a case", () => {
 		async (_n, handler) => {
 			mocks.isCaseModerator.mockReturnValue(false);
 
-			await expect(handler.options.authorize(event)).rejects.toMatchObject({ status: 403 });
+			await expect(handler.options.authorize(event)).rejects.toMatchObject({
+				status: 403,
+				data: { code: "forbidden" },
+			});
 			expect(mocks.audit).toHaveBeenCalledOnce();
 		},
 	);

@@ -62,6 +62,7 @@
 				<GuildAutomodDurationInput
 					v-model="windowMilliseconds"
 					:label="ts('guild_settings.antinuke.policies.window')"
+					:steps="WINDOW_STEPS"
 					:disabled="!canEdit || busy"
 				/>
 			</UFormField>
@@ -147,6 +148,12 @@ const toast = useToast();
 
 const headingId = useId();
 const categoryLabel = computed(() => ts(ANTI_NUKE_CATEGORY_LABEL_KEYS[policy.category]));
+
+/**
+ * The `+` buttons of the window, in milliseconds. The window stops at an hour
+ * (`ANTI_NUKE_WINDOW`), so a day or an hour would only push it past the limit.
+ */
+const WINDOW_STEPS = [10_000, 60_000, 600_000] as const;
 
 /** What a timeout lasts when the admin picks it on a category that had none, in seconds. */
 const FALLBACK_TIMEOUT = 3600;

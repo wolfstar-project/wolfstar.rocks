@@ -70,6 +70,23 @@ describe("GuildAntinukePolicyCard", () => {
 		);
 	});
 
+	it("offers no window step that passes the one-hour limit, and keeps +1d on the timeout", async () => {
+		const wrapper = await mountSuspended(PolicyCard, {
+			props: {
+				actions: actions(),
+				canEdit: true,
+				policy: { ...POLICY, duration: 3600, punishment: "Timeout" },
+			},
+		});
+		const groups = wrapper.findAll("[role='group']");
+		const steps = (group: number) =>
+			groups[group]?.findAll("button").map((button) => button.text().split(",")[0]);
+
+		expect(groups).toHaveLength(2);
+		expect(steps(0)).toStrictEqual(["+10s", "+1m", "+10m"]);
+		expect(steps(1)).toContain("+1d");
+	});
+
 	it("prompts before leaving a dirty policy for another section or server", async () => {
 		const guild = "111111111111111111";
 		const otherGuild = "222222222222222222";

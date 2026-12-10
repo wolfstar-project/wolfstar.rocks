@@ -1,9 +1,9 @@
-import type { ModerationLogEntry } from "#shared/types/moderation-log";
+import type { ModerationCaseDetail, ModerationLogEntry } from "#shared/types/moderation-log";
 import type { GuildMemberFlags } from "discord-api-types/v10";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { computed, nextTick, ref, toValue, type MaybeRefOrGetter } from "vue";
-import ModerationLogTable from "~/components/guild/logs/ModerationLogTable.vue";
+import CasesTable from "~/components/guild/cases/Table.vue";
 
 const mockEntries = ref<ModerationLogEntry[]>([]);
 const mockTotal = ref(0);
@@ -25,17 +25,25 @@ mockNuxtImport(
 		},
 );
 
-describe("ModerationLogTable", () => {
+// What the dialog loads for the open case, which the tests set where they need it.
+const mockDetail = ref<ModerationCaseDetail | null>(null);
+
+mockNuxtImport("useModerationCase", () => () => ({
+	detail: computed(() => mockDetail.value),
+	status: ref<"idle" | "pending" | "success" | "error">("success"),
+}));
+
+describe("CasesTable", () => {
 	it("renders properly with empty state", async () => {
 		mockEntries.value = [];
 		mockTotal.value = 0;
 		mockStatus.value = "success";
 
-		const component = await mountSuspended(ModerationLogTable, {
+		const component = await mountSuspended(CasesTable, {
 			props: { guildId: "123456" },
 		});
 
-		expect(component.html()).toContain("No moderation cases found");
+		expect(component.html()).toContain("No cases found");
 	});
 
 	it("renders entries and ensures badge uses semantic colors, not hex literals", async () => {
@@ -90,7 +98,7 @@ describe("ModerationLogTable", () => {
 		mockTotal.value = 1;
 		mockStatus.value = "success";
 
-		const component = await mountSuspended(ModerationLogTable, {
+		const component = await mountSuspended(CasesTable, {
 			props: { guildId: "123456" },
 		});
 
@@ -104,7 +112,7 @@ describe("ModerationLogTable", () => {
 
 	// The same entries are laid out twice: a table from `md` up, cards below it.
 	it("renders each case as a table row and as a card", async () => {
-		const component = await mountSuspended(ModerationLogTable);
+		const component = await mountSuspended(CasesTable);
 
 		expect(component.findAll("table tbody tr")).toHaveLength(1);
 		expect(component.findAll("ul > li")).toHaveLength(1);
@@ -112,42 +120,78 @@ describe("ModerationLogTable", () => {
 	});
 
 	it("lays the table out in the design's columns", async () => {
-		const component = await mountSuspended(ModerationLogTable);
+		const component = await mountSuspended(CasesTable);
 
 		expect(component.findAll("table thead th").map((cell) => cell.text())).toStrictEqual([
 			"Case",
 			"User",
+			"Type",
 			"Moderator",
-			"Action",
-			"Status",
 			"Reason",
-			"Duration",
 			"Date",
+			"Status",
 		]);
 	});
 
+	it("shows the ID of the member and of the moderator under their names", async () => {
+		const component = await mountSuspended(CasesTable);
+		const cells = component.findAll("table tbody td").map((cell) => cell.text());
+
+		expect(cells.some((text) => text.includes("100000000000000001"))).toBe(true);
+		expect(cells.some((text) => text.includes("200000000000000002"))).toBe(true);
+	});
+
 	it("names where each case stands", async () => {
-		const component = await mountSuspended(ModerationLogTable);
+		const component = await mountSuspended(CasesTable);
 		const cells = component.findAll("table tbody td").map((cell) => cell.text());
 
 		expect(cells).toContain("Open");
 	});
 
-	it("puts the status filter beside the action filter, on both tabs", async () => {
-		const moderation = await mountSuspended(ModerationLogTable);
-		expect(moderation.find('[aria-label="Filter by action type"]').exists()).toBe(true);
-		expect(moderation.find('[aria-label="Filter by case status"]').exists()).toBe(true);
-		expect(toValue(lastFilters)?.["status"]).toBeUndefined();
+	it("keeps the filters in a menu that opens from the toolbar", async () => {
+		const component = await mountSuspended(CasesTable);
+		const toggle = component
+			.findAll("button")
+			.find((button) => button.text().startsWith("Filters"));
+		expect(toggle?.attributes("aria-expanded")).toBe("false");
+		expect(component.find("#cases-filters").exists()).toBe(false);
 
-		const warnings = await mountSuspended(ModerationLogTable, {
-			props: { warningsOnly: true },
-		});
-		expect(warnings.find('[aria-label="Filter by action type"]').exists()).toBe(false);
-		expect(warnings.find('[aria-label="Filter by case status"]').exists()).toBe(true);
+		await toggle?.trigger("click");
+		expect(toggle?.attributes("aria-expanded")).toBe("true");
+		const panel = component.get("#cases-filters");
+		expect(panel.text()).toContain("User ID");
+		expect(panel.text()).toContain("Moderator ID");
+		expect(panel.text()).toContain("Type");
+		expect(panel.text()).toContain("Status");
+		expect(toValue(lastFilters)?.["status"]).toBeUndefined();
 	});
 
-	it("filters by the member a case is about, from the case, and drops the filter again", async () => {
-		const component = await mountSuspended(ModerationLogTable, { attachTo: document.body });
+	it("filters by a member's ID once it is a whole ID, and drops the filter again", async () => {
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
+		await component
+			.findAll("button")
+			.find((button) => button.text().startsWith("Filters"))
+			?.trigger("click");
+
+		const [userField] = component.findAll<HTMLInputElement>("#cases-filters input");
+		await userField?.setValue("1000");
+		expect(toValue(lastFilters)?.["userId"]).toBeUndefined();
+		expect(component.get("#cases-filters").text()).toContain("Enter a Discord ID");
+
+		await userField?.setValue("100000000000000001");
+		await nextTick();
+		expect(toValue(lastFilters)?.["userId"]).toBe("100000000000000001");
+
+		const chip = component.get('[aria-label="Remove filter Member: 100000000000000001"]');
+		await chip.trigger("click");
+		await nextTick();
+		expect(toValue(lastFilters)?.["userId"]).toBeUndefined();
+
+		component.unmount();
+	});
+
+	it("filters by the member a case is about, from the case", async () => {
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
 		await component.get("table tbody tr button").trigger("click");
 		await vi.waitFor(() => {
 			expect(document.querySelector('[role="dialog"]')).not.toBeNull();
@@ -162,22 +206,16 @@ describe("ModerationLogTable", () => {
 		});
 
 		expect(toValue(lastFilters)?.["userId"]).toBe("100000000000000001");
-		const chip = component.get('[aria-label="Remove filter Member: TargetUser"]');
+		// The rows change under the filter, so focus lands on the filters it opened.
 		await vi.waitFor(() => {
-			expect(document.activeElement).toBe(chip.element);
+			expect(document.activeElement).toBe(component.get("#cases-filters input").element);
 		});
-
-		await chip.trigger("click");
-		expect(toValue(lastFilters)?.["userId"]).toBeUndefined();
-		expect(component.find('[aria-label="Remove filter Member: TargetUser"]').exists()).toBe(
-			false,
-		);
 
 		component.unmount();
 	});
 
 	it("opens a case from its number and gives focus back on close", async () => {
-		const component = await mountSuspended(ModerationLogTable, { attachTo: document.body });
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
 		const rowButton = component.get<HTMLButtonElement>("table tbody tr button");
 		expect(rowButton.attributes("aria-label")).toBe("Open case 100");
 		expect(rowButton.attributes("aria-haspopup")).toBe("dialog");
@@ -193,7 +231,9 @@ describe("ModerationLogTable", () => {
 
 		const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
 		expect(dialog?.textContent).toContain("Case 100");
+		expect(dialog?.textContent).toContain("Case ID");
 		expect(dialog?.textContent).toContain("Spam");
+		expect(dialog?.textContent).toContain("Permanent");
 		expect(dialog?.textContent).toContain("Roles the member had");
 		const link = dialog?.querySelector<HTMLAnchorElement>(
 			'a[href="https://discord.com/channels/123456789012345678/400000000000000004/500000000000000005"]',
@@ -214,28 +254,73 @@ describe("ModerationLogTable", () => {
 		component.unmount();
 	});
 
-	it("reads a ban with no duration as permanent and names the target by handle", async () => {
-		const component = await mountSuspended(ModerationLogTable);
+	it("shows the note, the proof, why it was closed and the history in the dialog", async () => {
+		const [entry] = mockEntries.value;
+		if (!entry) throw new Error("the test needs a case");
+		mockDetail.value = {
+			...entry,
+			closeReason: "Appeal accepted",
+			closedAt: "2026-05-16T09:30:00.000Z",
+			edits: [
+				{
+					changes: [
+						{ field: "reason", before: "Spam", after: "Spam in #general" },
+						{ field: "duration", before: null, after: "3600000" },
+					],
+					createdAt: "2026-05-15T13:00:00.000Z",
+					id: "1",
+					moderatorId: "200000000000000002",
+					moderatorMember: entry.moderatorMember,
+				},
+			],
+			proof: {
+				contentType: "image/png",
+				filename: "screenshot.png",
+				message: { channelId: "600000000000000006", messageId: "700000000000000007" },
+				url: "https://cdn.discordapp.com/attachments/1/2/screenshot.png",
+			},
+			staffNote: "Seen twice in a day",
+		};
+
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
+		await component.get<HTMLButtonElement>("ul > li button").trigger("click");
+		await vi.waitFor(() => {
+			expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+		});
+
+		const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+		expect(dialog?.textContent).toContain("Internal note");
+		expect(dialog?.textContent).toContain("Seen twice in a day");
+		expect(dialog?.textContent).toContain("Appeal accepted");
+		expect(dialog?.querySelector("img.case-proof")?.getAttribute("src")).toBe(
+			"https://cdn.discordapp.com/attachments/1/2/screenshot.png",
+		);
+
+		const history = [
+			...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'),
+		].find((button) => button.textContent?.includes("History"));
+		history?.click();
+		await vi.waitFor(() => {
+			expect(dialog?.textContent).toContain("Spam in #general");
+		});
+		expect(dialog?.textContent).toContain("1h");
+		expect(dialog?.textContent).toContain("Back to the case");
+
+		mockDetail.value = null;
+		component.unmount();
+	});
+
+	it("names the target by handle", async () => {
+		const component = await mountSuspended(CasesTable);
 		const cells = component.findAll("table tbody td").map((cell) => cell.text());
 
 		expect(cells).toContain("#100");
-		expect(cells).toContain("@TargetUser");
-		expect(cells).toContain("Permanent");
-	});
-
-	it("drops the duration column for warnings", async () => {
-		const component = await mountSuspended(ModerationLogTable, {
-			props: { warningsOnly: true },
-		});
-
-		expect(component.findAll("table thead th").map((cell) => cell.text())).not.toContain(
-			"Duration",
-		);
+		expect(cells.some((text) => text.includes("@TargetUser"))).toBe(true);
 	});
 
 	it("pages through the server's total", async () => {
 		mockTotal.value = 25;
-		const component = await mountSuspended(ModerationLogTable);
+		const component = await mountSuspended(CasesTable);
 
 		expect(component.text()).toContain("Showing 1 of 25 entries");
 		// Two arrows around the position, as the design pages: no numbered buttons.

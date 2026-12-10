@@ -1,0 +1,120 @@
+import type {
+	ModerationCaseChange,
+	ModerationCaseDetail,
+	ModerationCaseEditEntry,
+	ModerationCaseProof,
+} from "#shared/types/moderation-log";
+import type { APIGuildMember, APIMessage } from "discord-api-types/v10";
+import { db } from "#server/database/prisma";
+import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { fetchCasesData, mapModerationRow } from "#server/utils/moderation/cases";
+import { useApi } from "#server/utils/shared";
+import { timestampStringToUtcIso } from "#server/utils/timestamp-string";
+import { MODERATION_CASE_CHANGE_FIELDS } from "#shared/types/moderation-log";
+import { and } from "@prisma/orm-postgres/orm-client";
+
+/** The most edits a case keeps, as the bot's `MaximumModerationCaseEdits`: nothing here is paged. */
+const MAXIMUM_EDITS = 50;
+
+/**
+ * The changes column is written by the bot and not validated by the database,
+ * so anything that is not a change as the bot writes it is dropped.
+ */
+function readChanges(value: unknown): ModerationCaseChange[] {
+	if (!Array.isArray(value)) return [];
+	return value.filter((change): change is ModerationCaseChange => {
+		if (typeof change !== "object" || change === null) return false;
+		const entry = change as Record<string, unknown>;
+		return (
+			(MODERATION_CASE_CHANGE_FIELDS as readonly unknown[]).includes(entry.field) &&
+			(entry.before === null || typeof entry.before === "string") &&
+			(entry.after === null || typeof entry.after === "string")
+		);
+	});
+}
+
+/**
+ * Where the proof's file lives now. The link of a file Discord serves stops
+ * working after a while, so it is read from the message the bot keeps it in
+ * rather than stored: a message or a file that is gone leaves `url` empty.
+ */
+async function fetchProof(proof: ModerationCaseProof["message"]): Promise<ModerationCaseProof> {
+	const message: APIMessage | null = await useApi()
+		.channels.getMessage(proof.channelId, proof.messageId)
+		.catch(() => null);
+	const file = message?.attachments[0];
+	return {
+		contentType: file?.content_type ?? null,
+		filename: file?.filename ?? null,
+		message: proof,
+		url: file?.url ?? null,
+	};
+}
+
+/**
+ * Everything the case dialog shows: the case, the note only the moderators
+ * read, the proof, why and when it was closed, and its history, the latest
+ * edit first. `null` when the guild has no such case.
+ */
+export async function readCaseDetail(
+	guildId: string,
+	caseId: number,
+): Promise<ModerationCaseDetail | null> {
+	const row = await db.orm.public.ModerationAction.where((action) =>
+		and(action.guildId.eq(BigInt(guildId)), action.id.eq(caseId)),
+	).first();
+	if (!row) return null;
+
+	const [caseData, editRows] = await Promise.all([
+		fetchCasesData(guildId, [caseId]).then((data) => data.get(caseId)),
+		db.orm.public.ModerationCaseEdit.where((edit) =>
+			and(edit.guildId.eq(BigInt(guildId)), edit.caseId.eq(caseId)),
+		)
+			.orderBy([(edit) => edit.createdAt.desc(), (edit) => edit.id.desc()])
+			.limit(MAXIMUM_EDITS)
+			.all(),
+	]);
+
+	const memberIds = [
+		String(row.targetId),
+		String(row.moderatorId),
+		...editRows.map((edit) => String(edit.moderatorId)),
+	];
+	const members: Map<string, APIGuildMember> = await resolveGuildMembers(guildId, memberIds);
+
+	const entry = mapModerationRow(row, members, caseData);
+
+	const edits: ModerationCaseEditEntry[] = editRows.map((edit) => ({
+		changes: readChanges(edit.changes),
+		createdAt: timestampStringToUtcIso(edit.createdAt),
+		id: String(edit.id),
+		moderatorId: String(edit.moderatorId),
+		moderatorMember: members.get(String(edit.moderatorId)) ?? null,
+	}));
+
+	// The edit that closed the case says when and why; the latest one wins when
+	// a case was closed more than once.
+	const closing = edits.find((edit) => edit.changes.some((change) => change.field === "status"));
+	const closeReason =
+		edits
+			.flatMap((edit) => edit.changes)
+			.find((change) => change.field === "closeReason" && change.after !== null)?.after ??
+		null;
+
+	const proofMessage =
+		caseData?.proofChannelId == null || caseData.proofMessageId == null
+			? null
+			: {
+					channelId: String(caseData.proofChannelId),
+					messageId: String(caseData.proofMessageId),
+				};
+
+	return {
+		...entry,
+		closeReason,
+		closedAt: entry.status === "archived" ? (closing?.createdAt ?? null) : null,
+		edits,
+		proof: proofMessage ? await fetchProof(proofMessage) : null,
+		staffNote: caseData?.staffNote ?? null,
+	};
+}

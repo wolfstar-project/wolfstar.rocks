@@ -1,28 +1,20 @@
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
-import type {
-	ModerationActionName,
-	ModerationCaseStatus,
-	ModerationTypeName,
-} from "#shared/types/moderation-types";
-import type { ResultType } from "@prisma/orm-postgres/components/runtime";
-import type { APIGuildMember } from "discord-api-types/v10";
+import type { ModerationCaseStatus, ModerationTypeName } from "#shared/types/moderation-types";
 import { db } from "#server/database/prisma";
-import { fallbackMember, resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
 import { containsPattern } from "#server/utils/like-pattern";
+import { fetchCasesData, mapModerationRow } from "#server/utils/moderation/cases";
 import { getGuildParam } from "#server/utils/shared";
-import { timestampStringToUtcIso, asTimestampString } from "#server/utils/timestamp-string";
+import { asTimestampString } from "#server/utils/timestamp-string";
 import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ModerationLogQuerySchema } from "#shared/schemas";
 import {
-	decodeModerationRecord,
-	MODERATION_TYPE_CODE,
 	MODERATION_TYPE_ENCODED_MARKER,
-	moderationCaseStatus,
 	moderationRecordFilter,
 	moderationTypeFromCode,
 } from "#shared/types/moderation-types";
-import { parseModerationCaseExtra } from "#shared/utils/moderation-case";
+import { isSnowflake } from "#shared/utils/snowflake";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { createError, useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
@@ -99,48 +91,7 @@ defineRouteMeta({
 	},
 });
 
-type ModerationRow = ResultType<typeof db.orm.public.ModerationAction>;
-type CaseDataRow = ResultType<typeof db.orm.public.ModerationCaseData>;
 type ModerationCollection = ReturnType<typeof db.orm.public.ModerationAction.where>;
-
-function mapModerationRow(
-	row: ModerationRow,
-	memberMap: Map<string, APIGuildMember>,
-	caseData: CaseDataRow | undefined,
-): ModerationLogEntry {
-	const targetId = String(row.targetId);
-	const moderatorId = String(row.moderatorId);
-	// `action` is only the closest action the table's enum has: a mute is stored
-	// as `AddRole`, a voice kick as `Kick`. The case type is decoded as the bot does.
-	const { type, metadata } = decodeModerationRecord(
-		row.action as ModerationActionName,
-		row.metadata,
-	);
-	const channelId = caseData?.channelId ?? null;
-	const messageId = caseData?.messageId ?? null;
-
-	return {
-		caseId: row.id,
-		guildId: String(row.guildId),
-		userId: targetId,
-		targetMember: memberMap.get(targetId) ?? fallbackMember(targetId),
-		moderatorId,
-		moderatorMember: memberMap.get(moderatorId) ?? fallbackMember(moderatorId),
-		typeCode: type === "Unknown" ? 0 : MODERATION_TYPE_CODE[type],
-		typeName: type,
-		reason: row.reason ?? null,
-		referenceId: row.referenceId ?? null,
-		duration: row.duration,
-		metadata,
-		status: moderationCaseStatus(type, metadata),
-		extra: parseModerationCaseExtra(caseData?.extraData ?? null),
-		message:
-			channelId === null || messageId === null
-				? null
-				: { channelId: String(channelId), messageId: String(messageId) },
-		createdAt: timestampStringToUtcIso(row.createdAt),
-	};
-}
 
 /**
  * Narrows the cases to one type, one state, or both. Filtering on `action`
@@ -172,15 +123,6 @@ function whereTypeAndStatus(
 			),
 		);
 	});
-}
-
-/** What the cases on the page hold besides their rows, by case id. */
-async function fetchCasesData(guildId: string, caseIds: number[]) {
-	if (caseIds.length === 0) return new Map<number, CaseDataRow>();
-	const rows = await db.orm.public.ModerationCaseData.where((row) =>
-		and(row.guildId.eq(BigInt(guildId)), row.caseId.in(caseIds)),
-	).all();
-	return new Map(rows.map((row) => [row.caseId, row]));
 }
 
 export default defineWrappedCachedResponseHandler(
@@ -215,7 +157,22 @@ export default defineWrappedCachedResponseHandler(
 		filtered = whereTypeAndStatus(filtered, type, status);
 		if (from) filtered = filtered.where((row) => row.createdAt.gte(asTimestampString(from)));
 		if (to) filtered = filtered.where((row) => row.createdAt.lte(asTimestampString(to)));
-		if (q) filtered = filtered.where((row) => row.reason.ilike(containsPattern(q)));
+		if (q) {
+			// The text is part of the reason, or an ID: a Discord ID (17 to 19
+			// digits) is the member's or the moderator's, a short number the case's own.
+			const text = q.trim();
+			filtered = filtered.where((row) => {
+				const reason = row.reason.ilike(containsPattern(q));
+				if (isSnowflake(text)) {
+					return or(
+						reason,
+						row.targetId.eq(BigInt(text)),
+						row.moderatorId.eq(BigInt(text)),
+					);
+				}
+				return /^\d{1,9}$/u.test(text) ? or(reason, row.id.eq(Number(text))) : reason;
+			});
+		}
 
 		const [rows, { total }] = await Promise.all([
 			filtered

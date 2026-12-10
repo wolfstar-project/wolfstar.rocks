@@ -177,6 +177,7 @@
 			"automessage": "Auto-Message",
 			"automod": "Auto Moderation",
 			"autopurge": "Auto-Purge",
+			"cases": "Cases",
 			"channels": "Events",
 			"commands": "Commands",
 			"home": "Home",
@@ -237,15 +238,63 @@
 		"user_settings_for": "User settings for {name}",
 		"user_sign_out": "Sign out"
 	},
+	"guild_cases": {
+		"dialog": {
+			"back": "Back to the case",
+			"case_id": "Case ID",
+			"close_reason": "Why it was closed",
+			"closed": "Closed",
+			"description": "Everything WolfStar recorded for this case.",
+			"details_failed": "The note, the proof and the history could not be loaded.",
+			"history": "History",
+			"loading_details": "Loading the rest of the case...",
+			"open_proof": "Open the proof",
+			"proof": "Proof",
+			"proof_gone": "The proof is no longer available.",
+			"staff_note": "Internal note",
+			"staff_note_hint": "Only moderators see this note. The member is never told."
+		},
+		"empty": "No cases found",
+		"filters": {
+			"button": "Filters",
+			"id_invalid": "Enter a Discord ID: 17 to 19 digits.",
+			"id_placeholder": "Discord ID",
+			"moderator": "Moderator ID",
+			"status": "Status",
+			"type": "Type",
+			"user": "User ID"
+		},
+		"history": {
+			"empty": "Nobody has edited this case.",
+			"fields": {
+				"close_reason": "Why it was closed",
+				"duration": "Duration",
+				"proof": "Proof",
+				"reason": "Reason",
+				"staff_note": "Internal note",
+				"status": "Status"
+			},
+			"loading": "Loading the history...",
+			"none": "None",
+			"proof_message": "A proof",
+			"status_closed": "Closed",
+			"status_open": "Open",
+			"title": "History of the case"
+		},
+		"page_subtitle": "Every warning, mute, kick, ban and timeout in this server, with who gave it and why.",
+		"page_title": "Cases",
+		"refresh": "Refresh cases",
+		"search_aria": "Search cases",
+		"search_placeholder": "Search by user ID, moderator ID or reason...",
+		"table_aria": "Moderation cases"
+	},
 	"guild_logs": {
 		"all_actions": "All actions",
 		"all_statuses": "All statuses",
 		"by_moderator": "by {name}",
 		"case": {
 			"created": "Created",
-			"description": "Everything WolfStar recorded for this case.",
 			"duration": "Duration",
-			"edit_hint": "To change the reason or the duration, use /case edit in Discord.",
 			"ended": "Ended",
 			"ends": "Ends",
 			"message": "Message",
@@ -314,8 +363,6 @@
 			"slash": "Slash",
 			"user": "User menu"
 		},
-		"filter_action": "Filter by action type",
-		"filter_case_status": "Filter by case status",
 		"filter_member": "Member: {name}",
 		"filter_moderator": "Moderator: {name}",
 		"filter_status": "Filter by status",
@@ -323,9 +370,7 @@
 		"no_commands_filter_match": "No commands match the current filters.",
 		"no_filter_match": "No cases match the current filters.",
 		"no_logs": "No logs found",
-		"no_moderation_cases": "No moderation cases found",
 		"no_reason": "No reason provided",
-		"no_warnings": "No warnings found",
 		"open_case": "Open case {id}",
 		"outcomes": {
 			"denied": "Denied",
@@ -338,7 +383,6 @@
 		"refresh_activity": "Refresh activity log",
 		"refresh_audit": "Refresh audit log",
 		"refresh_command": "Refresh command log",
-		"refresh_moderation": "Refresh moderation log",
 		"remove_filter": "Remove filter {filter}",
 		"result_succeeded": "Succeeded",
 		"search_aria": "Search logs",
@@ -349,8 +393,6 @@
 		"status_success": "Success",
 		"tab_activity": "Dashboard Activity",
 		"tab_commands": "Commands",
-		"tab_moderation": "Moderation",
-		"tab_warnings": "Warnings",
 		"tabs_aria": "Log type",
 		"undo_action": "Undo {action}",
 		"unknown": "Unknown"

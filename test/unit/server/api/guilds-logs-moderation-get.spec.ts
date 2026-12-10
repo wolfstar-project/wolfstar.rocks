@@ -217,6 +217,44 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		});
 	});
 
+	it("searches the reason only for a plain word", async () => {
+		state.query = { q: "spam" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%spam%",
+		});
+	});
+
+	it("also finds the member or the moderator when the search is a Discord ID", async () => {
+		state.query = { q: "111111111111111111" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%111111111111111111%" },
+				{ column: "targetId", op: "eq", value: 111111111111111111n },
+				{ column: "moderatorId", op: "eq", value: 111111111111111111n },
+			],
+		});
+	});
+
+	it("also finds the case itself when the search is a short number", async () => {
+		state.query = { q: "42" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%42%" },
+				{ column: "id", op: "eq", value: 42 },
+			],
+		});
+	});
+
 	it("refuses a state the bot does not know", async () => {
 		state.query = { status: "pending" };
 		await expect(callHandler(event)).rejects.toThrow(/"open" \| "completed" \| "archived"/u);

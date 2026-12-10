@@ -73,10 +73,18 @@ export interface ModerationCaseProof {
  * the proof, why and when it was closed, and its history, the latest first.
  */
 export interface ModerationCaseDetail extends ModerationLogEntry {
+	/** Whether the reader is at the moderator level, the one that may edit, archive and delete the case. */
+	canEdit: boolean;
 	staffNote: string | null;
 	proof: ModerationCaseProof | null;
 	/** When the case was closed from the dashboard or Discord, `null` while it is open or closed by itself. */
 	closedAt: string | null;
 	closeReason: string | null;
 	edits: ModerationCaseEditEntry[];
+}
+
+/** What the bot answers a change of a case with: what changed, and what it could not carry out. */
+export interface ModerationCaseWriteOutcome {
+	changes: ModerationCaseChange[];
+	warnings: string[];
 }

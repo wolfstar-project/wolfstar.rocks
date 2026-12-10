@@ -16,6 +16,9 @@
 		"guild_member_picker": {
 			"type": "object",
 			"properties": {
+				"list_partial": {
+					"type": "string"
+				},
 				"not_in_server": {
 					"type": "string"
 				},

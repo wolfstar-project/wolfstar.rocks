@@ -255,6 +255,26 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		});
 	});
 
+	it("finds a case by a ten-digit number up to the largest one, and no further", async () => {
+		state.query = { q: "2147483647" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%2147483647%" },
+				{ column: "id", op: "eq", value: 2147483647 },
+			],
+		});
+
+		state.query = { q: "2147483648" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%2147483648%",
+		});
+	});
+
 	it("refuses a state the bot does not know", async () => {
 		state.query = { status: "pending" };
 		await expect(callHandler(event)).rejects.toThrow(/"open" \| "completed" \| "archived"/u);

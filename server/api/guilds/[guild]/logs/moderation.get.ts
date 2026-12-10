@@ -170,7 +170,10 @@ export default defineWrappedCachedResponseHandler(
 						row.moderatorId.eq(BigInt(text)),
 					);
 				}
-				return /^\d{1,9}$/u.test(text) ? or(reason, row.id.eq(Number(text))) : reason;
+				// A case number is an `int4`: up to ten digits, and not past its maximum.
+				return /^\d{1,10}$/u.test(text) && Number(text) <= 2_147_483_647
+					? or(reason, row.id.eq(Number(text)))
+					: reason;
 			});
 		}
 

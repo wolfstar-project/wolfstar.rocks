@@ -101,14 +101,9 @@
 						<span class="truncate text-sm font-semibold">{{ row.target }}</span>
 					</div>
 					<span class="grow"></span>
-					<GuildLogsPill :tone="row.tone">
-						<UIcon
-							:name="row.icon"
-							class="mr-1.5 size-3.5 shrink-0"
-							aria-hidden="true"
-						/>
-						{{ row.action }}
-					</GuildLogsPill>
+					<GuildLogsPill :tone="row.tone" :icon="row.icon">{{
+						row.action
+					}}</GuildLogsPill>
 				</div>
 				<span class="block text-[0.8125rem] leading-[1.45] text-toned">{{
 					row.reason
@@ -446,14 +441,15 @@ const columns = computed<TableColumn<Row>[]>(() => [
 		meta: logsColumnWidth("w-48"),
 		cell: ({ row }) =>
 			h("div", { class: "flex min-w-0 flex-col items-start gap-1" }, [
-				h(GuildLogsPill, { tone: row.original.tone, title: row.original.action }, () => [
-					h(UIcon, {
-						"name": row.original.icon,
-						"class": "mr-1.5 size-3.5 shrink-0",
-						"aria-hidden": "true",
-					}),
-					row.original.action,
-				]),
+				h(
+					GuildLogsPill,
+					{
+						tone: row.original.tone,
+						icon: row.original.icon,
+						title: row.original.action,
+					},
+					() => row.original.action,
+				),
 				row.original.native ? nativeMark() : null,
 			]),
 	},

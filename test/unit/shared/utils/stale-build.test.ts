@@ -89,7 +89,7 @@ describe("hasOpenEditor", () => {
 		return {
 			activeElement: options.active ?? null,
 			querySelector: () => (options.dialog ? {} : null),
-		} as unknown as Pick<Document, "activeElement" | "querySelector">;
+		} as unknown as Parameters<typeof hasOpenEditor>[0];
 	}
 
 	it("is false for a plain page", () => {

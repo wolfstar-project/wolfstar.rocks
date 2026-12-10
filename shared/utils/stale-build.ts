@@ -79,6 +79,21 @@ export function isChunkLoadError(error: unknown): boolean {
 	);
 }
 
+/** The part of an element `hasOpenEditor()` reads; this project has no DOM lib in `shared/`. */
+export interface EditorProbeElement {
+	readonly isContentEditable?: boolean;
+	readonly tagName: string;
+	readonly textContent?: string | null;
+	readonly type?: string;
+	readonly value?: string;
+}
+
+/** The part of `document` `hasOpenEditor()` reads. */
+export interface EditorProbeDocument {
+	readonly activeElement: EditorProbeElement | null;
+	querySelector: (selectors: string) => unknown;
+}
+
 /**
  * True when the page shows something a person may be in the middle of: an open
  * dialog, or a text field with focus that holds a value. Several editors (the
@@ -86,17 +101,16 @@ export function isChunkLoadError(error: unknown): boolean {
  * rule editor) keep a draft of their own until their Save, outside the staged
  * settings `hasUnsavedEdits()` reads, and a reload would drop it.
  */
-export function hasOpenEditor(doc: Pick<Document, "activeElement" | "querySelector">): boolean {
+export function hasOpenEditor(doc: EditorProbeDocument): boolean {
 	if (doc.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]') !== null)
 		return true;
 	const active = doc.activeElement;
-	if (active === null) return false;
-	const tag = active.tagName;
+	if (!active) return false;
 	if (
-		tag === "TEXTAREA" ||
-		(tag === "INPUT" && (active as HTMLInputElement).type !== "checkbox")
+		active.tagName === "TEXTAREA" ||
+		(active.tagName === "INPUT" && active.type !== "checkbox")
 	) {
-		return (active as HTMLInputElement | HTMLTextAreaElement).value !== "";
+		return (active.value ?? "") !== "";
 	}
-	return (active as HTMLElement).isContentEditable === true && (active.textContent ?? "") !== "";
+	return active.isContentEditable === true && (active.textContent ?? "") !== "";
 }

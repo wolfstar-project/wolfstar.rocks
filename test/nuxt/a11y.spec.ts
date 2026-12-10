@@ -82,7 +82,7 @@ import {
 	GuildJoinguardRules,
 	GuildCommandsRuleEditor,
 	GuildCommandsRuleList,
-	GuildLogsCaseDetail,
+	GuildCasesDetail,
 	GuildMemberPicker,
 	GuildReviewQueue,
 	GuildExternalModuleCard,
@@ -2723,10 +2723,13 @@ describe("component accessibility audits", () => {
 		});
 	});
 
-	describe("GuildLogsCaseDetail", () => {
+	describe("GuildCasesDetail", () => {
 		it("should have no accessibility violations", async () => {
-			const component = await mountSuspended(GuildLogsCaseDetail, {
+			const component = await mountSuspended(GuildCasesDetail, {
 				props: {
+					detail: null,
+					status: "success",
+					view: "details",
 					entry: {
 						...MOCK_MODERATION_ENTRY,
 						typeName: "Mute",

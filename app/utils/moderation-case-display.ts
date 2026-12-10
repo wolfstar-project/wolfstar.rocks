@@ -76,3 +76,40 @@ export function moderationCaseTypeKey(typeName: string): string | null {
 		? MODERATION_CASE_TYPE_KEY[typeName as ModerationTypeName]
 		: null;
 }
+
+/** The icon of each case type, next to its name in the list and the dialog. */
+const MODERATION_CASE_TYPE_ICON = {
+	Ban: "ic:round-gavel",
+	Kick: "ic:round-exit-to-app",
+	Mute: "ic:round-volume-off",
+	Softban: "ic:round-block",
+	VoiceKick: "ic:round-mic-off",
+	VoiceMute: "ic:round-mic-off",
+	Warning: "ic:round-warning",
+	RestrictedReaction: "ic:round-add-reaction",
+	RestrictedEmbed: "ic:round-link-off",
+	RestrictedAttachment: "ic:round-attach-file",
+	RestrictedVoice: "ic:round-mic-off",
+	SetNickname: "ic:round-badge",
+	RoleAdd: "ic:round-person-add",
+	RoleRemove: "ic:round-person-remove",
+	RestrictedEmoji: "ic:round-emoji-emotions",
+	Timeout: "ic:round-timer",
+} as const satisfies Record<ModerationTypeName, string>;
+
+/** The icon of a case's type, a gavel for a type the dashboard does not know. */
+export function moderationCaseTypeIcon(typeName: string): string {
+	return Object.hasOwn(MODERATION_CASE_TYPE_ICON, typeName)
+		? MODERATION_CASE_TYPE_ICON[typeName as ModerationTypeName]
+		: "ic:round-gavel";
+}
+
+/** The i18n key of what each field of an edit is called in the history of a case. */
+export const MODERATION_CASE_CHANGE_KEY = {
+	closeReason: "guild_cases.history.fields.close_reason",
+	duration: "guild_cases.history.fields.duration",
+	proof: "guild_cases.history.fields.proof",
+	reason: "guild_cases.history.fields.reason",
+	staffNote: "guild_cases.history.fields.staff_note",
+	status: "guild_cases.history.fields.status",
+} as const satisfies Record<ModerationCaseChangeField, string>;

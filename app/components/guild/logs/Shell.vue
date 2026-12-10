@@ -10,8 +10,8 @@
 				<input
 					v-model="search"
 					type="search"
-					:placeholder="ts('guild_logs.search_placeholder')"
-					:aria-label="ts('guild_logs.search_aria')"
+					:placeholder="searchPlaceholder ?? ts('guild_logs.search_placeholder')"
+					:aria-label="searchLabel ?? ts('guild_logs.search_aria')"
 				/>
 			</label>
 			<slot name="filter" />
@@ -25,6 +25,9 @@
 				icon="ic:round-refresh"
 			/>
 		</div>
+
+		<!-- A panel that belongs to the toolbar, such as the filters of the cases. -->
+		<slot name="below-toolbar" />
 
 		<DashboardSkeleton
 			v-if="status !== 'success' && status !== 'error' && shown === 0"
@@ -93,19 +96,32 @@ type AsyncDataStatus = "idle" | "pending" | "success" | "error";
 const search = defineModel<string>("search", { required: true });
 const page = defineModel<number>("page", { required: true });
 
-const { status, total, shown, pageSize, refreshLabel, emptyIcon, emptyTitle, emptyDescription } =
-	defineProps<{
-		status: AsyncDataStatus;
-		/** Entries the server holds for the current search and filter. */
-		total: number;
-		/** Entries on the page being shown. */
-		shown: number;
-		pageSize: number;
-		refreshLabel: string;
-		emptyIcon: string;
-		emptyTitle: string;
-		emptyDescription?: string;
-	}>();
+const {
+	status,
+	total,
+	shown,
+	pageSize,
+	refreshLabel,
+	emptyIcon,
+	emptyTitle,
+	emptyDescription,
+	searchPlaceholder,
+	searchLabel,
+} = defineProps<{
+	status: AsyncDataStatus;
+	/** Entries the server holds for the current search and filter. */
+	total: number;
+	/** Entries on the page being shown. */
+	shown: number;
+	pageSize: number;
+	refreshLabel: string;
+	emptyIcon: string;
+	emptyTitle: string;
+	emptyDescription?: string;
+	/** Replaces "Search logs..." for a table that is searched by other things. */
+	searchPlaceholder?: string;
+	searchLabel?: string;
+}>();
 
 const emit = defineEmits<{
 	refresh: [];

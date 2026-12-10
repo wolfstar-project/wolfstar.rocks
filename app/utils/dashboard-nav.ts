@@ -12,7 +12,7 @@ export type DashboardModuleGroup = (typeof DASHBOARD_MODULE_GROUPS)[number];
 /**
  * `overview` and `tools` have no title: the overview holds the two pages about
  * the server, each module group the feature modules of one category, and
- * `tools` what is not a module: the commands, the access and the logs.
+ * `tools` what is not a module: the commands, the access, the cases and the logs.
  */
 export type DashboardNavGroup = "overview" | DashboardModuleGroup | "tools";
 
@@ -173,6 +173,12 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	},
 	{
 		group: "tools",
+		icon: "ic:round-folder-open",
+		labelKey: "dashboard.nav.cases",
+		slug: "cases",
+	},
+	{
+		group: "tools",
 		icon: "ic:round-description",
 		labelKey: "dashboard.nav.logs",
 		slug: "logs",
@@ -189,6 +195,7 @@ export type DashboardSkeletonKind = "overview" | "modules" | "table" | "form";
 // The sections whose page is a list of rows rather than a form.
 const TABLE_SECTIONS: ReadonlySet<string> = new Set([
 	"automod",
+	"cases",
 	"autodelete",
 	"autopurge",
 	"logs",

@@ -24,24 +24,26 @@
 			</span>
 		</template>
 		<template #content="{ item }">
-			<GuildLogsModerationLogTable v-if="item.value === 'moderation'" />
-			<GuildLogsModerationLogTable v-else-if="item.value === 'warnings'" warnings-only />
-			<GuildLogsCommandLogTable v-else-if="item.value === 'commands'" />
+			<GuildLogsCommandLogTable v-if="item.value === 'commands'" />
 			<GuildLogsDashboardActivityTable v-else-if="item.value === 'activity'" />
 		</template>
 	</UTabs>
 </template>
 
 <script setup lang="ts">
-type LogsTab = "moderation" | "warnings" | "commands" | "activity";
+type LogsTab = "commands" | "activity";
 
 const { ts } = useI18n();
 const { logsTab } = useActiveGuild();
+
+// The cases have a section of their own now: a tab that was left on one of the
+// old tabs opens on the first one that is left.
+watchEffect(() => {
+	if (logsTab.value !== "commands" && logsTab.value !== "activity") logsTab.value = "commands";
+});
 const { guildData } = useGuildData();
 
 const tabs = computed<{ value: LogsTab; label: string }[]>(() => [
-	{ value: "moderation", label: ts("guild_logs.tab_moderation") },
-	{ value: "warnings", label: ts("guild_logs.tab_warnings") },
 	{ value: "commands", label: ts("guild_logs.tab_commands") },
 	{ value: "activity", label: ts("guild_logs.tab_activity") },
 ]);
@@ -50,8 +52,6 @@ const tabs = computed<{ value: LogsTab; label: string }[]>(() => [
 // every answer, and the tab that is open shares this request's cache key
 // family with its own table.
 const guildId = computed(() => guildData.value?.id);
-const moderation = useModerationLog({ guildId, limit: 1 });
-const warnings = useModerationLog({ guildId, limit: 1, filters: { typeCode: 1 } });
 const commands = useCommandLog({ guildId, limit: 1 });
 const activity = useAuditLog({ guildId, limit: 1 });
 
@@ -62,7 +62,5 @@ function settled(source: { status: Ref<string>; total: Ref<number> }): number | 
 const counts = computed<Record<LogsTab, number | null>>(() => ({
 	activity: settled(activity),
 	commands: settled(commands),
-	moderation: settled(moderation),
-	warnings: settled(warnings),
 }));
 </script>

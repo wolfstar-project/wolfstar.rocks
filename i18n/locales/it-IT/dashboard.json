@@ -177,6 +177,7 @@
 			"automessage": "",
 			"automod": "Automoderazione",
 			"autopurge": "Auto-pulizia",
+			"cases": "",
 			"channels": "Eventi",
 			"commands": "Comandi",
 			"home": "Home",
@@ -237,15 +238,63 @@
 		"user_settings_for": "Impostazioni utente di {name}",
 		"user_sign_out": "Esci"
 	},
+	"guild_cases": {
+		"dialog": {
+			"back": "",
+			"case_id": "",
+			"close_reason": "",
+			"closed": "",
+			"description": "",
+			"details_failed": "",
+			"history": "",
+			"loading_details": "",
+			"open_proof": "",
+			"proof": "",
+			"proof_gone": "",
+			"staff_note": "",
+			"staff_note_hint": ""
+		},
+		"empty": "",
+		"filters": {
+			"button": "",
+			"id_invalid": "",
+			"id_placeholder": "",
+			"moderator": "",
+			"status": "",
+			"type": "",
+			"user": ""
+		},
+		"history": {
+			"empty": "",
+			"fields": {
+				"close_reason": "",
+				"duration": "",
+				"proof": "",
+				"reason": "",
+				"staff_note": "",
+				"status": ""
+			},
+			"loading": "",
+			"none": "",
+			"proof_message": "",
+			"status_closed": "",
+			"status_open": "",
+			"title": ""
+		},
+		"page_subtitle": "",
+		"page_title": "",
+		"refresh": "",
+		"search_aria": "",
+		"search_placeholder": "",
+		"table_aria": ""
+	},
 	"guild_logs": {
 		"all_actions": "Tutte le azioni",
 		"all_statuses": "Tutti gli stati",
 		"by_moderator": "da {name}",
 		"case": {
 			"created": "Creato",
-			"description": "Tutto ciò che WolfStar ha registrato per questo caso.",
 			"duration": "Durata",
-			"edit_hint": "Per cambiare il motivo o la durata, usa /case edit su Discord.",
 			"ended": "Terminato",
 			"ends": "Termina",
 			"message": "Messaggio",
@@ -314,8 +363,6 @@
 			"slash": "Slash",
 			"user": "Menu utente"
 		},
-		"filter_action": "Filtra per tipo di azione",
-		"filter_case_status": "Filtra per stato del caso",
 		"filter_member": "Membro: {name}",
 		"filter_moderator": "Moderatore: {name}",
 		"filter_status": "Filtra per stato",
@@ -323,9 +370,7 @@
 		"no_commands_filter_match": "Nessun comando corrisponde ai filtri attuali.",
 		"no_filter_match": "Nessun caso corrisponde ai filtri attuali.",
 		"no_logs": "Nessun log trovato",
-		"no_moderation_cases": "Nessun caso di moderazione trovato",
 		"no_reason": "Nessun motivo fornito",
-		"no_warnings": "Nessun avvertimento trovato",
 		"open_case": "Apri il caso {id}",
 		"outcomes": {
 			"denied": "Negato",
@@ -338,7 +383,6 @@
 		"refresh_activity": "Aggiorna log delle attività",
 		"refresh_audit": "Aggiorna log di audit",
 		"refresh_command": "Aggiorna log dei comandi",
-		"refresh_moderation": "Aggiorna log di moderazione",
 		"remove_filter": "Rimuovi il filtro {filter}",
 		"result_succeeded": "Riuscito",
 		"search_aria": "Cerca nei log",
@@ -349,8 +393,6 @@
 		"status_success": "Riuscito",
 		"tab_activity": "Attività dashboard",
 		"tab_commands": "Comandi",
-		"tab_moderation": "Moderazione",
-		"tab_warnings": "Avvertimenti",
 		"tabs_aria": "Tipo di log",
 		"undo_action": "Annulla {action}",
 		"unknown": "Sconosciuto"

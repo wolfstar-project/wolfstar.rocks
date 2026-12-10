@@ -184,6 +184,7 @@ pnpm test:browser:prebuilt --update-snapshots  # Update Playwright snapshots
 
 ## Guild Logs and Activity Patterns
 
+- The moderation cases are their own dashboard section, Cases (`app/components/guild/cases/`: `Panel`, `Table`, `Dialog`, `Detail`, `History`), not a tab of Logs. The list is `GET /api/guilds/:guild/logs/moderation` (its `q` also finds a member's or a moderator's ID and a case number); one case, with the note only the moderators read, the proof, why it was closed and the history of its edits, is `GET /api/guilds/:guild/cases/:case` (`readCaseDetail()`, `server/utils/moderation/case-detail.ts`, read through `useModerationCase()`). The row mapping both share is in `server/utils/moderation/cases.ts`. The old `/guilds/:id/logs/moderation` and `/warnings` links open Cases. Reading needs the dashboard (`canManage`); editing, archiving and deleting a case are the bot's to do and need the moderator level
 - Guild log routes live under `server/api/guilds/[guild]/logs/`; the client renders them in the Logs section of `/app` through `app/components/guild/logs/Panel.vue`
 - Use `defineWrappedCachedResponseHandler` with `auth: true`, explicit `maxAge`, `swr: false`, `onError`, and route-specific rate limits for log endpoints
 - Validate log route filters with `DashboardActivityQuerySchema`, `CommandLogQuerySchema`, or `ModerationLogQuerySchema` from `shared/schemas/log-queries.ts`

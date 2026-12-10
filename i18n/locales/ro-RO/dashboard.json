@@ -177,6 +177,7 @@
 			"automessage": "",
 			"automod": "",
 			"autopurge": "",
+			"cases": "",
 			"channels": "",
 			"commands": "",
 			"home": "",
@@ -237,15 +238,63 @@
 		"user_settings_for": "",
 		"user_sign_out": ""
 	},
+	"guild_cases": {
+		"dialog": {
+			"back": "",
+			"case_id": "",
+			"close_reason": "",
+			"closed": "",
+			"description": "",
+			"details_failed": "",
+			"history": "",
+			"loading_details": "",
+			"open_proof": "",
+			"proof": "",
+			"proof_gone": "",
+			"staff_note": "",
+			"staff_note_hint": ""
+		},
+		"empty": "",
+		"filters": {
+			"button": "",
+			"id_invalid": "",
+			"id_placeholder": "",
+			"moderator": "",
+			"status": "",
+			"type": "",
+			"user": ""
+		},
+		"history": {
+			"empty": "",
+			"fields": {
+				"close_reason": "",
+				"duration": "",
+				"proof": "",
+				"reason": "",
+				"staff_note": "",
+				"status": ""
+			},
+			"loading": "",
+			"none": "",
+			"proof_message": "",
+			"status_closed": "",
+			"status_open": "",
+			"title": ""
+		},
+		"page_subtitle": "",
+		"page_title": "",
+		"refresh": "",
+		"search_aria": "",
+		"search_placeholder": "",
+		"table_aria": ""
+	},
 	"guild_logs": {
 		"all_actions": "",
 		"all_statuses": "",
 		"by_moderator": "",
 		"case": {
 			"created": "",
-			"description": "",
 			"duration": "",
-			"edit_hint": "",
 			"ended": "",
 			"ends": "",
 			"message": "",
@@ -314,8 +363,6 @@
 			"slash": "",
 			"user": ""
 		},
-		"filter_action": "",
-		"filter_case_status": "",
 		"filter_member": "",
 		"filter_moderator": "",
 		"filter_status": "",
@@ -323,9 +370,7 @@
 		"no_commands_filter_match": "",
 		"no_filter_match": "",
 		"no_logs": "",
-		"no_moderation_cases": "",
 		"no_reason": "",
-		"no_warnings": "",
 		"open_case": "",
 		"outcomes": {
 			"denied": "",
@@ -338,7 +383,6 @@
 		"refresh_activity": "",
 		"refresh_audit": "",
 		"refresh_command": "",
-		"refresh_moderation": "",
 		"remove_filter": "",
 		"result_succeeded": "",
 		"search_aria": "",
@@ -349,8 +393,6 @@
 		"status_success": "",
 		"tab_activity": "",
 		"tab_commands": "",
-		"tab_moderation": "",
-		"tab_warnings": "",
 		"tabs_aria": "",
 		"undo_action": "",
 		"unknown": ""

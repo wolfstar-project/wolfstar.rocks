@@ -177,6 +177,7 @@
 			"automessage": "",
 			"automod": "",
 			"autopurge": "",
+			"cases": "",
 			"channels": "",
 			"commands": "Comandos",
 			"home": "Inicio",
@@ -237,15 +238,63 @@
 		"user_settings_for": "",
 		"user_sign_out": ""
 	},
+	"guild_cases": {
+		"dialog": {
+			"back": "",
+			"case_id": "",
+			"close_reason": "",
+			"closed": "",
+			"description": "",
+			"details_failed": "",
+			"history": "",
+			"loading_details": "",
+			"open_proof": "",
+			"proof": "",
+			"proof_gone": "",
+			"staff_note": "",
+			"staff_note_hint": ""
+		},
+		"empty": "",
+		"filters": {
+			"button": "",
+			"id_invalid": "",
+			"id_placeholder": "",
+			"moderator": "",
+			"status": "",
+			"type": "",
+			"user": ""
+		},
+		"history": {
+			"empty": "",
+			"fields": {
+				"close_reason": "",
+				"duration": "",
+				"proof": "",
+				"reason": "",
+				"staff_note": "",
+				"status": ""
+			},
+			"loading": "",
+			"none": "",
+			"proof_message": "",
+			"status_closed": "",
+			"status_open": "",
+			"title": ""
+		},
+		"page_subtitle": "",
+		"page_title": "",
+		"refresh": "",
+		"search_aria": "",
+		"search_placeholder": "",
+		"table_aria": ""
+	},
 	"guild_logs": {
 		"all_actions": "Todas las acciones",
 		"all_statuses": "",
 		"by_moderator": "",
 		"case": {
 			"created": "",
-			"description": "",
 			"duration": "",
-			"edit_hint": "",
 			"ended": "",
 			"ends": "",
 			"message": "",
@@ -314,8 +363,6 @@
 			"slash": "",
 			"user": ""
 		},
-		"filter_action": "Filtrar por tipo de acción",
-		"filter_case_status": "",
 		"filter_member": "",
 		"filter_moderator": "",
 		"filter_status": "Filtrar por estado",
@@ -323,9 +370,7 @@
 		"no_commands_filter_match": "No commands match the current filters.",
 		"no_filter_match": "No cases match the current filters.",
 		"no_logs": "No se encontraron registros",
-		"no_moderation_cases": "No moderation cases found",
 		"no_reason": "No se proporcionó motivo",
-		"no_warnings": "No warnings found",
 		"open_case": "",
 		"outcomes": {
 			"denied": "",
@@ -338,7 +383,6 @@
 		"refresh_activity": "Actualizar registro de actividad",
 		"refresh_audit": "Actualizar registro de auditoría",
 		"refresh_command": "Actualizar registro de comandos",
-		"refresh_moderation": "Actualizar registro de moderación",
 		"remove_filter": "",
 		"result_succeeded": "",
 		"search_aria": "Buscar registros",
@@ -349,8 +393,6 @@
 		"status_success": "Success",
 		"tab_activity": "Actividad del panel",
 		"tab_commands": "Comandos",
-		"tab_moderation": "Moderación",
-		"tab_warnings": "Advertencias",
 		"tabs_aria": "",
 		"undo_action": "",
 		"unknown": "Desconocido"

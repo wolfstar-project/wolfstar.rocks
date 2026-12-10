@@ -9,6 +9,9 @@ const GUILD_ID = "123456789012345678";
 const KNOWN = "200000000000000001";
 const GONE = "200000000000000099";
 const FOUND = "200000000000000002";
+const LISTED = "200000000000000003";
+// How many times the first members were listed.
+let listRequests = 0;
 
 function member(id: string, username: string, globalName: string) {
 	return {
@@ -28,6 +31,11 @@ server.use(
 			const query = Object.fromEntries(new URL(request.url).searchParams);
 			if (query["query"] === "zzz" || String(query["query"]).startsWith("@")) return [];
 			if (query["query"]) return [member(FOUND, "stella", "Stella")];
+			// Neither a query nor ids: the first members of the server.
+			if (!query["ids"]) {
+				listRequests += 1;
+				return [member(LISTED, "plain", ""), member(FOUND, "stella", "Stella")];
+			}
 			const ids = String(query["ids"] ?? "").split(",");
 			return ids.includes(KNOWN) ? [member(KNOWN, "helper", "Helpful Person")] : [];
 		}),
@@ -67,29 +75,66 @@ describe("GuildMemberPicker", () => {
 			expect(found).not.toBeNull();
 			return found!;
 		});
-		// Nothing is listed, and no search is made, before something is typed.
-		expect(dialog.textContent).toContain("Type a name or paste a user ID to search.");
-		expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(0);
+		// The first members are listed as the dialog opens, before anything is typed.
+		await vi.waitFor(
+			() => expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(2),
+			{ timeout: 4000 },
+		);
 
 		const search = dialog.querySelector<HTMLInputElement>("input[type=search]");
 		if (!search) throw new Error("The dialog has no search");
 		await userEvent.type(search, "ste");
+		// The search narrows the first members listed down to the one it found.
 		const row = await vi.waitFor(
 			() => {
-				const found = dialog.querySelector<HTMLInputElement>("input[type=checkbox]");
-				expect(found).not.toBeNull();
-				return found!;
+				const rows = dialog.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
+				expect(rows).toHaveLength(1);
+				return rows[0]!;
 			},
 			{ timeout: 4000 },
 		);
 		const label = row.closest("label");
-		expect(label?.textContent).toContain("Stella");
-		expect(label?.textContent).toContain("@stella");
+		// The display name, then the username under it.
+		expect(label?.textContent).toMatch(/Stella\s*@stella/);
 		// A member found by the search shows their avatar, not the mark of one who left.
 		expect(label?.querySelector("img")).not.toBeNull();
 
 		await userEvent.click(row);
 		expect(wrapper.emitted("update:ids")?.at(-1)).toEqual([[KNOWN, FOUND]]);
+		wrapper.unmount();
+	});
+
+	it("lists the display name over the username, and the username alone without one", async () => {
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			attachTo: document.body,
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		await wrapper.get(".select-chips-add").trigger("click");
+		const rows = await vi.waitFor(
+			() => {
+				const found = [...document.querySelectorAll<HTMLElement>("[role=dialog] label")];
+				expect(
+					found.filter((row) => row.querySelector("input[type=checkbox]")),
+				).toHaveLength(2);
+				return found;
+			},
+			{ timeout: 4000 },
+		);
+		const plain = rows.find((row) => row.textContent?.includes("plain"));
+		expect(plain?.textContent).not.toContain("@plain");
+		expect(plain?.textContent?.trim()).toBe("plain");
+		wrapper.unmount();
+	});
+
+	it("asks for the list only once the dialog opens", async () => {
+		listRequests = 0;
+		const wrapper = await mountSuspended(GuildMemberPicker, {
+			attachTo: document.body,
+			props: { ids: [], guildId: GUILD_ID, label: "Members" },
+		});
+		expect(listRequests).toBe(0);
+		await wrapper.get(".select-chips-add").trigger("click");
+		await vi.waitFor(() => expect(listRequests).toBe(1), { timeout: 4000 });
 		wrapper.unmount();
 	});
 
@@ -109,7 +154,9 @@ describe("GuildMemberPicker", () => {
 		await userEvent.type(search, "@ste");
 		await vi.waitFor(
 			() =>
-				expect(document.querySelector("[role=dialog] input[type=checkbox]")).not.toBeNull(),
+				expect(
+					document.querySelectorAll("[role=dialog] input[type=checkbox]"),
+				).toHaveLength(1),
 			{ timeout: 4000 },
 		);
 		wrapper.unmount();

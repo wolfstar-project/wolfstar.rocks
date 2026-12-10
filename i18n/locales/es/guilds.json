@@ -4,6 +4,7 @@
 		"invite_bot_aria": "Invitar bot a {name}"
 	},
 	"guild_member_picker": {
+		"list_partial": "",
 		"not_in_server": "",
 		"search_placeholder": "",
 		"type_to_search": ""

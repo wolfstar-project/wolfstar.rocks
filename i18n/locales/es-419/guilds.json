@@ -4,6 +4,7 @@
 		"invite_bot_aria": "Invita al bot de WolfStar a {name}"
 	},
 	"guild_member_picker": {
+		"list_partial": "",
 		"not_in_server": "No está en el servidor",
 		"search_placeholder": "Buscar miembros por nombre o ID",
 		"type_to_search": "Escribe un nombre o pega un ID de usuario para buscar."

@@ -2,13 +2,15 @@ import { MEMBER_SEARCH_LIMIT } from "#shared/schemas/member-search";
 
 /**
  * The members of a guild whose name matches `query`, searched as the admin
- * types. Nothing is asked for an empty query; a slower answer to an older query
- * never replaces a newer one. `settled` is true once `results` answer the
- * current query.
+ * types. An empty query lists the server's first members, but only while
+ * `enabled` (the picker's dialog is open), so a page of pickers asks for nothing
+ * until one is used. A slower answer to an older query never replaces a newer
+ * one. `settled` is true once `results` answer the current query.
  */
 export function useGuildMemberSearch(
 	guildId: MaybeRefOrGetter<string | null>,
 	query: MaybeRefOrGetter<string>,
+	enabled: MaybeRefOrGetter<boolean> = true,
 ) {
 	const debounced = refDebounced(
 		computed(() => toValue(query).trim()),
@@ -16,30 +18,39 @@ export function useGuildMemberSearch(
 	);
 	const results = ref<FlattenedMember[]>([]);
 	const pending = ref(false);
+	// Whether the dialog's first answer came in, so opening it does not flash an empty list.
+	const loaded = ref(false);
 	let latest = 0;
 
 	watch(
-		[debounced, () => toValue(guildId)],
-		async ([value, id]) => {
+		[debounced, () => toValue(guildId), () => toValue(enabled)],
+		async ([value, id, on]) => {
 			const request = ++latest;
-			if (!id || value.length === 0) {
+			if (!id || !on) {
 				results.value = [];
 				pending.value = false;
+				loaded.value = false;
 				return;
 			}
 			pending.value = true;
 			const found = await $fetch<FlattenedMember[]>(`/api/guilds/${id}/members/search`, {
-				query: { query: value },
+				query: value.length === 0 ? {} : { query: value },
 			}).catch(() => []);
 			if (request !== latest) return;
 			results.value = found;
 			pending.value = false;
+			loaded.value = true;
 		},
 		{ immediate: true },
 	);
 
 	// The results answer the query as typed now, not one the debounce still holds back.
-	const settled = computed(() => !pending.value && debounced.value === toValue(query).trim());
+	const settled = computed(
+		() =>
+			!pending.value &&
+			debounced.value === toValue(query).trim() &&
+			(!toValue(enabled) || loaded.value),
+	);
 
 	return { results: computed(() => results.value), pending: readonly(pending), settled };
 }

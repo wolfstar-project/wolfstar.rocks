@@ -24,6 +24,22 @@ Server statistics and bot usage metrics.
 - server statistics
 - bot usage metrics
 
+## Moderation Cases
+
+Tracked in [#467](https://github.com/wolfstar-project/wolfstar.rocks/issues/467).
+A cases page for each server, modelled on Flamey's.
+
+- a table of a server's cases with search and filters
+- a case dialog with its details, history, edit and delete
+
+## Error Log
+
+Tracked in [#470](https://github.com/wolfstar-project/wolfstar.rocks/issues/470).
+The recent failures of the bot in a server, and how to fix them.
+
+- recent failures of the bot in a server, with how to fix each one
+- a count in the sidebar
+
 ## Tracking policy
 
 [Issue #773](https://github.com/wolfstar-project/wolfstar.rocks/issues/773)

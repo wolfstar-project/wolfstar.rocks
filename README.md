@@ -82,10 +82,8 @@ to review moderation, command, and settings history.
 - **Accessibility**: Built with semantic HTML, keyboard navigation, and
   reduced-motion support.
 
-**On the roadmap**
-
-- **Real-time Updates**: Live updates for guild data and bot status.
-- **Dashboard Analytics**: Server statistics and bot usage metrics.
+See the [roadmap](ROADMAP.md) for what is planned next, tracked in
+[issue #773][roadmap-issue].
 
 </div>
 
@@ -344,6 +342,7 @@ Copyright © 2024 [WolfStar][profile-link]. <br /> This project is
 [github-forks-shield]:
   https://shieldcn.dev/github/forks/wolfstar-project/wolfstar.rocks?variant=branded
 [github-issues-link]: https://github.com/wolfstar-project/wolfstar.rocks/issues
+[roadmap-issue]: https://github.com/wolfstar-project/wolfstar.rocks/issues/773
 [github-issues-shield]:
   https://shieldcn.dev/github/issues/wolfstar-project/wolfstar.rocks?variant=branded
 [github-license-link]:

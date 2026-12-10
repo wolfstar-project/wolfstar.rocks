@@ -125,8 +125,16 @@ export default defineNuxtPlugin({
 				useToast().add({
 					id: "stale-build",
 					color: "info",
+					// The look of the update prompt (`skew/Prompt.client.vue`), whose chunk
+					// may be the one that is gone: sparkle, text, Reload and close in a row.
+					icon: "ic:round-auto-awesome",
+					orientation: "horizontal",
 					title: ts("pwa.update_available"),
 					duration: 0,
+					ui: {
+						root: "items-center gap-3 rounded-[8px] not-has-[[data-slot=description]]:rounded-[8px] border border-info/30 bg-[color-mix(in_oklab,var(--color-info)_10%,var(--color-base-100))] px-3.5 py-3 ring-0",
+						title: "font-medium text-[var(--ui-text-toned)]",
+					},
 					actions: [
 						{
 							label: ts("pwa.reload"),

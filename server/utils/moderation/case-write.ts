@@ -14,7 +14,7 @@ import { createError as createH3Error, getRouterParam } from "nuxt/server";
  * the error: the editor shows the copy of each. Like the codes of the automatic
  * channels, the union is closed and the table below is exhaustive.
  */
-export type CaseWriteErrorCode = "invalid" | "forbidden" | "notFound" | "unavailable" | "generic";
+type CaseWriteErrorCode = "invalid" | "forbidden" | "notFound" | "unavailable" | "generic";
 
 function caseError(status: number, message: string, data: Record<string, unknown>) {
 	return createH3Error({ data, message, statusCode: status, statusMessage: message });

@@ -34,6 +34,28 @@ function readChanges(value: unknown): ModerationCaseChange[] {
 }
 
 /**
+ * What a reader below the moderator level sees of an edit: its changes
+ * without the ones of the note, or `null` when the edit only touched the note
+ * and so says nothing else. Moderators see every change.
+ */
+export function changesForReader(
+	changes: ModerationCaseChange[],
+	includeStaffNote: boolean,
+): ModerationCaseChange[] | null {
+	if (includeStaffNote) return changes;
+	const visible = changes.filter((change) => change.field !== "staffNote");
+	return visible.length === 0 && changes.length > 0 ? null : visible;
+}
+
+/** The note itself, for the moderators only. */
+export function staffNoteForReader(
+	staffNote: string | null | undefined,
+	includeStaffNote: boolean,
+): string | null {
+	return includeStaffNote ? (staffNote ?? null) : null;
+}
+
+/**
  * Where the proof's file lives now. The link of a file Discord serves stops
  * working after a while, so it is read from the message the bot keeps it in
  * rather than stored: a message or a file that is gone leaves `url` empty.
@@ -90,12 +112,8 @@ export async function readCaseDetail(
 	const entry = mapModerationRow(row, members, caseData);
 
 	const edits: ModerationCaseEditEntry[] = editRows.flatMap((edit) => {
-		const all = readChanges(edit.changes);
-		const changes = options.includeStaffNote
-			? all
-			: all.filter((change) => change.field !== "staffNote");
-		// An edit that only touched the note says nothing else to someone who cannot read it.
-		if (changes.length === 0 && all.length > 0) return [];
+		const changes = changesForReader(readChanges(edit.changes), options.includeStaffNote);
+		if (changes === null) return [];
 		return [
 			{
 				changes,
@@ -133,6 +151,6 @@ export async function readCaseDetail(
 		closedAt: entry.status === "archived" ? (closing?.createdAt ?? null) : null,
 		edits,
 		proof: proofMessage ? await fetchProof(proofMessage) : null,
-		staffNote: caseData?.staffNote ?? null,
+		staffNote: staffNoteForReader(caseData?.staffNote, options.includeStaffNote),
 	};
 }

@@ -108,13 +108,27 @@ describe("stale-build.client plugin", () => {
 		expect(toastAdd).toHaveBeenCalledTimes(1);
 	});
 
-	it("asks only once per page", async () => {
+	it("does not stack asks for requests that fail together, and asks again later", async () => {
+		vi.useFakeTimers();
 		stateRefs.get("guild:settings:changes")!.value = { "1": { prefix: "!" } };
 
 		await staleBuild.recover("api");
 		await staleBuild.recover("api");
-
 		expect(toastAdd).toHaveBeenCalledTimes(1);
+
+		vi.advanceTimersByTime(10_000);
+		await staleBuild.recover("api");
+		expect(toastAdd).toHaveBeenCalledTimes(2);
+		vi.useRealTimers();
+	});
+
+	it("keeps the page while a dialog is open", async () => {
+		document.body.innerHTML = '<div role="dialog">editor</div>';
+
+		await staleBuild.recover("return");
+
+		expect(reload).not.toHaveBeenCalled();
+		document.body.innerHTML = "";
 	});
 
 	it("reloads with the staged edits when the person accepts the toast", async () => {

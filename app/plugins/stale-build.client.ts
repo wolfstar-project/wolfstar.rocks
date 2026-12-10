@@ -1,6 +1,7 @@
 import {
 	STALE_RELOAD_STORAGE_KEY,
 	hasUnsavedEdits,
+	hasOpenEditor,
 	isWithinReloadCooldown,
 	type StaleBuildReason,
 } from "#shared/utils/stale-build";
@@ -26,6 +27,9 @@ import {
  *   ask with a toast (a reload keeps the staged edits through `persistState`);
  * - a reload less than a minute ago did not help: ask instead of looping.
  */
+/** Asks again at most this often: the requests of one burst fail together. */
+const ASK_THROTTLE_MS = 5000;
+
 export default defineNuxtPlugin({
 	name: "wolfstar:stale-build",
 	setup(nuxtApp) {
@@ -36,7 +40,7 @@ export default defineNuxtPlugin({
 		const dirtyPolicyCards = useState<string[]>("app:antinuke:dirty-policy-cards", () => []);
 
 		let recovering = false;
-		let asked = false;
+		let lastAskedAt = 0;
 
 		function waitForState(worker: ServiceWorker, done: readonly ServiceWorkerState[]) {
 			return new Promise<void>((resolve) => {
@@ -112,8 +116,10 @@ export default defineNuxtPlugin({
 		}
 
 		function askToReload() {
-			if (asked) return;
-			asked = true;
+			// The toast can be dismissed, so a later failure asks again; the throttle only
+			// stops the burst of requests that fail together from stacking asks.
+			if (Date.now() - lastAskedAt < ASK_THROTTLE_MS) return;
+			lastAskedAt = Date.now();
 			nuxtApp.runWithContext(() => {
 				const { ts } = useI18n();
 				useToast().add({
@@ -141,6 +147,9 @@ export default defineNuxtPlugin({
 
 			if (
 				hasUnsavedEdits(stagedChanges.value, dirtyPolicyCards.value) ||
+				// Editors that keep a draft of their own until their Save are not in the
+				// state above: an open dialog or a field being typed in counts as work.
+				hasOpenEditor(document) ||
 				isWithinReloadCooldown(readReloadedAt(), Date.now())
 			) {
 				if (!quiet) askToReload();

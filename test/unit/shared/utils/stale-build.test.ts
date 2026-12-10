@@ -1,6 +1,7 @@
 import {
 	LONG_ABSENCE_MS,
 	STALE_RELOAD_COOLDOWN_MS,
+	hasOpenEditor,
 	hasUnsavedEdits,
 	isChunkLoadError,
 	isLongAbsence,
@@ -81,4 +82,37 @@ describe("isChunkLoadError", () => {
 			expect(isChunkLoadError(error)).toBe(false);
 		},
 	);
+});
+
+describe("hasOpenEditor", () => {
+	function docWith(options: { dialog?: boolean; active?: object | null }) {
+		return {
+			activeElement: options.active ?? null,
+			querySelector: () => (options.dialog ? {} : null),
+		} as unknown as Pick<Document, "activeElement" | "querySelector">;
+	}
+
+	it("is false for a plain page", () => {
+		expect(hasOpenEditor(docWith({}))).toBe(false);
+		expect(hasOpenEditor(docWith({ active: { tagName: "BODY" } }))).toBe(false);
+	});
+
+	it("is true while a dialog is open", () => {
+		expect(hasOpenEditor(docWith({ dialog: true }))).toBe(true);
+	});
+
+	it("is true for a focused text field with a value, false when it is empty", () => {
+		expect(hasOpenEditor(docWith({ active: { tagName: "TEXTAREA", value: "draft" } }))).toBe(
+			true,
+		);
+		expect(
+			hasOpenEditor(docWith({ active: { tagName: "INPUT", type: "text", value: "" } })),
+		).toBe(false);
+	});
+
+	it("ignores a focused checkbox", () => {
+		expect(
+			hasOpenEditor(docWith({ active: { tagName: "INPUT", type: "checkbox", value: "on" } })),
+		).toBe(false);
+	});
 });

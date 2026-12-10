@@ -78,3 +78,25 @@ export function isChunkLoadError(error: unknown): boolean {
 		(typeof name === "string" && CHUNK_LOAD_FAILURE.test(name))
 	);
 }
+
+/**
+ * True when the page shows something a person may be in the middle of: an open
+ * dialog, or a text field with focus that holds a value. Several editors (the
+ * automod rule editor, the onboarding stages, the join guard rules, the command
+ * rule editor) keep a draft of their own until their Save, outside the staged
+ * settings `hasUnsavedEdits()` reads, and a reload would drop it.
+ */
+export function hasOpenEditor(doc: Pick<Document, "activeElement" | "querySelector">): boolean {
+	if (doc.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]') !== null)
+		return true;
+	const active = doc.activeElement;
+	if (active === null) return false;
+	const tag = active.tagName;
+	if (
+		tag === "TEXTAREA" ||
+		(tag === "INPUT" && (active as HTMLInputElement).type !== "checkbox")
+	) {
+		return (active as HTMLInputElement | HTMLTextAreaElement).value !== "";
+	}
+	return (active as HTMLElement).isContentEditable === true && (active.textContent ?? "") !== "";
+}

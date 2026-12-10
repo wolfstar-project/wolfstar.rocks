@@ -8,37 +8,36 @@ Every item has to pass the filter in [`VISION.md`](VISION.md): it traces to a
 surface of the dashboard and passes the applicable principles. In particular, a
 number that is not measured and sourced is not shown.
 
-## Real-time Updates
+## Milestones
 
-Tracked in [#775](https://github.com/wolfstar-project/wolfstar.rocks/issues/775).
-Live updates for guild data and bot status.
+### Real-time Updates
 
-- live updates for guild data
-- live updates for bot status
+- [ ] [feat: add real-time updates for guild data and bot status #775](https://github.com/wolfstar-project/wolfstar.rocks/issues/775)
 
-## Dashboard Analytics
+  - live updates for guild data
+  - live updates for bot status
 
-Tracked in [#776](https://github.com/wolfstar-project/wolfstar.rocks/issues/776).
-Server statistics and bot usage metrics.
+### Dashboard Analytics
 
-- server statistics
-- bot usage metrics
+- [ ] [feat: add dashboard analytics for server statistics and bot usage #776](https://github.com/wolfstar-project/wolfstar.rocks/issues/776)
 
-## Moderation Cases
+  - server statistics
+  - bot usage metrics
 
-Tracked in [#467](https://github.com/wolfstar-project/wolfstar.rocks/issues/467).
-A cases page for each server, modelled on Flamey's.
+### Moderation Cases
 
-- a table of a server's cases with search and filters
-- a case dialog with its details, history, edit and delete
+- [ ] [request: moderation cases page #467](https://github.com/wolfstar-project/wolfstar.rocks/issues/467)
 
-## Error Log
+  - a table of a server's cases with search and filters, modelled on Flamey's
+    cases page
+  - a case dialog with its details, history, edit and delete
 
-Tracked in [#470](https://github.com/wolfstar-project/wolfstar.rocks/issues/470).
-The recent failures of the bot in a server, and how to fix them.
+### Error Log
 
-- recent failures of the bot in a server, with how to fix each one
-- a count in the sidebar
+- [ ] [request: error log of a server #470](https://github.com/wolfstar-project/wolfstar.rocks/issues/470)
+
+  - recent failures of the bot in a server, with how to fix each one
+  - a count in the sidebar
 
 ## Tracking policy
 

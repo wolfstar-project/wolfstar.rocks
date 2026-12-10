@@ -535,9 +535,6 @@
 						"autopurge": {
 							"type": "string"
 						},
-						"cases": {
-							"type": "string"
-						},
 						"channels": {
 							"type": "string"
 						},
@@ -975,9 +972,6 @@
 						}
 					},
 					"additionalProperties": false
-				},
-				"page_subtitle": {
-					"type": "string"
 				},
 				"page_title": {
 					"type": "string"

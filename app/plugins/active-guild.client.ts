@@ -25,6 +25,12 @@ export default defineNuxtPlugin(() => {
 				if (typeof stored.logsTab === "string") {
 					logsTab.value = stored.logsTab;
 				}
+				// A section saved as Cases opens the Cases tab of the logs.
+				const legacyTab =
+					typeof stored.section === "string"
+						? resolveLegacyLogsTab(stored.section)
+						: null;
+				if (legacyTab) logsTab.value = legacyTab;
 			}
 		}
 	} catch {

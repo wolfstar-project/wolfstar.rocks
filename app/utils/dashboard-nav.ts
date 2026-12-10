@@ -173,12 +173,6 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	},
 	{
 		group: "tools",
-		icon: "ic:round-folder-open",
-		labelKey: "dashboard.nav.cases",
-		slug: "cases",
-	},
-	{
-		group: "tools",
 		icon: "ic:round-description",
 		labelKey: "dashboard.nav.logs",
 		slug: "logs",
@@ -195,7 +189,6 @@ export type DashboardSkeletonKind = "overview" | "modules" | "table" | "form";
 // The sections whose page is a list of rows rather than a form.
 const TABLE_SECTIONS: ReadonlySet<string> = new Set([
 	"automod",
-	"cases",
 	"autodelete",
 	"autopurge",
 	"logs",

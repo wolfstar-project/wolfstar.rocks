@@ -147,6 +147,7 @@ export async function readCaseDetail(
 
 	return {
 		...entry,
+		canEdit: options.includeStaffNote,
 		closeReason,
 		closedAt: entry.status === "archived" ? (closing?.createdAt ?? null) : null,
 		edits,

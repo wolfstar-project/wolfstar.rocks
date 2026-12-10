@@ -239,6 +239,35 @@
 		"user_sign_out": "Esci"
 	},
 	"guild_cases": {
+		"actions": {
+			"cancel": "",
+			"warnings": "",
+			"errors": {
+				"forbidden": "",
+				"generic": "",
+				"invalid": "",
+				"not_found": "",
+				"unavailable": ""
+			}
+		},
+		"archive": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"done": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"title": ""
+		},
+		"delete": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"hint": "",
+			"title": ""
+		},
 		"dialog": {
 			"back": "",
 			"case_id": "",
@@ -253,6 +282,19 @@
 			"proof_gone": "",
 			"staff_note": "",
 			"staff_note_hint": ""
+		},
+		"edit": {
+			"action": "",
+			"done": "",
+			"duration": "",
+			"duration_hint": "",
+			"duration_placeholder": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"save": "",
+			"title": ""
 		},
 		"empty": "",
 		"filters": {

@@ -721,6 +721,93 @@
 		"guild_cases": {
 			"type": "object",
 			"properties": {
+				"actions": {
+					"type": "object",
+					"properties": {
+						"cancel": {
+							"type": "string"
+						},
+						"warnings": {
+							"type": "string"
+						},
+						"errors": {
+							"type": "object",
+							"properties": {
+								"forbidden": {
+									"type": "string"
+								},
+								"generic": {
+									"type": "string"
+								},
+								"invalid": {
+									"type": "string"
+								},
+								"not_found": {
+									"type": "string"
+								},
+								"unavailable": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
+				"archive": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"notify": {
+							"type": "string"
+						},
+						"notify_hint": {
+							"type": "string"
+						},
+						"reason": {
+							"type": "string"
+						},
+						"reason_hint": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"delete": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"hint": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"dialog": {
 					"type": "object",
 					"properties": {
@@ -761,6 +848,45 @@
 							"type": "string"
 						},
 						"staff_note_hint": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"edit": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"duration": {
+							"type": "string"
+						},
+						"duration_hint": {
+							"type": "string"
+						},
+						"duration_placeholder": {
+							"type": "string"
+						},
+						"notify": {
+							"type": "string"
+						},
+						"notify_hint": {
+							"type": "string"
+						},
+						"reason": {
+							"type": "string"
+						},
+						"reason_hint": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"title": {
 							"type": "string"
 						}
 					},

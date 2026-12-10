@@ -160,6 +160,20 @@ describe("botApiFetch", () => {
 		);
 	});
 
+	it("sends the body of a PATCH, and a DELETE with none", async () => {
+		await botApiFetch("1", "/guilds/2/cases/3", { method: "PATCH", body: { reason: "Spam" } });
+		await botApiFetch("1", "/guilds/2/cases/3", { method: "DELETE" });
+
+		expect(fetchMock).toHaveBeenNthCalledWith(
+			1,
+			"https://api.wolfstar.test/guilds/2/cases/3",
+			expect.objectContaining({ method: "PATCH", body: { reason: "Spam" } }),
+		);
+		const [, remove] = fetchMock.mock.calls[1] as [string, Record<string, unknown>];
+		expect(remove["method"]).toBe("DELETE");
+		expect(remove).not.toHaveProperty("body");
+	});
+
 	it("answers 503 without calling the bot when the bridge has no secret", () => {
 		config.botApiOauthSecret = "";
 

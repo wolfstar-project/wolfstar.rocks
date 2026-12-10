@@ -239,6 +239,35 @@
 		"user_sign_out": "Sign out"
 	},
 	"guild_cases": {
+		"actions": {
+			"cancel": "Cancel",
+			"warnings": "The bot could not do everything:",
+			"errors": {
+				"forbidden": "Only moderators can change a case.",
+				"generic": "The case could not be changed. Try again in a moment.",
+				"invalid": "The bot refused the change:",
+				"not_found": "This case no longer exists.",
+				"unavailable": "WolfStar could not be reached. Try again in a moment."
+			}
+		},
+		"archive": {
+			"action": "Archive",
+			"confirm": "Archive case",
+			"description": "An archived case stays in the list and in its history, but it stops counting.",
+			"done": "The case was archived.",
+			"notify": "Tell the member",
+			"notify_hint": "Send them a direct message that the case was closed.",
+			"reason": "Why it is archived",
+			"reason_hint": "Optional. It is shown on the case.",
+			"title": "Close the case without deleting it."
+		},
+		"delete": {
+			"action": "Delete",
+			"confirm": "Delete case",
+			"description": "Delete case #{id}? It is removed from the list and from the server's records.",
+			"hint": "This cannot be undone. To keep a record, archive the case instead.",
+			"title": "Delete the case for good."
+		},
 		"dialog": {
 			"back": "Back to the case",
 			"case_id": "Case ID",
@@ -253,6 +282,19 @@
 			"proof_gone": "The proof is no longer available.",
 			"staff_note": "Internal note",
 			"staff_note_hint": "Only moderators see this note. The member is never told."
+		},
+		"edit": {
+			"action": "Edit Case",
+			"done": "The case was updated.",
+			"duration": "Duration",
+			"duration_hint": "Now: {current}. Leave it empty to keep it, write 0 to remove it, or write a new one such as 2h or 3d.",
+			"duration_placeholder": "2h",
+			"notify": "Tell the member",
+			"notify_hint": "Send them a direct message about the new reason or duration. The internal note is never sent.",
+			"reason": "Reason",
+			"reason_hint": "Empty the field to remove the reason.",
+			"save": "Save changes",
+			"title": "Edit the reason, the duration or the internal note."
 		},
 		"empty": "No cases found",
 		"filters": {

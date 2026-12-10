@@ -56,7 +56,16 @@ const { guildData } = useGuildData();
 const view = ref<"details" | "history">("details");
 
 const guildId = computed(() => guildData.value?.id);
-const caseId = computed(() => (open.value && entry ? entry.caseId : null));
+// The case stays read until the dialog has left the screen, so what it shows
+// does not empty out during the fade.
+const caseId = ref<number | null>(null);
+watch(
+	[open, () => entry?.caseId],
+	([isOpen, id]) => {
+		if (isOpen && id != null) caseId.value = id;
+	},
+	{ immediate: true },
+);
 const { detail, status } = useModerationCase({ guildId, caseId });
 
 // A case opens on its details, whatever the last one was left on.
@@ -69,5 +78,6 @@ watch(
 
 function onAfterLeave() {
 	view.value = "details";
+	caseId.value = null;
 }
 </script>

@@ -1,19 +1,25 @@
 import type { H3Event } from "h3";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { state, mockReadCaseDetail, mockGetGuild, mockCanManage, mockGetCurrentMember } = vi.hoisted(
-	() => {
-		// `seconds` is an auto import of the route, so it is read from the globals.
-		Object.assign(globalThis, { seconds: (value: number) => value * 1000 });
-		return {
-			state: { caseParam: "7" },
-			mockReadCaseDetail: vi.fn(),
-			mockGetGuild: vi.fn(),
-			mockCanManage: vi.fn(),
-			mockGetCurrentMember: vi.fn(),
-		};
-	},
-);
+const {
+	state,
+	mockReadCaseDetail,
+	mockGetGuild,
+	mockCanManage,
+	mockGetCurrentMember,
+	mockIsCaseModerator,
+} = vi.hoisted(() => {
+	// `seconds` is an auto import of the route, so it is read from the globals.
+	Object.assign(globalThis, { seconds: (value: number) => value * 1000 });
+	return {
+		state: { caseParam: "7" },
+		mockReadCaseDetail: vi.fn(),
+		mockGetGuild: vi.fn(),
+		mockCanManage: vi.fn(),
+		mockGetCurrentMember: vi.fn(),
+		mockIsCaseModerator: vi.fn(),
+	};
+});
 
 vi.mock("#server/utils/wrappedEventHandler", () => ({
 	defineWrappedResponseHandler: (fn: unknown, options: unknown) =>
@@ -25,6 +31,11 @@ vi.mock("#server/utils/discord/index", () => ({
 	getCurrentMember: mockGetCurrentMember,
 	canManage: mockCanManage,
 }));
+vi.mock("#server/database/settings/functions", () => ({
+	readSettings: vi.fn().mockResolvedValue({ rolesModerator: [], rolesAdmin: [] }),
+}));
+vi.mock("#server/utils/discord/admin", () => ({ memberPermissions: () => 0n }));
+vi.mock("#server/utils/moderation/access", () => ({ isCaseModerator: mockIsCaseModerator }));
 vi.mock("#server/utils/moderation/case-detail", () => ({ readCaseDetail: mockReadCaseDetail }));
 vi.mock("nuxt/server", () => ({ getRouterParam: () => state.caseParam }));
 vi.mock("evlog", () => ({
@@ -47,14 +58,26 @@ describe("GET /api/guilds/:guild/cases/:case", () => {
 	beforeEach(() => {
 		state.caseParam = "7";
 		mockReadCaseDetail.mockReset().mockResolvedValue({ caseId: 7, edits: [] });
-		mockGetGuild.mockResolvedValue({ id: "123456789012345678" });
-		mockGetCurrentMember.mockResolvedValue({ user: { id: "333333333333333333" } });
+		mockGetGuild.mockResolvedValue({ id: "123456789012345678", owner_id: "1" });
+		mockGetCurrentMember.mockResolvedValue({ user: { id: "333333333333333333" }, roles: [] });
+		mockIsCaseModerator.mockReset().mockReturnValue(true);
 		mockCanManage.mockResolvedValue(undefined);
 	});
 
 	it("answers the case of the server", async () => {
 		await expect(callHandler(event)).resolves.toStrictEqual({ caseId: 7, edits: [] });
-		expect(mockReadCaseDetail).toHaveBeenCalledWith("123456789012345678", 7);
+		expect(mockReadCaseDetail).toHaveBeenCalledWith("123456789012345678", 7, {
+			includeStaffNote: true,
+		});
+	});
+
+	it("leaves the note out for a member below the moderator level", async () => {
+		mockIsCaseModerator.mockReturnValue(false);
+
+		await callHandler(event);
+		expect(mockReadCaseDetail).toHaveBeenCalledWith("123456789012345678", 7, {
+			includeStaffNote: false,
+		});
 	});
 
 	it.each(["0", "-1", "1.5", "abc", "99999999999"])(

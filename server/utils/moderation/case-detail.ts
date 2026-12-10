@@ -55,10 +55,15 @@ async function fetchProof(proof: ModerationCaseProof["message"]): Promise<Modera
  * Everything the case dialog shows: the case, the note only the moderators
  * read, the proof, why and when it was closed, and its history, the latest
  * edit first. `null` when the guild has no such case.
+ *
+ * Without `includeStaffNote` the note and every change of it are left out,
+ * and an edit that only changed the note leaves the history altogether: the
+ * history holds the text of the note before and after.
  */
 export async function readCaseDetail(
 	guildId: string,
 	caseId: number,
+	options: { includeStaffNote: boolean },
 ): Promise<ModerationCaseDetail | null> {
 	const row = await db.orm.public.ModerationAction.where((action) =>
 		and(action.guildId.eq(BigInt(guildId)), action.id.eq(caseId)),
@@ -84,22 +89,35 @@ export async function readCaseDetail(
 
 	const entry = mapModerationRow(row, members, caseData);
 
-	const edits: ModerationCaseEditEntry[] = editRows.map((edit) => ({
-		changes: readChanges(edit.changes),
-		createdAt: timestampStringToUtcIso(edit.createdAt),
-		id: String(edit.id),
-		moderatorId: String(edit.moderatorId),
-		moderatorMember: members.get(String(edit.moderatorId)) ?? null,
-	}));
+	const edits: ModerationCaseEditEntry[] = editRows.flatMap((edit) => {
+		const all = readChanges(edit.changes);
+		const changes = options.includeStaffNote
+			? all
+			: all.filter((change) => change.field !== "staffNote");
+		// An edit that only touched the note says nothing else to someone who cannot read it.
+		if (changes.length === 0 && all.length > 0) return [];
+		return [
+			{
+				changes,
+				createdAt: timestampStringToUtcIso(edit.createdAt),
+				id: String(edit.id),
+				moderatorId: String(edit.moderatorId),
+				moderatorMember: members.get(String(edit.moderatorId)) ?? null,
+			},
+		];
+	});
 
 	// The edit that closed the case says when and why; the latest one wins when
 	// a case was closed more than once.
 	const closing = edits.find((edit) => edit.changes.some((change) => change.field === "status"));
+	// Only a case that is closed has a reason: reopening one leaves the old
+	// reason in the history, but it is not the case's anymore.
 	const closeReason =
-		edits
-			.flatMap((edit) => edit.changes)
-			.find((change) => change.field === "closeReason" && change.after !== null)?.after ??
-		null;
+		entry.status === "archived"
+			? (edits
+					.flatMap((edit) => edit.changes)
+					.find((change) => change.field === "closeReason")?.after ?? null)
+			: null;
 
 	const proofMessage =
 		caseData?.proofChannelId == null || caseData.proofMessageId == null

@@ -1,4 +1,7 @@
+import { readSettings } from "#server/database/settings/functions";
+import { memberPermissions } from "#server/utils/discord/admin";
 import { canManage, getCurrentMember, getGuild } from "#server/utils/discord/index";
+import { isCaseModerator } from "#server/utils/moderation/access";
 import { readCaseDetail } from "#server/utils/moderation/case-detail";
 import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
@@ -10,7 +13,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "getGuildsGuildCasesCase",
 		description:
-			"`GET /api/guilds/:guild/cases/:case`: one moderation case with what the list leaves out: the note only the moderators read, the proof, why and when it was closed, and the history of its edits, the latest first.",
+			"`GET /api/guilds/:guild/cases/:case`: one moderation case with what the list leaves out: the note only the moderators read (left out for anyone below that level), the proof, why and when it was closed, and the history of its edits, the latest first.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
@@ -38,7 +41,20 @@ export default defineWrappedResponseHandler(
 		}
 		useLogger(event).set({ case: { id: caseId } });
 
-		const detail = await readCaseDetail(guildId, caseId);
+		// The note and the history of the note are for the moderators, as the dialog says:
+		// opening the dashboard is not enough to read them.
+		const guild = await getGuild(guildId);
+		if (!guild) throw createError({ message: "Guild not found", status: 404 });
+		const member = await getCurrentMember(event, guild.id);
+		const includeStaffNote = isCaseModerator({
+			userId: member.user.id,
+			ownerId: guild.owner_id,
+			roleIds: member.roles,
+			permissions: memberPermissions(guild, member),
+			settings: await readSettings(guild.id),
+		});
+
+		const detail = await readCaseDetail(guildId, caseId, { includeStaffNote });
 		if (!detail) throw createError({ message: "Case not found", status: 404 });
 		return detail;
 	},

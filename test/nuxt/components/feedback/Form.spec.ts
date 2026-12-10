@@ -70,6 +70,46 @@ describe("FeedbackForm", () => {
 		expect(wrapper.find(".feedback-file").exists()).toBe(false);
 	});
 
+	it("takes a pasted screenshot, and still pastes the text that came with it", async () => {
+		const wrapper = await mountForm();
+		const file = image("image.png");
+		const withText = new Event("paste", { bubbles: true, cancelable: true });
+		Object.defineProperty(withText, "clipboardData", {
+			value: { files: [file], types: ["Files", "text/plain"] },
+		});
+		wrapper.find("form").element.dispatchEvent(withText);
+		await vi.waitFor(() => expect(wrapper.findAll(".feedback-file")).toHaveLength(1));
+		expect(withText.defaultPrevented).toBe(false);
+
+		const imageOnly = new Event("paste", { bubbles: true, cancelable: true });
+		Object.defineProperty(imageOnly, "clipboardData", {
+			value: { files: [image("image.png")], types: ["Files"] },
+		});
+		wrapper.find("form").element.dispatchEvent(imageOnly);
+		await vi.waitFor(() => expect(wrapper.findAll(".feedback-file")).toHaveLength(2));
+		expect(imageOnly.defaultPrevented).toBe(true);
+	});
+
+	it("takes away the one that was chosen when two share a name", async () => {
+		const wrapper = await mountForm();
+		pick([image("image.png", "image/png", 1024), image("image.png", "image/png", 4096)]);
+		await vi.waitFor(() => expect(wrapper.findAll(".feedback-file")).toHaveLength(2));
+
+		await wrapper.findAll(".feedback-file")[0]?.find("button").trigger("click");
+		await vi.waitFor(() => expect(wrapper.findAll(".feedback-file")).toHaveLength(1));
+		expect(wrapper.find(".feedback-file").text()).toContain("4 KB");
+	});
+
+	it("hands the focus back to the drop area when an image is taken away", async () => {
+		const wrapper = await mountForm();
+		pick([image("crash.png")]);
+		await vi.waitFor(() => expect(wrapper.find(".feedback-file").exists()).toBe(true));
+		await wrapper.find(".feedback-file button").trigger("click");
+		await vi.waitFor(() =>
+			expect(document.activeElement).toBe(wrapper.find('[data-slot="base"]').element),
+		);
+	});
+
 	it("says why a file that is not an image was not added", async () => {
 		const wrapper = await mountForm();
 		pick([image("notes.txt", "text/plain")]);

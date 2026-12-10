@@ -52,66 +52,68 @@
 			"
 			:error-message="attachmentError"
 		>
-			<template #default="{ controlId, describedById }">
+			<template #default="{ controlId, labelId, describedById }">
+				<!-- The drop area is the one tab stop; the group gives it the field's label and help. -->
 				<div
-					class="feedback-drop"
-					:data-dragging="isDragging ? 'true' : undefined"
-					@dragover.prevent="isDragging = true"
-					@dragleave="isDragging = false"
-					@drop.prevent="onDrop"
+					class="feedback-upload"
+					role="group"
+					:aria-labelledby="labelId"
+					:aria-describedby="describedById"
 				>
-					<input
+					<UFileUpload
 						:id="controlId"
-						ref="fileInput"
-						type="file"
-						:accept="FEEDBACK_IMAGE_TYPES.join(',')"
+						:model-value="files"
 						multiple
-						class="sr-only"
-						:aria-describedby="describedById"
-						:disabled="isSubmitting || files.length >= FEEDBACK_MAX_ATTACHMENTS"
-						@change="onPick"
-					/>
-					<ManaButton
-						variant="secondary"
-						size="sm"
+						reset
+						layout="list"
+						position="outside"
+						color="neutral"
 						icon="ph:image-bold"
-						:disabled="isSubmitting || files.length >= FEEDBACK_MAX_ATTACHMENTS"
-						@click="fileInput?.click()"
+						:accept="FEEDBACK_IMAGE_TYPES.join(',')"
+						:label="ts('feedback.add_images')"
+						:description="ts('feedback.drop_hint')"
+						:disabled="isSubmitting"
+						@update:model-value="onFiles"
+						@reject="onReject"
 					>
-						{{ ts("feedback.add_images") }}
-					</ManaButton>
-					<ManaText variant="body-sm/normal" color="text-subtle">
-						{{ ts("feedback.drop_hint") }}
-					</ManaText>
+						<template #files="{ removeFile }">
+							<ul class="feedback-files">
+								<li
+									v-for="(attachment, index) in attachments"
+									:key="attachment.id"
+									class="feedback-file"
+								>
+									<img :src="attachment.url" alt="" class="feedback-thumb" />
+									<div class="flex min-w-0 grow flex-col">
+										<ManaText
+											variant="body-sm/medium"
+											color="text-strong"
+											class="truncate"
+										>
+											{{ attachment.file.name }}
+										</ManaText>
+										<ManaText variant="body-xs/normal" color="text-subtle">
+											{{ formatFeedbackFileSize(attachment.file.size) }}
+										</ManaText>
+									</div>
+									<!-- Taking one away hands the focus back to the drop area. -->
+									<ManaButton
+										variant="icon-only"
+										size="sm"
+										icon="ph:x-bold"
+										:aria-label="
+											ts('feedback.remove_image', {
+												name: attachment.file.name,
+											})
+										"
+										:disabled="isSubmitting"
+										@click="removeFile(index)"
+									/>
+								</li>
+							</ul>
+						</template>
+					</UFileUpload>
 				</div>
-
-				<ul v-if="attachments.length" class="feedback-files">
-					<li
-						v-for="attachment in attachments"
-						:key="attachment.id"
-						class="feedback-file"
-					>
-						<img :src="attachment.url" alt="" class="feedback-thumb" />
-						<div class="flex min-w-0 grow flex-col">
-							<ManaText variant="body-sm/medium" color="text-strong" class="truncate">
-								{{ attachment.file.name }}
-							</ManaText>
-							<ManaText variant="body-xs/normal" color="text-subtle">
-								{{ formatFeedbackFileSize(attachment.file.size) }}
-							</ManaText>
-						</div>
-						<ManaButton
-							variant="icon-only"
-							size="sm"
-							icon="ph:x-bold"
-							:aria-label="
-								ts('feedback.remove_image', { name: attachment.file.name })
-							"
-							:disabled="isSubmitting"
-							@click="removeAttachment(attachment.id)"
-						/>
-					</li>
-				</ul>
 			</template>
 		</ManaField>
 	</form>
@@ -194,12 +196,12 @@ interface Attachment {
 	url: string;
 }
 
-const fileInput = useTemplateRef("fileInput");
 const attachments = ref<Attachment[]>([]);
 const files = computed(() => attachments.value.map((attachment) => attachment.file));
 const attachmentProblem = ref<FeedbackAttachmentProblem | null>(null);
-const isDragging = ref(false);
 let nextAttachmentId = 0;
+// A drop reports the files it turned away and then the ones it kept, in one tick.
+let rejectedThisTick = false;
 
 const attachmentError = computed(() => {
 	switch (attachmentProblem.value) {
@@ -216,27 +218,38 @@ const attachmentError = computed(() => {
 	}
 });
 
-function addFiles(incoming: Iterable<File>) {
-	attachmentProblem.value = null;
+/**
+ * The upload hands back its whole list: the images that were there, less the ones
+ * taken away, plus the new ones. The new ones are checked here; the others stay.
+ */
+function onFiles(next: File[] | null | undefined) {
+	const incoming = next ?? [];
+	const kept = attachments.value.filter((attachment) => incoming.includes(attachment.file));
+	for (const attachment of attachments.value) {
+		if (!kept.includes(attachment)) URL.revokeObjectURL(attachment.url);
+	}
+
+	if (!rejectedThisTick) attachmentProblem.value = null;
+	const known = new Set(attachments.value.map((attachment) => attachment.file));
 	for (const file of incoming) {
-		const problem = feedbackAttachmentProblem(file, attachments.value.length);
+		if (known.has(file)) continue;
+		const problem = feedbackAttachmentProblem(file, kept.length);
 		if (problem) {
 			attachmentProblem.value = problem;
 			continue;
 		}
-		attachments.value.push({
-			id: nextAttachmentId++,
-			file,
-			url: URL.createObjectURL(file),
-		});
+		kept.push({ id: nextAttachmentId++, file, url: URL.createObjectURL(file) });
 	}
+	attachments.value = kept;
 }
 
-function removeAttachment(id: number) {
-	const index = attachments.value.findIndex((attachment) => attachment.id === id);
-	const [removed] = attachments.value.splice(index, 1);
-	if (removed) URL.revokeObjectURL(removed.url);
-	attachmentProblem.value = null;
+/** A dropped file the `accept` list turned away is never an image of ours. */
+function onReject() {
+	attachmentProblem.value = "type";
+	rejectedThisTick = true;
+	queueMicrotask(() => {
+		rejectedThisTick = false;
+	});
 }
 
 function clearAttachments() {
@@ -245,26 +258,18 @@ function clearAttachments() {
 	attachmentProblem.value = null;
 }
 
-function onPick(event: Event) {
-	const input = event.target as HTMLInputElement;
-	addFiles(input.files ?? []);
-	// So that the same file can be picked again after it was removed.
-	input.value = "";
-}
-
-function onDrop(event: DragEvent) {
-	isDragging.value = false;
-	addFiles(event.dataTransfer?.files ?? []);
-}
-
-/** A screenshot pasted into the form is added like a picked one. */
+/**
+ * A screenshot pasted into the form is added like a picked one. When the paste
+ * carries text too (rich text copied from a page), the text still goes where the
+ * cursor is: only an image alone is kept out of the field.
+ */
 function onPaste(event: ClipboardEvent) {
 	const images = [...(event.clipboardData?.files ?? [])].filter((file) =>
 		file.type.startsWith("image/"),
 	);
 	if (images.length === 0) return;
-	event.preventDefault();
-	addFiles(images);
+	if (!event.clipboardData?.types.includes("text/plain")) event.preventDefault();
+	onFiles([...files.value, ...images]);
 }
 
 onBeforeUnmount(clearAttachments);
@@ -371,18 +376,57 @@ function onInvalid() {
 	color: var(--text-subtle);
 }
 
-.feedback-drop {
-	@apply flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-3 py-2.5;
-	border-color: var(--border-normal);
+/*
+ * Nuxt UI's upload, dressed as Discord's forms dress theirs: the field's own fill
+ * and dashed border, the focus ring Mana draws, the brand tint while a file is over it.
+ * The rules here are not in a layer, so they win over the utilities the theme puts on it.
+ */
+.feedback-upload :deep([data-slot="base"]) {
+	@apply cursor-pointer gap-0.5 px-4 py-3 outline-2 outline-offset-2 outline-transparent;
+	background-color: var(--input-background-default);
+	border: 1px dashed var(--input-border-default);
+	border-radius: var(--radius-md, 0.75rem);
+	transition:
+		background-color 150ms ease-out,
+		border-color 150ms ease-out;
 }
 
-.feedback-drop[data-dragging="true"] {
+.feedback-upload :deep([data-slot="base"]:hover) {
+	background-color: var(--interactive-background-hover);
+	border-color: var(--input-border-hover);
+}
+
+.feedback-upload :deep([data-slot="base"]:focus-visible) {
+	border-color: var(--border-focus);
+	outline-color: var(--border-focus);
+}
+
+.feedback-upload :deep([data-slot="base"][data-dragging="true"]) {
 	background-color: color-mix(in oklab, var(--text-brand, var(--color-primary)) 10%, transparent);
 	border-color: var(--text-brand, var(--color-primary));
 }
 
+.feedback-upload :deep([data-slot="wrapper"]) {
+	@apply p-0;
+}
+
+.feedback-upload :deep([data-slot="avatar"]) {
+	@apply size-7 bg-transparent;
+	color: var(--text-subtle);
+}
+
+.feedback-upload :deep([data-slot="label"]) {
+	@apply mt-0.5 text-sm font-semibold;
+	color: var(--text-strong);
+}
+
+.feedback-upload :deep([data-slot="description"]) {
+	@apply mt-0 text-xs;
+	color: var(--text-subtle);
+}
+
 .feedback-files {
-	@apply mt-2 flex flex-col gap-2;
+	@apply flex w-full flex-col gap-2;
 }
 
 .feedback-file {

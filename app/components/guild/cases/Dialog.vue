@@ -174,7 +174,8 @@ async function onChanged(key: string, outcome: ModerationCaseWriteOutcome) {
 	view.value = "details";
 	// The case is read again, so the dialog and the list show what the bot saved.
 	await refresh();
-	if (detail.value) emit("changed", toEntry(detail.value));
+	// If the read failed, what is held is the case before the change: the list keeps its row.
+	if (status.value !== "error" && detail.value) emit("changed", toEntry(detail.value));
 }
 
 function onDeleted() {

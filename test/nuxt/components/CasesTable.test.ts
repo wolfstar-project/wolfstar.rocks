@@ -29,11 +29,12 @@ mockNuxtImport(
 
 // What the dialog loads for the open case, which the tests set where they need it.
 const mockDetail = ref<ModerationCaseDetail | null>(null);
+const mockCaseStatus = ref<"idle" | "pending" | "success" | "error">("success");
 
 mockNuxtImport("useModerationCase", () => () => ({
 	detail: computed(() => mockDetail.value),
 	refresh: vi.fn().mockResolvedValue(undefined),
-	status: ref<"idle" | "pending" | "success" | "error">("success"),
+	status: mockCaseStatus,
 }));
 
 // The calls a moderator's buttons make, which the tests answer.
@@ -437,6 +438,40 @@ describe("CasesTable", () => {
 			);
 			expect(mockPatchEntries).toHaveBeenCalledOnce();
 
+			component.unmount();
+			mockDetail.value = null;
+		});
+
+		it("keeps the list's row when the case cannot be read again after a change", async () => {
+			mockEdit
+				.mockReset()
+				.mockResolvedValue({ ok: true, value: { changes: [], warnings: [] } });
+			mockPatchEntries.mockReset();
+			openDetail({});
+			const component = await openDialog();
+			mockCaseStatus.value = "error";
+
+			dialogButton("Edit Case")?.click();
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
+			});
+			const [reason] = [...document.querySelectorAll<HTMLTextAreaElement>("textarea")];
+			if (!reason) throw new Error("the form has no reason field");
+			type(reason, "Another reason");
+			await nextTick();
+			dialogButton("Save changes")?.click();
+
+			await vi.waitFor(() => {
+				expect(mockEdit).toHaveBeenCalledOnce();
+			});
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="status"]')?.textContent).toContain(
+					"The case was updated.",
+				);
+			});
+			expect(mockPatchEntries).not.toHaveBeenCalled();
+
+			mockCaseStatus.value = "success";
 			component.unmount();
 			mockDetail.value = null;
 		});

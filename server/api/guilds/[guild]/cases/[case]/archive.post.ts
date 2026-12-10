@@ -55,7 +55,11 @@ export default defineWrappedResponseHandler(
 		const { guild, member } = useManagedGuild(event);
 		const caseId = readCaseParam(event);
 
-		const parsed = parseCaseCloseData(await readBody(event).catch(() => null));
+		// Closing without a body is fine, but a body that is not JSON is refused, not read as empty.
+		const hasBody =
+			Number(event.req.headers.get("content-length") ?? 0) > 0 ||
+			event.req.headers.has("transfer-encoding");
+		const parsed = parseCaseCloseData(hasBody ? await readBody(event) : null);
 		if (parsed.errors) throwInvalidCaseBody(parsed.errors);
 
 		const outcome = await botApiFetch<ModerationCaseWriteOutcome>(

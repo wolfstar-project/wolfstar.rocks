@@ -64,7 +64,13 @@ type Handler = ((event: H3Event) => Promise<unknown>) & {
 const edit = patch as unknown as Handler;
 const archiveCase = archive as unknown as Handler;
 const deleteCase = remove as unknown as Handler;
-const event = {} as H3Event;
+/** A request with the headers a body leaves; `length` 0 is a request with none. */
+function requestWith(length: number): H3Event {
+	return {
+		req: { headers: new Headers({ "content-length": String(length) }) },
+	} as unknown as H3Event;
+}
+const event = requestWith(20);
 
 const outcome = {
 	changes: [{ field: "reason", before: "Spam", after: "Spam in #general" }],
@@ -170,15 +176,20 @@ describe("PATCH /api/guilds/:guild/cases/:case", () => {
 
 describe("POST /api/guilds/:guild/cases/:case/archive", () => {
 	it("archives with no body as closing without a reason", async () => {
-		state.body = new Error("no body");
-
-		await expect(archiveCase(event)).resolves.toStrictEqual(outcome);
+		await expect(archiveCase(requestWith(0))).resolves.toStrictEqual(outcome);
 		expect(mocks.botApiFetch).toHaveBeenCalledWith(
 			"333333333333333333",
 			"/guilds/123456789012345678/cases/7/archive",
 			{ body: { notify: false, reason: null }, method: "POST" },
 		);
 		expect(mocks.audit).toHaveBeenCalledOnce();
+	});
+
+	it("refuses a body that is not JSON instead of reading it as empty", async () => {
+		state.body = Object.assign(new Error("Invalid JSON"), { status: 400 });
+
+		await expect(archiveCase(event)).rejects.toMatchObject({ status: 400 });
+		expect(mocks.botApiFetch).not.toHaveBeenCalled();
 	});
 
 	it("sends the reason and the notice", async () => {

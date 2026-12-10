@@ -2742,6 +2742,7 @@ describe("component accessibility audits", () => {
 							completed: true,
 							temporary: true,
 							undo: false,
+							native: false,
 						},
 						status: "completed",
 						extra: { kind: "roles", roleIds: ["333333333333333333"] },
@@ -2762,7 +2763,13 @@ describe("component accessibility audits", () => {
 			...MOCK_MODERATION_ENTRY,
 			typeName: "Mute" as const,
 			duration: 3600,
-			metadata: { archived: false, completed: false, temporary: true, undo: false },
+			metadata: {
+				archived: false,
+				completed: false,
+				temporary: true,
+				undo: false,
+				native: false,
+			},
 			status: "open" as const,
 		};
 

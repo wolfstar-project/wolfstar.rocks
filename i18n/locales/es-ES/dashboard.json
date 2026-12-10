@@ -302,6 +302,7 @@
 			"id_invalid": "",
 			"id_placeholder": "",
 			"moderator": "",
+			"source": "",
 			"status": "",
 			"type": "",
 			"user": ""
@@ -328,7 +329,19 @@
 		"refresh": "",
 		"search_aria": "",
 		"search_placeholder": "",
-		"table_aria": ""
+		"source": {
+			"all": "",
+			"bot": "",
+			"discord": "",
+			"native": "",
+			"native_mark": ""
+		},
+		"table_aria": "",
+		"untracked": {
+			"action": "",
+			"description": "",
+			"title": ""
+		}
 	},
 	"guild_logs": {
 		"all_actions": "Todas las acciones",

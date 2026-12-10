@@ -910,6 +910,9 @@
 						"moderator": {
 							"type": "string"
 						},
+						"source": {
+							"type": "string"
+						},
 						"status": {
 							"type": "string"
 						},
@@ -988,8 +991,44 @@
 				"search_placeholder": {
 					"type": "string"
 				},
+				"source": {
+					"type": "object",
+					"properties": {
+						"all": {
+							"type": "string"
+						},
+						"bot": {
+							"type": "string"
+						},
+						"discord": {
+							"type": "string"
+						},
+						"native": {
+							"type": "string"
+						},
+						"native_mark": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"table_aria": {
 					"type": "string"
+				},
+				"untracked": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				}
 			},
 			"additionalProperties": false

@@ -54,6 +54,9 @@
 				<ManaField :label="ts('guild_cases.filters.status')">
 					<ManaSelect v-model="selectedStatus" :items="statusItems" />
 				</ManaField>
+				<ManaField :label="ts('guild_cases.filters.source')">
+					<ManaSelect v-model="selectedSource" :items="sourceItems" />
+				</ManaField>
 			</div>
 
 			<ul v-if="activeFilters.length > 0" class="flex flex-wrap items-center gap-2">
@@ -110,6 +113,10 @@
 				<span class="block text-[0.8125rem] leading-[1.45] text-toned">{{
 					row.reason
 				}}</span>
+				<span v-if="row.native" class="case-native" :class="NATIVE_MARK_CLASS">
+					<UIcon :name="NATIVE_CASE_ICON" class="size-3 shrink-0" aria-hidden="true" />
+					{{ ts("guild_cases.source.native_mark") }}
+				</span>
 				<div class="logs-line">
 					<span class="truncate text-xs text-muted">
 						{{ ts("guild_logs.by_moderator", { name: row.moderator }) }}
@@ -137,7 +144,7 @@
 
 <script setup lang="ts">
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
-import type { ModerationCaseStatus } from "#shared/types/moderation-types";
+import type { ModerationCaseSource, ModerationCaseStatus } from "#shared/types/moderation-types";
 import type { TableColumn } from "@nuxt/ui";
 import { isSnowflake } from "#shared/utils/snowflake";
 
@@ -150,12 +157,13 @@ const limit = ref(LOGS_PAGE_SIZE);
 const offset = computed(() => (page.value - 1) * limit.value);
 
 type IdFilterKey = "userId" | "moderatorId";
-type FilterKey = IdFilterKey | "typeCode" | "status";
+type FilterKey = IdFilterKey | "typeCode" | "status" | "source";
 
 const filters = ref<{
 	q?: string;
 	typeCode?: number;
 	status?: ModerationCaseStatus;
+	source?: ModerationCaseSource;
 	userId?: string;
 	moderatorId?: string;
 }>({});
@@ -192,6 +200,20 @@ const statusItems = computed(() => [
 
 watch(selectedStatus, (value) => {
 	filters.value.status = value ?? undefined;
+	page.value = 1;
+});
+
+const selectedSource = ref<ModerationCaseSource | null>(null);
+const sourceItems = computed(() => [
+	{ label: ts("guild_cases.source.all"), value: null },
+	...MODERATION_CASE_SOURCES.map((value) => ({
+		label: ts(MODERATION_CASE_SOURCE_KEY[value]),
+		value,
+	})),
+]);
+
+watch(selectedSource, (value) => {
+	filters.value.source = value ?? undefined;
 	page.value = 1;
 });
 
@@ -249,6 +271,10 @@ const activeFilters = computed(() => {
 	if (selectedStatus.value !== null && status) {
 		chips.push({ key: "status", label: status.label });
 	}
+	const source = sourceItems.value.find((item) => item.value === selectedSource.value);
+	if (selectedSource.value !== null && source) {
+		chips.push({ key: "source", label: source.label });
+	}
 	return chips;
 });
 
@@ -256,6 +282,7 @@ function clearFilter(key: FilterKey) {
 	if (key === "userId") userIdInput.value = "";
 	else if (key === "moderatorId") moderatorIdInput.value = "";
 	else if (key === "typeCode") selectedTypeCode.value = null;
+	else if (key === "source") selectedSource.value = null;
 	else selectedStatus.value = null;
 }
 
@@ -338,6 +365,7 @@ const rows = computed(() =>
 				: ts("guild_logs.unknown"),
 			moderatorAvatar: auditLogMemberAvatar(entry.moderatorMember),
 			moderatorId: entry.moderatorId,
+			native: metadata.native,
 			reason: entry.reason ?? ts("guild_logs.no_reason"),
 			statusLabel: ts(MODERATION_CASE_STATUS_KEY[entry.status]),
 			statusTone: MODERATION_CASE_STATUS_TONE[entry.status],
@@ -366,6 +394,18 @@ function memberCell(avatar: Row["targetAvatar"], name: string, id: string, stron
 			),
 			id ? h("p", { class: "truncate font-mono text-[0.6875rem] text-muted" }, id) : null,
 		]),
+	]);
+}
+
+// Utilities, not a scoped rule: the table's cells are rendered by `UTable`, outside this component's scope.
+const NATIVE_MARK_CLASS =
+	"inline-flex items-center gap-1 text-[0.6875rem] leading-none font-medium text-muted";
+
+/** Tells a case a moderator applied by hand in Discord from one WolfStar applied. */
+function nativeMark() {
+	return h("span", { class: ["case-native", NATIVE_MARK_CLASS] }, [
+		h(UIcon, { "name": NATIVE_CASE_ICON, "class": "size-3 shrink-0", "aria-hidden": "true" }),
+		ts("guild_cases.source.native_mark"),
 	]);
 }
 
@@ -405,13 +445,16 @@ const columns = computed<TableColumn<Row>[]>(() => [
 		header: ts("guild_logs.columns.type"),
 		meta: logsColumnWidth("w-48"),
 		cell: ({ row }) =>
-			h(GuildLogsPill, { tone: row.original.tone, title: row.original.action }, () => [
-				h(UIcon, {
-					"name": row.original.icon,
-					"class": "mr-1.5 size-3.5 shrink-0",
-					"aria-hidden": "true",
-				}),
-				row.original.action,
+			h("div", { class: "flex min-w-0 flex-col items-start gap-1" }, [
+				h(GuildLogsPill, { tone: row.original.tone, title: row.original.action }, () => [
+					h(UIcon, {
+						"name": row.original.icon,
+						"class": "mr-1.5 size-3.5 shrink-0",
+						"aria-hidden": "true",
+					}),
+					row.original.action,
+				]),
+				row.original.native ? nativeMark() : null,
 			]),
 	},
 	{
@@ -458,7 +501,7 @@ const columns = computed<TableColumn<Row>[]>(() => [
 }
 
 .cases-filters {
-	@apply grid grid-cols-1 gap-3 rounded-[8px] p-3 sm:grid-cols-2 xl:grid-cols-4;
+	@apply grid grid-cols-1 gap-3 rounded-[8px] p-3 sm:grid-cols-2 xl:grid-cols-5;
 	border: 1px solid var(--console-border);
 	background-color: var(--console-input);
 }

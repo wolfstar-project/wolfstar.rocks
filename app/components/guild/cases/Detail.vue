@@ -17,6 +17,14 @@
 				<GuildLogsPill :tone="MODERATION_CASE_STATUS_TONE[entry.status]">
 					{{ ts(MODERATION_CASE_STATUS_KEY[entry.status]) }}
 				</GuildLogsPill>
+				<GuildLogsPill v-if="entry.metadata.native" tone="neutral">
+					<UIcon
+						:name="NATIVE_CASE_ICON"
+						class="mr-1.5 size-3.5 shrink-0"
+						aria-hidden="true"
+					/>
+					{{ ts("guild_cases.source.native") }}
+				</GuildLogsPill>
 			</div>
 
 			<dl class="case-fields">

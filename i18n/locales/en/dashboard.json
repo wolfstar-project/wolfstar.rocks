@@ -302,6 +302,7 @@
 			"id_invalid": "Enter a Discord ID: 17 to 19 digits.",
 			"id_placeholder": "Discord ID",
 			"moderator": "Moderator ID",
+			"source": "Applied by",
 			"status": "Status",
 			"type": "Type",
 			"user": "User ID"
@@ -328,7 +329,19 @@
 		"refresh": "Refresh cases",
 		"search_aria": "Search cases",
 		"search_placeholder": "Search by user ID, moderator ID or reason...",
-		"table_aria": "Moderation cases"
+		"source": {
+			"all": "Anyone",
+			"bot": "WolfStar",
+			"discord": "By hand in Discord",
+			"native": "Applied in Discord",
+			"native_mark": "Applied in Discord"
+		},
+		"table_aria": "Moderation cases",
+		"untracked": {
+			"action": "Open moderation settings",
+			"description": "Bans, timeouts and kicks that moderators give in Discord are not recorded as cases. Turn on tracking for them in the moderation settings to see them here.",
+			"title": "Punishments given by hand are not tracked"
+		}
 	},
 	"guild_logs": {
 		"all_actions": "All actions",

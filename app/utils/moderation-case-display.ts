@@ -43,6 +43,15 @@ export const MODERATION_CASE_STATUS_KEY = {
 	open: "guild_logs.case_status.open",
 } as const satisfies Record<ModerationCaseStatus, string>;
 
+/** The i18n key of each source's name, in the filter. */
+export const MODERATION_CASE_SOURCE_KEY = {
+	bot: "guild_cases.source.bot",
+	discord: "guild_cases.source.discord",
+} as const satisfies Record<ModerationCaseSource, string>;
+
+/** The icon of a case a moderator applied by hand in Discord. */
+export const NATIVE_CASE_ICON = "ic:round-front-hand";
+
 /** The pill tone of a case's action: an undo reads as a relief, a ban as a danger. */
 export function moderationCaseTone(entry: Pick<ModerationLogEntry, "metadata" | "typeName">) {
 	return (

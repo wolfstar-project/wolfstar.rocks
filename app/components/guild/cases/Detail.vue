@@ -6,23 +6,16 @@
 
 		<template v-else>
 			<div class="flex flex-wrap items-center gap-2">
-				<GuildLogsPill :tone="moderationCaseTone(entry)">
-					<UIcon
-						:name="moderationCaseTypeIcon(entry.typeName)"
-						class="mr-1.5 size-3.5 shrink-0"
-						aria-hidden="true"
-					/>
+				<GuildLogsPill
+					:tone="moderationCaseTone(entry)"
+					:icon="moderationCaseTypeIcon(entry.typeName)"
+				>
 					{{ actionLabel }}
 				</GuildLogsPill>
 				<GuildLogsPill :tone="MODERATION_CASE_STATUS_TONE[entry.status]">
 					{{ ts(MODERATION_CASE_STATUS_KEY[entry.status]) }}
 				</GuildLogsPill>
-				<GuildLogsPill v-if="entry.metadata.native" tone="neutral">
-					<UIcon
-						:name="NATIVE_CASE_ICON"
-						class="mr-1.5 size-3.5 shrink-0"
-						aria-hidden="true"
-					/>
+				<GuildLogsPill v-if="entry.metadata.native" tone="neutral" :icon="NATIVE_CASE_ICON">
 					{{ ts("guild_cases.source.native") }}
 				</GuildLogsPill>
 			</div>

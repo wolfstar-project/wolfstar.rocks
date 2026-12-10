@@ -1,5 +1,9 @@
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
-import type { ModerationCaseStatus, ModerationTypeName } from "#shared/types/moderation-types";
+import type {
+	ModerationCaseSource,
+	ModerationCaseStatus,
+	ModerationTypeName,
+} from "#shared/types/moderation-types";
 import { db } from "#server/database/prisma";
 import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
@@ -59,6 +63,12 @@ defineRouteMeta({
 				schema: { enum: ["open", "completed", "archived"], type: "string" },
 			},
 			{
+				name: "source",
+				in: "query",
+				required: false,
+				schema: { enum: ["discord", "bot"], type: "string" },
+			},
+			{
 				name: "from",
 				in: "query",
 				required: false,
@@ -94,19 +104,21 @@ defineRouteMeta({
 type ModerationCollection = ReturnType<typeof db.orm.public.ModerationAction.where>;
 
 /**
- * Narrows the cases to one type, one state, or both. Filtering on `action`
- * would mix the types that share one, and the state lives in the flags, so the
- * rows are matched on every `metadata` value that encodes them, or, on a row
- * written without the marker, on its `action` and its plain flags.
+ * Narrows the cases to one type, one state, one source, or any of them.
+ * Filtering on `action` would mix the types that share one, and the state and
+ * the source live in the flags, so the rows are matched on every `metadata`
+ * value that encodes them, or, on a row written without the marker, on its
+ * `action` and its plain flags.
  */
-function whereTypeAndStatus(
+function whereTypeStatusAndSource(
 	collection: ModerationCollection,
 	type: ModerationTypeName | undefined,
 	status: ModerationCaseStatus | undefined,
+	source: ModerationCaseSource | undefined,
 ): ModerationCollection {
-	if (type === undefined && status === undefined) return collection;
+	if (type === undefined && status === undefined && source === undefined) return collection;
 
-	const { encodedMetadata, legacy } = moderationRecordFilter(type, status);
+	const { encodedMetadata, legacy } = moderationRecordFilter(type, status, source);
 	return collection.where((row) => {
 		const encoded = row.metadata.in(encodedMetadata);
 		if (legacy.length === 0) return encoded;
@@ -139,7 +151,7 @@ export default defineWrappedCachedResponseHandler(
 			throw createError({ message: "Guild not found", status: 404 });
 		}
 
-		const { limit, offset, userId, moderatorId, typeCode, status, from, to, q } =
+		const { limit, offset, userId, moderatorId, typeCode, status, source, from, to, q } =
 			await getValidatedQuery(event, (body) => parse(ModerationLogQuerySchema, body));
 
 		const type = typeCode === undefined ? undefined : moderationTypeFromCode(typeCode);
@@ -154,7 +166,7 @@ export default defineWrappedCachedResponseHandler(
 		if (moderatorId) {
 			filtered = filtered.where((row) => row.moderatorId.eq(BigInt(moderatorId)));
 		}
-		filtered = whereTypeAndStatus(filtered, type, status);
+		filtered = whereTypeStatusAndSource(filtered, type, status, source);
 		if (from) filtered = filtered.where((row) => row.createdAt.gte(asTimestampString(from)));
 		if (to) filtered = filtered.where((row) => row.createdAt.lte(asTimestampString(to)));
 		if (q) {

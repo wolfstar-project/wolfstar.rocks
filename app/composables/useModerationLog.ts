@@ -21,6 +21,7 @@ export function useModerationLog({
 		moderatorId?: string;
 		typeCode?: number;
 		status?: ModerationCaseStatus;
+		source?: ModerationCaseSource;
 		from?: string;
 		to?: string;
 		q?: string;
@@ -50,6 +51,7 @@ export function useModerationLog({
 				if (f.moderatorId) query.moderatorId = f.moderatorId;
 				if (f.typeCode !== undefined) query.typeCode = f.typeCode;
 				if (f.status) query.status = f.status;
+				if (f.source) query.source = f.source;
 				if (f.from) query.from = f.from;
 				if (f.to) query.to = f.to;
 				if (f.q) query.q = f.q;

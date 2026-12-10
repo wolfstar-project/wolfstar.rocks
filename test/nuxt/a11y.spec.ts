@@ -2739,6 +2739,7 @@ describe("component accessibility audits", () => {
 							completed: true,
 							temporary: true,
 							undo: false,
+							native: false,
 						},
 						status: "completed",
 						extra: { kind: "roles", roleIds: ["333333333333333333"] },

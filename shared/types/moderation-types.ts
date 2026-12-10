@@ -88,6 +88,8 @@ export interface ModerationMetadata {
 	temporary: boolean;
 	/** The case reverses an earlier one: an unban, an unmute, a removed warning. */
 	undo: boolean;
+	/** A moderator did it by hand in Discord and the bot recorded it from the audit log, instead of a WolfStar command. */
+	native: boolean;
 }
 
 // The bot's `TypeMetadata` flags, held in the low byte of `metadata`.
@@ -97,7 +99,12 @@ const FLAG_TEMPORARY = 1 << 1;
 const FLAG_FAST = 1 << 2;
 const FLAG_ARCHIVED = 1 << 3;
 const FLAG_COMPLETED = 1 << 4;
-const FLAG_COMBINATIONS = 1 << 5;
+// Set by the bot on a case it recorded from an action made by hand in Discord.
+const FLAG_NATIVE = 1 << 5;
+// Every combination of the flags above. The rows written before `Native`
+// existed only ever hold the first five bits (`LEGACY_FLAG_COMBINATIONS`).
+const FLAG_COMBINATIONS = 1 << 6;
+const LEGACY_FLAG_COMBINATIONS = 1 << 5;
 
 // Layout of the `metadata` column, from the bot's `ModerationRecord.ts`: the
 // flags in the first byte, the case type in the second, and a marker bit that
@@ -128,6 +135,7 @@ export function decodeModerationMetadata(meta: number): ModerationMetadata {
 		completed: (meta & FLAG_COMPLETED) !== 0,
 		temporary: (meta & (FLAG_TEMPORARY | FLAG_FAST)) !== 0,
 		undo: (meta & FLAG_UNDO) !== 0,
+		native: (meta & FLAG_NATIVE) !== 0,
 	};
 }
 
@@ -165,6 +173,15 @@ export const MODERATION_CASE_STATUSES = ["open", "completed", "archived"] as con
 
 export type ModerationCaseStatus = (typeof MODERATION_CASE_STATUSES)[number];
 
+/**
+ * Who applied a case: a moderator by hand in Discord, which the bot recorded
+ * from the audit log, or WolfStar itself (a command, an auto-moderation rule,
+ * the dashboard). The two cover every case and never overlap.
+ */
+export const MODERATION_CASE_SOURCES = ["discord", "bot"] as const;
+
+export type ModerationCaseSource = (typeof MODERATION_CASE_SOURCES)[number];
+
 /** The case types that are over the moment they are applied, unless they were given a duration. */
 const INSTANT_CASE_TYPES: ReadonlySet<ModerationTypeName | "Unknown"> = new Set([
 	"Kick",
@@ -186,16 +203,17 @@ export function moderationCaseStatus(
 	return "open";
 }
 
-/** The flag combinations the bot can write that leave a case of `type` in `status`, or all of them. */
-function flagsWithStatus(
+/** The flag combinations the bot can write that leave a case of `type` in `status` and from `source`, or all of them. */
+function flagsWith(
 	type: ModerationTypeName,
 	status: ModerationCaseStatus | undefined,
+	source: ModerationCaseSource | undefined,
 ): number[] {
-	const all = Array.from({ length: FLAG_COMBINATIONS }, (_, flags) => flags);
-	if (status === undefined) return all;
-	return all.filter(
-		(flags) => moderationCaseStatus(type, decodeModerationMetadata(flags)) === status,
-	);
+	return Array.from({ length: FLAG_COMBINATIONS }, (_, flags) => flags).filter((flags) => {
+		const metadata = decodeModerationMetadata(flags);
+		if (source !== undefined && metadata.native !== (source === "discord")) return false;
+		return status === undefined || moderationCaseStatus(type, metadata) === status;
+	});
 }
 
 /** The `metadata` values of the unmarked rows an action holds in a state, `null` for any below the marker. */
@@ -211,11 +229,14 @@ interface LegacyRecordFilter {
  * implies the type can hold in that state (`null` when any value below the
  * marker will do, no state being asked for).
  *
- * `legacy` is empty when no unmarked row can hold the type.
+ * `legacy` is empty when no unmarked row can hold the type, or when the cases
+ * asked for were applied by hand: the rows written without the marker predate
+ * the flag that tells them apart.
  */
 export function moderationRecordFilter(
 	type: ModerationTypeName | undefined,
 	status?: ModerationCaseStatus,
+	source?: ModerationCaseSource,
 ): {
 	encodedMetadata: number[];
 	legacy: LegacyRecordFilter[];
@@ -227,16 +248,20 @@ export function moderationRecordFilter(
 			const encodedType =
 				MODERATION_TYPE_ENCODED_MARKER |
 				(MODERATION_CASE_TYPES.indexOf(name) << TYPE_SHIFT);
-			return flagsWithStatus(name, status).map((value) => encodedType | value);
+			return flagsWith(name, status, source).map((value) => encodedType | value);
 		}),
 		legacy: MODERATION_ACTIONS.flatMap((action): LegacyRecordFilter[] => {
+			if (source === "discord") return [];
 			const [actionType, implied] = ACTION_TO_TYPE[action];
 			if (type !== undefined && actionType !== type) return [];
 			if (status === undefined) return [{ action, metadata: null }];
 
 			// The action implies flags the row does not hold, so the state is
 			// read from the decoded row, not from the stored value.
-			const metadata = Array.from({ length: FLAG_COMBINATIONS }, (_, flags) => flags).filter(
+			const metadata = Array.from(
+				{ length: LEGACY_FLAG_COMBINATIONS },
+				(_, flags) => flags,
+			).filter(
 				(flags) =>
 					moderationCaseStatus(actionType, decodeModerationMetadata(flags | implied)) ===
 					status,

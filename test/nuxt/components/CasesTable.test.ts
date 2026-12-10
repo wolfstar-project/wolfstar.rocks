@@ -86,7 +86,13 @@ describe("CasesTable", () => {
 				reason: "Spam",
 				referenceId: null,
 				duration: 0,
-				metadata: { archived: false, completed: false, temporary: false, undo: false },
+				metadata: {
+					archived: false,
+					completed: false,
+					temporary: false,
+					undo: false,
+					native: false,
+				},
 				status: "open",
 				extra: { kind: "roles", roleIds: ["300000000000000003"] },
 				message: { channelId: "400000000000000004", messageId: "500000000000000005" },
@@ -163,7 +169,9 @@ describe("CasesTable", () => {
 		expect(panel.text()).toContain("Moderator ID");
 		expect(panel.text()).toContain("Type");
 		expect(panel.text()).toContain("Status");
+		expect(panel.text()).toContain("Applied by");
 		expect(toValue(lastFilters)?.["status"]).toBeUndefined();
+		expect(toValue(lastFilters)?.["source"]).toBeUndefined();
 	});
 
 	it("filters by a member's ID once it is a whole ID, and drops the filter again", async () => {
@@ -308,6 +316,25 @@ describe("CasesTable", () => {
 
 		mockDetail.value = null;
 		component.unmount();
+	});
+
+	it("marks a case a moderator applied by hand in Discord, and no other", async () => {
+		const [entry] = mockEntries.value;
+		if (!entry) throw new Error("the test needs a case");
+		const original = mockEntries.value;
+
+		const plain = await mountSuspended(CasesTable);
+		expect(plain.text()).not.toContain("Applied in Discord");
+		plain.unmount();
+
+		mockEntries.value = [{ ...entry, metadata: { ...entry.metadata, native: true } }];
+		const marked = await mountSuspended(CasesTable);
+		// Once in the table and once in the card below it.
+		expect(marked.findAll(".case-native")).toHaveLength(2);
+		expect(marked.get("table tbody tr").text()).toContain("Applied in Discord");
+		marked.unmount();
+
+		mockEntries.value = original;
 	});
 
 	it("names the target by handle", async () => {

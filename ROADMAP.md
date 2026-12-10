@@ -10,6 +10,7 @@ number that is not measured and sourced is not shown.
 
 ## Real-time Updates
 
+Tracked in [#775](https://github.com/wolfstar-project/wolfstar.rocks/issues/775).
 Live updates for guild data and bot status.
 
 - live updates for guild data
@@ -17,6 +18,7 @@ Live updates for guild data and bot status.
 
 ## Dashboard Analytics
 
+Tracked in [#776](https://github.com/wolfstar-project/wolfstar.rocks/issues/776).
 Server statistics and bot usage metrics.
 
 - server statistics

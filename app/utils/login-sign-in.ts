@@ -8,7 +8,7 @@ export interface LoginSignInOptions {
 }
 
 /** The value of `?prompt=` that makes `/oauth/login` ask for Discord's consent screen. */
-export const LOGIN_CONSENT_PROMPT = "consent";
+const LOGIN_CONSENT_PROMPT = "consent";
 
 /**
  * The sign-in `/oauth/login` starts.

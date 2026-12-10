@@ -128,6 +128,8 @@
 		v-model:open="caseOpen"
 		:entry="selectedCase"
 		@close-auto-focus="returnFocus"
+		@changed="onCaseChanged"
+		@removed="onCaseRemoved"
 		@filter-member="(id) => applyIdFilter('userId', id)"
 		@filter-moderator="(id) => applyIdFilter('moderatorId', id)"
 	/>
@@ -260,7 +262,7 @@ function clearFilter(key: FilterKey) {
 const isFiltered = computed(() => Boolean(debouncedQuery.value) || activeFilters.value.length > 0);
 
 const guildId = computed(() => guildData.value?.id);
-const { entries, total, status, refresh } = useModerationLog({
+const { entries, total, status, refresh, patchEntries } = useModerationLog({
 	guildId,
 	limit,
 	offset,
@@ -282,6 +284,18 @@ function openCase(caseId: number, event: Event) {
 	opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
 	selectedCase.value = entry;
 	caseOpen.value = true;
+}
+
+// A case that was edited or archived replaces its row, and the dialog keeps the new one.
+function onCaseChanged(updated: ModerationLogEntry) {
+	patchEntries((current) =>
+		current.map((item) => (item.caseId === updated.caseId ? updated : item)),
+	);
+	if (selectedCase.value?.caseId === updated.caseId) selectedCase.value = updated;
+}
+
+function onCaseRemoved(caseId: number) {
+	patchEntries((current) => current.filter((item) => item.caseId !== caseId));
 }
 
 function applyIdFilter(key: IdFilterKey, id: string) {

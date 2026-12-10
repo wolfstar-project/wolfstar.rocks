@@ -8,6 +8,7 @@ import CasesTable from "~/components/guild/cases/Table.vue";
 const mockEntries = ref<ModerationLogEntry[]>([]);
 const mockTotal = ref(0);
 const mockStatus = ref<"idle" | "pending" | "success" | "error">("success");
+const mockPatchEntries = vi.fn();
 // The filters the table asks for, read back to check what a control sends.
 let lastFilters: MaybeRefOrGetter<Record<string, unknown> | undefined> = undefined;
 
@@ -21,16 +22,31 @@ mockNuxtImport(
 				total: computed(() => mockTotal.value),
 				status: mockStatus,
 				refresh: vi.fn().mockResolvedValue(undefined),
+				patchEntries: mockPatchEntries,
 			};
 		},
 );
 
 // What the dialog loads for the open case, which the tests set where they need it.
 const mockDetail = ref<ModerationCaseDetail | null>(null);
+const mockCaseStatus = ref<"idle" | "pending" | "success" | "error">("success");
 
 mockNuxtImport("useModerationCase", () => () => ({
 	detail: computed(() => mockDetail.value),
-	status: ref<"idle" | "pending" | "success" | "error">("success"),
+	refresh: vi.fn().mockResolvedValue(undefined),
+	status: mockCaseStatus,
+}));
+
+// The calls a moderator's buttons make, which the tests answer.
+const mockEdit = vi.fn();
+const mockArchive = vi.fn();
+const mockRemove = vi.fn();
+
+mockNuxtImport("useModerationCaseActions", () => () => ({
+	archive: mockArchive,
+	edit: mockEdit,
+	pending: ref(false),
+	remove: mockRemove,
 }));
 
 describe("CasesTable", () => {
@@ -259,6 +275,7 @@ describe("CasesTable", () => {
 		if (!entry) throw new Error("the test needs a case");
 		mockDetail.value = {
 			...entry,
+			canEdit: false,
 			closeReason: "Appeal accepted",
 			closedAt: "2026-05-16T09:30:00.000Z",
 			edits: [
@@ -331,5 +348,190 @@ describe("CasesTable", () => {
 		expect(numbered).toHaveLength(0);
 
 		mockTotal.value = 1;
+	});
+	describe("changing a case", () => {
+		function openDetail(patch: Partial<ModerationCaseDetail>) {
+			const [entry] = mockEntries.value;
+			if (!entry) throw new Error("the test needs a case");
+			mockDetail.value = {
+				...entry,
+				canEdit: true,
+				closeReason: null,
+				closedAt: null,
+				edits: [],
+				proof: null,
+				staffNote: "Seen twice",
+				...patch,
+			};
+		}
+
+		async function openDialog() {
+			const component = await mountSuspended(CasesTable, { attachTo: document.body });
+			await component.get<HTMLButtonElement>("ul > li button").trigger("click");
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+			});
+			return component;
+		}
+
+		function dialogButton(label: string): HTMLButtonElement | undefined {
+			return [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+				(button) => button.textContent?.trim() === label,
+			);
+		}
+
+		function type(element: HTMLTextAreaElement | HTMLInputElement, value: string) {
+			element.value = value;
+			element.dispatchEvent(new Event("input", { bubbles: true }));
+		}
+
+		it("offers Edit Case, Archive and Delete to a moderator, and nothing below that level", async () => {
+			openDetail({ canEdit: false });
+			const component = await openDialog();
+			expect(dialogButton("History")).toBeDefined();
+			expect(dialogButton("Edit Case")).toBeUndefined();
+			expect(dialogButton("Archive")).toBeUndefined();
+			expect(dialogButton("Delete")).toBeUndefined();
+			component.unmount();
+
+			openDetail({ canEdit: true });
+			const moderator = await openDialog();
+			expect(dialogButton("Edit Case")).toBeDefined();
+			expect(dialogButton("Archive")).toBeDefined();
+			expect(dialogButton("Delete")).toBeDefined();
+			moderator.unmount();
+			mockDetail.value = null;
+		});
+
+		it("sends only what changed, and shows the list the case as the bot saved it", async () => {
+			mockEdit.mockReset().mockResolvedValue({
+				ok: true,
+				value: { changes: [], warnings: ["The member has direct messages closed."] },
+			});
+			mockPatchEntries.mockReset();
+			openDetail({});
+			const component = await openDialog();
+
+			dialogButton("Edit Case")?.click();
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
+			});
+			const [reason] = [...document.querySelectorAll<HTMLTextAreaElement>("textarea")];
+			if (!reason) throw new Error("the form has no reason field");
+			type(reason, "Spam in #general");
+			await nextTick();
+			dialogButton("Save changes")?.click();
+
+			await vi.waitFor(() => {
+				expect(mockEdit).toHaveBeenCalledWith({
+					notify: false,
+					reason: "Spam in #general",
+				});
+			});
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="status"]')?.textContent).toContain(
+					"The case was updated.",
+				);
+			});
+			expect(document.querySelector('[role="status"]')?.textContent).toContain(
+				"The member has direct messages closed.",
+			);
+			expect(mockPatchEntries).toHaveBeenCalledOnce();
+
+			component.unmount();
+			mockDetail.value = null;
+		});
+
+		it("keeps the list's row when the case cannot be read again after a change", async () => {
+			mockEdit
+				.mockReset()
+				.mockResolvedValue({ ok: true, value: { changes: [], warnings: [] } });
+			mockPatchEntries.mockReset();
+			openDetail({});
+			const component = await openDialog();
+			mockCaseStatus.value = "error";
+
+			dialogButton("Edit Case")?.click();
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
+			});
+			const [reason] = [...document.querySelectorAll<HTMLTextAreaElement>("textarea")];
+			if (!reason) throw new Error("the form has no reason field");
+			type(reason, "Another reason");
+			await nextTick();
+			dialogButton("Save changes")?.click();
+
+			await vi.waitFor(() => {
+				expect(mockEdit).toHaveBeenCalledOnce();
+			});
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="status"]')?.textContent).toContain(
+					"The case was updated.",
+				);
+			});
+			expect(mockPatchEntries).not.toHaveBeenCalled();
+
+			mockCaseStatus.value = "success";
+			component.unmount();
+			mockDetail.value = null;
+		});
+
+		it("keeps the form open and says why when the bot refuses", async () => {
+			mockEdit.mockReset().mockResolvedValue({
+				code: "invalid",
+				errors: ["duration: The case does not take a duration."],
+				ok: false,
+			});
+			openDetail({});
+			const component = await openDialog();
+
+			dialogButton("Edit Case")?.click();
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
+			});
+			const [reason] = [...document.querySelectorAll<HTMLTextAreaElement>("textarea")];
+			if (!reason) throw new Error("the form has no reason field");
+			type(reason, "New reason");
+			await nextTick();
+			dialogButton("Save changes")?.click();
+
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+					"duration: The case does not take a duration.",
+				);
+			});
+			expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
+
+			component.unmount();
+			mockDetail.value = null;
+		});
+
+		it("drops a deleted case from the list and closes the dialog", async () => {
+			mockRemove.mockReset().mockResolvedValue({ ok: true, value: null });
+			mockPatchEntries.mockReset();
+			openDetail({});
+			const component = await openDialog();
+
+			dialogButton("Delete")?.click();
+			await vi.waitFor(() => {
+				expect(dialogButton("Delete case")).toBeDefined();
+			});
+			dialogButton("Delete case")?.click();
+
+			await vi.waitFor(() => {
+				expect(mockRemove).toHaveBeenCalledOnce();
+				expect(mockPatchEntries).toHaveBeenCalledOnce();
+			});
+			const patch = mockPatchEntries.mock.calls[0]?.[0] as (
+				current: ModerationLogEntry[],
+			) => ModerationLogEntry[];
+			expect(patch(mockEntries.value)).toEqual([]);
+			await vi.waitFor(() => {
+				expect(document.querySelector('[role="dialog"]')).toBeNull();
+			});
+
+			component.unmount();
+			mockDetail.value = null;
+		});
 	});
 });

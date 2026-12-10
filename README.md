@@ -82,8 +82,8 @@ to review moderation, command, and settings history.
 - **Accessibility**: Built with semantic HTML, keyboard navigation, and
   reduced-motion support.
 
-See the [roadmap](ROADMAP.md) for what is planned next, tracked in
-[issue #773][roadmap-issue].
+See the [roadmap](ROADMAP.md) for what is planned next, tracked in [issue
+#773][roadmap-issue].
 
 </div>
 

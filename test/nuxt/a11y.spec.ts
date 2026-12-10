@@ -1,5 +1,6 @@
 import type { AppealQuestion } from "#shared/utils/appeal-forms";
 import type { AppealPage } from "#shared/utils/my-appeals";
+import type { VueWrapper } from "@vue/test-utils";
 import {
 	AppCustomThemeEditor,
 	AppCustomThemePanel,
@@ -1802,6 +1803,7 @@ describe("component accessibility audits", () => {
 				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
 			);
 			useActiveGuild().selectGuild(GUILD_ID);
+			useState("app:joinguard-tab").value = "rules";
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({
 					id: GUILD_ID,
@@ -1818,10 +1820,35 @@ describe("component accessibility audits", () => {
 			);
 		}
 
+		async function openTab(component: VueWrapper, name: string) {
+			const tab = component
+				.findAll('[role="tab"]')
+				.find((item) => item.text().startsWith(name));
+			expect(tab, `the ${name} tab`).toBeDefined();
+			await tab?.trigger("click");
+		}
+
 		it("GuildSettingsJoinGuard has no accessibility violations while on", async () => {
 			openGuild();
 			const component = await mountSuspended(GuildSettingsJoinGuard);
 			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildSettingsJoinGuard has no accessibility violations on the Checkpoint tab", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildSettingsJoinGuard);
+			await openTab(component, "Checkpoint");
+			await vi.waitFor(() => expect(component.text()).toContain("Allow list"));
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildSettingsJoinGuard has no accessibility violations on the Queue tab", async () => {
+			openGuild();
+			const component = await mountSuspended(GuildSettingsJoinGuard);
+			await openTab(component, "Queue");
 			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
@@ -1830,9 +1857,8 @@ describe("component accessibility audits", () => {
 		it("GuildSettingsJoinGuard has no accessibility violations while off", async () => {
 			openGuild({ joinGuardEnabled: false });
 			const component = await mountSuspended(GuildSettingsJoinGuard);
-			// Switched off, the rules, the checkpoint and the queue stay on view.
+			// Switched off, the tabs stay on view.
 			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
-			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

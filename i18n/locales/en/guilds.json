@@ -1512,6 +1512,12 @@
 				"unverified_bot": "an unverified app account"
 			},
 			"switch_aria": "Turn Join Guard on or off",
+			"tabs": {
+				"aria": "Join Guard sections",
+				"checkpoint": "Checkpoint",
+				"queue": "Queue",
+				"rules": "Rules"
+			},
 			"title": "Join Guard",
 			"trust": {
 				"0": "Not Trusted",

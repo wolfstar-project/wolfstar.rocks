@@ -304,21 +304,26 @@ const caseOpen = ref(false);
 let opener: HTMLElement | null = null;
 let focusFiltersOnClose = false;
 
-// A drag over the reason to copy it ends in a click on the row: it selects, it does not open.
-function hasTextSelection() {
-	return Boolean(window.getSelection()?.toString());
+// A drag over the reason to copy it ends in a click on the row: it selects, it
+// does not open. Only a selection that reaches into this row counts.
+function hasTextSelectionIn(row: Element | null) {
+	const selection = window.getSelection();
+	return Boolean(row && selection && !selection.isCollapsed && selection.containsNode(row, true));
 }
 
-function openFromCard(caseId: number, event: Event) {
-	if (!hasTextSelection()) openCase(caseId, event);
+function openFromCard(caseId: number, event: MouseEvent) {
+	const onNumber = event.target instanceof Element && event.target.closest(".case-open");
+	if (onNumber || !hasTextSelectionIn(event.currentTarget as Element)) openCase(caseId, event);
 }
 
 // The row is not a tab stop: the case number in it stays the one control a
 // keyboard reaches, and a click anywhere else in the row clicks it.
 function openFromRow(event: MouseEvent) {
-	if (!(event.target instanceof Element) || hasTextSelection()) return;
+	if (!(event.target instanceof Element)) return;
 	if (event.target.closest("a, button, input, label, select, textarea")) return;
-	event.target.closest("tbody tr")?.querySelector<HTMLElement>(".case-open")?.click();
+	const row = event.target.closest("tbody tr");
+	if (hasTextSelectionIn(row)) return;
+	row?.querySelector<HTMLElement>(".case-open")?.click();
 }
 
 function openCase(caseId: number, event: Event) {

@@ -247,6 +247,8 @@ describe("CasesTable", () => {
 
 		const [userField, moderatorField] =
 			component.findAll<HTMLInputElement>("#cases-filters input");
+		expect(userField).toBeDefined();
+		expect(moderatorField).toBeDefined();
 		expect(userField?.attributes("inputmode")).toBeUndefined();
 		expect(moderatorField?.attributes("inputmode")).toBeUndefined();
 	});

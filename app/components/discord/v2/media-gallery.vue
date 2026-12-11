@@ -1,17 +1,22 @@
 <template>
 	<MediaGallery :count="items.length">
 		<!-- One item keeps its own ratio; a mosaic crops each one to its cell. -->
-		<MediaGalleryImage
+		<DashboardZoomableImage
 			v-for="item of items"
 			:key="item.src"
-			:as="NuxtImg"
-			:src="item.src"
-			:alt="item.alt"
-			:width="item.width"
-			:height="item.height"
-			:class="items.length === 1 ? 'h-auto' : undefined"
-			loading="lazy"
-		/>
+			:image="{ src: item.src, alt: item.alt }"
+			:class="items.length === 1 ? 'w-full' : 'size-full min-h-0'"
+		>
+			<MediaGalleryImage
+				:as="NuxtImg"
+				:src="item.src"
+				:alt="item.alt"
+				:width="item.width"
+				:height="item.height"
+				:class="items.length === 1 ? 'h-auto' : undefined"
+				loading="lazy"
+			/>
+		</DashboardZoomableImage>
 	</MediaGallery>
 </template>
 

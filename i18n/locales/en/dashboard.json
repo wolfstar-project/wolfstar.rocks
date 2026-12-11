@@ -38,7 +38,11 @@
 			"staryl_intro": "Staryl has not sent anything here yet.",
 			"title": "Direct Messages",
 			"unread": "{count} unread messages",
-			"wolfstar_intro": "Posts from WolfStar's announcement channel land here."
+			"wolfstar_intro": "Posts from WolfStar's announcement channel land here.",
+			"zoom_close": "Close the image",
+			"zoom_image": "View the image at full size",
+			"zoom_named": "View {name} at full size",
+			"zoom_title": "Image"
 		},
 		"error_aria": "Error loading dashboard",
 		"error_fallback": "Something went wrong while loading the dashboard. Please try again, or contact support if the problem continues.",

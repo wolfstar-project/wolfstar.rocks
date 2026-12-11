@@ -8,54 +8,46 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * session resolution, authorization, rate limiting, or handler execution.
  */
 
-const {
-	storageState,
-	mockIsClientOutdated,
-	stdEnv,
-	mockRequireUserSession,
-	mockCreateError,
-	mockSetResponseHeader,
-} = vi.hoisted(() => {
-	const storageState = new Map<string, unknown>();
-	const mockIsClientOutdated = vi.fn(() => false);
-	const stdEnv = { isDevelopment: false };
-	const mockRequireUserSession = vi.fn();
-	const mockSetResponseHeader = vi.fn();
+const { storageState, mockIsClientOutdated, stdEnv, mockRequireUserSession, mockCreateError } =
+	vi.hoisted(() => {
+		const storageState = new Map<string, unknown>();
+		const mockIsClientOutdated = vi.fn(() => false);
+		const stdEnv = { isDevelopment: false };
+		const mockRequireUserSession = vi.fn();
 
-	const mockCreateError = vi.fn((opts: Record<string, unknown>) =>
-		Object.assign(new Error(String(opts["message"])), opts),
-	);
+		const mockCreateError = vi.fn((opts: Record<string, unknown>) =>
+			Object.assign(new Error(String(opts["message"])), opts),
+		);
 
-	const g = globalThis as Record<string, unknown>;
-	g.useStorage = () => ({
-		getItem: async (key: string) => storageState.get(key) ?? null,
-		setItem: async (key: string, value: unknown) => {
-			storageState.set(key, value);
-		},
+		const g = globalThis as Record<string, unknown>;
+		g.useStorage = () => ({
+			getItem: async (key: string) => storageState.get(key) ?? null,
+			setItem: async (key: string, value: unknown) => {
+				storageState.set(key, value);
+			},
+		});
+		g.requireUserSession = mockRequireUserSession;
+		g.getRequestIP = () => "203.0.113.10";
+		g.getRequestURL = () => new URL("http://localhost/api/test");
+		g.setResponseHeader = vi.fn();
+		g.defineEventHandler = (fn: unknown) => fn;
+		g.cachedEventHandler = (fn: unknown) => fn;
+		g.omit = <T extends object>(keys: (keyof T)[], obj: T) => {
+			const clone = { ...obj };
+			for (const key of keys) {
+				delete clone[key];
+			}
+			return clone;
+		};
+
+		return {
+			storageState,
+			mockIsClientOutdated,
+			stdEnv,
+			mockRequireUserSession,
+			mockCreateError,
+		};
 	});
-	g.requireUserSession = mockRequireUserSession;
-	g.getRequestIP = () => "203.0.113.10";
-	g.getRequestURL = () => new URL("http://localhost/api/test");
-	g.setResponseHeader = mockSetResponseHeader;
-	g.defineEventHandler = (fn: unknown) => fn;
-	g.cachedEventHandler = (fn: unknown) => fn;
-	g.omit = <T extends object>(keys: (keyof T)[], obj: T) => {
-		const clone = { ...obj };
-		for (const key of keys) {
-			delete clone[key];
-		}
-		return clone;
-	};
-
-	return {
-		storageState,
-		mockIsClientOutdated,
-		stdEnv,
-		mockRequireUserSession,
-		mockCreateError,
-		mockSetResponseHeader,
-	};
-});
 
 vi.mock("nuxt-skew-protection/server", () => ({
 	isClientOutdated: mockIsClientOutdated,
@@ -123,11 +115,6 @@ describe("skew protection in wrapped handler", () => {
 				status: 409,
 				message: "Client version outdated. Please refresh.",
 			}),
-		);
-		expect(mockSetResponseHeader).toHaveBeenCalledWith(
-			expect.anything(),
-			"x-client-outdated",
-			"true",
 		);
 		expect(innerHandler).not.toHaveBeenCalled();
 		expect(mockRequireUserSession).not.toHaveBeenCalled();

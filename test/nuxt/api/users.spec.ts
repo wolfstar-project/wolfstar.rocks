@@ -33,7 +33,7 @@ server.use(
 				transformedGuilds: [FIXTURE_PARTIAL_GUILD],
 				user: { ...FIXTURE_USER, id: userId },
 			},
-			{ headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=300" } },
+			{ headers: { "Cache-Control": "private, no-store" } },
 		);
 	}),
 );
@@ -106,11 +106,9 @@ describe("GET /api/users", () => {
 	});
 
 	describe("caching", () => {
-		it("sets Cache-Control to private with max-age and stale-while-revalidate", async () => {
+		it("sets Cache-Control to private, no-store", async () => {
 			const res = await $fetch.raw("/api/users", { headers: authHeaders() });
-			expect(res.headers.get("cache-control")).toBe(
-				"private, max-age=30, stale-while-revalidate=300",
-			);
+			expect(res.headers.get("cache-control")).toBe("private, no-store");
 		});
 	});
 });

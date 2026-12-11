@@ -6,6 +6,7 @@ import {
 	countCasesByType,
 	dayKeyInTimeZone,
 	fillDaily,
+	startOfDayInTimeZone,
 	STATISTICS_TOP_COMMANDS,
 	statisticsDayKeys,
 } from "#shared/utils/statistics";
@@ -26,11 +27,14 @@ function isModerationActionName(value: string): value is ModerationActionName {
 /**
  * The rows the bot wrote for a guild in the window, counted in PostgreSQL.
  *
- * The tables keep UTC in `timestamp without time zone` columns. A row is in
- * the window from local midnight of its first day in `timeZone`, converted
- * back to that UTC text so the `(guild_id, <time>)` indexes still serve the
- * filter. Each row is put on its calendar day in the same zone, so the days
- * match the ones the page labels.
+ * The tables keep UTC in `timestamp without time zone` columns. The window
+ * runs from the first instant of its first day in `timeZone` to the first
+ * instant of the day after its last, and each row is put on its day by those
+ * instants (`width_bucket`), so the days match the ones the page labels. The
+ * instants are worked out here, with the runtime zone data that validated the
+ * zone: PostgreSQL only compares UTC values, so a zone it does not know (or
+ * reads otherwise, as a numeric offset) cannot fail or shift a count, and the
+ * `(guild_id, <time>)` indexes still serve the filter.
  */
 export async function readGuildStatistics(
 	database: Database,
@@ -38,41 +42,49 @@ export async function readGuildStatistics(
 ): Promise<GuildStatistics> {
 	const { days: length, timeZone, now } = request;
 	const guildId = BigInt(request.guildId);
-	const days = statisticsDayKeys(dayKeyInTimeZone(now, timeZone), length);
-	const firstDay = days[0] ?? dayKeyInTimeZone(now, timeZone);
+	// The keys of the window and of the day after it, each turned into its first instant.
+	const today = dayKeyInTimeZone(now, timeZone);
+	const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000)
+		.toISOString()
+		.slice(0, 10);
+	const days = statisticsDayKeys(today, length);
+	const starts = [...days, tomorrow].map((day) => utcText(startOfDayInTimeZone(day, timeZone)));
+	const [from = ""] = starts;
+	const until = utcText(startOfDayInTimeZone(tomorrow, timeZone));
+	const thresholds = starts.join(",");
 	const query = database.runtime();
 	const { sql } = database.raw;
 
 	const [caseDays, caseGroups, commandDays, topCommands, latency, reports, incidents] =
 		await Promise.all([
 			query.query(
-				sql`SELECT to_char(("created_at" AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone}::text, 'YYYY-MM-DD') AS "day",
+				sql`SELECT width_bucket("created_at", string_to_array(${thresholds}, ',')::timestamp[])::int4 AS "day",
 					count(*)::int4 AS "total"
 				FROM "public"."ModerationAction"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "created_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'
+					AND "created_at" >= ${from}::timestamp AND "created_at" < ${until}::timestamp
 				GROUP BY 1`
-					.returnsRow({ day: "pg/text@1", total: "pg/int4@1" })
+					.returnsRow({ day: "pg/int4@1", total: "pg/int4@1" })
 					.build(),
 			),
 			query.query(
 				sql`SELECT "action"::text AS "action", "metadata" AS "metadata", count(*)::int4 AS "total"
 				FROM "public"."ModerationAction"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "created_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'
+					AND "created_at" >= ${from}::timestamp AND "created_at" < ${until}::timestamp
 				GROUP BY 1, 2`
 					.returnsRow({ action: "pg/text@1", metadata: "pg/int4@1", total: "pg/int4@1" })
 					.build(),
 			),
 			query.query(
-				sql`SELECT to_char(("executed_at" AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone}::text, 'YYYY-MM-DD') AS "day",
+				sql`SELECT width_bucket("executed_at", string_to_array(${thresholds}, ',')::timestamp[])::int4 AS "day",
 					count(*)::int4 AS "total",
 					(count(*) FILTER (WHERE NOT "success"))::int4 AS "failed"
 				FROM "public"."CommandLog"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "executed_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'
+					AND "executed_at" >= ${from}::timestamp AND "executed_at" < ${until}::timestamp
 				GROUP BY 1`
-					.returnsRow({ day: "pg/text@1", failed: "pg/int4@1", total: "pg/int4@1" })
+					.returnsRow({ day: "pg/int4@1", failed: "pg/int4@1", total: "pg/int4@1" })
 					.build(),
 			),
 			query.query(
@@ -81,7 +93,7 @@ export async function readGuildStatistics(
 					(count(*) FILTER (WHERE NOT "success"))::int4 AS "failed"
 				FROM "public"."CommandLog"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "executed_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'
+					AND "executed_at" >= ${from}::timestamp AND "executed_at" < ${until}::timestamp
 				GROUP BY 1
 				ORDER BY 2 DESC, 1
 				LIMIT ${STATISTICS_TOP_COMMANDS}`
@@ -94,7 +106,7 @@ export async function readGuildStatistics(
 				FROM "public"."CommandLog"
 				WHERE "guild_id" = ${guildId}::bigint
 					AND "latency_ms" IS NOT NULL
-					AND "executed_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'`
+					AND "executed_at" >= ${from}::timestamp AND "executed_at" < ${until}::timestamp`
 					.returnsRow({
 						median: { codecId: "pg/int4@1", nullable: true },
 						p95: { codecId: "pg/int4@1", nullable: true },
@@ -105,7 +117,7 @@ export async function readGuildStatistics(
 				sql`SELECT count(*)::int4 AS "total"
 				FROM "public"."Report"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "created_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'`
+					AND "created_at" >= ${from}::timestamp AND "created_at" < ${until}::timestamp`
 					.returnsRow({ total: "pg/int4@1" })
 					.build(),
 			),
@@ -113,22 +125,38 @@ export async function readGuildStatistics(
 				sql`SELECT count(*)::int4 AS "total"
 				FROM "public"."AntiNukeIncident"
 				WHERE "guild_id" = ${guildId}::bigint
-					AND "created_at" >= (${firstDay}::timestamp AT TIME ZONE ${timeZone}::text) AT TIME ZONE 'UTC'`
+					AND "created_at" >= ${from}::timestamp AND "created_at" < ${until}::timestamp`
 					.returnsRow({ total: "pg/int4@1" })
 					.build(),
 			),
 		]);
 
 	return assembleGuildStatistics({
-		caseDays,
+		caseDays: onDays(days, caseDays),
 		caseGroups,
-		commandDays,
+		commandDays: onDays(days, commandDays),
 		days,
 		incidents: incidents[0]?.total ?? 0,
 		latency: latency[0] ?? null,
 		reports: reports[0]?.total ?? 0,
 		timeZone,
 		topCommands,
+	});
+}
+
+/** `YYYY-MM-DD HH:MM:SS.mmm`, the UTC text the `timestamp` columns compare with. */
+function utcText(instant: Date): string {
+	return instant.toISOString().replace("T", " ").replace("Z", "");
+}
+
+/** Names the day of each row grouped by `width_bucket`, whose buckets count from 1. */
+function onDays<Row extends { day: number }>(
+	days: ReadonlyArray<string>,
+	rows: ReadonlyArray<Row>,
+): Array<Omit<Row, "day"> & { day: string }> {
+	return rows.flatMap((row) => {
+		const day = days[row.day - 1];
+		return day === undefined ? [] : [{ ...row, day }];
 	});
 }
 

@@ -4,6 +4,7 @@ import {
 	dayKeyInTimeZone,
 	fillDaily,
 	isTimeZone,
+	startOfDayInTimeZone,
 	statisticsDayKeys,
 } from "#shared/utils/statistics";
 import { describe, expect, it } from "vitest";
@@ -44,6 +45,34 @@ describe("isTimeZone", () => {
 		expect(isTimeZone("UTC")).toBe(true);
 		expect(isTimeZone("Mars/Olympus")).toBe(false);
 		expect(isTimeZone("'; DROP TABLE x; --")).toBe(false);
+	});
+});
+
+describe("startOfDayInTimeZone", () => {
+	it.each([
+		["a winter day in Rome", "2026-12-11", "Europe/Rome", "2026-12-10T23:00:00.000Z"],
+		[
+			"the day Rome moves to summer time",
+			"2026-03-29",
+			"Europe/Rome",
+			"2026-03-28T23:00:00.000Z",
+		],
+		["the day after it", "2026-03-30", "Europe/Rome", "2026-03-29T22:00:00.000Z"],
+		[
+			"a half-hour zone by its legacy name",
+			"2026-12-11",
+			"Asia/Calcutta",
+			"2026-12-10T18:30:00.000Z",
+		],
+		["a fixed offset, east of UTC", "2026-12-11", "+05:00", "2026-12-10T19:00:00.000Z"],
+		[
+			"a day whose midnight does not exist",
+			"2026-09-06",
+			"America/Santiago",
+			"2026-09-06T04:00:00.000Z",
+		],
+	])("finds the first instant of %s", (_name, day, timeZone, expected) => {
+		expect(startOfDayInTimeZone(day, timeZone).toISOString()).toBe(expected);
 	});
 });
 

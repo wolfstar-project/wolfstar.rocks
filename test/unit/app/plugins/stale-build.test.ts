@@ -108,6 +108,19 @@ describe("stale-build.client plugin", () => {
 		expect(toastAdd).toHaveBeenCalledTimes(1);
 	});
 
+	it("holds the update prompt back while the toast is up and lets it return once closed", async () => {
+		stateRefs.get("guild:settings:changes")!.value = { "1": { prefix: "!" } };
+		await staleBuild.recover("api");
+
+		expect(stateRefs.get("stale-build:asking")!.value).toBe(true);
+
+		(toastAdd.mock.calls[0]![0] as unknown as { "onUpdate:open": (open: boolean) => void })[
+			"onUpdate:open"
+		](false);
+
+		expect(stateRefs.get("stale-build:asking")!.value).toBe(false);
+	});
+
 	it("does not stack asks for requests that fail together, and asks again later", async () => {
 		vi.useFakeTimers();
 		stateRefs.get("guild:settings:changes")!.value = { "1": { prefix: "!" } };
@@ -140,6 +153,8 @@ describe("stale-build.client plugin", () => {
 		await vi.waitFor(() =>
 			expect(reloadNuxtApp).toHaveBeenCalledWith({ force: true, persistState: true }),
 		);
+		// The flag rides through `persistState`, so it must be down before the reload.
+		expect(stateRefs.get("stale-build:asking")!.value).toBe(false);
 	});
 
 	it("stays quiet when a tab that still works is merely returned to", async () => {

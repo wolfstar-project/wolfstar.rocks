@@ -890,6 +890,8 @@ export default defineNuxtConfig({
 					"https://*.wolfstar.rocks",
 					"https://*.ingest.us.sentry.io",
 					"https://*.sentry.io",
+					// DevTools fetches the source maps of Sentry's Replay script from the CDN (`replay.min.js.map`)
+					"https://browser.sentry-cdn.com",
 				],
 				"default-src": ["'self'"],
 				"font-src": ["'self'", "data:"],

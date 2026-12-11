@@ -14,6 +14,9 @@ export type StaleBuildReason =
 	/** The tab came back to the foreground after a long absence on an outdated build. */
 	| "return";
 
+/** `useState` key that is true while the stale-build toast asks the person to reload. */
+export const STALE_BUILD_ASKING_STATE = "stale-build:asking";
+
 /** `sessionStorage` key holding when the tab last reloaded itself to recover. */
 export const STALE_RELOAD_STORAGE_KEY = "wolfstar:stale-build-reload";
 

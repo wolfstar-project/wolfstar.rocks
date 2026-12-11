@@ -21,6 +21,8 @@
 </template>
 
 <script setup lang="ts">
+import { STALE_BUILD_ASKING_STATE } from "#shared/utils/stale-build";
+
 const { ts } = useI18n();
 
 interface DocumentWithActiveVT extends Document {
@@ -55,8 +57,12 @@ skewProtection.onCurrentChunksOutdated(() => {
 // Prerendered routes are deliberately not excluded: their HTML ships with the
 // deployment, so a build id older than `builds/latest.json` there means the
 // browser really is holding a stale copy and a reload does resolve it.
+// The stale-build toast (`plugins/stale-build.client.ts`) asks the same thing when a page
+// already fails; while it is up, this prompt would be a second copy of it.
+const toastAsking = useState<boolean>(STALE_BUILD_ASKING_STATE, () => false);
+
 const isOpen = computed(() => {
-	if (!isOnline.value) return false;
+	if (!isOnline.value || toastAsking.value) return false;
 	if (chunksOutdated.value) return true;
 	return isAppOutdated.value && currentVersion.value !== dismissedVersion.value;
 });

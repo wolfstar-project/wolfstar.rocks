@@ -153,6 +153,8 @@ describe("stale-build.client plugin", () => {
 		await vi.waitFor(() =>
 			expect(reloadNuxtApp).toHaveBeenCalledWith({ force: true, persistState: true }),
 		);
+		// The flag rides through `persistState`, so it must be down before the reload.
+		expect(stateRefs.get("stale-build:asking")!.value).toBe(false);
 	});
 
 	it("stays quiet when a tab that still works is merely returned to", async () => {

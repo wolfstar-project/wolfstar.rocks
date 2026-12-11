@@ -116,6 +116,9 @@ export default defineNuxtPlugin({
 		async function reloadKeepingEdits() {
 			await activateWaitingWorker();
 			rememberReload();
+			// `persistState` carries `useState` through the reload: a flag left true would
+			// hold the update prompt back on the new page, where no toast is up.
+			asking.value = false;
 			reloadNuxtApp({ force: true, persistState: true });
 		}
 

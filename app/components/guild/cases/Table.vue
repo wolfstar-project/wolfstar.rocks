@@ -37,7 +37,6 @@
 					:label="ts('guild_cases.filters.user')"
 					:placeholder="ts('guild_cases.filters.id_placeholder')"
 					:error-message="userIdError"
-					inputmode="numeric"
 					clearable
 				/>
 				<ManaTextInput
@@ -45,7 +44,6 @@
 					:label="ts('guild_cases.filters.moderator')"
 					:placeholder="ts('guild_cases.filters.id_placeholder')"
 					:error-message="moderatorIdError"
-					inputmode="numeric"
 					clearable
 				/>
 				<ManaField :label="ts('guild_cases.filters.type')">
@@ -82,17 +80,23 @@
 			:aria-label="ts('guild_cases.table_aria')"
 			:style="{ '--logs-min-width': '62.25rem' }"
 			:ui="LOGS_TABLE_UI"
+			:meta="{ class: { tr: 'cursor-pointer' } }"
+			@click="openFromRow"
 		/>
 
 		<ul class="logs-table md:hidden" :aria-label="ts('guild_cases.table_aria')">
-			<li v-for="row in rows" :key="row.caseId" class="logs-card">
+			<li
+				v-for="row in rows"
+				:key="row.caseId"
+				class="logs-card case-row"
+				@click="openFromCard(row.caseId, $event)"
+			>
 				<div class="logs-line">
 					<button
 						type="button"
 						class="logs-case case-open"
 						aria-haspopup="dialog"
 						:aria-label="ts('guild_logs.open_case', { id: row.caseId })"
-						@click="openCase(row.caseId, $event)"
 					>
 						#{{ row.caseId }}
 					</button>
@@ -300,10 +304,34 @@ const caseOpen = ref(false);
 let opener: HTMLElement | null = null;
 let focusFiltersOnClose = false;
 
+// A drag over the reason to copy it ends in a click on the row: it selects, it
+// does not open. Only a selection that reaches into this row counts.
+function hasTextSelectionIn(row: Element | null) {
+	const selection = window.getSelection();
+	return Boolean(row && selection && !selection.isCollapsed && selection.containsNode(row, true));
+}
+
+function openFromCard(caseId: number, event: MouseEvent) {
+	const onNumber = event.target instanceof Element && event.target.closest(".case-open");
+	if (onNumber || !hasTextSelectionIn(event.currentTarget as Element)) openCase(caseId, event);
+}
+
+// The row is not a tab stop: the case number in it stays the one control a
+// keyboard reaches, and a click anywhere else in the row clicks it.
+function openFromRow(event: MouseEvent) {
+	if (!(event.target instanceof Element)) return;
+	if (event.target.closest("a, button, input, label, select, textarea")) return;
+	const row = event.target.closest("tbody tr");
+	if (hasTextSelectionIn(row)) return;
+	row?.querySelector<HTMLElement>(".case-open")?.click();
+}
+
 function openCase(caseId: number, event: Event) {
 	const entry = entries.value.find((item) => item.caseId === caseId);
 	if (!entry) return;
-	opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+	// A card opens its case from anywhere, so focus goes back to the case number inside it.
+	const row = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+	opener = row?.querySelector<HTMLElement>(".case-open") ?? row;
 	selectedCase.value = entry;
 	caseOpen.value = true;
 }
@@ -500,6 +528,10 @@ const columns = computed<TableColumn<Row>[]>(() => [
 	@apply grid grid-cols-1 gap-3 rounded-[8px] p-3 sm:grid-cols-2 xl:grid-cols-5;
 	border: 1px solid var(--console-border);
 	background-color: var(--console-input);
+}
+
+.case-row {
+	@apply cursor-pointer;
 }
 
 .case-open:focus-visible {

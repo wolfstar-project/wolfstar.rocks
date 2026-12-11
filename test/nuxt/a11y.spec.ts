@@ -112,6 +112,7 @@ import {
 	GuildSettingsSocial,
 	GuildSetupWizard,
 	GuildSettingsToggleRow,
+	GuildStatisticsDailyChart,
 	IconsApp,
 	IconsWolfstar,
 	ManaAppShell,
@@ -155,7 +156,7 @@ import { createError } from "nuxt/app";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
-import { moderationActivityChart } from "~/utils/moderation-activity";
+import { activityChart, activityDays } from "~/utils/activity-chart";
 import {
 	MOCK_ANNOUNCEMENTS,
 	MOCK_APP_INVITE,
@@ -246,7 +247,7 @@ describe("component accessibility audits", () => {
 			const component = await mountSuspended(UChart, {
 				props: {
 					"aria-label": "Mon 0, Tue 2, Wed 4",
-					"definition": moderationActivityChart(days, String),
+					"definition": activityChart(days, String),
 					"height": 180,
 					"tooltip": false,
 					"type": "bar",
@@ -255,6 +256,36 @@ describe("component accessibility audits", () => {
 			await nextTick();
 
 			expect(component.find("[aria-label='Mon 0, Tue 2, Wed 4']").exists()).toBe(true);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("GuildStatisticsDailyChart", () => {
+		it("is a named chart with every day in a table, for a long window too", async () => {
+			const days = activityDays(
+				Array.from(
+					{ length: 30 },
+					(_, index) => `2026-11-${String(index + 1).padStart(2, "0")}`,
+				),
+				Array.from({ length: 30 }, (_, index) => index % 4),
+				{ format: "date", locale: "en-US" },
+			);
+			const component = await mountSuspended(GuildStatisticsDailyChart, {
+				props: {
+					countHeader: "Cases",
+					dayHeader: "Day",
+					days,
+					formatCount: String,
+					summary: "Cases per day: the busiest day is Nov 4, with 3.",
+					title: "Cases per day",
+					total: "45 cases",
+					values: false,
+				},
+			});
+			await nextTick();
+
+			expect(component.findAll("tbody tr")).toHaveLength(30);
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

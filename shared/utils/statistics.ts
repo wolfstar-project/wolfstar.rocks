@@ -76,6 +76,52 @@ export function dayKeyInTimeZone(instant: Date, timeZone: string): string {
 	return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/** How far the wall clock of `timeZone` is ahead of UTC at `instant`, in milliseconds. */
+function zoneOffset(instant: number, timeZone: string): number {
+	const parts = new Intl.DateTimeFormat("en-US", {
+		day: "numeric",
+		hour: "numeric",
+		hourCycle: "h23",
+		minute: "numeric",
+		month: "numeric",
+		second: "numeric",
+		timeZone,
+		year: "numeric",
+	}).formatToParts(instant);
+	const part = (type: Intl.DateTimeFormatPartTypes) =>
+		Number(parts.find((item) => item.type === type)?.value ?? 0);
+	const wallClock = Date.UTC(
+		part("year"),
+		part("month") - 1,
+		part("day"),
+		part("hour"),
+		part("minute"),
+		part("second"),
+	);
+	return wallClock - Math.floor(instant / 1000) * 1000;
+}
+
+/**
+ * The first instant of the calendar day `dayKey` in `timeZone`: its midnight,
+ * or the moment the clock jumps to when a change skips midnight. Only the
+ * runtime's zone data is read, so PostgreSQL never has to know the zone.
+ */
+export function startOfDayInTimeZone(dayKey: string, timeZone: string): Date {
+	const midnight = DAY_KEY_PATTERN.test(dayKey) ? Date.parse(`${dayKey}T00:00:00Z`) : Number.NaN;
+	if (Number.isNaN(midnight)) {
+		throw new RangeError(`Expected a YYYY-MM-DD day, got "${dayKey}"`);
+	}
+	// The offset at the guess can differ from the one at the answer across a
+	// clock change, so a second pass corrects it. The earliest candidate that
+	// still falls on the day is its first instant.
+	const first = midnight - zoneOffset(midnight, timeZone);
+	const second = midnight - zoneOffset(first, timeZone);
+	const onDay = [first, second]
+		.filter((candidate) => dayKeyInTimeZone(new Date(candidate), timeZone) === dayKey)
+		.toSorted((a, b) => a - b);
+	return new Date(onDay[0] ?? Math.max(first, second));
+}
+
 /**
  * The `days` calendar days that end on `lastKey`, oldest first. The keys are
  * dates, not instants: the arithmetic runs in UTC so that no clock change

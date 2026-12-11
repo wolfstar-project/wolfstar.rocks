@@ -27,7 +27,9 @@ function createContainer(): HTMLElement {
 }
 
 afterEach(() => {
-	for (const container of mountedContainers) {container.remove();}
+	for (const container of mountedContainers) {
+		container.remove();
+	}
 	mountedContainers.length = 0;
 	vi.restoreAllMocks();
 });

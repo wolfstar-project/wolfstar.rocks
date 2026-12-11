@@ -89,6 +89,7 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		slug: "joinguard",
 	},
 	{
+		badge: "beta",
 		group: "moderation",
 		icon: "ic:round-gpp-maybe",
 		labelKey: "dashboard.nav.antinuke",

@@ -2,7 +2,9 @@
 	<DashboardPageHeader
 		:title="ts('guild_settings.antinuke.title')"
 		:description="ts('guild_settings.antinuke.subtitle')"
-	/>
+	>
+		<DashboardNavBadge slug="antinuke" />
+	</DashboardPageHeader>
 
 	<GuildAntinukeAccessNotice />
 

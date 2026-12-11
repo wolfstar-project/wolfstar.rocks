@@ -61,7 +61,10 @@
 					class="mt-3 min-w-0 flex-1 transition-opacity duration-(--motion-base) ease-console"
 					:class="{ 'opacity-60': !state[module.key] }"
 				>
-					<p class="text-base font-bold">{{ ts(module.labelKey) }}</p>
+					<p class="flex flex-wrap items-center gap-2 text-base font-bold">
+						{{ ts(module.labelKey) }}
+						<DashboardNavBadge :slug="module.section" />
+					</p>
 					<p class="mt-1 text-[0.8125rem] leading-snug text-muted">
 						{{ ts(module.descriptionKey) }}
 					</p>

@@ -1,4 +1,4 @@
-import { CLIENT_OUTDATED_HEADER } from "#shared/utils/skew-protection";
+import { CLIENT_OUTDATED_MESSAGE } from "#shared/utils/skew-protection";
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,9 +32,17 @@ describe("skew-protection.client plugin", () => {
 		setupPlugin = plugin.setup;
 	}
 
-	function makeResponse(status: number, headers: Record<string, string> = {}) {
-		return { status, headers: new Headers(headers) } as unknown as Response;
+	function makeResponse(status: number, body: unknown = {}) {
+		return new Response(JSON.stringify(body), { status });
 	}
+
+	/** What the server sends a stale tab. */
+	function makeOutdatedResponse() {
+		return makeResponse(409, { message: CLIENT_OUTDATED_MESSAGE });
+	}
+
+	/** The plugin reads the body beside the response, so its work lands a few ticks later. */
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 	beforeEach(async () => {
 		buildId = BUILD_ID;
@@ -99,9 +107,11 @@ describe("skew-protection.client plugin", () => {
 
 	it("re-checks for updates when a request is rejected as outdated", async () => {
 		setupPlugin(mockNuxtApp);
-		nativeFetch.mockResolvedValueOnce(makeResponse(409, { [CLIENT_OUTDATED_HEADER]: "true" }));
+		nativeFetch.mockResolvedValueOnce(makeOutdatedResponse());
 
 		const response = await globalThis.fetch("/api/users");
+
+		await settle();
 
 		expect(response.status).toBe(409);
 		expect(checkForUpdates).toHaveBeenCalledTimes(1);
@@ -109,9 +119,10 @@ describe("skew-protection.client plugin", () => {
 
 	it("hands the tab to the stale-build recovery when a request is rejected as outdated", async () => {
 		setupPlugin(mockNuxtApp);
-		nativeFetch.mockResolvedValueOnce(makeResponse(409, { [CLIENT_OUTDATED_HEADER]: "true" }));
+		nativeFetch.mockResolvedValueOnce(makeOutdatedResponse());
 
 		await globalThis.fetch("/api/users");
+		await settle();
 
 		expect(recover).toHaveBeenCalledWith("api");
 	});
@@ -121,6 +132,7 @@ describe("skew-protection.client plugin", () => {
 		nativeFetch.mockResolvedValueOnce(makeResponse(409));
 
 		await globalThis.fetch("/api/guilds/1/settings");
+		await settle();
 
 		expect(recover).not.toHaveBeenCalled();
 	});
@@ -131,6 +143,7 @@ describe("skew-protection.client plugin", () => {
 
 		await globalThis.fetch("/api/guilds/1/settings");
 		await globalThis.fetch("/api/users");
+		await settle();
 
 		expect(checkForUpdates).not.toHaveBeenCalled();
 	});

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createKeyedLock } from "#server/utils/keyed-lock";
 import { omit } from "#server/utils/shared";
 import { type PartialRateLimit, type RateLimit, RateLimitSchema } from "#shared/schemas";
-import { CLIENT_OUTDATED_HEADER } from "#shared/utils/skew-protection";
+import { CLIENT_OUTDATED_MESSAGE } from "#shared/utils/skew-protection";
 import { cast, isObject } from "@sapphire/utilities";
 import * as Sentry from "@sentry/nuxt";
 import { useLogger, createError } from "evlog";
@@ -340,12 +340,11 @@ function throwRateLimited(
 	});
 }
 
-function throwClientOutdated(event: H3Event, log: WrappedLogger): never {
+function throwClientOutdated(log: WrappedLogger): never {
 	log.info("Outdated client rejected before handler execution");
-	setResponseHeader(event, CLIENT_OUTDATED_HEADER, "true");
 
 	throw createError({
-		message: "Client version outdated. Please refresh.",
+		message: CLIENT_OUTDATED_MESSAGE,
 		why: "The browser session is running a build that no longer matches the deployed server",
 		fix: "Refresh the page to load the latest version",
 		status: 409,
@@ -362,7 +361,7 @@ async function applyWrappedHandlerLogic<D>(
 	// Reject outdated browser sessions before auth, rate limiting, or cached
 	// resolution so stale clients never consume quota or receive new-server data.
 	if (!isDevelopment && isClientOutdated(event)) {
-		throwClientOutdated(event, log);
+		throwClientOutdated(log);
 	}
 
 	const session = await resolveHandlerSession(options, event);

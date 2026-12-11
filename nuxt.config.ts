@@ -381,12 +381,10 @@ export default defineNuxtConfig({
 		"/": { appLayout: "default", prerender: true, robots: true },
 		"/_og/d/**": getISRConfig(60 * 60 * 24), // 1 day
 		"/api/auth/**": { isr: false, cache: false },
-		"/api/users": {
-			headers: {
-				"Cache-Control": "private, max-age=30, stale-while-revalidate=300",
-				"Vary": "Cookie, Authorization",
-			},
-		},
+		// No `max-age` rule on an authenticated route (`/api/users` had one): a rule's
+		// headers reach error responses too, and a browser keeps a 409 or a 401 as long
+		// as a success, so a tab that reloaded onto the new build was answered with
+		// the old 409 from its own cache. The handlers set their own cache policy.
 
 		"/oauth/**": {
 			robots: "nosnippet,notranslate,noimageindex,noarchive,max-snippet:-1,max-image-preview:none,max-video-preview:-1",

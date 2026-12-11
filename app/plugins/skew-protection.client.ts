@@ -79,10 +79,12 @@ export default defineNuxtPlugin({
 		const nativeFetch = globalThis.fetch.bind(globalThis);
 		globalThis.fetch = async (...args: Parameters<typeof fetch>) => {
 			const response = await nativeFetch(...args);
-			if (isClientOutdatedResponse(response)) {
+			// Read beside the response, which goes back to the caller at once.
+			void isClientOutdatedResponse(response).then((outdated) => {
+				if (!outdated) return;
 				void checkNow();
 				void nuxtApp.$staleBuild?.recover("api");
-			}
+			});
 			return response;
 		};
 

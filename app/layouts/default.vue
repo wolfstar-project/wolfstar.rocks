@@ -88,4 +88,23 @@ const appName = inject(ProviderAppNameKey, ref<"wolfstar" | "staryl">("wolfstar"
 .app-layout.staryl {
 	--color: var(--color-branding-staryl);
 }
+/* Staryl's glow is its logo's yellow and blue, one on each side of the page. */
+.app-layout.staryl::before {
+	background-image:
+		radial-gradient(
+			ellipse at 22% 0%,
+			oklch(from var(--staryl-yellow) l c h / 0.22) 0%,
+			transparent 70%
+		),
+		radial-gradient(
+			ellipse at 78% 0%,
+			oklch(from var(--staryl-blue) l c h / 0.34) 0%,
+			transparent 70%
+		),
+		linear-gradient(to bottom, var(--color-base-100) 0%, transparent 20%);
+	background-size:
+		max(100vw, 600px) 50rem,
+		max(100vw, 600px) 50rem,
+		100% 100%;
+}
 </style>

@@ -4,6 +4,7 @@ import type {
 	ModerationCaseEditEntry,
 	ModerationCaseProof,
 } from "#shared/types/moderation-log";
+import type { CaseReference } from "#shared/utils/case-reference";
 import type { APIGuildMember, APIMessage } from "discord-api-types/v10";
 import { db } from "#server/database/prisma";
 import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
@@ -73,10 +74,23 @@ async function fetchProof(proof: ModerationCaseProof["message"]): Promise<Modera
 	};
 }
 
+/** The row of a case named by its ID or its number, only within its own guild. */
+export function findCaseRow(guildId: string, reference: CaseReference) {
+	return db.orm.public.ModerationAction.where((action) =>
+		and(
+			action.guildId.eq(BigInt(guildId)),
+			reference.kind === "hash"
+				? action.hash.eq(reference.hash)
+				: action.id.eq(reference.number),
+		),
+	).first();
+}
+
 /**
  * Everything the case dialog shows: the case, the note only the moderators
  * read, the proof, why and when it was closed, and its history, the latest
- * edit first. `null` when the guild has no such case.
+ * edit first. `null` when the guild has no such case. The case is named by
+ * its ID or by its number.
  *
  * Without `includeStaffNote` the note and every change of it are left out,
  * and an edit that only changed the note leaves the history altogether: the
@@ -84,13 +98,12 @@ async function fetchProof(proof: ModerationCaseProof["message"]): Promise<Modera
  */
 export async function readCaseDetail(
 	guildId: string,
-	caseId: number,
+	reference: CaseReference,
 	options: { includeStaffNote: boolean },
 ): Promise<ModerationCaseDetail | null> {
-	const row = await db.orm.public.ModerationAction.where((action) =>
-		and(action.guildId.eq(BigInt(guildId)), action.id.eq(caseId)),
-	).first();
+	const row = await findCaseRow(guildId, reference);
 	if (!row) return null;
+	const caseId = row.id;
 
 	const [caseData, editRows] = await Promise.all([
 		fetchCasesData(guildId, [caseId]).then((data) => data.get(caseId)),

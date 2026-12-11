@@ -38,8 +38,9 @@ export function mapModerationRow(
 	const messageId = caseData?.messageId ?? null;
 
 	return {
-		caseId: row.id,
+		caseNumber: row.id,
 		guildId: String(row.guildId),
+		id: row.hash,
 		userId: targetId,
 		targetMember: memberMap.get(targetId) ?? fallbackMember(targetId),
 		moderatorId,

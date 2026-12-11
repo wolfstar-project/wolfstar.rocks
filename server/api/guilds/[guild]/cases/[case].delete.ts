@@ -18,7 +18,13 @@ defineRouteMeta({
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
-			{ name: "case", in: "path", required: true, schema: { type: "integer" } },
+			{
+				name: "case",
+				in: "path",
+				required: true,
+				schema: { type: "string" },
+				description: "The ID of the case, or its number.",
+			},
 		],
 		responses: {
 			"204": { description: "Deleted" },
@@ -34,13 +40,13 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event) => {
 		const { guild, member } = useManagedGuild(event);
-		const caseId = readCaseParam(event);
+		const target = await readCaseParam(event, guild.id);
 
-		await botApiFetch<unknown>(member.user.id, `/guilds/${guild.id}/cases/${caseId}`, {
+		await botApiFetch<unknown>(member.user.id, `/guilds/${guild.id}/cases/${target.id}`, {
 			method: "DELETE",
 		}).catch(throwCaseBotRefusal);
 
-		auditCaseDeleted(event, caseId);
+		auditCaseDeleted(event, target.number);
 		setResponseStatus(event, 204);
 		return null;
 	},

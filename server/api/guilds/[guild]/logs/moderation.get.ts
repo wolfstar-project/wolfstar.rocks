@@ -18,6 +18,7 @@ import {
 	moderationRecordFilter,
 	moderationTypeFromCode,
 } from "#shared/types/moderation-types";
+import { isCaseHash } from "#shared/utils/case-reference";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { createError, useLogger } from "evlog";
@@ -171,10 +172,15 @@ export default defineWrappedCachedResponseHandler(
 		if (to) filtered = filtered.where((row) => row.createdAt.lte(asTimestampString(to)));
 		if (q) {
 			// The text is part of the reason, or an ID: a Discord ID (17 to 19
-			// digits) is the member's or the moderator's, a short number the case's own.
+			// digits) is the member's or the moderator's, a short number the case's
+			// own, and eight characters that start with a letter from a to f are
+			// the ID of a case.
 			const text = q.trim();
 			filtered = filtered.where((row) => {
 				const reason = row.reason.ilike(containsPattern(q));
+				if (isCaseHash(text.toLowerCase())) {
+					return or(reason, row.hash.eq(text.toLowerCase()));
+				}
 				if (isSnowflake(text)) {
 					return or(
 						reason,

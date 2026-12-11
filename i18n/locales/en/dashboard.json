@@ -270,6 +270,7 @@
 		"dialog": {
 			"back": "Back to the case",
 			"case_id": "Case ID",
+			"case_number": "Case number",
 			"close_reason": "Why it was closed",
 			"closed": "Closed",
 			"description": "Everything WolfStar recorded for this case.",

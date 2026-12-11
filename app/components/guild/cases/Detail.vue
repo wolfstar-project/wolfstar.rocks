@@ -22,8 +22,13 @@
 
 			<dl class="case-fields">
 				<div class="case-field">
+					<dt class="console-label">{{ ts("guild_cases.dialog.case_number") }}</dt>
+					<dd class="font-mono text-sm text-default">#{{ entry.caseNumber }}</dd>
+				</div>
+
+				<div class="case-field">
 					<dt class="console-label">{{ ts("guild_cases.dialog.case_id") }}</dt>
-					<dd class="font-mono text-sm text-default">#{{ entry.caseId }}</dd>
+					<dd class="font-mono text-sm text-default select-all">{{ entry.id }}</dd>
 				</div>
 
 				<div class="case-field">

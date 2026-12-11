@@ -270,6 +270,7 @@
 		"dialog": {
 			"back": "",
 			"case_id": "",
+			"case_number": "",
 			"close_reason": "",
 			"closed": "",
 			"description": "",

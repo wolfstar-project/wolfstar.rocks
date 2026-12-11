@@ -5,6 +5,7 @@ import { isCaseModerator } from "#server/utils/moderation/access";
 import { readCaseDetail } from "#server/utils/moderation/case-detail";
 import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { parseCaseReference } from "#shared/utils/case-reference";
 import { createError, useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
 import { getRouterParam } from "nuxt/server";
@@ -17,7 +18,13 @@ defineRouteMeta({
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
-			{ name: "case", in: "path", required: true, schema: { type: "integer" } },
+			{
+				name: "case",
+				in: "path",
+				required: true,
+				schema: { type: "string" },
+				description: "The ID of the case, or its number.",
+			},
 		],
 		responses: {
 			"200": {
@@ -35,11 +42,12 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event) => {
 		const guildId = getGuildParam(event);
-		const caseId = Number(getRouterParam(event, "case"));
-		if (!Number.isSafeInteger(caseId) || caseId < 1 || caseId > 2_147_483_647) {
-			throw createError({ message: "Case not found", status: 404 });
-		}
-		useLogger(event).set({ case: { id: caseId } });
+		// A case is named by its ID or by its number, which old links and searches still carry.
+		const reference = parseCaseReference(getRouterParam(event, "case"));
+		if (!reference) throw createError({ message: "Case not found", status: 404 });
+		useLogger(event).set({
+			case: { id: reference.kind === "hash" ? reference.hash : reference.number },
+		});
 
 		// The note and the history of the note are for the moderators, as the dialog says:
 		// opening the dashboard is not enough to read them.
@@ -54,7 +62,7 @@ export default defineWrappedResponseHandler(
 			settings: await readSettings(guild.id),
 		});
 
-		const detail = await readCaseDetail(guildId, caseId, { includeStaffNote });
+		const detail = await readCaseDetail(guildId, reference, { includeStaffNote });
 		if (!detail) throw createError({ message: "Case not found", status: 404 });
 		return detail;
 	},

@@ -34,7 +34,8 @@ describe(`GET ${URL}`, () => {
 			expect(result.total).toBe(1);
 			expect(result.entries).toHaveLength(1);
 			expect(result.entries[0]).toMatchObject({
-				caseId: 1,
+				id: "a1b2c3d4",
+				caseNumber: 1,
 				typeName: "Warning",
 			});
 		});

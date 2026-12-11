@@ -12,15 +12,7 @@
 				:aria-label="ts('header.home', { name: currentApp.name })"
 			>
 				<AppLogoMark v-if="currentApp.name === 'WolfStar'" class="h-20 w-45" />
-				<AppStarylLogoMark
-					v-else-if="currentApp.name === 'Staryl'"
-					class="h-12 w-auto text-base-content"
-				/>
-				<span
-					v-else
-					class="text-lg font-bold tracking-(--home-ls-tight) text-base-content"
-					>{{ currentApp.name }}</span
-				>
+				<AppStarylLogoMark v-else class="h-12 w-auto text-base-content" />
 			</NuxtLink>
 		</template>
 

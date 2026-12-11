@@ -4,7 +4,7 @@
  * Every push to `main` that reaches beta.wolfstar.rocks gets a GitHub
  * pre-release tagged `v<next>-<stage>.<n>`, where `<next>` is the version the next
  * release PR will ship (`scripts/next-version.ts`), `<stage>` is `beta`, or `rc`
- * (release candidate) while the repository variable `PRERELEASE_STAGE` says so, and
+ * (release candidate) while the release PR carries the `rc` label, and
  * `<n>` counts up from 1 for that version and stage. Once the stable `v<next>` is out, the pre-releases of it
  * (and of any older version) are obsolete and `release-tag.yml` deletes them.
  *

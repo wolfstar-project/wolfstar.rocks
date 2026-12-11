@@ -97,10 +97,10 @@ jobs:
           key: skew-protection-beta-${{ github.run_id }}-${{ github.run_attempt }}
 
   # A GitHub pre-release for each build that reached beta, tagged
-  # `v<next version>-beta.<n>` on the commit that was deployed. Set the repository
-  # variable `PRERELEASE_STAGE` to `rc` once the release should only get fixes: the
-  # tags are `v<next version>-rc.<n>` (a release candidate) until it is set back to
-  # `beta` or removed. The stable release (`release-tag.yml`, when the release PR merges) deletes them
+  # `v<next version>-beta.<n>` on the commit that was deployed. Put the `rc` label on
+  # the release PR once the release should only get fixes: the tags are then
+  # `v<next version>-rc.<n>` (a release candidate) until the label is taken off.
+  # The stable release (`release-tag.yml`, when the release PR merges) deletes them
   # again. A newer push cancels this workflow, so a commit whose deploy was
   # cancelled gets none.
   prerelease:
@@ -111,6 +111,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # create the tag and the pre-release
+      pull-requests: read # does the release PR carry the rc label
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,8 +127,14 @@ jobs:
       - name: 🔢 Name the pre-release
         id: tag
         env:
-          STAGE: ${{ vars.PRERELEASE_STAGE || 'beta' }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          if [ "$(gh pr list --base release --head main --state open --label rc --json number --jq length)" -gt 0 ]; then
+            STAGE=rc
+          else
+            STAGE=beta
+          fi
           # Assigned first: `echo "$(cmd)"` would hide a failing `cmd` behind echo's exit status.
           NAME=$(node scripts/prerelease.ts next "$STAGE")
           FROM=$(node scripts/next-version.ts --from)

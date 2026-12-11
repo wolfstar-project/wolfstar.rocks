@@ -145,7 +145,7 @@ function auditedValue(change: ModerationCaseChange, side: "before" | "after"): s
 
 /**
  * Records a change of a case in the audit chain. A case is a row of its own,
- * so its fields are filed under `case.<id>`, as the automatic channels are
+ * so its fields are filed under `case.<number>`, as the automatic channels are
  * under `<kind>.<channel>`.
  */
 export function auditCaseChange(

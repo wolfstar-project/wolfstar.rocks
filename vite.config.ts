@@ -1,6 +1,8 @@
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineVitestProject } from "@nuxt/test-utils/config";
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
+import baseline from "./oxlint-baseline.ts";
 
 const rootDir = import.meta.dirname;
 
@@ -55,7 +57,11 @@ export default defineConfig({
 		},
 	},
 	lint: {
-		plugins: ["unicorn", "typescript", "oxc", "vue", "vitest"],
+		extends: [cloudflare],
+		// Keep type-aware lint opt-in; generated application types need preparation.
+		options: { typeAware: false, reportUnusedDisableDirectives: "off" },
+		env: cloudflare.env,
+		plugins: [...(cloudflare.plugins ?? []), "vue"],
 		jsPlugins: ["@e18e/eslint-plugin", "eslint-plugin-regexp"],
 		categories: {
 			correctness: "error",
@@ -63,6 +69,12 @@ export default defineConfig({
 			perf: "warn",
 		},
 		rules: {
+			// React compiler rules misread Vue composables and refs.
+			"react/rules-of-hooks": "off",
+			"react/immutability": "off",
+			"react/globals": "off",
+			"react/purity": "off",
+
 			"accessor-pairs": [
 				"error",
 				{
@@ -273,6 +285,7 @@ export default defineConfig({
 			"@typescript-eslint/unbound-method": "off",
 		},
 		ignorePatterns: [
+			...(cloudflare.ignorePatterns ?? []),
 			/** The bot's repository (git submodule), linted by its own tooling */
 			"vendor/**",
 			/** newt/ui components, copied from its registry: kept as written so `newtui diff` stays clean */
@@ -297,6 +310,15 @@ export default defineConfig({
 			".claude/**/*",
 		],
 		overrides: [
+			{
+				files: ["**/*.vue"],
+				rules: {
+					"react/rules-of-hooks": "off",
+					"react/immutability": "off",
+					"react/globals": "off",
+					"react/purity": "off",
+				},
+			},
 			{
 				files: ["scripts/**/*.ts"],
 				rules: {
@@ -447,6 +469,7 @@ export default defineConfig({
 					"no-console": "off",
 				},
 			},
+			...(baseline.lint?.overrides ?? []),
 		],
 	},
 	fmt: {

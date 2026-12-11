@@ -118,3 +118,6 @@ patchedDependencies:
     nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
     ocache@0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
+permissions:
+    "@cloudflare/oxlint-config":
+        skills: true

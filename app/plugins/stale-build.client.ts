@@ -1,4 +1,5 @@
 import {
+	STALE_BUILD_ASKING_STATE,
 	STALE_RELOAD_STORAGE_KEY,
 	hasUnsavedEdits,
 	hasOpenEditor,
@@ -38,6 +39,9 @@ export default defineNuxtPlugin({
 			() => ({}),
 		);
 		const dirtyPolicyCards = useState<string[]>("app:antinuke:dirty-policy-cards", () => []);
+		// True while the toast below is on screen; `skew/Prompt.client.vue` stays closed
+		// meanwhile, so the person is never shown the same notice twice.
+		const asking = useState<boolean>(STALE_BUILD_ASKING_STATE, () => false);
 
 		let recovering = false;
 		let lastAskedAt = 0;
@@ -112,6 +116,9 @@ export default defineNuxtPlugin({
 		async function reloadKeepingEdits() {
 			await activateWaitingWorker();
 			rememberReload();
+			// `persistState` carries `useState` through the reload: a flag left true would
+			// hold the update prompt back on the new page, where no toast is up.
+			asking.value = false;
 			reloadNuxtApp({ force: true, persistState: true });
 		}
 
@@ -120,22 +127,26 @@ export default defineNuxtPlugin({
 			// stops the burst of requests that fail together from stacking asks.
 			if (Date.now() - lastAskedAt < ASK_THROTTLE_MS) return;
 			lastAskedAt = Date.now();
+			asking.value = true;
 			nuxtApp.runWithContext(() => {
 				const { ts } = useI18n();
 				useToast().add({
-					id: "stale-build",
-					color: "info",
+					"id": "stale-build",
+					"color": "info",
 					// The look of the update prompt (`skew/Prompt.client.vue`), whose chunk
 					// may be the one that is gone: sparkle, text, Reload and close in a row.
-					icon: "ic:round-auto-awesome",
-					orientation: "horizontal",
-					title: ts("pwa.update_available"),
-					duration: 0,
-					ui: {
+					"icon": "ic:round-auto-awesome",
+					"orientation": "horizontal",
+					"title": ts("pwa.update_available"),
+					"duration": 0,
+					"onUpdate:open": (open: boolean) => {
+						if (!open) asking.value = false;
+					},
+					"ui": {
 						root: "items-center gap-3 rounded-[8px] not-has-[[data-slot=description]]:rounded-[8px] border border-info/30 bg-[color-mix(in_oklab,var(--color-info)_10%,var(--color-base-100))] px-3.5 py-3 ring-0",
 						title: "font-medium text-[var(--ui-text-toned)]",
 					},
-					actions: [
+					"actions": [
 						{
 							label: ts("pwa.reload"),
 							color: "primary",

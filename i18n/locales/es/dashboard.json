@@ -38,7 +38,11 @@
 			"staryl_intro": "",
 			"title": "",
 			"unread": "",
-			"wolfstar_intro": ""
+			"wolfstar_intro": "",
+			"zoom_close": "",
+			"zoom_image": "",
+			"zoom_named": "",
+			"zoom_title": ""
 		},
 		"error_aria": "Error al cargar el panel de control",
 		"error_fallback": "Algo salió mal al cargar el panel de control. Por favor, inténtalo de nuevo, o contacta con soporte si el problema persiste.",

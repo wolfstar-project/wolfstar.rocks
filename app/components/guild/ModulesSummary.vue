@@ -24,7 +24,10 @@
 						:class="module.enabled ? 'bg-success' : 'bg-base-content/40'"
 						aria-hidden="true"
 					></span>
-					<span class="flex-1 text-sm text-toned">{{ ts(module.item.labelKey) }}</span>
+					<span class="flex flex-1 items-center gap-2 text-sm text-toned">
+						{{ ts(module.item.labelKey) }}
+						<DashboardNavBadge :slug="module.item.slug" />
+					</span>
 					<span class="text-xs text-muted">
 						{{ module.state }}
 					</span>

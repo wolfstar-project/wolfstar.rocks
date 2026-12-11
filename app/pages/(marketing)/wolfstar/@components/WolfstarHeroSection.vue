@@ -8,6 +8,8 @@
 				class="grid grid-cols-1 items-end gap-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)]"
 			>
 				<div class="max-w-190 animate-fade-in-up-safe">
+					<AppLogoMark class="mb-8 h-18 w-auto text-base-content md:h-20" />
+
 					<p class="home-hero-kicker mb-6 font-mono text-sm font-medium text-primary">
 						{{ ts("marketing.wolfstar.hero.kicker") }}
 					</p>

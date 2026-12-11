@@ -128,8 +128,14 @@ jobs:
         env:
           STAGE: ${{ vars.PRERELEASE_STAGE || 'beta' }}
         run: |
-          echo "name=$(node scripts/prerelease.ts next "$STAGE")" >> "$GITHUB_OUTPUT"
-          echo "from=$(node scripts/next-version.ts --from)" >> "$GITHUB_OUTPUT"
+          # Assigned first: `echo "$(cmd)"` would hide a failing `cmd` behind echo's exit status.
+          NAME=$(node scripts/prerelease.ts next "$STAGE")
+          FROM=$(node scripts/next-version.ts --from)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          # --notes-start-tag takes a tag; with no stable tag `--from` is the root commit.
+          if git rev-parse --quiet --verify "refs/tags/$FROM" > /dev/null; then
+            echo "from=$FROM" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: 🏷️ Create the pre-release
         if: steps.tag.outputs.name != ''
@@ -145,4 +151,4 @@ jobs:
             --prerelease \
             --latest=false \
             --generate-notes \
-            --notes-start-tag "$FROM_REF"
+            ${FROM_REF:+--notes-start-tag "$FROM_REF"}

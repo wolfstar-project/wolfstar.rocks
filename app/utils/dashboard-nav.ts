@@ -68,6 +68,12 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		slug: "modules",
 	},
 	{
+		group: "overview",
+		icon: "ic:round-insights",
+		labelKey: "dashboard.nav.statistics",
+		slug: "statistics",
+	},
+	{
 		group: "moderation",
 		icon: "ic:round-shield",
 		labelKey: "dashboard.nav.automod",

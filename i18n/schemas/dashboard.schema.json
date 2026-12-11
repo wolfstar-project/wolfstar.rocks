@@ -583,6 +583,9 @@
 						"social": {
 							"type": "string"
 						},
+						"statistics": {
+							"type": "string"
+						},
 						"support_server": {
 							"type": "string"
 						}

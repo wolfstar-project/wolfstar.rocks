@@ -193,6 +193,7 @@
 			"overview": "Overview",
 			"roles": "Roles",
 			"social": "Social",
+			"statistics": "Statistics",
 			"support_server": "Support Server"
 		},
 		"build_commit": "Commit {commit} on GitHub",

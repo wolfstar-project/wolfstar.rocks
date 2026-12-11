@@ -21,10 +21,14 @@ export function isCaseHash(value: string): boolean {
 /** A reference is either a case's ID or its number, in any letter case; `null` when it is neither. */
 export function parseCaseReference(value: string | null | undefined): CaseReference | null {
 	const text = (value ?? "").trim().toLowerCase();
-	if (isCaseHash(text)) return { hash: text, kind: "hash" };
+	if (isCaseHash(text)) {
+		return { hash: text, kind: "hash" };
+	}
 	if (/^\d{1,10}$/u.test(text)) {
 		const number = Number(text);
-		if (number >= 1 && number <= MAXIMUM_CASE_NUMBER) return { kind: "number", number };
+		if (number >= 1 && number <= MAXIMUM_CASE_NUMBER) {
+			return { kind: "number", number };
+		}
 	}
 	return null;
 }

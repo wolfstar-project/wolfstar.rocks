@@ -7,7 +7,10 @@ import type {
 } from "./moderation-types";
 
 export interface ModerationLogEntry {
-	caseId: number;
+	/** The ID of the case, a hash such as `a1b2c3d4`: what the API and the dashboard name it by. */
+	id: string;
+	/** Its position among the cases of the server, the number `/case` takes. */
+	caseNumber: number;
 	guildId: string;
 	userId: string | null;
 	targetMember: APIGuildMember | null;

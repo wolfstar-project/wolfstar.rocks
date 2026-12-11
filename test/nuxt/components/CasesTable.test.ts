@@ -65,7 +65,8 @@ describe("CasesTable", () => {
 	it("renders entries and ensures badge uses semantic colors, not hex literals", async () => {
 		const entries: ModerationLogEntry[] = [
 			{
-				caseId: 100,
+				id: "a1b2c3d4",
+				caseNumber: 100,
 				guildId: "123456789012345678",
 				userId: "100000000000000001",
 				targetMember: {
@@ -399,8 +400,16 @@ describe("CasesTable", () => {
 		const component = await mountSuspended(CasesTable);
 		const cells = component.findAll("table tbody td").map((cell) => cell.text());
 
-		expect(cells).toContain("#100");
+		expect(cells).toContain("#100a1b2c3d4");
 		expect(cells.some((text) => text.includes("@TargetUser"))).toBe(true);
+	});
+
+	it("shows the number of a case to open it, and its ID next to it", async () => {
+		const component = await mountSuspended(CasesTable);
+		const cell = component.get("table tbody td");
+
+		expect(cell.get("button.case-open").text()).toBe("#100");
+		expect(cell.get(".case-hash").text()).toBe("a1b2c3d4");
 	});
 
 	it("pages through the server's total", async () => {

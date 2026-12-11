@@ -78,7 +78,7 @@
 			:data="rows"
 			:columns="columns"
 			:aria-label="ts('guild_cases.table_aria')"
-			:style="{ '--logs-min-width': '62.25rem' }"
+			:style="{ '--logs-min-width': '64.25rem' }"
 			:ui="LOGS_TABLE_UI"
 			:meta="{ class: { tr: 'cursor-pointer' } }"
 			@click="openFromRow"
@@ -87,18 +87,18 @@
 		<ul class="logs-table md:hidden" :aria-label="ts('guild_cases.table_aria')">
 			<li
 				v-for="row in rows"
-				:key="row.caseId"
+				:key="row.id"
 				class="logs-card case-row"
-				@click="openFromCard(row.caseId, $event)"
+				@click="openFromCard(row.id, $event)"
 			>
 				<div class="logs-line">
 					<button
 						type="button"
 						class="logs-case case-open"
 						aria-haspopup="dialog"
-						:aria-label="ts('guild_logs.open_case', { id: row.caseId })"
+						:aria-label="ts('guild_logs.open_case', { id: row.caseNumber })"
 					>
-						#{{ row.caseId }}
+						#{{ row.caseNumber }}
 					</button>
 					<div class="logs-member">
 						<UAvatar v-bind="row.targetAvatar" size="xs" class="shrink-0" />
@@ -311,7 +311,7 @@ function hasTextSelectionIn(row: Element | null) {
 	return Boolean(row && selection && !selection.isCollapsed && selection.containsNode(row, true));
 }
 
-function openFromCard(caseId: number, event: MouseEvent) {
+function openFromCard(caseId: string, event: MouseEvent) {
 	const onNumber = event.target instanceof Element && event.target.closest(".case-open");
 	if (onNumber || !hasTextSelectionIn(event.currentTarget as Element)) openCase(caseId, event);
 }
@@ -326,8 +326,8 @@ function openFromRow(event: MouseEvent) {
 	row?.querySelector<HTMLElement>(".case-open")?.click();
 }
 
-function openCase(caseId: number, event: Event) {
-	const entry = entries.value.find((item) => item.caseId === caseId);
+function openCase(caseId: string, event: Event) {
+	const entry = entries.value.find((item) => item.id === caseId);
 	if (!entry) return;
 	// A card opens its case from anywhere, so focus goes back to the case number inside it.
 	const row = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
@@ -338,14 +338,12 @@ function openCase(caseId: number, event: Event) {
 
 // A case that was edited or archived replaces its row, and the dialog keeps the new one.
 function onCaseChanged(updated: ModerationLogEntry) {
-	patchEntries((current) =>
-		current.map((item) => (item.caseId === updated.caseId ? updated : item)),
-	);
-	if (selectedCase.value?.caseId === updated.caseId) selectedCase.value = updated;
+	patchEntries((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+	if (selectedCase.value?.id === updated.id) selectedCase.value = updated;
 }
 
-function onCaseRemoved(caseId: number) {
-	patchEntries((current) => current.filter((item) => item.caseId !== caseId));
+function onCaseRemoved(caseId: string) {
+	patchEntries((current) => current.filter((item) => item.id !== caseId));
 }
 
 function applyIdFilter(key: IdFilterKey, id: string) {
@@ -379,7 +377,8 @@ const rows = computed(() =>
 			// same type with the undo flag, so it is told apart here.
 			action: metadata.undo ? ts("guild_logs.undo_action", { action: typeName }) : typeName,
 			at: created ? formatActivityTime(created, now, timeLocale.value) : "–",
-			caseId: entry.caseId,
+			id: entry.id,
+			caseNumber: entry.caseNumber,
 			datetime: entry.createdAt ?? undefined,
 			fullDate: created?.toLocaleString(timeLocale.value),
 			icon: moderationCaseTypeIcon(entry.typeName),
@@ -433,17 +432,20 @@ function nativeMark() {
 }
 
 function caseCell(row: Row) {
-	return h(
-		"button",
-		{
-			"type": "button",
-			"class": "logs-case case-open",
-			"aria-haspopup": "dialog",
-			"aria-label": ts("guild_logs.open_case", { id: row.caseId }),
-			"onClick": (event: Event) => openCase(row.caseId, event),
-		},
-		`#${row.caseId}`,
-	);
+	return h("div", { class: "flex flex-col items-start gap-0.5" }, [
+		h(
+			"button",
+			{
+				"type": "button",
+				"class": "logs-case case-open",
+				"aria-haspopup": "dialog",
+				"aria-label": ts("guild_logs.open_case", { id: row.caseNumber }),
+				"onClick": (event: Event) => openCase(row.id, event),
+			},
+			`#${row.caseNumber}`,
+		),
+		h("span", { class: "case-hash font-mono text-[0.6875rem] text-muted" }, row.id),
+	]);
 }
 
 function dateCell(row: Row) {
@@ -452,9 +454,9 @@ function dateCell(row: Row) {
 
 const columns = computed<TableColumn<Row>[]>(() => [
 	{
-		accessorKey: "caseId",
+		accessorKey: "caseNumber",
 		header: ts("guild_logs.columns.case"),
-		meta: logsColumnWidth("w-16"),
+		meta: logsColumnWidth("w-24"),
 		cell: ({ row }) => caseCell(row.original),
 	},
 	{

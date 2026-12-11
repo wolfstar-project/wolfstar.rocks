@@ -1,7 +1,7 @@
 <template>
 	<form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
 		<p class="text-sm text-default">
-			{{ ts("guild_cases.delete.description", { id: caseId }) }}
+			{{ ts("guild_cases.delete.description", { id: caseNumber }) }}
 		</p>
 		<p class="text-sm text-muted">{{ ts("guild_cases.delete.hint") }}</p>
 
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-const { caseId } = defineProps<{ caseId: number }>();
+const { caseId, caseNumber } = defineProps<{ caseId: string; caseNumber: number }>();
 
 const emit = defineEmits<{
 	cancel: [];

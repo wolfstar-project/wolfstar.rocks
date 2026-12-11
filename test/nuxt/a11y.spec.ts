@@ -2783,14 +2783,14 @@ describe("component accessibility audits", () => {
 
 		it("should have no accessibility violations in the archive form", async () => {
 			const component = await mountSuspended(GuildCasesArchiveForm, {
-				props: { caseId: entry.caseId },
+				props: { caseId: entry.id },
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});
 
 		it("should have no accessibility violations in the delete confirmation", async () => {
 			const component = await mountSuspended(GuildCasesDeleteConfirm, {
-				props: { caseId: entry.caseId },
+				props: { caseId: entry.id, caseNumber: entry.caseNumber },
 			});
 			expect((await runAxe(component)).violations).toEqual([]);
 		});

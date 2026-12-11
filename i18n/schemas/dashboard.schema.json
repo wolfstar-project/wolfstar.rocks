@@ -814,6 +814,9 @@
 						"case_id": {
 							"type": "string"
 						},
+						"case_number": {
+							"type": "string"
+						},
 						"close_reason": {
 							"type": "string"
 						},

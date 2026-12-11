@@ -3,7 +3,7 @@
 		v-model:open="open"
 		size="lg"
 		full-screen-on-mobile
-		:title="entry ? ts('guild_logs.case.title', { id: entry.caseId }) : ''"
+		:title="entry ? ts('guild_logs.case.title', { id: entry.caseNumber }) : ''"
 		:subtitle="subtitle"
 		@close-auto-focus="emit('closeAutoFocus', $event)"
 		@after-leave="onAfterLeave"
@@ -28,13 +28,14 @@
 			/>
 			<GuildCasesArchiveForm
 				v-else-if="view === 'archive'"
-				:case-id="entry.caseId"
+				:case-id="entry.id"
 				@cancel="view = 'details'"
 				@saved="(outcome) => onChanged('guild_cases.archive.done', outcome)"
 			/>
 			<GuildCasesDeleteConfirm
 				v-else-if="view === 'delete'"
-				:case-id="entry.caseId"
+				:case-id="entry.id"
+				:case-number="entry.caseNumber"
 				@cancel="view = 'details'"
 				@deleted="onDeleted"
 			/>
@@ -108,7 +109,7 @@ const emit = defineEmits<{
 	/** The case was edited or archived: the list shows its new state. */
 	changed: [entry: ModerationLogEntry];
 	/** The case was deleted: the list drops it. */
-	removed: [caseId: number];
+	removed: [caseId: string];
 }>();
 
 const { ts } = useI18n();
@@ -131,9 +132,9 @@ const subtitle = computed(() => ts(SUBTITLE_KEY[view.value]));
 const guildId = computed(() => guildData.value?.id);
 // The case stays read until the dialog has left the screen, so what it shows
 // does not empty out during the fade.
-const caseId = ref<number | null>(null);
+const caseId = ref<string | null>(null);
 watch(
-	[open, () => entry?.caseId],
+	[open, () => entry?.id],
 	([isOpen, id]) => {
 		if (isOpen && id != null) caseId.value = id;
 	},
@@ -143,7 +144,7 @@ const { detail, status, refresh } = useModerationCase({ guildId, caseId });
 
 // A case opens on its details, whatever the last one was left on.
 watch(
-	() => entry?.caseId,
+	() => entry?.id,
 	() => {
 		view.value = "details";
 		notice.value = null;
@@ -180,7 +181,7 @@ async function onChanged(key: string, outcome: ModerationCaseWriteOutcome) {
 
 function onDeleted() {
 	if (!entry) return;
-	emit("removed", entry.caseId);
+	emit("removed", entry.id);
 	open.value = false;
 }
 

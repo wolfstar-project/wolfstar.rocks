@@ -38,7 +38,7 @@ export function useModerationCaseActions({
 	caseId,
 }: {
 	guildId: MaybeRefOrGetter<string | undefined>;
-	caseId: MaybeRefOrGetter<number | null>;
+	caseId: MaybeRefOrGetter<string | null>;
 }) {
 	const pending = ref(false);
 

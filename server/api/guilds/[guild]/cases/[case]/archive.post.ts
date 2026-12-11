@@ -21,7 +21,13 @@ defineRouteMeta({
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
-			{ name: "case", in: "path", required: true, schema: { type: "integer" } },
+			{
+				name: "case",
+				in: "path",
+				required: true,
+				schema: { type: "string" },
+				description: "The ID of the case, or its number.",
+			},
 		],
 		requestBody: {
 			required: false,
@@ -53,7 +59,7 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event) => {
 		const { guild, member } = useManagedGuild(event);
-		const caseId = readCaseParam(event);
+		const target = await readCaseParam(event, guild.id);
 
 		// Closing without a body is fine, but a body that is not JSON is refused, not read as empty.
 		const hasBody =
@@ -64,11 +70,11 @@ export default defineWrappedResponseHandler(
 
 		const outcome = await botApiFetch<ModerationCaseWriteOutcome>(
 			member.user.id,
-			`/guilds/${guild.id}/cases/${caseId}/archive`,
+			`/guilds/${guild.id}/cases/${target.id}/archive`,
 			{ body: { ...parsed.data }, method: "POST" },
 		).catch(throwCaseBotRefusal);
 
-		auditCaseChange(event, caseId, outcome.changes);
+		auditCaseChange(event, target.number, outcome.changes);
 		return outcome;
 	},
 	{

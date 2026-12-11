@@ -9,6 +9,7 @@ import {
 	AppHeaderAuth,
 	AppHeaderAuthSkeleton,
 	AppLogoMark,
+	AppStarylLogoMark,
 	AppPreferences,
 	BlogPageActions,
 	BlogReadingProgress,
@@ -2984,6 +2985,22 @@ describe("component accessibility audits", () => {
 
 		it("marks the decorative logo as aria-hidden so it is ignored by assistive tech", async () => {
 			const wrapper = await mountSuspended(AppLogoMark);
+			const svg = wrapper.find("svg");
+			expect(svg.exists()).toBe(true);
+			expect(svg.attributes("aria-hidden")).toBe("true");
+			expect(svg.attributes("role")).toBeUndefined();
+		});
+	});
+
+	describe("AppStarylLogoMark", () => {
+		it("has no axe-core violations", async () => {
+			const wrapper = await mountSuspended(AppStarylLogoMark);
+			const results = await runAxe(wrapper);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("marks the decorative logo as aria-hidden so it is ignored by assistive tech", async () => {
+			const wrapper = await mountSuspended(AppStarylLogoMark);
 			const svg = wrapper.find("svg");
 			expect(svg.exists()).toBe(true);
 			expect(svg.attributes("aria-hidden")).toBe("true");

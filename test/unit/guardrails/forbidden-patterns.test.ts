@@ -75,6 +75,33 @@ function matches(source: string, pattern: RegExp, label: string): string[] {
 	return Array.from(source.matchAll(new RegExp(pattern.source, flags)), () => label);
 }
 
+/**
+ * One entry per `callee({ ... })` whose object has `property` written as a
+ * string literal directly on it. A `property` of a nested object, such as the
+ * `code` of an error's `data`, is another contract and does not count.
+ */
+function stringPropertiesOf(source: string, callee: string, property: string, label: string) {
+	const found: string[] = [];
+	const start = new RegExp(String.raw`${callee.replaceAll(".", String.raw`\.`)}\(\s*\{`, "g");
+	const key = new RegExp(String.raw`${property}\s*:\s*["'\x60]`, "y");
+	for (const call of source.matchAll(start)) {
+		const open = call.index + call[0].length - 1;
+		const close = matchingBrace(source, open);
+		let depth = 0;
+		for (let i = open; i < (close === -1 ? source.length : close); i++) {
+			const char = source[i];
+			if (char === '"' || char === "'" || char === "`") i = skipString(source, i);
+			else if (char === "{" || char === "[" || char === "(") depth++;
+			else if (char === "}" || char === "]" || char === ")") depth--;
+			else if (depth === 1 && /[{,\s]/.test(source[i - 1] ?? "")) {
+				key.lastIndex = i;
+				if (key.test(source)) found.push(label);
+			}
+		}
+	}
+	return found;
+}
+
 /** Text between the first `<template>` and the last `</template>` of an SFC. */
 function templateOf(source: string): string {
 	const start = source.indexOf("<template");
@@ -226,6 +253,25 @@ const RULES: Rule[] = [
 		good: "const url = runtimeConfig.public.siteUrl;",
 	},
 	{
+		id: "runtime-config-through-use-runtime-config",
+		reason: "runtimeConfig is declared in nuxt.config.ts and each key is overridden at run time by the NUXT_* variable named after its path. Reading process.env, or a module that captures the config once, misses those overrides on the Worker.",
+		roots: ["app", "server", "shared"],
+		extensions: [".ts", ".vue"],
+		violations: (source) => {
+			const code = stripComments(source);
+			return [
+				...matches(code, /process\.env\.NUXT_\w+/, "process.env.NUXT_*"),
+				...matches(
+					code,
+					/from\s+["'][^"']*(?:utils\/runtimeConfig|config\/runtime)(?:\.ts)?["']/,
+					"runtime config module",
+				),
+			];
+		},
+		bad: "const url = process.env.NUXT_PUBLIC_SITE_URL;",
+		good: "const url = useRuntimeConfig().public.siteUrl;",
+	},
+	{
 		id: "no-nuxt-auth-utils",
 		reason: "nuxt-auth-utils was removed in the better-auth migration (#297). Import session state from useUserSession() and types from #nuxt-better-auth, never from #auth-utils.",
 		roots: ["app", "server", "shared", "modules", "config"],
@@ -294,6 +340,15 @@ const RULES: Rule[] = [
 			),
 		bad: "const { t } = useI18n();",
 		good: "const { ts } = useI18n();",
+	},
+	{
+		id: "no-vue-i18n-literal-escapes-in-locales",
+		reason: "Nuxt I18n Micro does not understand vue-i18n's literal escapes: {'@'} would render verbatim in the feedback placeholder. Write @ and | directly. Tolgee still holds some values from before the Micro migration, so scripts/tolgee-pull-remap.ts replaces them on a pull and this rule catches anything that gets in another way.",
+		roots: ["i18n/locales"],
+		extensions: [".json"],
+		violations: (source) => matches(source, /\{'[^'"]*'\}/, "a vue-i18n literal escape"),
+		bad: '"email_placeholder": "your{\'@\'}email.com"',
+		good: '"email_placeholder": "your@email.com"',
 	},
 	{
 		id: "no-get-locale-in-template",
@@ -379,6 +434,60 @@ const RULES: Rule[] = [
 			matches(stripComments(source), /\bstarylApi(?:Secret|Url)\b/, "Staryl's API settings"),
 		bad: "const { starylApiSecret } = useRuntimeConfig();",
 		good: 'const state = await $fetch("/api/guilds/1/social");',
+	},
+	{
+		id: "ring-token-stays-on-the-server",
+		reason: "ringApiToken is the token Ring maps to WolfStar. It is a server-only key of the runtime config: read in app/ or shared/, it would be an empty string at best and a leaked secret if it ever moved under `public`. Ask the dashboard's own /api/guilds/:guild/experiments route instead.",
+		roots: ["app", "shared"],
+		extensions: [".ts", ".vue"],
+		violations: (source) =>
+			matches(stripComments(source), /\bringApi(?:Token|Url)\b/, "Ring's API settings"),
+		bad: "const { ringApiToken } = useRuntimeConfig();",
+		good: 'const state = await $fetch("/api/guilds/1/experiments");',
+	},
+	{
+		id: "cache-max-age-in-seconds",
+		reason: "Nitro's cache reads `maxAge` and `staleMaxAge` in seconds, but `seconds()`, `minutes()`, `hours()` and `days()` of shared/utils/times.ts answer milliseconds: `maxAge: hours(1)` kept Discord members and guilds for 41 days. Write `seconds.fromHours(1)` or a number of seconds.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			matches(
+				stripComments(source),
+				/\b(?:maxAge|staleMaxAge)\s*:\s*(?:seconds|minutes|hours|days|months|years)\(/,
+				"a cache age in milliseconds",
+			),
+		bad: "defineCachedFunction(fn, { maxAge: hours(1) });",
+		good: "defineCachedFunction(fn, { maxAge: seconds.fromHours(1) });",
+	},
+	{
+		id: "error-codes-from-catalogs",
+		reason: "An error's `code` is the contract the dashboard branches on. A string literal in `createError({ code })` drifts from the client's `switch` without a type error; the typed catalogs of shared/errors/ own the code, the status and the copy, and the client compares on `factory.code`. Add the error to its context's catalog and throw it.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			stringPropertiesOf(
+				stripComments(source),
+				"createError",
+				"code",
+				"createError with a code written as a string",
+			),
+		bad: 'throw createError({ message: "No", status: 404, code: "unknown-command" });',
+		good: "throw commandRuleErrors.UNKNOWN_COMMAND();",
+	},
+	{
+		id: "audit-actions-from-registry",
+		reason: "An audit action is stored in the hash-chained AuditEvent table and read back by the activity feed. A string literal in `log.audit({ action })` skips the typed actions of shared/audit/actions.ts, so a rename is no type error and the feed silently stops listing it. Add the action there and audit with its creator.",
+		roots: ["server"],
+		extensions: [".ts"],
+		violations: (source) =>
+			stringPropertiesOf(
+				stripComments(source),
+				".audit",
+				"action",
+				"an audit action written as a string",
+			),
+		bad: 'log.audit({ action: "guild.settings.update", actor });',
+		good: "log.audit(guildAudit.SETTINGS_UPDATE({ actor }));",
 	},
 ];
 

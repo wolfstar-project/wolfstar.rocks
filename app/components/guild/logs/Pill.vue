@@ -1,32 +1,38 @@
 <template>
 	<span class="logs-pill" :class="`logs-pill--${tone}`">
-		<span class="logs-pill-dot" aria-hidden="true"></span>
-		<slot />
+		<UIcon v-if="icon" :name="icon" class="logs-pill-icon" aria-hidden="true" />
+		<span class="truncate"><slot /></span>
 	</span>
 </template>
 
 <script setup lang="ts">
 export type LogsPillTone = "error" | "warning" | "success" | "primary" | "neutral";
 
-const { tone = "neutral" } = defineProps<{
+/**
+ * `icon` sits before the label as its own flex item, centered on the pill's
+ * height and a fixed gap from the text. An icon put in the slot lands inline
+ * inside the truncating span, on the text's baseline and one space away.
+ */
+const { tone = "neutral", icon } = defineProps<{
 	tone?: LogsPillTone;
+	icon?: string;
 }>();
 </script>
 
 <style scoped>
 @reference "@/assets/css/main.css";
 
-/* A tinted tag with a dot of its own colour. The text stays body-coloured, so
-   the tone is carried by the dot and the border, never by the text alone. */
+/* A tinted tag. The text stays body-coloured, so the tone is carried by the
+   fill and the border, never by the text alone. A label wider than its cell is
+   cut with an ellipsis instead of running out of the tag. */
 .logs-pill {
-	@apply inline-flex h-6 items-center gap-1.5 rounded-[4px] px-2 text-[0.8125rem] font-medium whitespace-nowrap;
+	@apply inline-flex h-6 max-w-full items-center rounded-[4px] px-2 text-[0.8125rem] font-medium whitespace-nowrap;
 	background-color: color-mix(in oklab, var(--logs-pill-tone) 18%, transparent);
 	border: 1px solid color-mix(in oklab, var(--logs-pill-tone) 45%, transparent);
 }
 
-.logs-pill-dot {
-	@apply size-1.75 shrink-0 rounded-full;
-	background-color: var(--logs-pill-tone);
+.logs-pill-icon {
+	@apply mr-1.5 size-3.5 shrink-0;
 }
 
 .logs-pill--error {

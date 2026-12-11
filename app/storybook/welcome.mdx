@@ -12,10 +12,30 @@ Component library and visual regression tests for [wolfstar.rocks](https://wolfs
 pnpm storybook
 ```
 
+This repository uses the standalone Storybook CLI. It does not mount a Storybook route in
+`nuxt dev`.
+
+## Writing Nuxt stories
+
+Use the shared `.storybook/preview.ts` with `preview.meta(...)` and `meta.story(...)`. The preview
+keeps the existing Nuxt UI providers, themes, and MSW fixtures. With Nuxt Storybook 11, every story
+has its own Nuxt app and an in-memory router. Set `parameters.nuxt.route` to a string when a story
+needs to open on a particular route. Navigation is blocked by default; only opt in for stories
+that need to test it.
+
 ## How visual tests work
 
 Visual snapshots are captured by [Chromatic](https://www.chromatic.com/) on every pull request.
 Approved baselines are stored in Chromatic and used to catch unintentional regressions.
+
+## Agent tools
+
+The project’s `.mcp.json` declares two HTTP servers for MCP-compatible clients:
+
+- **Storybook:** start `pnpm storybook` first so the local addon can serve `http://localhost:6006/mcp`.
+- **Chromatic:** sign in when your MCP client prompts for OAuth. No project token is stored in this repository.
+
+The repository’s Storybook skills are maintained with `npx storybook automigrate skills`.
 
 ## Folder structure
 

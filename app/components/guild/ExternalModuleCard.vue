@@ -17,7 +17,7 @@
 				>
 					{{ badge }}
 				</UBadge>
-				<USwitch
+				<ManaSwitch
 					v-if="status.kind === 'ready'"
 					:model-value="status.enabled"
 					:disabled="busy"
@@ -32,36 +32,33 @@
 			<p class="mt-1 text-[0.8125rem] leading-snug text-muted">{{ description }}</p>
 		</div>
 		<div class="mt-4 flex justify-end">
-			<UButton
+			<ManaButton
+				variant="secondary"
 				v-if="status.kind === 'not-installed'"
-				color="neutral"
-				variant="ghost"
 				size="sm"
 				:to="status.inviteUrl"
 				target="_blank"
 				external
 			>
 				{{ ts("guild_settings.modules.invite", { service }) }}
-			</UButton>
-			<UButton
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				v-else-if="status.kind === 'unavailable'"
-				color="neutral"
-				variant="ghost"
 				size="sm"
 				@click="emit('retry')"
 			>
 				{{ ts("guild_settings.modules.retry", { title }) }}
-			</UButton>
-			<UButton
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				v-else
-				color="neutral"
-				variant="ghost"
 				size="sm"
 				:disabled="status.kind === 'loading'"
 				@click="emit('configure')"
 			>
 				{{ ts("guild_settings.modules.configure") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</section>
 </template>

@@ -1,40 +1,28 @@
 <template>
 	<main class="flex min-h-0 flex-1 flex-col">
-		<header class="console-header">
-			<UButton
-				class="sm:hidden"
-				color="neutral"
-				variant="ghost"
-				size="lg"
-				icon="ic:round-arrow-back-ios-new"
-				:aria-label="ts('dashboard.phone.back')"
-				@click="openList"
-			/>
-			<div class="min-w-0 sm:flex sm:items-baseline sm:gap-2">
+		<ManaHeaderBar class="console-header" :topic="navbarSubtitle">
+			<template #title>
+				<UButton
+					class="sm:hidden"
+					color="neutral"
+					variant="ghost"
+					size="lg"
+					icon="ic:round-arrow-back-ios-new"
+					:aria-label="ts('dashboard.phone.back')"
+					@click="openList"
+				/>
 				<!-- Focused when a phone opens the page, so it is announced. -->
-				<h1
+				<ManaText
+					as="h1"
 					tabindex="-1"
-					class="truncate text-[0.9375rem] leading-tight font-bold sm:text-base"
+					variant="heading-sm/semibold"
+					color="text-strong"
+					class="mana-header-bar-title min-w-0 truncate"
 				>
 					{{ navbarTitle }}
-				</h1>
-				<p
-					v-if="navbarSubtitle"
-					class="truncate text-xs leading-tight text-muted sm:text-[0.8125rem]"
-				>
-					<span class="hidden sm:inline" aria-hidden="true">· </span>{{ navbarSubtitle }}
-				</p>
-			</div>
-			<span class="flex-1"></span>
-			<span v-if="hasStagedChanges" role="status" class="console-unsaved">
-				<span
-					class="size-1.75 rounded-full bg-warning-content/55"
-					aria-hidden="true"
-				></span>
-				<span class="hidden sm:inline">{{ ts("dashboard.unsaved_title") }}</span>
-				<span class="sm:hidden">{{ ts("dashboard.unsaved_short") }}</span>
-			</span>
-		</header>
+				</ManaText>
+			</template>
+		</ManaHeaderBar>
 
 		<!-- The Home's appeals: the member's own cases, a page of the Home. -->
 		<ClientOnly v-if="!activeGuildId && homePage === 'appeals'">
@@ -50,7 +38,14 @@
 		</ClientOnly>
 		<div v-else class="console-content">
 			<ClientOnly>
-				<div class="flex flex-col gap-5">
+				<!-- Keyed, so each section that opens rises in; its skeleton does not. A container, so
+				     a section lays itself out by the width of the page, which the sidebar narrows, and
+				     not by the window's. -->
+				<div
+					:key="sectionKey"
+					class="@container flex flex-col gap-5"
+					:class="{ 'console-section': isGuildLoaded }"
+				>
 					<DashboardSkeleton v-if="!isGuildLoaded" :kind="skeletonKind" />
 					<GuildLogsPanel v-else-if="isLogsSection" />
 					<component
@@ -76,6 +71,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import { DashboardSkeleton } from "#components";
+import { isChunkLoadError } from "#shared/utils/stale-build";
 import * as Sentry from "@sentry/nuxt";
 
 definePageMeta({
@@ -94,7 +90,7 @@ const { ts } = useI18n();
 const toast = useToast();
 const { guildData } = useGuildData();
 const { guildSettings } = useGuildSettings();
-const { activeGuildId, hasStagedChanges, section } = useDashboardNavigation();
+const { activeGuildId, section } = useDashboardNavigation();
 const { openList } = usePhoneScreen();
 
 const {
@@ -118,14 +114,25 @@ const isGuildLoaded = computed(
 		Object.keys(guildSettings.value).length > 0,
 );
 const skeletonKind = computed(() => dashboardSkeletonKind(section.value));
+const sectionKey = computed(
+	() => `${activeGuildId.value}:${section.value}:${isGuildLoaded.value ? "ready" : "loading"}`,
+);
 
 // A section's code is loaded on its first opening; the skeleton stands in for
 // it when that takes a moment.
+// A tab left open across a deployment asks for a chunk the server no longer
+// has: Nuxt's own chunk reload only covers router navigations, so without this
+// the skeleton would stay on screen for good.
+const { $staleBuild } = useNuxtApp();
 function sectionComponent(loader: () => Promise<Component>, kind: DashboardSkeletonKind) {
 	return defineAsyncComponent({
 		delay: 150,
 		loader,
 		loadingComponent: h(DashboardSkeleton, { kind }),
+		onError(error, _retry, fail) {
+			if (isChunkLoadError(error)) void $staleBuild.recover("chunk");
+			fail();
+		},
 	});
 }
 
@@ -133,6 +140,7 @@ function sectionComponent(loader: () => Promise<Component>, kind: DashboardSkele
 // wrapper instances on every reactive update, which would unmount/remount.
 const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>> = {
 	access: sectionComponent(() => import("~/components/guild/settings/Access.vue"), "form"),
+	antinuke: sectionComponent(() => import("~/components/guild/settings/AntiNuke.vue"), "form"),
 	appeals: sectionComponent(() => import("~/components/guild/settings/Appeals.vue"), "form"),
 	autodelete: sectionComponent(
 		() => import("~/components/guild/settings/AutoDelete.vue"),
@@ -153,6 +161,10 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 	honeypot: sectionComponent(() => import("~/components/guild/settings/Honeypot.vue"), "form"),
 	joinguard: sectionComponent(() => import("~/components/guild/settings/JoinGuard.vue"), "form"),
 	modules: sectionComponent(() => import("~/components/guild/settings/Modules.vue"), "modules"),
+	onboarding: sectionComponent(
+		() => import("~/components/guild/settings/Onboarding.vue"),
+		"form",
+	),
 	roles: sectionComponent(() => import("~/components/guild/settings/Roles.vue"), "form"),
 	social: sectionComponent(() => import("~/components/guild/settings/Social.vue"), "table"),
 };
@@ -303,10 +315,12 @@ useSeoMeta({
 <style scoped>
 @reference "@/assets/css/main.css";
 
+/* Mana's header bar; a phone's is a little taller, with the back button in it. */
 .console-header {
-	@apply flex h-13 shrink-0 items-center gap-2.5 px-2 sm:h-12 sm:pr-3 sm:pl-3.5;
-	border-bottom: 1px solid var(--home-border-subtle);
-	box-shadow: var(--console-shadow-low);
+	@variant max-sm {
+		--mana-header-height: 3.25rem;
+		@apply pl-2;
+	}
 }
 
 /* On a phone the page leaves room to scroll clear of the floating context card. */
@@ -314,7 +328,22 @@ useSeoMeta({
 	@apply min-h-0 flex-1 overflow-y-auto p-3.5 pb-24 sm:p-5.5;
 }
 
-.console-unsaved {
-	@apply inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-warning px-2.5 text-xs font-bold whitespace-nowrap text-warning-content;
+/* A section's blocks rise in one after the other, the first four apart and the
+   rest together: the page is readable before the last one lands. A skeleton
+   that stands in while a section's code loads stays still. */
+.console-section > :deep(:not([aria-busy="true"])) {
+	animation: console-section-in var(--motion-enter) var(--ease-console) backwards;
+}
+
+.console-section > :deep(:nth-child(2)) {
+	animation-delay: 30ms;
+}
+
+.console-section > :deep(:nth-child(3)) {
+	animation-delay: 60ms;
+}
+
+.console-section > :deep(:nth-child(n + 4)) {
+	animation-delay: 90ms;
 }
 </style>

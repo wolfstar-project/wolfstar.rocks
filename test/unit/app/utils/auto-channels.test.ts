@@ -11,10 +11,10 @@ import {
 const CHANNEL = "234567890123456789";
 
 describe("spellSeconds", () => {
-	it("spells a duration in the largest unit that holds it whole", () => {
+	it("spells each unit of a duration", () => {
 		expect(spellSeconds(86_400, "en-US")).toBe("1 day");
 		expect(spellSeconds(43_200, "en-US")).toBe("12 hours");
-		expect(spellSeconds(90, "en-US")).toBe("90 seconds");
+		expect(spellSeconds(90, "en-US")).toBe("1 minute, 30 seconds");
 	});
 });
 
@@ -22,6 +22,7 @@ describe("compactSeconds", () => {
 	it("writes the short form the tables show", () => {
 		expect(compactSeconds(604_800, "en-US")).toBe("7d");
 		expect(compactSeconds(60, "en-US")).toBe("1m");
+		expect(compactSeconds(5400, "en-US")).toBe("1h 30m");
 	});
 });
 

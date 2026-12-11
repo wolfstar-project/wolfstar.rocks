@@ -2,6 +2,7 @@ import {
 	AppealFormLimits,
 	asksSomething,
 	isAppealCaseType,
+	normalizeAppealCaseTypes,
 	isAppealFormIcon,
 	isAppealId,
 	isAppealQuestionKind,
@@ -216,9 +217,9 @@ function roles(value: unknown): string[] {
 
 function caseTypes(value: unknown): AppealFormData["types"] {
 	if (!Array.isArray(value) || !value.every((entry: unknown) => isAppealCaseType(entry))) {
-		fail("Expected an array of kinds of case: 0 (ban), 2 (mute) or 15 (timeout).");
+		fail("Expected an array of kinds of case: 0 (ban), 2 (mute or timeout) or 6 (warning).");
 	}
-	return [...new Set(value as AppealFormData["types"])];
+	return normalizeAppealCaseTypes(value as number[]);
 }
 
 /** A text that may be `null`, which an empty one becomes. */

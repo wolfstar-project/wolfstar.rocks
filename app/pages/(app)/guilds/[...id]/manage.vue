@@ -24,13 +24,15 @@ definePageMeta({
 
 const { ts } = useI18n();
 const route = useRoute();
-const { selectGuild, setSection } = useActiveGuild();
+const { logsTab, selectGuild, setSection } = useActiveGuild();
 
 if (import.meta.client) {
 	const id = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id;
 	const slug = Array.isArray(route.params.slug) ? route.params.slug.join("/") : route.params.slug;
 	selectGuild(id ?? null);
 	setSection(resolveLegacyDashboardSection(slug ?? ""));
+	const legacyTab = resolveLegacyLogsTab(slug ?? "");
+	if (legacyTab) logsTab.value = legacyTab;
 	await navigateTo({ path: "/app", query: route.query }, { replace: true });
 }
 </script>

@@ -1,6 +1,6 @@
 <template>
 	<nav class="guild-rail hidden sm:flex" :aria-label="ts('dashboard.server_rail_aria')">
-		<ScrollArea variant="overlay" auto-hide class="guild-rail-scroll">
+		<ManaScroller variant="none" class="guild-rail-scroll">
 			<div class="guild-rail-list">
 				<!-- Home: the direct messages, with a pill while open and the unread count. -->
 				<div class="guild-rail-slot">
@@ -18,7 +18,11 @@
 						:title="ts('dashboard.dm.home_aria')"
 						@click="emit('home')"
 					>
-						<IconsWolfstar class="size-7 text-neutral-content" aria-hidden="true" />
+						<UIcon
+							name="ic:round-home"
+							class="size-6 text-neutral-content"
+							aria-hidden="true"
+						/>
 					</button>
 					<span v-if="totalUnread > 0" class="guild-rail-unread">
 						<span aria-hidden="true">{{ totalUnread }}</span>
@@ -95,13 +99,11 @@
 					<UIcon name="ic:round-add" class="size-5" aria-hidden="true" />
 				</a>
 			</div>
-		</ScrollArea>
+		</ManaScroller>
 	</nav>
 </template>
 
 <script setup lang="ts">
-import { ScrollArea } from "~/components/ui/scrollbar";
-
 const emit = defineEmits<{
 	/** The admin picked a server to manage. */
 	select: [guildId: string];
@@ -137,11 +139,7 @@ const servers = computed(() => selectDashboardRailGuilds(guilds));
 
 .guild-rail-scroll {
 	@apply h-full max-h-full min-h-0 flex-1;
-	/* A short slim pill however many servers there are, as in Discord's app. */
-	--newt-scrollbar-thumb-width: 3px;
-	--newt-scrollbar-thumb-max-height: 120px;
-	/* The thumb stops 4px above the account card floating over the rail's foot. */
-	--newt-scrollbar-inset-end: calc(4.75rem + 4px);
+	/* No bar, as Discord's own server list: it scrolls under the wheel and touch. */
 }
 
 .guild-rail-list {
@@ -156,10 +154,21 @@ const servers = computed(() => selectDashboardRailGuilds(guilds));
 .guild-rail-add {
 	/* Discord's rounded squares: a 40px tile with a 12px corner. */
 	@apply flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] border-0 p-0 text-[0.9375rem] font-semibold;
-	transition: background-color 170ms;
+	transition:
+		background-color var(--motion-base) var(--ease-console),
+		color var(--motion-base) var(--ease-console),
+		scale var(--motion-fast) var(--ease-console);
 }
 
-/* The mark sits on a fixed dark tile in both themes, like the wordmark does. */
+/* A tile gives a little under the pointer, as a key does. */
+.guild-rail-home:active,
+.guild-rail-item:active,
+.guild-rail-add:active,
+.guild-rail-invite:active .guild-rail-item {
+	scale: 0.94;
+}
+
+/* The Home icon sits on a fixed dark tile in both themes. */
 .guild-rail-home {
 	@apply bg-neutral;
 }
@@ -168,21 +177,23 @@ const servers = computed(() => selectDashboardRailGuilds(guilds));
 	@apply relative flex shrink-0;
 }
 
-/* Discord's pill on the rail's edge: a dot on hover, a bar while open. */
+/* Discord's pill on the rail's edge: a dot on hover, a bar while open. It is
+   always as tall as the tile and scaled down, so it grows without a layout. */
 .guild-rail-pill {
 	/* On the rail's edge, 16px left of the icon. */
-	@apply absolute top-1/2 -left-4 h-0 w-1 -translate-y-1/2 rounded-r-[4px];
+	@apply absolute top-1/2 -left-4 h-10 w-1 -translate-y-1/2 rounded-r-[4px];
 	background-color: var(--ui-text-highlighted);
-	transition: height 170ms cubic-bezier(0.3, 0, 0.2, 1);
+	scale: 1 0;
+	transition: scale var(--motion-base) var(--ease-console);
 }
 
 .guild-rail-slot:hover .guild-rail-pill {
-	@apply h-5;
+	scale: 1 0.5;
 }
 
 .guild-rail-pill--on,
 .guild-rail-slot:hover .guild-rail-pill--on {
-	@apply h-10;
+	scale: 1;
 }
 
 .guild-rail-unread {
@@ -203,6 +214,10 @@ const servers = computed(() => selectDashboardRailGuilds(guilds));
 .guild-rail-item--active {
 	outline: 2px solid var(--color-primary);
 	outline-offset: 2px;
+}
+
+.guild-rail-add:hover {
+	@apply bg-success text-success-content;
 }
 
 .guild-rail-item:has(img),

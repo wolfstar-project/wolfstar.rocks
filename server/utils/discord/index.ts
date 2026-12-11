@@ -14,19 +14,23 @@ import type {
 	APIGuildMember,
 	RESTAPIPartialCurrentUserGuild,
 } from "discord-api-types/v10";
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import {
 	readProposedPermissionNodes,
 	readSettings,
 	readSettingsPermissionNodes,
 } from "#server/database";
+import { flattenGuild } from "#server/utils/ApiTransformers";
 import { accessSubject } from "#server/utils/dashboard-access";
 import { hasAdminPermissions } from "#server/utils/discord/admin";
+import { readBotGuildIds } from "#server/utils/discord/bot-guilds";
 import {
 	buildGuildProbeKey,
 	CURRENT_USER_CACHE_NAME,
 	GUILD_CACHE_NAME,
-	GUILD_PROBE_TTL_MS,
+	ABSENT_GUILD_PROBE_SHARE_MAX_MS,
+	ABSENT_GUILD_PROBE_TTL_MS,
+	guildProbeTtl,
 	invalidateGuildCache,
 	isGuildProbeInvalidated,
 	rememberGuildProbe,
@@ -38,10 +42,15 @@ import {
 	fetchCurrentUserAndGuildsWithRetry,
 	fetchGuildMemberWithRetry,
 } from "#server/utils/discord/oauth";
+import { errors } from "#server/utils/errors";
+import { guildNameToAcronym } from "#server/utils/guildNameToAcronym";
+import { mapWithConcurrency } from "#server/utils/mapWithConcurrency";
+import { instrumentDiscordApiCall, instrumentBotApiCall } from "#server/utils/sentry/metrics";
+import { useApi } from "#server/utils/shared";
 import { readSharedCache, usesSharedCache, writeSharedCache } from "#server/utils/shared-cache";
 import { PermissionsBits } from "#shared/utils/bits";
 import { resolveAccess } from "#shared/utils/dashboard-access";
-import { hours } from "#shared/utils/times";
+import { seconds } from "#shared/utils/times";
 import { cast } from "@sapphire/utilities";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullOrUndefined";
 import * as Sentry from "@sentry/nuxt";
@@ -56,6 +65,10 @@ import {
 	PermissionFlagsBits,
 } from "discord-api-types/v10";
 import { createError } from "evlog";
+import { defineCachedFunction } from "nitro/cache";
+import { useRuntimeConfig } from "nuxt/server";
+// Nitro v3 gives server code no global `$fetch`.
+import { $fetch } from "ofetch";
 
 async function getUserIdFromEvent(event: H3Event): Promise<string> {
 	const session = await getUserSession(event);
@@ -219,53 +232,92 @@ export async function transformGuild(
 	};
 }
 
-export async function transformOauthGuildsAndUser({
-	user,
-	guilds,
-}: LoginData): Promise<TransformedLoginData> {
+/** How many guilds of a user's list are probed at once. */
+const GUILD_PROBE_CONCURRENCY = 16;
+/**
+ * @param options.fresh Read the bot's guild list from Discord, as the refresh
+ * after an invite does, instead of the copy another server list read.
+ * @param options.waitUntil Keeps the request alive for a read nobody awaits, so
+ * no database work outlives the request on Workers.
+ */
+export async function transformOauthGuildsAndUser(
+	{ user, guilds }: LoginData,
+	{
+		fresh = false,
+		prefetchedBotGuildIds,
+		waitUntil,
+	}: {
+		fresh?: boolean;
+		prefetchedBotGuildIds?: Promise<ReadonlySet<string> | null>;
+		waitUntil: (promise: Promise<unknown>) => void;
+	},
+): Promise<TransformedLoginData> {
 	if (!user || !guilds) {
 		return { guilds, user };
 	}
 
-	const userId = user.id;
-
-	// Phase 1: Live bot-membership probe for every guild. Cached getGuild can stay
-	// positive for up to an hour after the bot leaves, which caused stale profile lists.
-	const guildData = await mapWithConcurrency(
+	const botGuildIds =
+		guilds.length > GUILD_PROBE_CONCURRENCY
+			? await (prefetchedBotGuildIds ?? readBotGuildIds(fresh))
+			: null;
+	// Each server progresses independently. A slow probe must not delay another
+	// server's member or settings read. Live probes still detect a bot leaving.
+	const transformedGuilds = await mapWithConcurrency(
 		guilds,
-		16,
-		async (g) => (await probeBotGuildMembership(g.id)).guild,
-	);
-
-	// Phase 2: Fetch member data only for bot-present guilds where the user is not owner.
-	// Separates the sequential getGuild→getMember chain into two independent parallel phases.
-	const memberData = await mapWithConcurrency(
-		guilds.map((oauthGuild, i) => ({ oauthGuild, guild: guildData[i] ?? null })),
-		16,
-		async ({ oauthGuild, guild }) => {
-			if (isNullOrUndefined(guild) || oauthGuild.owner) return null;
-			return getMember(guild.id, userId).catch(() => null);
-		},
-	);
-
-	// Phase 3: Transform using pre-fetched data. Each transform now runs without
-	// additional Discord API calls; only readSettings DB calls remain.
-	const transformedGuilds: OauthFlattenedGuild[] = await mapWithConcurrency(
-		guilds.map((oauthGuild, i) => ({
-			oauthGuild,
-			guild: guildData[i] ?? null,
-			member: memberData[i] ?? null,
-		})),
-		16,
-		({ oauthGuild, guild, member }) =>
-			transformGuild(userId, oauthGuild, {
-				includeChannels: false,
-				prefetchedGuild: guild,
-				prefetchedMember: member,
-			}),
+		GUILD_PROBE_CONCURRENCY,
+		(oauthGuild) => transformServerListGuild(user.id, oauthGuild, botGuildIds, waitUntil),
 	);
 
 	return { transformedGuilds, user };
+}
+
+async function transformServerListGuild(
+	userId: string,
+	oauthGuild: RESTAPIPartialCurrentUserGuild,
+	botGuildIds: ReadonlySet<string> | null,
+	waitUntil: (promise: Promise<unknown>) => void,
+): Promise<OauthFlattenedGuild> {
+	const guild =
+		botGuildIds !== null && !botGuildIds.has(oauthGuild.id)
+			? null
+			: (await probeBotGuildMembership(oauthGuild.id)).guild;
+	let member: APIGuildMember | null = null;
+	let settings: ReadonlyGuildData | undefined;
+	if (guild && !oauthGuild.owner) {
+		// Settings are read beside the member but awaited only once the member is
+		// known: a missing member keeps the OAuth-permissions fallback, which needs
+		// no settings. Settings errors matter only when a member's access rules
+		// must actually be checked.
+		const settingsRead =
+			guild.owner_id === userId ? undefined : settle(() => readSettings(guild.id));
+		const memberResult = await settle(() => getMember(guild.id, userId));
+		if (memberResult.status === "fulfilled") {
+			member = memberResult.value;
+			const settingsResult = await settingsRead;
+			if (settingsResult?.status === "fulfilled") settings = settingsResult.value;
+			else if (settingsResult && member.user?.id && member.user.id !== guild.owner_id)
+				throw settingsResult.reason;
+		} else if (settingsRead) {
+			// Nobody awaits these settings, but their database work still belongs to the request.
+			waitUntil(settingsRead);
+		}
+	}
+	return transformGuild(userId, oauthGuild, {
+		includeChannels: false,
+		prefetchedGuild: guild,
+		prefetchedMember: member,
+		prefetchedSettings: settings,
+	});
+}
+
+/** Runs `read` and answers its outcome as a value, so a result nobody awaits never rejects unhandled. */
+function settle<T>(read: () => T | PromiseLike<T>): Promise<PromiseSettledResult<T>> {
+	return Promise.resolve()
+		.then(read)
+		.then(
+			(value): PromiseFulfilledResult<T> => ({ status: "fulfilled", value }),
+			(reason: unknown): PromiseRejectedResult => ({ status: "rejected", reason }),
+		);
 }
 
 export async function getCurrentToken(event: H3Event) {
@@ -318,7 +370,12 @@ export const getCurrentUser = defineCachedFunction(
 			const userId = await getUserIdFromEvent(event);
 			return userId;
 		},
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
+		// Discord takes 2 to 4 seconds to list the servers of a member in many of
+		// them. An older list is answered at once and read again behind it: the
+		// list only labels servers, and each server's own routes read the member.
+		swr: true,
+		staleMaxAge: seconds.fromDays(1),
 		shouldBypassCache: async (event: H3Event) => shouldRefreshCurrentUserCache(event),
 	},
 );
@@ -338,7 +395,7 @@ export const getCurrentMember = defineCachedFunction(
 			const userId = await getUserIdFromEvent(event);
 			return `user:${userId}:guild:${guildId}`;
 		},
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 	},
 );
 
@@ -379,7 +436,7 @@ export const getMember = defineCachedFunction(
 		return result;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: (guildId, userId) => `user:${userId}:guild:${guildId}`,
 	},
 );
@@ -405,7 +462,7 @@ export const getGuildChannels = defineCachedFunction(
 		return result;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 	},
 );
 
@@ -434,7 +491,7 @@ export const getGuild = defineCachedFunction(
 	async (guildId: string) => fetchBotGuildFromDiscord(guildId),
 	{
 		name: GUILD_CACHE_NAME,
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: (guildId) => `guild:${guildId}`,
 		validate: (entry) => !isNullOrUndefined(entry.value),
 	},
@@ -444,9 +501,10 @@ export const getGuild = defineCachedFunction(
  * Live-probes bot guild membership. Returns `confirmedAbsent: true` only when
  * Discord responds 404 (bot not in guild), and then drops the stored
  * `getGuild` entry. On transient probe failures, falls back to that entry so
- * a valid cache is not discarded. A live answer is shared for a minute
- * (`rememberGuildProbe()`), and on Workers, where each isolate's memory is
- * shared by few requests, through the `cache` storage too.
+ * a valid cache is not discarded. A live answer is shared for a minute, or
+ * ten when the bot is absent (`guildProbeTtl()`, `rememberGuildProbe()`), and
+ * on Workers, where each isolate's memory is shared by few requests, through
+ * the `cache` storage too.
  */
 function probeBotGuildMembership(guildId: string): Promise<GuildProbe> {
 	return rememberGuildProbe(guildId, async () => {
@@ -458,14 +516,16 @@ function probeBotGuildMembership(guildId: string): Promise<GuildProbe> {
 			// the request was out counts as newer than it.
 			const at = Date.now();
 			const guild = await fetchBotGuildFromDiscord(guildId);
+			const tookMs = Date.now() - at;
 			if (guild === null) {
 				await removePersistedGuild(guildId);
 			}
-			if (usesSharedCache() && !isGuildProbeInvalidated(guildId, at)) {
+			const shareable = guild !== null || tookMs < ABSENT_GUILD_PROBE_SHARE_MAX_MS;
+			if (usesSharedCache() && shareable && !isGuildProbeInvalidated(guildId, at)) {
 				writeSharedCache(
 					buildGuildProbeKey(guildId),
 					{ at, value: guild },
-					GUILD_PROBE_TTL_MS,
+					guildProbeTtl(guild === null),
 				);
 			}
 			return { at, confirmedAbsent: guild === null, guild, live: true };
@@ -487,9 +547,11 @@ async function readSharedGuildProbe(guildId: string): Promise<GuildProbe | null>
 	if (!usesSharedCache()) return null;
 	const entry = await readSharedCache<APIGuild | null>(
 		buildGuildProbeKey(guildId),
-		GUILD_PROBE_TTL_MS,
+		ABSENT_GUILD_PROBE_TTL_MS,
 	);
 	if (entry === null || isGuildProbeInvalidated(guildId, entry.at)) return null;
+	// The read allows the longest answer; one that found the bot has a shorter window.
+	if (Date.now() - entry.at >= guildProbeTtl(entry.value === null)) return null;
 	return { at: entry.at, confirmedAbsent: entry.value === null, guild: entry.value, live: true };
 }
 
@@ -520,7 +582,7 @@ export const fetchCommands = defineCachedFunction(
 		return commands;
 	},
 	{
-		maxAge: hours(1),
+		maxAge: seconds.fromHours(1),
 		getKey: () => "commands",
 	},
 );

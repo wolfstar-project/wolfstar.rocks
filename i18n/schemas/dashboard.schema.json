@@ -46,6 +46,9 @@
 				"dm": {
 					"type": "object",
 					"properties": {
+						"actions": {
+							"type": "string"
+						},
 						"app_invite": {
 							"type": "string"
 						},
@@ -198,6 +201,9 @@
 								},
 								"type_timeout": {
 									"type": "string"
+								},
+								"type_warning": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false
@@ -313,6 +319,9 @@
 						"empty_description": {
 							"type": "string"
 						},
+						"empty_hint": {
+							"type": "string"
+						},
 						"empty_title": {
 							"type": "string"
 						},
@@ -350,6 +359,12 @@
 							"additionalProperties": false
 						},
 						"filter_aria": {
+							"type": "string"
+						},
+						"filter_empty_description": {
+							"type": "string"
+						},
+						"filter_empty_title": {
 							"type": "string"
 						},
 						"filters": {
@@ -406,9 +421,6 @@
 						"open_server": {
 							"type": "string"
 						},
-						"open_server_aria": {
-							"type": "string"
-						},
 						"pending_line": {
 							"type": "string"
 						},
@@ -416,6 +428,9 @@
 							"type": "string"
 						},
 						"retry": {
+							"type": "string"
+						},
+						"show_all": {
 							"type": "string"
 						},
 						"staff": {
@@ -448,9 +463,6 @@
 						"summary_many": {
 							"type": "string"
 						},
-						"summary_none": {
-							"type": "string"
-						},
 						"summary_one": {
 							"type": "string"
 						},
@@ -468,6 +480,9 @@
 								},
 								"timeout": {
 									"type": "string"
+								},
+								"warning": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false
@@ -483,6 +498,9 @@
 								},
 								"timed_out": {
 									"type": "string"
+								},
+								"warned": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false
@@ -497,6 +515,9 @@
 					"type": "object",
 					"properties": {
 						"access": {
+							"type": "string"
+						},
+						"antinuke": {
 							"type": "string"
 						},
 						"appeals": {
@@ -538,6 +559,9 @@
 						"modules": {
 							"type": "string"
 						},
+						"onboarding": {
+							"type": "string"
+						},
 						"overview": {
 							"type": "string"
 						},
@@ -553,6 +577,9 @@
 					},
 					"additionalProperties": false
 				},
+				"build_commit": {
+					"type": "string"
+				},
 				"nav_aria": {
 					"type": "string"
 				},
@@ -562,16 +589,25 @@
 				"nav_groups": {
 					"type": "object",
 					"properties": {
-						"modules": {
+						"engagement": {
+							"type": "string"
+						},
+						"moderation": {
 							"type": "string"
 						},
 						"resources": {
+							"type": "string"
+						},
+						"utility": {
 							"type": "string"
 						}
 					},
 					"additionalProperties": false
 				},
-				"nav_module_off": {
+				"nav_badge_beta": {
+					"type": "string"
+				},
+				"nav_badge_new": {
 					"type": "string"
 				},
 				"nav_pin": {
@@ -652,7 +688,7 @@
 				"unsaved_description": {
 					"type": "string"
 				},
-				"unsaved_short": {
+				"status_saved": {
 					"type": "string"
 				},
 				"unsaved_title": {
@@ -679,6 +715,321 @@
 			},
 			"additionalProperties": false
 		},
+		"guild_cases": {
+			"type": "object",
+			"properties": {
+				"actions": {
+					"type": "object",
+					"properties": {
+						"cancel": {
+							"type": "string"
+						},
+						"warnings": {
+							"type": "string"
+						},
+						"errors": {
+							"type": "object",
+							"properties": {
+								"forbidden": {
+									"type": "string"
+								},
+								"generic": {
+									"type": "string"
+								},
+								"invalid": {
+									"type": "string"
+								},
+								"not_found": {
+									"type": "string"
+								},
+								"unavailable": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
+				"archive": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"notify": {
+							"type": "string"
+						},
+						"notify_hint": {
+							"type": "string"
+						},
+						"reason": {
+							"type": "string"
+						},
+						"reason_hint": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"delete": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"hint": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"dialog": {
+					"type": "object",
+					"properties": {
+						"back": {
+							"type": "string"
+						},
+						"case_id": {
+							"type": "string"
+						},
+						"case_number": {
+							"type": "string"
+						},
+						"close_reason": {
+							"type": "string"
+						},
+						"closed": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"details_failed": {
+							"type": "string"
+						},
+						"history": {
+							"type": "string"
+						},
+						"loading_details": {
+							"type": "string"
+						},
+						"open_proof": {
+							"type": "string"
+						},
+						"proof": {
+							"type": "string"
+						},
+						"proof_gone": {
+							"type": "string"
+						},
+						"staff_note": {
+							"type": "string"
+						},
+						"staff_note_hint": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"edit": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"duration": {
+							"type": "string"
+						},
+						"duration_hint": {
+							"type": "string"
+						},
+						"duration_placeholder": {
+							"type": "string"
+						},
+						"notify": {
+							"type": "string"
+						},
+						"notify_hint": {
+							"type": "string"
+						},
+						"reason": {
+							"type": "string"
+						},
+						"reason_hint": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"empty": {
+					"type": "string"
+				},
+				"filters": {
+					"type": "object",
+					"properties": {
+						"button": {
+							"type": "string"
+						},
+						"id_invalid": {
+							"type": "string"
+						},
+						"id_placeholder": {
+							"type": "string"
+						},
+						"moderator": {
+							"type": "string"
+						},
+						"source": {
+							"type": "string"
+						},
+						"status": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string"
+						},
+						"user": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"history": {
+					"type": "object",
+					"properties": {
+						"empty": {
+							"type": "string"
+						},
+						"fields": {
+							"type": "object",
+							"properties": {
+								"close_reason": {
+									"type": "string"
+								},
+								"duration": {
+									"type": "string"
+								},
+								"proof": {
+									"type": "string"
+								},
+								"reason": {
+									"type": "string"
+								},
+								"staff_note": {
+									"type": "string"
+								},
+								"status": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"loading": {
+							"type": "string"
+						},
+						"none": {
+							"type": "string"
+						},
+						"proof_message": {
+							"type": "string"
+						},
+						"status_closed": {
+							"type": "string"
+						},
+						"status_open": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"page_title": {
+					"type": "string"
+				},
+				"refresh": {
+					"type": "string"
+				},
+				"search_aria": {
+					"type": "string"
+				},
+				"search_placeholder": {
+					"type": "string"
+				},
+				"source": {
+					"type": "object",
+					"properties": {
+						"all": {
+							"type": "string"
+						},
+						"bot": {
+							"type": "string"
+						},
+						"discord": {
+							"type": "string"
+						},
+						"native": {
+							"type": "string"
+						},
+						"native_mark": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"table_aria": {
+					"type": "string"
+				},
+				"untracked": {
+					"type": "object",
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				}
+			},
+			"additionalProperties": false
+		},
 		"guild_logs": {
 			"type": "object",
 			"properties": {
@@ -697,13 +1048,7 @@
 						"created": {
 							"type": "string"
 						},
-						"description": {
-							"type": "string"
-						},
 						"duration": {
-							"type": "string"
-						},
-						"edit_hint": {
 							"type": "string"
 						},
 						"ended": {
@@ -722,9 +1067,6 @@
 							"type": "string"
 						},
 						"open_message": {
-							"type": "string"
-						},
-						"open_message_aria": {
 							"type": "string"
 						},
 						"previous_nickname": {
@@ -913,12 +1255,6 @@
 					},
 					"additionalProperties": false
 				},
-				"filter_action": {
-					"type": "string"
-				},
-				"filter_case_status": {
-					"type": "string"
-				},
 				"filter_member": {
 					"type": "string"
 				},
@@ -940,13 +1276,7 @@
 				"no_logs": {
 					"type": "string"
 				},
-				"no_moderation_cases": {
-					"type": "string"
-				},
 				"no_reason": {
-					"type": "string"
-				},
-				"no_warnings": {
 					"type": "string"
 				},
 				"open_case": {
@@ -985,9 +1315,6 @@
 				"refresh_command": {
 					"type": "string"
 				},
-				"refresh_moderation": {
-					"type": "string"
-				},
 				"remove_filter": {
 					"type": "string"
 				},
@@ -1016,12 +1343,6 @@
 					"type": "string"
 				},
 				"tab_commands": {
-					"type": "string"
-				},
-				"tab_moderation": {
-					"type": "string"
-				},
-				"tab_warnings": {
 					"type": "string"
 				},
 				"tabs_aria": {

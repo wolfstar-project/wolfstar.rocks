@@ -1,3 +1,4 @@
+import { honeypotErrors } from "#shared/errors";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import {
@@ -7,6 +8,7 @@ import {
 	parseGuildSettingsSaveResponse,
 	resolveGuildIconSrc,
 	resolveLegacyDashboardSection,
+	resolveLegacyLogsTab,
 	selectDashboardRailGuilds,
 } from "~/utils/guild-dashboard";
 import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
@@ -117,15 +119,16 @@ describe("resolveGuildIconSrc", () => {
 describe("guild settings save failure feedback", () => {
 	it("says what to fix when the server refused the honeypot's channel", () => {
 		const t = (key: string) => key;
-		const refused = { data: { code: "honeypot-trap-permissions" } };
+		const refused = { data: { code: honeypotErrors.TRAP_PERMISSIONS.code } };
 
 		expect(guildSettingsSaveFailureToast(t, refused).description).toBe(
 			"guild_settings.honeypot.errors.trap_permissions",
 		);
 		// Nested as ofetch wraps an h3 error body.
 		expect(
-			guildSettingsSaveFailureToast(t, { data: { data: { code: "honeypot-same-channel" } } })
-				.description,
+			guildSettingsSaveFailureToast(t, {
+				data: { data: { code: honeypotErrors.SAME_CHANNEL.code } },
+			}).description,
 		).toBe("guild_settings.honeypot.errors.same_channel");
 		expect(guildSettingsSaveFailureToast(t, new Error("network")).description).toBe(
 			"dashboard.update_failed_why dashboard.update_failed_fix",
@@ -272,6 +275,17 @@ describe("resolveLegacyDashboardSection", () => {
 
 	it("sends the removed Reports page to moderation, which holds its settings now", () => {
 		expect(resolveLegacyDashboardSection("reports")).toBe("moderation");
+	});
+
+	it("sends the Cases section, which became a tab of the logs, to the logs", () => {
+		expect(resolveLegacyDashboardSection("cases")).toBe("logs");
+		expect(resolveLegacyLogsTab("cases")).toBe("cases");
+	});
+
+	it("names no tab of the logs for the other sections", () => {
+		for (const slug of ["", "logs", "moderation", "commands"]) {
+			expect(resolveLegacyLogsTab(slug)).toBeNull();
+		}
 	});
 
 	it("leaves the sections that still exist alone", () => {

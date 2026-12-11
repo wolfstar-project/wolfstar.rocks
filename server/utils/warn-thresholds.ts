@@ -1,5 +1,5 @@
 import type { Snowflake } from "discord-api-types/v10";
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import { db } from "#server/database/prisma";
 import { notifyGuildSettingsUpdate } from "#server/database/settings/notify";
 import {
@@ -10,7 +10,7 @@ import {
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { createKeyedLock } from "#server/utils/keyed-lock";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import {
 	MAXIMUM_WARN_THRESHOLDS,
 	parseWarnThresholdCount,
@@ -18,7 +18,8 @@ import {
 	type WarnThresholdData,
 } from "#shared/utils/warn-thresholds";
 import { useLogger, withAuditMethods } from "evlog";
-import { createError as createH3Error } from "h3";
+import { getRouterParam } from "nuxt/server";
+import { createError as createH3Error } from "nuxt/server";
 
 /**
  * `authorize` hook of the warning threshold routes: who asks has to manage the
@@ -180,7 +181,7 @@ export function auditWarnThresholdChange(
 	};
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			changes: compactSettingsChanges(fields(change.before), fields(change.after)),
 			outcome: "success",

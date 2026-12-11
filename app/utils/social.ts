@@ -8,6 +8,7 @@ import type {
 	SocialTwitchEvent,
 } from "#shared/utils/social";
 import type { LogsPillTone } from "~/components/guild/logs/Pill.vue";
+import { isSocialProviderTurnedOff } from "#shared/utils/social";
 
 /** The mark of each platform. Written out in full, so the icon scanner finds them. */
 export const SOCIAL_PROVIDER_ICONS: Record<SocialSource, string> = {
@@ -111,7 +112,7 @@ function isFull({ used, maximum }: SocialSourceUsage): boolean {
 export interface SocialSourceOption {
 	source: SocialSource;
 	usage: SocialSourceUsage;
-	/** Why it cannot be picked: Staryl has no credentials for it, or the server has its maximum. */
+	/** Why it cannot be picked: Staryl has no credentials for it, it is turned off here, or the server has its maximum. */
 	blocked: "unavailable" | "full" | null;
 }
 
@@ -126,7 +127,10 @@ export function socialSourceOptions(state: SocialState): SocialSourceOption[] {
 		{ configured: state.twitchLiveConfigured, source: "TwitchLive" },
 		...state.providers
 			.filter((provider) => provider.manageable)
-			.map((provider) => ({ configured: provider.configured, source: provider.name })),
+			.map((provider) => ({
+				configured: provider.configured && !isSocialProviderTurnedOff(provider.name),
+				source: provider.name,
+			})),
 	];
 	return sources.map(({ configured, source }) => {
 		const usage = socialSourceUsage(state, source);

@@ -18,7 +18,7 @@
 			:hint="ts('guild_settings.automod.module_hint')"
 			:on="state.modulesAutomod === true"
 		>
-			<USwitch
+			<ManaSwitch
 				v-model="state.modulesAutomod"
 				:aria-label="
 					ts('guild_settings.modules.toggle_aria', { title: ts('dashboard.nav.automod') })
@@ -34,7 +34,7 @@
 				<span class="h-px flex-1 bg-base-content/15" aria-hidden="true"></span>
 			</div>
 			<!-- The channel and the switch side by side from `md` up, stacked on a phone. -->
-			<div class="mt-4 grid gap-4 md:grid-cols-2 md:gap-6">
+			<div class="mt-4 grid gap-4 @xl:grid-cols-2 @xl:gap-6">
 				<SelectChannel
 					v-for="config in ConfigurableAutomodChannels"
 					:key="config.key"
@@ -43,7 +43,7 @@
 					:label="translateEntry(config, 'name')"
 					:tooltip-title="translateEntry(config, 'description')"
 				/>
-				<div class="md:pt-6">
+				<div class="@xl:pt-6">
 					<GuildSettingsToggleRow
 						v-for="config in ConfigurableAutomodToggles"
 						:key="config.key"

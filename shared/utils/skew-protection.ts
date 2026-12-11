@@ -6,10 +6,12 @@
  */
 
 /**
- * Response header `defineWrappedResponseHandler` sets alongside its 409 when it
- * rejects a request coming from a build that no longer matches the server.
+ * Message of the 409 `defineWrappedResponseHandler` sends to a request coming
+ * from a build that no longer matches the server. The browser tells that 409 from
+ * any other by it: a header set before the throw never reaches the browser, since
+ * the error handler builds a response of its own from the error alone.
  */
-export const CLIENT_OUTDATED_HEADER = "x-client-outdated";
+export const CLIENT_OUTDATED_MESSAGE = "Client version outdated. Please refresh.";
 
 /** Cookie name `nuxt-skew-protection` derives for a root-mounted app. */
 export const DEFAULT_SKEW_COOKIE_NAME = "__nkpv";
@@ -72,7 +74,23 @@ export function resolveSkewCookie(config?: SkewCookieRuntimeConfig): ResolvedSke
 	};
 }
 
-/** True when a response is the 409 the server sends to an outdated client. */
-export function isClientOutdatedResponse(response: Pick<Response, "status" | "headers">): boolean {
-	return response.status === 409 && response.headers.get(CLIENT_OUTDATED_HEADER) !== null;
+/**
+ * True when a response is the 409 the server sends to an outdated client. The body
+ * is read from a clone, so the caller still gets the response untouched.
+ */
+export async function isClientOutdatedResponse(
+	response: Pick<Response, "status" | "clone">,
+): Promise<boolean> {
+	if (response.status !== 409) return false;
+	try {
+		const body: unknown = await response.clone().json();
+		return (
+			typeof body === "object" &&
+			body !== null &&
+			"message" in body &&
+			body.message === CLIENT_OUTDATED_MESSAGE
+		);
+	} catch {
+		return false;
+	}
 }

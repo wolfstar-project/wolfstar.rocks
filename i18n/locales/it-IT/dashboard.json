@@ -14,6 +14,7 @@
 		},
 		"discard_changes": "Elimina modifiche",
 		"dm": {
+			"actions": "",
 			"app_invite": "Invita {name}",
 			"bot_tag": "APP",
 			"direct_message": "Messaggio diretto",
@@ -64,7 +65,8 @@
 				"off": "",
 				"type_ban": "",
 				"type_mute": "",
-				"type_timeout": ""
+				"type_timeout": "",
+				"type_warning": ""
 			},
 			"denied_again": "",
 			"denied_now": "",
@@ -103,6 +105,7 @@
 				"title": ""
 			},
 			"empty_description": "",
+			"empty_hint": "",
 			"empty_title": "",
 			"errors": {
 				"appealed": "",
@@ -116,6 +119,8 @@
 				"unavailable": ""
 			},
 			"filter_aria": "",
+			"filter_empty_description": "",
+			"filter_empty_title": "",
 			"filters": {
 				"all": "",
 				"decided": "",
@@ -134,10 +139,10 @@
 			"load_failed": "",
 			"loading_aria": "",
 			"open_server": "",
-			"open_server_aria": "",
 			"pending_line": "",
 			"reason_none": "",
 			"retry": "",
+			"show_all": "",
 			"staff": "",
 			"status": {
 				"accepted": "",
@@ -148,23 +153,25 @@
 			},
 			"subtitle": "",
 			"summary_many": "",
-			"summary_none": "",
 			"summary_one": "",
 			"title": "",
 			"types": {
 				"ban": "",
 				"mute": "",
-				"timeout": ""
+				"timeout": "",
+				"warning": ""
 			},
 			"when": {
 				"banned": "",
 				"muted": "",
-				"timed_out": ""
+				"timed_out": "",
+				"warned": ""
 			},
 			"your_answers": ""
 		},
 		"nav": {
 			"access": "",
+			"antinuke": "",
 			"appeals": "",
 			"autodelete": "Auto-elimina",
 			"automessage": "",
@@ -178,18 +185,23 @@
 			"logs": "Log",
 			"moderation": "Moderazione",
 			"modules": "Moduli",
+			"onboarding": "",
 			"overview": "Panoramica",
 			"roles": "Ruoli",
 			"social": "",
 			"support_server": "Server di supporto"
 		},
+		"build_commit": "",
 		"nav_aria": "Impostazioni del server",
 		"nav_current_group": "La pagina aperta è in questo gruppo",
 		"nav_groups": {
-			"modules": "Moduli",
-			"resources": "Risorse"
+			"engagement": "",
+			"moderation": "",
+			"resources": "Risorse",
+			"utility": ""
 		},
-		"nav_module_off": "Il modulo è disattivato",
+		"nav_badge_beta": "",
+		"nav_badge_new": "",
 		"nav_pin": "Fissa {name}",
 		"nav_pinned": "Fissati",
 		"nav_recent": "Aperti di recente",
@@ -216,7 +228,7 @@
 		"unauthorized_title": "Non autorizzato",
 		"unsaved_bar": "Attenzione, hai modifiche non salvate.",
 		"unsaved_description": "Hai modifiche non salvate che andranno perse se lasci questa pagina.",
-		"unsaved_short": "Non salvato",
+		"status_saved": "",
 		"unsaved_title": "Modifiche non salvate",
 		"update_failed_fix": "Riprova più tardi. Se il problema persiste, contatta il supporto.",
 		"update_failed_message": "Impossibile aggiornare le impostazioni del server",
@@ -225,22 +237,124 @@
 		"user_settings_for": "Impostazioni utente di {name}",
 		"user_sign_out": "Esci"
 	},
+	"guild_cases": {
+		"actions": {
+			"cancel": "",
+			"warnings": "",
+			"errors": {
+				"forbidden": "",
+				"generic": "",
+				"invalid": "",
+				"not_found": "",
+				"unavailable": ""
+			}
+		},
+		"archive": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"done": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"title": ""
+		},
+		"delete": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"hint": "",
+			"title": ""
+		},
+		"dialog": {
+			"back": "",
+			"case_id": "",
+			"case_number": "",
+			"close_reason": "",
+			"closed": "",
+			"description": "",
+			"details_failed": "",
+			"history": "",
+			"loading_details": "",
+			"open_proof": "",
+			"proof": "",
+			"proof_gone": "",
+			"staff_note": "",
+			"staff_note_hint": ""
+		},
+		"edit": {
+			"action": "",
+			"done": "",
+			"duration": "",
+			"duration_hint": "",
+			"duration_placeholder": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"save": "",
+			"title": ""
+		},
+		"empty": "",
+		"filters": {
+			"button": "",
+			"id_invalid": "",
+			"id_placeholder": "",
+			"moderator": "",
+			"source": "",
+			"status": "",
+			"type": "",
+			"user": ""
+		},
+		"history": {
+			"empty": "",
+			"fields": {
+				"close_reason": "",
+				"duration": "",
+				"proof": "",
+				"reason": "",
+				"staff_note": "",
+				"status": ""
+			},
+			"loading": "",
+			"none": "",
+			"proof_message": "",
+			"status_closed": "",
+			"status_open": "",
+			"title": ""
+		},
+		"page_title": "",
+		"refresh": "",
+		"search_aria": "",
+		"search_placeholder": "",
+		"source": {
+			"all": "",
+			"bot": "",
+			"discord": "",
+			"native": "",
+			"native_mark": ""
+		},
+		"table_aria": "",
+		"untracked": {
+			"action": "",
+			"description": "",
+			"title": ""
+		}
+	},
 	"guild_logs": {
 		"all_actions": "Tutte le azioni",
 		"all_statuses": "Tutti gli stati",
 		"by_moderator": "da {name}",
 		"case": {
 			"created": "Creato",
-			"description": "Tutto ciò che WolfStar ha registrato per questo caso.",
 			"duration": "Durata",
-			"edit_hint": "Per cambiare il motivo o la durata, usa /case edit su Discord.",
 			"ended": "Terminato",
 			"ends": "Termina",
 			"message": "Messaggio",
 			"moderator": "Moderatore",
 			"no_nickname": "Nessun nickname",
 			"open_message": "Apri il messaggio su Discord",
-			"open_message_aria": "Apri il messaggio del caso {id} su Discord, si apre in una nuova scheda",
 			"previous_nickname": "Nickname precedente",
 			"reason": "Motivo",
 			"role": "Ruolo",
@@ -303,8 +417,6 @@
 			"slash": "Slash",
 			"user": "Menu utente"
 		},
-		"filter_action": "Filtra per tipo di azione",
-		"filter_case_status": "Filtra per stato del caso",
 		"filter_member": "Membro: {name}",
 		"filter_moderator": "Moderatore: {name}",
 		"filter_status": "Filtra per stato",
@@ -312,9 +424,7 @@
 		"no_commands_filter_match": "Nessun comando corrisponde ai filtri attuali.",
 		"no_filter_match": "Nessun caso corrisponde ai filtri attuali.",
 		"no_logs": "Nessun log trovato",
-		"no_moderation_cases": "Nessun caso di moderazione trovato",
 		"no_reason": "Nessun motivo fornito",
-		"no_warnings": "Nessun avvertimento trovato",
 		"open_case": "Apri il caso {id}",
 		"outcomes": {
 			"denied": "Negato",
@@ -327,19 +437,16 @@
 		"refresh_activity": "Aggiorna log delle attività",
 		"refresh_audit": "Aggiorna log di audit",
 		"refresh_command": "Aggiorna log dei comandi",
-		"refresh_moderation": "Aggiorna log di moderazione",
 		"remove_filter": "Rimuovi il filtro {filter}",
 		"result_succeeded": "Riuscito",
 		"search_aria": "Cerca nei log",
 		"search_placeholder": "Cerca nei log...",
-		"showing_entries": "Visualizzazione {from}–{to} di {total}",
+		"showing_entries": "Visualizzazione di {shown} su {total} voci",
 		"status_all": "Tutti i risultati",
 		"status_failed": "Non riuscito",
 		"status_success": "Riuscito",
 		"tab_activity": "Attività dashboard",
 		"tab_commands": "Comandi",
-		"tab_moderation": "Moderazione",
-		"tab_warnings": "Avvertimenti",
 		"tabs_aria": "Tipo di log",
 		"undo_action": "Annulla {action}",
 		"unknown": "Sconosciuto"

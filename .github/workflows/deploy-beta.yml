@@ -72,6 +72,9 @@ jobs:
           NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NUXT_PUBLIC_TURNSTILE_SITE_KEY }}
           SKEW_PROTECTION_BUNDLE_ASSETS: true
 
+      - name: 🔍 Check the Worker bundle has no Node-only module
+        run: node scripts/check-worker-bundle.ts
+
       - name: 🧹 Drop the client source maps
         run: find .output/public -name '*.map' -delete
 
@@ -92,3 +95,67 @@ jobs:
         with:
           path: .cache/skew-protection
           key: skew-protection-beta-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # A GitHub pre-release for each build that reached beta, tagged
+  # `v<next version>-beta.<n>` on the commit that was deployed. Put the `rc` label on
+  # the release PR once the release should only get fixes: the tags are then
+  # `v<next version>-rc.<n>` (a release candidate) until the label is taken off.
+  # The stable release (`release-tag.yml`, when the release PR merges) deletes them
+  # again. A newer push cancels this workflow, so a commit whose deploy was
+  # cancelled gets none.
+  prerelease:
+    name: 🏷️ Create the pre-release
+    needs: beta
+    if: github.event_name == 'push' && github.repository == 'wolfstar-project/wolfstar.rocks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the tag and the pre-release
+      pull-requests: read # does the release PR carry the rc label
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version: lts/*
+          run-install: false
+
+      - name: 🔢 Name the pre-release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$(gh pr list --base release --head main --state open --label rc --json number --jq length)" -gt 0 ]; then
+            STAGE=rc
+          else
+            STAGE=beta
+          fi
+          # Assigned first: `echo "$(cmd)"` would hide a failing `cmd` behind echo's exit status.
+          NAME=$(node scripts/prerelease.ts next "$STAGE")
+          FROM=$(node scripts/next-version.ts --from)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          # --notes-start-tag takes a tag; with no stable tag `--from` is the root commit.
+          if git rev-parse --quiet --verify "refs/tags/$FROM" > /dev/null; then
+            echo "from=$FROM" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 🏷️ Create the pre-release
+        if: steps.tag.outputs.name != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.name }}
+          FROM_REF: ${{ steps.tag.outputs.from }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --prerelease \
+            --latest=false \
+            --generate-notes \
+            ${FROM_REF:+--notes-start-tag "$FROM_REF"}

@@ -11,26 +11,24 @@
 			</p>
 		</div>
 		<div class="flex shrink-0 items-center gap-1">
-			<UButton
-				color="neutral"
-				variant="ghost"
+			<ManaButton
+				variant="secondary"
 				size="sm"
-				:icon="copied ? 'ic:round-check' : 'ic:round-content-copy'"
 				@click="copyServerId"
+				:icon="copied ? 'ic:round-check' : 'ic:round-content-copy'"
 			>
 				{{ copied ? ts("common.copied") : ts("guild_settings.general.copy_server_id") }}
-			</UButton>
-			<UButton
-				color="neutral"
-				variant="ghost"
+			</ManaButton>
+			<ManaButton
+				variant="secondary"
 				size="sm"
-				icon="ic:round-help-outline"
 				to="https://discord.gg/gqAnRyUXG8"
 				target="_blank"
 				rel="noopener noreferrer"
+				icon="ic:round-help-outline"
 			>
 				{{ ts("guild_settings.general.need_help") }}
-			</UButton>
+			</ManaButton>
 		</div>
 	</header>
 
@@ -45,36 +43,41 @@
 				{{ ts("guild_settings.setup.resume_description") }}
 			</p>
 		</div>
-		<UButton color="primary" @click="startSetup">
+		<ManaButton variant="primary" @click="startSetup">
 			{{ ts("guild_settings.setup.resume_action") }}
-		</UButton>
+		</ManaButton>
 	</div>
 
-	<dl
-		class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-7"
-		:aria-label="ts('guild_settings.general.server_stats_aria')"
-	>
-		<div
-			v-for="stat in serverStats"
-			:key="stat.label"
-			class="stat-card"
-			:class="{ 'stat-card--placeholder': stat.placeholder }"
+	<!-- Seven stats fill every row: the members lead and take the cells the
+	     others leave, until all seven fit side by side. The page's own width
+	     decides, not the window's, since the sidebar takes its share. -->
+	<div class="@container">
+		<dl
+			class="grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-7"
+			:aria-label="ts('guild_settings.general.server_stats_aria')"
 		>
-			<dt class="truncate text-xs font-semibold text-toned">{{ stat.label }}</dt>
-			<dd class="mt-1 font-mono text-xl font-bold">{{ stat.value }}</dd>
-			<dd class="mt-0.5 min-h-4 text-xs" :class="stat.noteClass ?? 'text-muted'">
-				{{ stat.note }}
-			</dd>
-		</div>
-	</dl>
+			<div
+				v-for="stat in serverStats"
+				:key="stat.label"
+				class="stat-card"
+				:class="{ 'stat-card--placeholder': stat.placeholder }"
+			>
+				<dt class="truncate text-xs font-semibold text-toned">{{ stat.label }}</dt>
+				<dd class="mt-1 font-mono text-xl font-bold tabular-nums">{{ stat.value }}</dd>
+				<dd class="mt-0.5 min-h-4 text-xs" :class="stat.noteClass ?? 'text-muted'">
+					{{ stat.note }}
+				</dd>
+			</div>
+		</dl>
+	</div>
 
-	<div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+	<div class="grid gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 		<section class="console-card flex flex-col" :aria-labelledby="chartHeadingId">
 			<div class="mb-4.5 flex items-baseline justify-between gap-3">
 				<h3 :id="chartHeadingId" class="text-base font-semibold">
 					{{ ts("guild_settings.general.mod_actions_title") }}
 				</h3>
-				<span class="font-mono text-xs text-muted">
+				<span class="font-mono text-xs text-muted tabular-nums">
 					{{ ts("guild_settings.general.mod_actions_total", { count: moderationTotal }) }}
 				</span>
 			</div>
@@ -112,7 +115,7 @@
 			:schema="schema"
 			:state="state"
 			:map-to-guild-data="mapToGuildData"
-			class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2"
+			class="mt-4 grid grid-cols-1 gap-5 @xl:grid-cols-2"
 			:aria-label="ts('guild_settings.general.form_aria')"
 			@error="onError"
 		>
@@ -162,6 +165,29 @@
 					</p>
 				</template>
 			</UFormField>
+			<UFormField :label="ts('guild_settings.general.time_format')" name="timeFormat">
+				<template #description>
+					<p id="timeformat-description" class="text-[0.8125rem] text-muted">
+						{{ ts("guild_settings.general.time_format_description") }}
+					</p>
+				</template>
+				<SelectBase
+					id="timeFormat"
+					v-model="timeFormatValue"
+					:options="timeFormatItems"
+					:clearable="false"
+					class="w-full"
+					:aria-label="ts('guild_settings.general.time_format')"
+					aria-describedby="timeformat-description"
+				/>
+			</UFormField>
+			<GuildSettingsToggleRow
+				v-model="ephemeralResponses"
+				name="ephemeralResponses"
+				class="@xl:col-span-2"
+				:title="ts('guild_settings.general.ephemeral_responses')"
+				:description="ts('guild_settings.general.ephemeral_responses_description')"
+			/>
 		</GuildSettingsForm>
 	</section>
 
@@ -197,7 +223,7 @@
 				</thead>
 				<tbody>
 					<tr v-for="entry in auditEntries" :key="entry.id">
-						<td>
+						<td class="activity-cell-date">
 							<time
 								class="font-mono text-xs whitespace-nowrap text-toned"
 								:datetime="new Date(entry.timestamp).toISOString()"
@@ -206,7 +232,7 @@
 								{{ formatActivityTime(entry.timestamp, now, timeLocale) }}
 							</time>
 						</td>
-						<td>
+						<td class="activity-cell-user">
 							<div class="flex min-w-0 items-center gap-2.5">
 								<UAvatar
 									v-bind="auditLogMemberAvatar(entry.member)"
@@ -223,7 +249,7 @@
 								</div>
 							</div>
 						</td>
-						<td>
+						<td class="activity-cell-action">
 							<div class="flex min-w-0 items-center gap-2.5">
 								<span
 									class="min-w-0 flex-auto text-[0.8125rem] leading-[1.45] text-toned"
@@ -446,6 +472,26 @@ const state = reactive<Schema>({
 		};
 	})(),
 	timezone: guildSettings.value?.timezone ?? DEFAULT_TIME_ZONE,
+	timeFormat: guildSettings.value?.timeFormat ?? DEFAULT_TIME_FORMAT,
+	ephemeralResponses: guildSettings.value?.ephemeralResponses ?? false,
+});
+
+// Each style shows today as the bot would write it. The minute is not kept
+// current: the example only has to show the shape.
+const timeFormatItems = computed(() =>
+	timeFormatOptions((key) => ts(key), new Date(), timeLocale.value),
+);
+const timeFormatValue = computed<string | string[] | null>({
+	get: () => state.timeFormat ?? DEFAULT_TIME_FORMAT,
+	set: (value) => {
+		if (typeof value === "string" && value !== "") state.timeFormat = value;
+	},
+});
+const ephemeralResponses = computed({
+	get: () => state.ephemeralResponses ?? false,
+	set: (value: boolean) => {
+		state.ephemeralResponses = value;
+	},
 });
 
 // The offsets are read once: a zone changes its offset twice a year at most.
@@ -480,6 +526,12 @@ function mapToGuildData(formState: Schema): Partial<GuildData> {
 	}
 	if (formState.timezone) {
 		changes.timezone = formState.timezone;
+	}
+	if (formState.timeFormat) {
+		changes.timeFormat = formState.timeFormat;
+	}
+	if (formState.ephemeralResponses !== undefined) {
+		changes.ephemeralResponses = formState.ephemeralResponses;
 	}
 
 	return changes;
@@ -527,13 +579,22 @@ async function onError(event: FormErrorEvent) {
 	border: 1px solid var(--home-border-subtle);
 }
 
+/* The lead stat: two cells of two or four columns, the whole row of three. */
+.stat-card:first-child {
+	@apply col-span-2 @xl:col-span-3 @3xl:col-span-2 @5xl:col-span-1;
+}
+
 /* Radii are spelled in pixels: this app's `rounded-lg` is 16px, twice the
    design's 8px.
    Date, user, action: a fixed first column and a 2:3 split of the rest. On
-   narrow screens the table scrolls sideways instead of crushing the columns. */
+   narrow screens the table scrolls sideways instead of crushing the columns.
+   Under 40rem of width (the table's own, not the window's) it stops being a
+   table: each row becomes a card, the person and the time on top and the
+   change below, wrapping however long its ids are. */
 .activity-table {
 	@apply overflow-x-auto rounded-[8px];
 	border: 1px solid var(--console-border);
+	container-type: inline-size;
 }
 
 .activity-table table {
@@ -560,5 +621,52 @@ async function onError(event: FormErrorEvent) {
 
 .activity-table-strong {
 	@apply font-semibold text-primary theme-light:text-default;
+}
+
+@container (max-width: 39.999rem) {
+	.activity-table table {
+		@apply block min-w-0;
+	}
+
+	/* Kept for screen readers; the card layout labels itself. */
+	.activity-table thead {
+		@apply sr-only;
+	}
+
+	.activity-table tbody {
+		@apply block;
+	}
+
+	.activity-table tr {
+		@apply grid gap-x-3 gap-y-2 px-3.5 py-3;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"user date"
+			"action action";
+		border-top: 1px solid var(--home-border-subtle);
+	}
+
+	.activity-table tbody tr:first-child {
+		border-top: 0;
+	}
+
+	.activity-table td {
+		@apply block min-w-0 p-0;
+		border-top: 0;
+	}
+
+	.activity-cell-user {
+		grid-area: user;
+	}
+
+	.activity-cell-date {
+		grid-area: date;
+		@apply self-start pt-0.5;
+	}
+
+	.activity-cell-action {
+		grid-area: action;
+		overflow-wrap: anywhere;
+	}
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
 	<ChannelWelcome class="discord-channel-welcome pb-0 font-whitney sm:px-6 sm:pt-12">
-		<ChannelWelcomeIcon>
+		<ChannelWelcomeIcon class="bg-newt-bg-hover">
 			<UIcon name="discord:text-channel" class="size-10" />
 		</ChannelWelcomeIcon>
 		<ChannelWelcomeTitle class="sm:text-[32px]">
@@ -11,7 +11,7 @@
 			}}<template v-if="topic">{{ ` ${topic}` }}</template>
 		</ChannelWelcomeDescription>
 		<!-- The showcase cannot edit the channel, so the action is decoration. -->
-		<ChannelWelcomeAction as="span">
+		<ChannelWelcomeAction as="span" class="bg-newt-bg-hover hover:bg-newt-bg-active">
 			<UIcon name="discord:edit" class="size-4 shrink-0" />
 			<span>{{ ts("discord.welcome.edit") }}</span>
 		</ChannelWelcomeAction>

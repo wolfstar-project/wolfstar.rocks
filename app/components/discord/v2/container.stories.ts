@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { confAccentColor, confSelectOptions } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../../.storybook/decorators";
+import preview from "../../../../.storybook/preview";
 import DiscordActionRow from "../action-row.vue";
 import DiscordButton from "../button.vue";
 import DiscordStringSelectMenu from "../string-select-menu.vue";
@@ -8,19 +8,16 @@ import DiscordV2Container from "./container.vue";
 import DiscordV2Separator from "./separator.vue";
 import DiscordV2TextDisplay from "./text-display.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordV2Container,
 	title: "Components/Discord/V2/Container",
 	decorators: [discordDecorator],
 	args: {
 		accentColor: confAccentColor,
 	},
-} satisfies Meta<typeof DiscordV2Container>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ConfMenu: Story = {
+export const ConfMenu = meta.story({
 	render: (args) => ({
 		components: {
 			DiscordV2Container,
@@ -54,4 +51,4 @@ Use the menu below to navigate:
 			</DiscordV2Container>
 		`,
 	}),
-};
+});

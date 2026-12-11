@@ -22,8 +22,6 @@ describe("DiscordChatInputCommandSuggestion", () => {
 		// ASSERT
 		expect(option.attributes("aria-selected")).toBe("true");
 		expect(option.attributes("tabindex")).toBe("0");
-		expect(option.attributes("aria-label")).toContain("/warn");
-		expect(option.attributes("aria-label")).toContain("Warn a member");
 		expect(wrapper.text()).toContain("/warn");
 		expect(wrapper.text()).toContain("Warn a member");
 		expect(wrapper.text()).toContain("WolfStar");

@@ -2,6 +2,7 @@
 	"$schema": "../../schemas/common.schema.json",
 	"a11y": {
 		"main_content": "",
+		"opens_new_tab": "",
 		"scroll_to_top": "",
 		"skip_to_content": ""
 	},
@@ -103,8 +104,6 @@
 		"legal": "",
 		"logo": "",
 		"other_apps": "",
-		"powered_by_cloudflare": "",
-		"powered_by_cloudflare_aria": "",
 		"privacy": "",
 		"product": "",
 		"site_footer": "",

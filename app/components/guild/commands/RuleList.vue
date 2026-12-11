@@ -1,5 +1,5 @@
 <template>
-	<ul>
+	<ul class="@container">
 		<li v-for="row in rows" :key="row.target" class="rule-row">
 			<p class="flex flex-wrap items-center gap-2">
 				<span class="text-sm font-bold">{{ row.name }}</span>
@@ -11,7 +11,7 @@
 				<div
 					v-for="list in row.lists"
 					:key="list.key"
-					class="grid gap-x-3 gap-y-0.5 py-0.75 sm:grid-cols-[8rem_minmax(0,1fr)]"
+					class="grid gap-x-3 gap-y-0.5 py-0.75 @lg:grid-cols-[8rem_minmax(0,1fr)]"
 				>
 					<dt class="text-xs font-semibold text-muted">{{ list.label }}</dt>
 					<dd class="text-[0.8125rem] wrap-anywhere text-toned">

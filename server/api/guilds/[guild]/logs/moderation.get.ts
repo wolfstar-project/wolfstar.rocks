@@ -1,108 +1,141 @@
 import type { ModerationLogEntry } from "#shared/types/moderation-log";
 import type {
-	ModerationActionName,
+	ModerationCaseSource,
 	ModerationCaseStatus,
 	ModerationTypeName,
 } from "#shared/types/moderation-types";
-import type { ResultType } from "@prisma/orm-postgres/components/runtime";
-import type { APIGuildMember } from "discord-api-types/v10";
 import { db } from "#server/database/prisma";
-import { fallbackMember, resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
+import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
+import { containsPattern } from "#server/utils/like-pattern";
+import { fetchCasesData, mapModerationRow } from "#server/utils/moderation/cases";
+import { getGuildParam } from "#server/utils/shared";
+import { asTimestampString } from "#server/utils/timestamp-string";
+import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ModerationLogQuerySchema } from "#shared/schemas";
 import {
-	decodeModerationRecord,
-	MODERATION_TYPE_CODE,
 	MODERATION_TYPE_ENCODED_MARKER,
-	moderationCaseStatus,
 	moderationRecordFilter,
 	moderationTypeFromCode,
 } from "#shared/types/moderation-types";
-import { parseModerationCaseExtra } from "#shared/utils/moderation-case";
+import { isCaseHash } from "#shared/utils/case-reference";
+import { isSnowflake } from "#shared/utils/snowflake";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { getValidatedQuery, getRequestURL } from "nuxt/server";
 import { parse } from "valibot";
 
-type ModerationRow = ResultType<typeof db.orm.public.ModerationAction>;
-type CaseDataRow = ResultType<typeof db.orm.public.ModerationCaseData>;
+defineRouteMeta({
+	openAPI: {
+		operationId: "getGuildsGuildLogsModeration",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
+			{
+				name: "limit",
+				in: "query",
+				required: false,
+				schema: { default: 30, type: "integer" },
+			},
+			{
+				name: "offset",
+				in: "query",
+				required: false,
+				schema: { default: 0, type: "integer" },
+			},
+			{
+				name: "userId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{
+				name: "moderatorId",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 20 },
+			},
+			{ name: "typeCode", in: "query", required: false, schema: { type: "integer" } },
+			{
+				name: "status",
+				in: "query",
+				required: false,
+				schema: { enum: ["open", "completed", "archived"], type: "string" },
+			},
+			{
+				name: "source",
+				in: "query",
+				required: false,
+				schema: { enum: ["discord", "bot"], type: "string" },
+			},
+			{
+				name: "from",
+				in: "query",
+				required: false,
+				schema: { type: "string", maxLength: 40 },
+			},
+			{ name: "to", in: "query", required: false, schema: { type: "string", maxLength: 40 } },
+			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								entries: { type: "array", items: { type: "object" } },
+								total: { type: "number" },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"404": { description: "Not Found" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
+
 type ModerationCollection = ReturnType<typeof db.orm.public.ModerationAction.where>;
 
-function mapModerationRow(
-	row: ModerationRow,
-	memberMap: Map<string, APIGuildMember>,
-	caseData: CaseDataRow | undefined,
-): ModerationLogEntry {
-	const targetId = String(row.targetId);
-	const moderatorId = String(row.moderatorId);
-	// `action` is only the closest action the table's enum has: a mute is stored
-	// as `AddRole`, a voice kick as `Kick`. The case type is decoded as the bot does.
-	const { type, metadata } = decodeModerationRecord(
-		row.action as ModerationActionName,
-		row.metadata,
-	);
-	const channelId = caseData?.channelId ?? null;
-	const messageId = caseData?.messageId ?? null;
-
-	return {
-		caseId: row.id,
-		guildId: String(row.guildId),
-		userId: targetId,
-		targetMember: memberMap.get(targetId) ?? fallbackMember(targetId),
-		moderatorId,
-		moderatorMember: memberMap.get(moderatorId) ?? fallbackMember(moderatorId),
-		typeCode: type === "Unknown" ? 0 : MODERATION_TYPE_CODE[type],
-		typeName: type,
-		reason: row.reason ?? null,
-		referenceId: row.referenceId ?? null,
-		duration: row.duration,
-		metadata,
-		status: moderationCaseStatus(metadata),
-		extra: parseModerationCaseExtra(caseData?.extraData ?? null),
-		message:
-			channelId === null || messageId === null
-				? null
-				: { channelId: String(channelId), messageId: String(messageId) },
-		createdAt: timestampStringToUtcIso(row.createdAt),
-	};
-}
-
 /**
- * Narrows the cases to one type, one state, or both. Filtering on `action`
- * would mix the types that share one, and the state lives in the flags, so the
- * rows are matched on every `metadata` value that encodes them, or, on a row
- * written without the marker, on its `action` and its plain flags.
+ * Narrows the cases to one type, one state, one source, or any of them.
+ * Filtering on `action` would mix the types that share one, and the state and
+ * the source live in the flags, so the rows are matched on every `metadata`
+ * value that encodes them, or, on a row written without the marker, on its
+ * `action` and its plain flags.
  */
-function whereTypeAndStatus(
+function whereTypeStatusAndSource(
 	collection: ModerationCollection,
 	type: ModerationTypeName | undefined,
 	status: ModerationCaseStatus | undefined,
+	source: ModerationCaseSource | undefined,
 ): ModerationCollection {
-	if (type === undefined && status === undefined) return collection;
+	if (type === undefined && status === undefined && source === undefined) return collection;
 
-	const { encodedMetadata, legacyActions, legacyMetadata } = moderationRecordFilter(type, status);
+	const { encodedMetadata, legacy } = moderationRecordFilter(type, status, source);
 	return collection.where((row) => {
 		const encoded = row.metadata.in(encodedMetadata);
-		// No row written without the marker can hold this type.
-		if (legacyActions?.length === 0) return encoded;
+		if (legacy.length === 0) return encoded;
 
 		return or(
 			encoded,
-			and(
-				legacyMetadata === null
-					? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
-					: row.metadata.in(legacyMetadata),
-				...(legacyActions === null ? [] : [row.action.in(legacyActions)]),
+			...legacy.map(({ action, metadata }) =>
+				and(
+					metadata === null
+						? row.metadata.lt(MODERATION_TYPE_ENCODED_MARKER)
+						: row.metadata.in(metadata),
+					row.action.in([action]),
+				),
 			),
 		);
 	});
-}
-
-/** What the cases on the page hold besides their rows, by case id. */
-async function fetchCasesData(guildId: string, caseIds: number[]) {
-	if (caseIds.length === 0) return new Map<number, CaseDataRow>();
-	const rows = await db.orm.public.ModerationCaseData.where((row) =>
-		and(row.guildId.eq(BigInt(guildId)), row.caseId.in(caseIds)),
-	).all();
-	return new Map(rows.map((row) => [row.caseId, row]));
 }
 
 export default defineWrappedCachedResponseHandler(
@@ -119,7 +152,7 @@ export default defineWrappedCachedResponseHandler(
 			throw createError({ message: "Guild not found", status: 404 });
 		}
 
-		const { limit, offset, userId, moderatorId, typeCode, status, from, to, q } =
+		const { limit, offset, userId, moderatorId, typeCode, status, source, from, to, q } =
 			await getValidatedQuery(event, (body) => parse(ModerationLogQuerySchema, body));
 
 		const type = typeCode === undefined ? undefined : moderationTypeFromCode(typeCode);
@@ -134,10 +167,33 @@ export default defineWrappedCachedResponseHandler(
 		if (moderatorId) {
 			filtered = filtered.where((row) => row.moderatorId.eq(BigInt(moderatorId)));
 		}
-		filtered = whereTypeAndStatus(filtered, type, status);
+		filtered = whereTypeStatusAndSource(filtered, type, status, source);
 		if (from) filtered = filtered.where((row) => row.createdAt.gte(asTimestampString(from)));
 		if (to) filtered = filtered.where((row) => row.createdAt.lte(asTimestampString(to)));
-		if (q) filtered = filtered.where((row) => row.reason.ilike(containsPattern(q)));
+		if (q) {
+			// The text is part of the reason, or an ID: a Discord ID (17 to 19
+			// digits) is the member's or the moderator's, a short number the case's
+			// own, and eight characters that start with a letter from a to f are
+			// the ID of a case.
+			const text = q.trim();
+			filtered = filtered.where((row) => {
+				const reason = row.reason.ilike(containsPattern(q));
+				if (isCaseHash(text.toLowerCase())) {
+					return or(reason, row.hash.eq(text.toLowerCase()));
+				}
+				if (isSnowflake(text)) {
+					return or(
+						reason,
+						row.targetId.eq(BigInt(text)),
+						row.moderatorId.eq(BigInt(text)),
+					);
+				}
+				// A case number is an `int4`: up to ten digits, and not past its maximum.
+				return /^\d{1,10}$/u.test(text) && Number(text) <= 2_147_483_647
+					? or(reason, row.id.eq(Number(text)))
+					: reason;
+			});
+		}
 
 		const [rows, { total }] = await Promise.all([
 			filtered

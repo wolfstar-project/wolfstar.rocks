@@ -1,165 +1,67 @@
 <template>
-	<div class="flex min-w-0 flex-col gap-1">
-		<p :id="labelId" :class="field ? 'text-sm font-medium' : 'text-[0.9375rem]'">
-			{{ label }}
-		</p>
-		<p v-if="description && !field" :id="descriptionId" class="text-[0.8125rem] text-muted">
-			{{ description }}
-		</p>
-		<div
-			class="flex flex-wrap items-center gap-2"
-			:class="field ? 'mt-0.5' : 'mt-1.5'"
-			role="group"
-			:aria-labelledby="labelId"
-			:aria-describedby="description ? descriptionId : undefined"
-		>
-			<!-- A field's empty state is its add button alone. -->
-			<span v-if="ids.length === 0 && !field" class="text-[0.8125rem] text-muted">
-				{{ emptyLabel ?? ts("select.nothing_chosen") }}
-			</span>
-			<span v-for="id in ids" :key="id" class="member-picker-chip">
-				<template v-if="known.get(id)">
-					<UAvatar
-						:src="avatarOf(known.get(id)!)"
-						:alt="''"
-						size="3xs"
-						class="shrink-0"
-					/>
-					{{ nameOf(known.get(id)!) }}
-				</template>
-				<template v-else-if="resolving">
-					<span class="font-mono text-xs">{{ id }}</span>
-				</template>
-				<template v-else>
-					<span class="font-mono text-xs">{{ id }}</span>
-					<span class="text-xs font-normal text-muted">
-						{{ ts("guild_member_picker.not_in_server") }}
-					</span>
-				</template>
-				<button
-					type="button"
-					class="member-picker-remove"
-					:data-remove="id"
-					:disabled
-					:aria-label="ts('select.remove_option', { name: chipName(id) })"
-					@click="remove(id)"
-				>
-					<UIcon name="ic:round-close" class="size-3.5" aria-hidden="true" />
-				</button>
-			</span>
-			<button
-				type="button"
-				class="member-picker-add"
-				:disabled
-				:aria-label="ts('guild_member_picker.add_to', { name: label })"
-				@click="open = true"
-			>
-				<UIcon name="ic:round-person-add" class="size-3.5" aria-hidden="true" />
-				{{ ts("guild_member_picker.add") }}
-			</button>
-		</div>
-		<p
-			v-if="description && field"
-			:id="descriptionId"
-			class="mt-0.5 text-[0.8125rem] leading-normal text-muted"
-		>
-			{{ description }}
-		</p>
-
-		<UModal
-			v-model:open="open"
-			:title="ts('guild_member_picker.dialog_title', { name: label })"
-			:description="ts('guild_member_picker.dialog_description')"
-			:ui="{ content: 'sm:max-w-130', body: 'p-0 sm:p-0' }"
-		>
-			<template #body>
-				<div class="px-5 pt-1 pb-3">
-					<UInput
-						v-model="query"
-						icon="ic:round-search"
-						:placeholder="ts('guild_member_picker.search_placeholder')"
-						:aria-label="ts('guild_member_picker.search_placeholder')"
-						:loading="pending"
-						class="w-full"
-					/>
-				</div>
-				<ul class="max-h-[min(60vh,32rem)] overflow-y-auto px-5 pb-4" aria-live="polite">
-					<li v-if="query.trim().length === 0" class="py-3 text-[0.8125rem] text-muted">
-						{{ ts("guild_member_picker.type_to_search") }}
-					</li>
-					<li
-						v-else-if="!pending && results.length === 0"
-						class="py-3 text-[0.8125rem] text-muted"
-					>
-						{{ ts("select.nothing_matches") }}
-					</li>
-					<li v-for="member in results" :key="member.id" class="member-picker-row">
-						<UAvatar :src="avatarOf(member)" :alt="''" size="sm" class="shrink-0" />
-						<span class="min-w-0 flex-auto">
-							<span class="block truncate text-sm font-semibold">{{
-								nameOf(member)
-							}}</span>
-							<span class="block truncate text-xs text-muted"
-								>@{{ member.user.username }}</span
-							>
-						</span>
-						<UButton
-							size="sm"
-							variant="soft"
-							:disabled="ids.includes(member.id)"
-							:aria-label="
-								ts('guild_member_picker.add_member', { name: nameOf(member) })
-							"
-							@click="add(member)"
-						>
-							{{
-								ids.includes(member.id)
-									? ts("guild_member_picker.added")
-									: ts("guild_member_picker.add")
-							}}
-						</UButton>
-					</li>
-				</ul>
-			</template>
-		</UModal>
-	</div>
+	<SelectChips
+		v-model="picked"
+		v-model:query="query"
+		v-model:open="open"
+		kind="member"
+		remote
+		:label
+		:description
+		:options
+		:resolved
+		:loading="!settled"
+		:disabled
+		:search-placeholder="ts('guild_member_picker.search_placeholder')"
+		:idle-text="ts('guild_member_picker.type_to_search')"
+		:list-hint
+	/>
 </template>
 
 <script setup lang="ts">
 import type { FlattenedMember } from "#shared/types/discord";
+import type { SelectOption } from "~/components/select/Base.vue";
+import { MEMBER_LIST_LIMIT } from "#shared/schemas/member-search";
 // Named, not auto-imported: knip only follows auto-imports of the `use*` composables.
 import { resolveGuildMembers } from "~/composables/useGuildMemberSearch";
+
+/**
+ * The members of a rule, picked the way roles and channels are: chips with an
+ * Add button, which opens a dialog. It lists the server's first members as it
+ * opens; typing searches them all by name or id, and each result is ticked on
+ * or off. A picked member who left
+ * the server stays, by id, so it can be removed.
+ */
 const {
 	ids,
 	guildId,
 	label,
 	description,
-	emptyLabel,
 	disabled = false,
-	field = false,
 } = defineProps<{
 	/** The picked members, by id. */
 	ids: readonly string[];
 	guildId: string;
 	label: string;
 	description?: string;
-	emptyLabel?: string;
 	disabled?: boolean;
-	/** Laid out as a select field: a field's label, and the description under the chips. */
-	field?: boolean;
 }>();
 
 const emit = defineEmits<{ "update:ids": [value: string[]] }>();
 
 const { ts } = useI18n();
 
-const labelId = useId();
-const descriptionId = useId();
-const open = ref(false);
 const query = ref("");
-const { results, pending } = useGuildMemberSearch(() => guildId, query);
+const open = ref(false);
+// What one types is searched without the `@` Discord writes before a name, which each row shows.
+const searched = computed(() => query.value.trim().replace(/^@/, "").trim());
+const { results, settled } = useGuildMemberSearch(
+	() => guildId,
+	searched,
+	// Nothing is asked for until the dialog opens.
+	open,
+);
 
-// The picked members whose names were resolved, kept as results add more.
+// The members whose names were resolved or found, kept as more come in.
 const known = reactive(new Map<string, FlattenedMember>());
 const resolving = ref(false);
 
@@ -180,71 +82,46 @@ watch(
 	{ immediate: true },
 );
 
-function nameOf(member: FlattenedMember): string {
-	return member.user.globalName ?? member.user.username;
-}
+// A member a search found keeps their name once ticked.
+watch(results, (found) => {
+	for (const member of found) known.set(member.id, member);
+});
 
-function avatarOf(member: FlattenedMember): string {
-	return avatarURL(member.user, { size: 64 });
-}
+const picked = computed<string[]>({
+	get: () => [...ids],
+	set: (value) => emit("update:ids", value),
+});
 
-function chipName(id: string): string {
-	const member = known.get(id);
-	return member ? nameOf(member) : id;
-}
+const options = computed<SelectOption[]>(() => results.value.map(memberOption));
 
-function add(member: FlattenedMember) {
-	known.set(member.id, member);
-	if (!ids.includes(member.id)) emit("update:ids", [...ids, member.id]);
-}
+// A full first page is only a part of the server: say so, so one searches for the rest.
+const listHint = computed(() =>
+	searched.value.length === 0 && results.value.length >= MEMBER_LIST_LIMIT
+		? ts("guild_member_picker.list_partial", { count: MEMBER_LIST_LIMIT })
+		: undefined,
+);
 
-function remove(id: string) {
-	emit(
-		"update:ids",
-		ids.filter((entry) => entry !== id),
-	);
+// How the picked members read: by name, or by id once they left the server.
+const resolved = computed<SelectOption[]>(() =>
+	ids.map((id) => {
+		const member = known.get(id);
+		if (member) return memberOption(member);
+		return {
+			value: id,
+			label: id,
+			chipNote: resolving.value ? undefined : ts("guild_member_picker.not_in_server"),
+		};
+	}),
+);
+
+function memberOption(member: FlattenedMember): SelectOption {
+	const { globalName, username } = member.user;
+	return {
+		value: member.id,
+		// The display name over the username; a member with none shows the username alone.
+		label: globalName || username,
+		note: globalName ? `@${username}` : undefined,
+		avatar: avatarURL(member.user, { size: 64 }),
+	};
 }
 </script>
-
-<style scoped>
-@reference "@/assets/css/main.css";
-
-.member-picker-chip {
-	@apply inline-flex h-7 items-center gap-1.5 rounded-full bg-base-content/8 py-0 pr-1.5 pl-1.5 text-[0.8125rem] font-semibold;
-}
-
-.member-picker-remove {
-	@apply flex size-5 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 opacity-70;
-	color: inherit;
-}
-
-.member-picker-remove:hover:not(:disabled) {
-	@apply opacity-100;
-	background-color: color-mix(in oklab, currentcolor 15%, transparent);
-}
-
-.member-picker-add {
-	@apply inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-transparent px-3 text-[0.8125rem] font-semibold;
-	border: 1px dashed var(--field-border);
-	color: var(--ui-text-toned);
-}
-
-.member-picker-add:hover:not(:disabled) {
-	background-color: var(--field-surface);
-}
-
-.member-picker-add:disabled,
-.member-picker-remove:disabled {
-	@apply cursor-default opacity-50;
-}
-
-.member-picker-add:focus-visible,
-.member-picker-remove:focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: 1px;
-}
-
-.member-picker-row {
-	@apply flex items-center gap-3 rounded-md py-2;
-}
-</style>

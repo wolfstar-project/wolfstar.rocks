@@ -1,8 +1,7 @@
 /**
- * Section and guild switches that respect staged settings changes. Staged
- * edits are kept per guild and survive a section switch, so only leaving the
- * guild is parked in `pendingNavigation` for the layout's "unsaved changes"
- * dialog to confirm or cancel.
+ * Section and guild switches that respect unsaved edits. Staged guild settings
+ * survive section switches, but Anti-Nuke policy drafts live in the cards and
+ * require confirmation before leaving the section.
  *
  * Kept apart from `useActiveGuild()` on purpose: `useGuildSettingsChanges()`
  * depends on the active guild, so folding this in would make the two
@@ -11,6 +10,7 @@
 export function useDashboardNavigation() {
 	const { activeGuildId, pendingNavigation, section, selectGuild, setSection } = useActiveGuild();
 	const { guildSettingsChanges } = useGuildSettingsChanges();
+	const { hasUnsavedPolicyDrafts } = useAntiNukePolicyDrafts();
 
 	const hasStagedChanges = computed(
 		() =>
@@ -22,6 +22,10 @@ export function useDashboardNavigation() {
 		if (slug === section.value) {
 			return;
 		}
+		if (hasUnsavedPolicyDrafts.value) {
+			pendingNavigation.value = { section: slug };
+			return;
+		}
 		setSection(slug);
 	}
 
@@ -29,7 +33,7 @@ export function useDashboardNavigation() {
 		if (guildId === activeGuildId.value) {
 			return;
 		}
-		if (hasStagedChanges.value) {
+		if (hasStagedChanges.value || hasUnsavedPolicyDrafts.value) {
 			pendingNavigation.value = { guildId };
 			return;
 		}

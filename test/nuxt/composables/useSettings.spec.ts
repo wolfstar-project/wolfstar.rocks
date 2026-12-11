@@ -1,6 +1,5 @@
-import type { MockInstance } from "vitest";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 import { DEFAULT_CUSTOM_THEME } from "~/utils/color-themes";
 
@@ -13,30 +12,10 @@ mockNuxtImport("useColorMode", () => () => mockColorMode);
 
 const STORAGE_KEY = "wolfstar-settings";
 
-// Vitest browser mode runs test files in parallel same-origin iframes that all
-// share one localStorage. StorageEvents coming from those sibling documents are
-// always trusted, and VueUse's listenToStorageChanges sync would let them reset
-// this file's settings ref mid-test. Same-document sync dispatches synthetic
-// (untrusted) events, so it keeps working.
-function blockCrossDocumentStorageEvents(event: StorageEvent) {
-	if (event.isTrusted) event.stopImmediatePropagation();
-}
-
 describe("useSettings", () => {
-	let setItemSpy: MockInstance<(key: string, value: string) => void>;
-
-	beforeAll(() => {
-		window.addEventListener("storage", blockCrossDocumentStorageEvents, true);
-	});
-
-	afterAll(() => {
-		window.removeEventListener("storage", blockCrossDocumentStorageEvents, true);
-	});
-
 	beforeEach(() => {
 		vi.resetModules();
 		localStorage.clear();
-		setItemSpy = vi.spyOn(Storage.prototype, "setItem");
 		mockColorMode.preference = "system";
 		mockColorMode.value = "light";
 	});
@@ -45,16 +24,12 @@ describe("useSettings", () => {
 		// Flush the pending settings persistence before clearing so stored locale
 		// preferences do not leak into the app boot of later test files.
 		await nextTick();
-		setItemSpy.mockRestore();
 		localStorage.clear();
 	});
 
-	// Sibling test files can clobber the shared localStorage at any time, so
-	// persistence assertions read this document's own writes from the spy
-	// instead of reading the storage back.
 	function lastPersistedSettings(): unknown {
-		const lastWrite = setItemSpy.mock.calls.filter(([key]) => key === STORAGE_KEY).at(-1);
-		return lastWrite ? JSON.parse(lastWrite[1]) : undefined;
+		const stored = localStorage.getItem(STORAGE_KEY);
+		return stored === null ? undefined : JSON.parse(stored);
 	}
 
 	async function setupSettings() {

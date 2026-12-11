@@ -18,6 +18,8 @@ import { ConfigurationFileVersion } from "#shared/utils/settings-transfer";
 export const TransferableSettings = [
 	["language", "language"],
 	["timezone", "timezone"],
+	["time-format", "timeFormat"],
+	["ephemeral-responses", "ephemeralResponses"],
 	["modules.automod", "modulesAutomod"],
 	["modules.moderation", "modulesModeration"],
 	["modules.roles", "modulesRoles"],
@@ -51,7 +53,7 @@ export const TransferableSettings = [
 	["appeals.enabled", "appealsEnabled"],
 	["appeals.bans", "appealsBans"],
 	["appeals.mutes", "appealsMutes"],
-	["appeals.timeouts", "appealsTimeouts"],
+	["appeals.warnings", "appealsWarnings"],
 	["appeals.anonymous", "appealsAnonymous"],
 	["appeals.thread", "appealsThread"],
 	["appeals.cooldown-days", "appealsCooldownDays"],
@@ -60,6 +62,7 @@ export const TransferableSettings = [
 	["logs.message-update-style", "logsMessageUpdateStyle"],
 	["logs.reaction-emoji-include-twemoji", "logsReactionEmojiIncludeTwemoji"],
 	["logs.webhooks", "logsWebhooks"],
+	["logs.components-layout", "logsComponentsLayout"],
 	["moderation.track-bans", "moderationTrackBans"],
 	["moderation.track-timeouts", "moderationTrackTimeouts"],
 	["moderation.track-roles", "moderationTrackRoles"],
@@ -109,9 +112,12 @@ export const BotOnlySettings: ReadonlySet<string> = new Set([
  * The settings the bot no longer has, which a file exported before may still
  * hold: an import leaves them out instead of reporting them. The questions of
  * the appeals became the first form of the guild, which a file does not carry.
+ * `appeals.timeouts` is `appeals.mutes` now: a timeout is a mute that Discord
+ * keeps.
  */
 export const RemovedSettings: ReadonlySet<string> = new Set([
 	"appeals.questions",
+	"appeals.timeouts",
 	"modules.commands",
 ]);
 

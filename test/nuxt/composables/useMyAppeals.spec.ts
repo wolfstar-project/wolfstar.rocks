@@ -1,8 +1,7 @@
 import type { AppealPage, MyAppealEntry, MyAppealsResponse } from "#shared/utils/my-appeals";
-import type { H3Event } from "h3";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getQuery } from "h3";
+import { HttpResponse, http, type JsonBodyType } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD = "234567890123456789";
 
@@ -41,34 +40,32 @@ let listGate: Promise<void> | null = null;
 let lastQuery: Record<string, unknown> = {};
 let lastBody: unknown;
 let pageAnswer: () => AppealPage;
-let submitAnswer: () => unknown;
+let submitAnswer: () => JsonBodyType;
 
-registerEndpoint("/api/users/appeals", {
-	method: "GET",
-	handler: async (event) => {
+server.use(
+	http.get("/api/users/appeals", async ({ request }) => {
 		listCalls += 1;
-		if (listFails) throw createError({ statusCode: 429, statusMessage: "Too Many Requests" });
-		lastQuery = getQuery(event);
+		if (listFails)
+			return errorResponse({ statusCode: 429, statusMessage: "Too Many Requests" });
+		lastQuery = Object.fromEntries(new URL(request.url).searchParams);
 		const answer = listAnswer();
 		if (listGate) {
 			const gate = listGate;
 			listGate = null;
 			await gate;
 		}
-		return answer;
-	},
-});
+		return HttpResponse.json(answer);
+	}),
+);
 
-registerEndpoint(`/api/users/appeals/${GUILD}`, { method: "GET", handler: () => pageAnswer() });
+server.use(http.get(`/api/users/appeals/${GUILD}`, () => HttpResponse.json(pageAnswer())));
 
-// h3's `readBody` needs Node's `Buffer`, which the browser runner lacks.
-registerEndpoint(`/api/users/appeals/${GUILD}/builtin`, {
-	method: "POST",
-	handler: async (event: H3Event) => {
-		lastBody = await event.web?.request?.json();
-		return submitAnswer();
-	},
-});
+server.use(
+	http.post(`/api/users/appeals/${GUILD}/builtin`, async ({ request }) => {
+		lastBody = await request.json();
+		return HttpResponse.json(submitAnswer());
+	}),
+);
 
 describe("useMyAppeals", () => {
 	beforeEach(() => {
@@ -88,7 +85,7 @@ describe("useMyAppeals", () => {
 	});
 
 	it("lists the member's cases, with the server of the bot's link", async () => {
-		const { entries, openCount, status } = useMyAppeals({ guild: GUILD });
+		const { entries, openCount, status } = useMyAppeals({ guilds: [GUILD] });
 		await vi.waitUntil(() => status.value === "success", { timeout: 2000 });
 
 		expect(lastQuery).toMatchObject({ guild: GUILD });
@@ -103,7 +100,7 @@ describe("useMyAppeals", () => {
 
 	it("says appeals are unavailable when the bridge to the bot is off", async () => {
 		pageAnswer = () => {
-			throw createError({ statusCode: 503, statusMessage: "Service Unavailable" });
+			throw errorResponse({ statusCode: 503, statusMessage: "Service Unavailable" });
 		};
 		const { loadPage } = useMyAppeals();
 		expect(await loadPage(GUILD)).toStrictEqual({ ok: false, code: "unavailable" });
@@ -237,7 +234,7 @@ describe("useMyAppeals", () => {
 	it("gives the code the bot refused the appeal with, and generic for one it does not know", async () => {
 		const { submit } = useMyAppeals();
 		submitAnswer = () => {
-			throw createError({
+			throw errorResponse({
 				statusCode: 409,
 				statusMessage: "Conflict",
 				data: { code: "appealed" },
@@ -246,7 +243,7 @@ describe("useMyAppeals", () => {
 		expect(await submit(GUILD, null, 212, {})).toStrictEqual({ ok: false, code: "appealed" });
 
 		submitAnswer = () => {
-			throw createError({
+			throw errorResponse({
 				statusCode: 400,
 				statusMessage: "Bad Request",
 				data: { code: "strange" },

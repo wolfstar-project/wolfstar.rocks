@@ -8,11 +8,17 @@
 
 		<WolfstarProductProofSection />
 
-		<WolfstarModerationShowcaseSection />
+		<SectionBoundary>
+			<WolfstarModerationShowcaseSection />
+		</SectionBoundary>
 
-		<WolfstarDashboardSection />
+		<SectionBoundary>
+			<WolfstarDashboardSection />
+		</SectionBoundary>
 
-		<WolfstarCommandsSection />
+		<SectionBoundary>
+			<WolfstarCommandsSection />
+		</SectionBoundary>
 
 		<OtherApps :apps="[otherApps.Staryl]" />
 
@@ -36,13 +42,15 @@ useSeoMetadata({
 const otherApps = useApp();
 const Invites = useInvites();
 const site = useSiteConfig();
+// nuxt-site-config types `name` as optional; nuxt.config.ts always sets it.
+const siteName = site.name ?? "WolfStar";
 
 useDiscordLinkCard(() => ({
 	buttons: [{ label: ts("marketing.wolfstar.cta.invite"), url: Invites.WolfStar }],
 	description: ts("marketing.wolfstar.seo.description"),
-	thumbnailDescription: site.name,
+	thumbnailDescription: siteName,
 	thumbnailUrl: `${site.url}/avatars/wolfstar.png`,
-	title: site.name,
+	title: siteName,
 }));
 const { buildInfo } = useAppConfig();
 const buildTime = computed(() => new Date(buildInfo.time));

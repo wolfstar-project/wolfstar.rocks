@@ -64,6 +64,50 @@ describe("usePersistedAsyncData", () => {
 		second.unmount();
 	});
 
+	it("asks once when several components read a key with no kept answer", async () => {
+		const readers = await mountSuspended(Readers);
+
+		await vi.waitFor(() => expect(readers.text()).toBe("111"));
+		await new Promise((resolve) => setTimeout(resolve, 250));
+		expect(answers).toBe(1);
+		readers.unmount();
+	});
+
+	it("asks again when refreshed by hand while a read is on its way", async () => {
+		let refresh: (() => Promise<void>) | undefined;
+		// The first read waits until the test lets it go, so the refresh is
+		// sure to start while it is still on its way.
+		let releaseFirst: (() => void) | undefined;
+		const firstHeld = new Promise<void>((resolve) => {
+			releaseFirst = resolve;
+		});
+		const Refreshable = defineComponent({
+			setup() {
+				const asyncData = usePersistedAsyncData(
+					() => "probe",
+					async () => {
+						const answer = ++answers;
+						if (answer === 1) await firstHeld;
+						return { answer };
+					},
+				);
+				refresh = () => asyncData.refresh();
+				return () =>
+					h("p", asyncData.data.value ? String(asyncData.data.value.answer) : "none");
+			},
+		});
+		const wrapper = await mountSuspended(Refreshable);
+		await vi.waitFor(() => expect(answers).toBe(1));
+
+		const refreshed = refresh?.();
+		releaseFirst?.();
+		await refreshed;
+
+		expect(wrapper.text()).toBe("2");
+		expect(answers).toBe(2);
+		wrapper.unmount();
+	});
+
 	it("fetches behind a kept answer once, however many components read the key", async () => {
 		const first = await mountSuspended(Probe);
 		await vi.waitFor(() => expect(first.text()).toBe("1"));

@@ -13,7 +13,7 @@
 			</label>
 		</div>
 
-		<ScrollArea variant="overlay" auto-hide class="dm-list-scroll">
+		<ManaScroller fade class="dm-list-scroll">
 			<nav class="dm-list" :aria-label="ts('dashboard.dm.title')">
 				<!-- The member's own appeals: a page of the Home above the threads. -->
 				<button
@@ -71,7 +71,7 @@
 					{{ ts("select.nothing_matches") }}
 				</p>
 			</nav>
-		</ScrollArea>
+		</ManaScroller>
 
 		<DashboardAccountCard :floating />
 	</div>
@@ -79,7 +79,6 @@
 
 <script setup lang="ts">
 import type { DirectMessageThreadId } from "~/utils/direct-messages";
-import { ScrollArea } from "~/components/ui/scrollbar";
 /** The Home's sidebar: the bots' threads, searchable, above the account card. */
 const { floating = false } = defineProps<{
 	/** Lays the account card over the server rail, as the server sidebar does. */
@@ -92,9 +91,9 @@ const emit = defineEmits<{
 }>();
 
 const { ts } = useI18n();
-const { threads, threadId, openThread, unreadCount, page, openAppeals, appealGuildId } =
+const { threads, threadId, openThread, unreadCount, page, openAppeals, appealGuilds } =
 	useDirectMessages();
-const { openCount } = useMyAppeals({ guild: appealGuildId });
+const { openCount } = useMyAppeals({ guilds: appealGuilds });
 
 const query = ref("");
 
@@ -141,13 +140,17 @@ function showAppeals() {
 
 .dm-sidebar {
 	@apply flex h-full min-h-0 flex-col;
-	background-color: var(--console-surface);
+	/* No fill of its own: the panel is the shell's sidebar, the same one the server
+	   view shows, so the Home and a server read as one grey. */
 }
 
+/* As high as the page's header bar and drawn with its line, so the two read as
+   one rule across the panel. */
 .dm-sidebar-header {
-	@apply flex h-12 shrink-0 items-center px-2.5;
-	border-bottom: 1px solid var(--home-border-subtle);
-	box-shadow: var(--console-shadow-low);
+	@apply flex shrink-0 items-center px-2.5;
+	box-sizing: border-box;
+	height: var(--mana-header-height, 44px);
+	border-bottom: 1px solid var(--border-subtle);
 }
 
 .dm-search {
@@ -175,12 +178,12 @@ function showAppeals() {
 }
 
 /* The thumb stops 4px above the floating account card. */
-.dm-sidebar--floating .dm-list-scroll {
-	--newt-scrollbar-inset-end: calc(4.75rem + 4px);
+.dm-sidebar--floating .dm-list-scroll::-webkit-scrollbar-track {
+	margin-block-end: calc(4.75rem + 4px);
 
 	/* Clear of the phone's taller account card. */
 	@variant max-sm {
-		--newt-scrollbar-inset-end: calc(7rem + 4px);
+		margin-block-end: calc(7rem + 4px);
 	}
 }
 

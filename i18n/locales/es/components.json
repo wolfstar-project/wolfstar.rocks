@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "",
 			"create_thread": "",
+			"invite_members": "",
 			"label": "",
 			"members_in": "",
 			"no_results": "",
@@ -52,8 +53,7 @@
 		},
 		"command": {
 			"label": "",
-			"matched": "",
-			"suggestion": ""
+			"matched": ""
 		},
 		"composer": {
 			"close_apps": "",
@@ -113,7 +113,6 @@
 		"message": {
 			"app_badge": "",
 			"dismiss": "",
-			"dismiss_aria": "",
 			"ephemeral_notice": "",
 			"from": "",
 			"only_you": "",
@@ -142,20 +141,30 @@
 		}
 	},
 	"feedback": {
+		"add_images": "",
 		"description": "Informa de un error o comparte tus opiniones con el equipo de WolfStar.",
+		"drop_hint": "",
 		"email": "Correo electrónico",
 		"email_placeholder": "tu@email.com",
+		"image_limit_error": "",
+		"image_size_error": "",
+		"image_type_error": "",
+		"images": "",
+		"images_help": "",
 		"message": "Mensaje",
 		"message_placeholder": "Cuéntanos qué piensas...",
 		"name": "Nombre",
 		"name_placeholder": "Tu nombre",
+		"remove_image": "",
 		"send": "Enviar comentarios",
 		"send_failed_description": "No se pudo enviar el comentario. Inténtalo de nuevo.",
 		"send_failed_title": "Error al enviar",
 		"sent_description": "Gracias por ayudar a mejorar WolfStar.",
 		"sent_title": "Comentarios enviados",
 		"sent_toast_description": "Gracias por ayudar a mejorar WolfStar.",
-		"title": "Enviar comentarios"
+		"submit": "",
+		"title": "Enviar comentarios",
+		"unavailable": ""
 	},
 	"pwa": {
 		"dismiss": "Cerrar",
@@ -168,13 +177,19 @@
 		"add": "",
 		"add_to": "",
 		"clear": "",
+		"clear_search": "",
 		"clear_selected": "Limpiar selección",
-		"days": "Días",
+		"dialog_help_channel": "",
+		"dialog_help_member": "",
+		"dialog_help_role": "",
 		"done": "",
-		"hours": "Horas",
+		"group_count": "",
+		"keyboard_hint": "",
 		"max_duration": "Duración máxima",
 		"min_duration": "Duración mínima",
-		"minutes": "Minutos",
+		"no_channel_matches": "",
+		"no_member_matches": "",
+		"no_role_matches": "",
 		"none": "Ninguno",
 		"nothing_chosen": "",
 		"nothing_matches": "",
@@ -182,8 +197,26 @@
 		"pick_role": "",
 		"remove_option": "",
 		"search": "Buscar...",
-		"seconds": "Segundos",
+		"searching": "",
+		"selected": "",
+		"selected_count": "",
 		"unknown_channel": "",
 		"unknown_role": ""
+	},
+	"mana": {
+		"loading": "",
+		"close": "",
+		"clear": "",
+		"remove": "",
+		"resize_sidebar": "",
+		"resize_aside": "",
+		"no_results": "",
+		"select_placeholder": "",
+		"back": "",
+		"add_attachment": "",
+		"send_message": "",
+		"user_area": "",
+		"decrement": "",
+		"increment": ""
 	}
 }

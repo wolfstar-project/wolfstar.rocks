@@ -1,10 +1,10 @@
 import type { AppealSubmissionAnswers, AppealSubmitError } from "#shared/utils/my-appeals";
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import { isRowId } from "#server/database/settings/ids";
 import { AppealSubmitErrors, BuiltInAppealFormPath } from "#shared/utils/my-appeals";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { isObject } from "@sapphire/utilities";
-import { createError as createH3Error, getRouterParam } from "h3";
+import { createError as createH3Error, getRouterParam } from "nuxt/server";
 
 /** The most answers an appeal carries: a form has five questions, the rest is noise. */
 export const MaximumAppealSubmissionAnswers = 25;
@@ -22,12 +22,14 @@ function appealError(
 	statusMessage: string,
 	code: AppealSubmitError,
 	errors?: string[],
+	cause?: Error,
 ) {
 	return createH3Error({
 		statusCode,
 		statusMessage,
 		message: statusMessage,
 		data: { code, ...(errors === undefined ? {} : { errors }) },
+		...(cause === undefined ? {} : { cause }),
 	});
 }
 
@@ -125,7 +127,20 @@ export function throwBotRefusal(error: unknown): never {
 	// A 401 refuses the session the dashboard minted for the member: the bridge
 	// is misconfigured (a wrong secret or cookie name), which is the dashboard's
 	// fault and must reach Sentry, not pass for the member's own 401.
-	if (refusal === null || refusal.status >= 500 || refusal.status === 401) {
+	if (refusal?.status === 401) {
+		// The hint names settings, so it rides in the cause (logged, sent to Sentry),
+		// not in the message the member's browser receives.
+		throw appealError(
+			502,
+			"The bot could not be reached",
+			"generic",
+			undefined,
+			new Error(
+				"The bot refused the dashboard's session: check that NUXT_BOT_API_OAUTH_SECRET and NUXT_BOT_API_OAUTH_COOKIE match the bot's OAUTH_SECRET and OAUTH_COOKIE",
+			),
+		);
+	}
+	if (refusal === null || refusal.status >= 500) {
 		throw appealError(502, "The bot could not be reached", "generic");
 	}
 

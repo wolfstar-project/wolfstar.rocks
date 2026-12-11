@@ -1,17 +1,21 @@
 import type { Overwrite } from "#shared/utils/command-permissions";
 import type { APIGuild, APIGuildMember, APIOverwrite } from "discord-api-types/v10";
 import { memberPermissions } from "#server/utils/discord/admin";
+import { commandPermissionErrors } from "#shared/errors";
 import { allChannelsId, everyoneId } from "#shared/utils/command-permissions";
 import { ApplicationCommandPermissionType, PermissionFlagsBits } from "discord-api-types/v10";
 
+type EditorErrors = typeof commandPermissionErrors;
+
+/** The first requirement an editor fails, with the error the write answers with. */
 export type EditorRequirementFailure =
-	| { code: "manage-guild" }
-	| { code: "manage-roles" }
-	| { code: "role-above"; roleId: string }
-	| { code: "channel-hidden"; channelId: string }
-	| { code: "unknown-role"; roleId: string }
-	| { code: "unknown-channel"; channelId: string }
-	| { code: "command-unavailable" };
+	| { error: EditorErrors["MANAGE_GUILD"] }
+	| { error: EditorErrors["MANAGE_ROLES"] }
+	| { error: EditorErrors["ROLE_ABOVE"]; roleId: string }
+	| { error: EditorErrors["CHANNEL_HIDDEN"]; channelId: string }
+	| { error: EditorErrors["UNKNOWN_ROLE"]; roleId: string }
+	| { error: EditorErrors["UNKNOWN_CHANNEL"]; channelId: string }
+	| { error: EditorErrors["COMMAND_UNAVAILABLE"] };
 
 /** What a channel needs to say who can see it. */
 export interface ChannelOverwrites {
@@ -92,11 +96,11 @@ export function checkEditorRequirements({
 	const base = memberPermissions(guild, member);
 	const administrator = has(base, PermissionFlagsBits.Administrator);
 	if (!administrator && !has(base, PermissionFlagsBits.ManageGuild))
-		return { code: "manage-guild" };
+		return { error: commandPermissionErrors.MANAGE_GUILD };
 	if (!administrator && !has(base, PermissionFlagsBits.ManageRoles))
-		return { code: "manage-roles" };
+		return { error: commandPermissionErrors.MANAGE_ROLES };
 	if (!administrator && requiredPermissions !== null && !has(base, requiredPermissions)) {
-		return { code: "command-unavailable" };
+		return { error: commandPermissionErrors.COMMAND_UNAVAILABLE };
 	}
 
 	const highest = highestRolePosition(guild, member);
@@ -108,14 +112,17 @@ export function checkEditorRequirements({
 	for (const row of rows) {
 		if (row.type === ApplicationCommandPermissionType.Role && row.id !== everyone) {
 			const position = positions.get(row.id);
-			if (position === undefined) return { code: "unknown-role", roleId: row.id };
-			if (position >= highest) return { code: "role-above", roleId: row.id };
+			if (position === undefined)
+				return { error: commandPermissionErrors.UNKNOWN_ROLE, roleId: row.id };
+			if (position >= highest)
+				return { error: commandPermissionErrors.ROLE_ABOVE, roleId: row.id };
 		}
 		if (row.type === ApplicationCommandPermissionType.Channel && row.id !== allChannels) {
 			const channel = channelsById.get(row.id);
-			if (!channel) return { code: "unknown-channel", channelId: row.id };
+			if (!channel)
+				return { error: commandPermissionErrors.UNKNOWN_CHANNEL, channelId: row.id };
 			if (!administrator && !canViewChannel(guild, member, base, channel)) {
-				return { code: "channel-hidden", channelId: row.id };
+				return { error: commandPermissionErrors.CHANNEL_HIDDEN, channelId: row.id };
 			}
 		}
 	}

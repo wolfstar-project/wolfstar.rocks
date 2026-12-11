@@ -42,6 +42,7 @@ moderation management. Built for you, the Super Admin.</sup>
 - [✨ Features](#-features)
 - [🛳 Self-Hosting WolfStar.rocks](#-self-hosting-wolfstarrocks)
 - [🚀 Self-Hosting WolfStar.rocks Requirements](#-self-hosting-wolfstarrocks-requirements)
+- [🉑 Translating WolfStar.rocks](#-translating-wolfstarrocks)
 - [⌨️ Local Development](#️-local-development)
 - [💻 Online Development](#-online-development)
 - [🤝 Contributing](#-contributing)
@@ -81,10 +82,8 @@ to review moderation, command, and settings history.
 - **Accessibility**: Built with semantic HTML, keyboard navigation, and
   reduced-motion support.
 
-**On the roadmap**
-
-- **Real-time Updates**: Live updates for guild data and bot status.
-- **Dashboard Analytics**: Server statistics and bot usage metrics.
+See the [roadmap](ROADMAP.md) for what is planned next, tracked in [issue
+#773][roadmap-issue].
 
 </div>
 
@@ -218,6 +217,17 @@ directly instead:
 
 </div>
 
+<div id="-translating-wolfstarrocks">
+
+## 🉑 Translating WolfStar.rocks <a href="https://app.tolgee.io/projects/33768/community" target="_blank"><img src="https://docs.tolgee.io/img/badges/translate-with-tolgee.svg" alt="Translate with Tolgee" align="right"></a>
+
+We use **Tolgee** to translate WolfStar.rocks into different languages. If you'd
+like to help by contributing new translations or improving existing ones,
+[**click here**](https://app.tolgee.io/projects/33768/community). Thanks for any
+contributions!
+
+</div>
+
 <div id="️-local-development">
 
 ## ⌨️ Local Development
@@ -332,6 +342,7 @@ Copyright © 2024 [WolfStar][profile-link]. <br /> This project is
 [github-forks-shield]:
   https://shieldcn.dev/github/forks/wolfstar-project/wolfstar.rocks?variant=branded
 [github-issues-link]: https://github.com/wolfstar-project/wolfstar.rocks/issues
+[roadmap-issue]: https://github.com/wolfstar-project/wolfstar.rocks/issues/773
 [github-issues-shield]:
   https://shieldcn.dev/github/issues/wolfstar-project/wolfstar.rocks?variant=branded
 [github-license-link]:

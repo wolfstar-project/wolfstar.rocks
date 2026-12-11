@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { Reaction, ReactionGroup } from "~/components/ui/reaction";
 import { caseEmbedColor } from "~/storybook/discord-fixtures";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordEmbed from "./embed.vue";
 import DiscordMention from "./mention.vue";
 import DiscordMessage from "./message.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordMessage,
 	title: "Components/Discord/Message",
 	decorators: [discordDecorator],
@@ -21,20 +21,17 @@ const meta = {
 			options: ["baddie", "louduser", "redstar", "stella", "wolfstar"],
 		},
 	},
-} satisfies Meta<typeof DiscordMessage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: (args) => ({
 		components: { DiscordMessage },
 		setup: () => ({ args }),
 		template: `<DiscordMessage v-bind="args">Saved all changes.</DiscordMessage>`,
 	}),
-};
+});
 
-export const WithCommandReply: Story = {
+export const WithCommandReply = meta.story({
 	args: {
 		reply: {
 			kind: "command",
@@ -52,9 +49,9 @@ export const WithCommandReply: Story = {
 			</DiscordMessage>
 		`,
 	}),
-};
+});
 
-export const WithMessageReply: Story = {
+export const WithMessageReply = meta.story({
 	args: {
 		name: "redstar",
 		reply: {
@@ -68,9 +65,9 @@ export const WithMessageReply: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordMessage v-bind="args">On it — checking the audit log.</DiscordMessage>`,
 	}),
-};
+});
 
-export const Ephemeral: Story = {
+export const Ephemeral = meta.story({
 	args: {
 		ephemeral: true,
 	},
@@ -79,9 +76,9 @@ export const Ephemeral: Story = {
 		setup: () => ({ args }),
 		template: `<DiscordMessage v-bind="args">Only you can see this configuration menu.</DiscordMessage>`,
 	}),
-};
+});
 
-export const WithEmbedAndReactions: Story = {
+export const WithEmbedAndReactions = meta.story({
 	args: {
 		reply: {
 			kind: "command",
@@ -121,4 +118,4 @@ export const WithEmbedAndReactions: Story = {
 			</DiscordMessage>
 		`,
 	}),
-};
+});

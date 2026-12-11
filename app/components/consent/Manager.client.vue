@@ -1,5 +1,5 @@
 <template>
-	<div class="consent-manager">
+	<div v-if="!isStorybook" class="consent-manager">
 		<!-- nuxt-cookie-control writes the choice to its cookies from this component's
 		     watchers; its own bar and modal are replaced by the notice and dialog below. -->
 		<CookieControl class="hidden" aria-hidden="true" />
@@ -45,27 +45,35 @@
 			</div>
 		</section>
 
-		<ConsentSettingsDialog />
+		<!-- Mounted the first time it is asked for, and kept so that it can animate out. -->
+		<LazyConsentSettingsDialog v-if="settingsRequested" />
 	</div>
 </template>
 
 <script setup lang="ts">
+const isStorybook = import.meta.env.STORYBOOK === "true";
 const { ts } = useI18n();
 const titleId = useId();
 const route = useRoute();
 const { hasChosen, isSettingsOpen, isEnabled, acceptAll, acceptNecessary } = useCookieConsent();
+const settingsRequested = ref(isSettingsOpen.value);
+watch(isSettingsOpen, (open) => {
+	if (open) settingsRequested.value = true;
+});
 
 // A choice made during the visit takes effect at once, and a visitor who allowed
 // replay on a marketing page gets it once a client-side navigation reaches the
 // dashboard; sentry.client.config.ts applies the stored choice on a full load.
-watch(
-	[() => hasChosen.value && isEnabled(CONSENT_COOKIE_IDS.sessionReplay), () => route.path],
-	([allowed, path]) => {
-		if (allowed) startSessionReplay(path);
-		else stopSessionReplay();
-	},
-	{ immediate: true },
-);
+if (!isStorybook) {
+	watch(
+		[() => hasChosen.value && isEnabled(CONSENT_COOKIE_IDS.sessionReplay), () => route.path],
+		([allowed, path]) => {
+			if (allowed) startSessionReplay(path);
+			else stopSessionReplay();
+		},
+		{ immediate: true },
+	);
+}
 </script>
 
 <style scoped>

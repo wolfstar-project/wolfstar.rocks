@@ -81,6 +81,21 @@ describe("socialSourceOptions", () => {
 		]);
 	});
 
+	// Staryl may call X configured while its API still refuses every add.
+	it("blocks a platform the dashboard has turned off, whatever Staryl says", () => {
+		const options = socialSourceOptions(
+			state({
+				providers: [
+					{ configured: true, manageable: true, name: "X" },
+					{ configured: true, manageable: true, name: "YouTube" },
+				],
+			}),
+		);
+
+		expect(options.find((option) => option.source === "X")?.blocked).toBe("unavailable");
+		expect(options.find((option) => option.source === "YouTube")?.blocked).toBeNull();
+	});
+
 	it("counts each source against its own maximum", () => {
 		const options = socialSourceOptions(
 			state({

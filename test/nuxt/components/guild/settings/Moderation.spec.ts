@@ -1,4 +1,5 @@
 import type { GuildData } from "#server/database";
+import { ManaNumberInput } from "#components";
 import { ConfigurableModerationToggles } from "#shared/utils/settingsDataEntries";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -226,7 +227,7 @@ describe("moderation guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		const input = wrapper.findComponent(NumberField).findComponent({ name: "UInputNumber" });
+		const input = wrapper.findComponent(NumberField).findComponent(ManaNumberInput);
 		input.vm.$emit("update:modelValue", 99);
 		await nextTick();
 		await nextTick();
@@ -307,4 +308,19 @@ describe("moderation guild settings", () => {
 
 		expect(wrapper.text()).toContain("A lockdown takes at most 25 channels.");
 	});
+
+	it("says when more blocked reporters are picked than the settings keep", async () => {
+		mockGuildSettings.value = createMockGuildData("123456789012345678", {
+			reportsBlockedUsers: Array.from({ length: 251 }, (_, index) =>
+				String(100_000_000_000_000_000n + BigInt(index)),
+			),
+		});
+		const wrapper = await mountSuspended(Moderation);
+
+		await nextTick();
+		await nextTick();
+
+		expect(wrapper.text()).toContain("At most 250 members can be blocked.");
+		// 251 member chips take a few seconds to draw on a busy runner.
+	}, 20_000);
 });

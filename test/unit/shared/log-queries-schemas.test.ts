@@ -166,6 +166,14 @@ describe("ReportQuerySchema", () => {
 		});
 	});
 
+	it("takes a search, trimmed and not longer than the other logs allow", () => {
+		expect(safeParse(ReportQuerySchema, { q: "  spam " })).toMatchObject({
+			success: true,
+			output: { q: "spam" },
+		});
+		expect(safeParse(ReportQuerySchema, { q: "a".repeat(201) }).success).toBe(false);
+	});
+
 	it("refuses a status the enum does not have", () => {
 		expect(safeParse(ReportQuerySchema, { status: "Closed" }).success).toBe(false);
 		expect(safeParse(ReportQuerySchema, { status: "open" }).success).toBe(false);

@@ -11,12 +11,12 @@
 				})
 			}}
 		</UBadge>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(true)">
+		<ManaButton variant="secondary" size="sm" @click="setAll(true)">
 			{{ ts("guild_settings.modules.enable_all") }}
-		</UButton>
-		<UButton color="neutral" variant="outline" size="sm" @click="setAll(false)">
+		</ManaButton>
+		<ManaButton variant="secondary" size="sm" @click="setAll(false)">
 			{{ ts("guild_settings.modules.disable_all") }}
-		</UButton>
+		</ManaButton>
 	</DashboardPageHeader>
 
 	<GuildSettingsForm
@@ -26,17 +26,17 @@
 		:aria-label="ts('guild_settings.modules.form_aria')"
 		@error="onError"
 	>
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<UFormField
 				v-for="module in moduleCards"
 				:key="module.section"
 				:name="module.key"
-				class="console-card flex flex-col transition-opacity"
+				class="console-card flex flex-col"
 				:ui="{ container: 'flex h-full flex-1 flex-col' }"
 			>
 				<div class="flex items-start justify-between gap-3">
 					<span
-						class="flex size-11 shrink-0 items-center justify-center rounded-lg"
+						class="flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-(--motion-base) ease-console"
 						:class="
 							isOn(module)
 								? 'bg-primary/15 text-primary'
@@ -46,28 +46,25 @@
 					>
 						<UIcon :name="module.icon" class="size-5.5" />
 					</span>
-					<div class="flex shrink-0 items-center gap-2.5">
-						<UBadge
-							v-if="module.kind !== 'switch'"
-							:color="isOn(module) ? 'success' : 'neutral'"
-							variant="subtle"
-							class="font-semibold"
-						>
-							{{ statusLabel(module) }}
-						</UBadge>
-						<USwitch
-							v-model="state[module.key]"
-							class="shrink-0"
-							:aria-label="
-								ts('guild_settings.modules.toggle_aria', {
-									title: ts(module.labelKey),
-								})
-							"
-						/>
-					</div>
+					<ManaSwitch
+						v-model="state[module.key]"
+						:disabled="isLocked(module.key)"
+						class="shrink-0"
+						:aria-label="
+							ts('guild_settings.modules.toggle_aria', {
+								title: ts(module.labelKey),
+							})
+						"
+					/>
 				</div>
-				<div class="mt-3 min-w-0 flex-1" :class="{ 'opacity-60': !state[module.key] }">
-					<p class="text-base font-bold">{{ ts(module.labelKey) }}</p>
+				<div
+					class="mt-3 min-w-0 flex-1 transition-opacity duration-(--motion-base) ease-console"
+					:class="{ 'opacity-60': !state[module.key] }"
+				>
+					<p class="flex flex-wrap items-center gap-2 text-base font-bold">
+						{{ ts(module.labelKey) }}
+						<DashboardNavBadge :slug="module.section" />
+					</p>
 					<p class="mt-1 text-[0.8125rem] leading-snug text-muted">
 						{{ ts(module.descriptionKey) }}
 					</p>
@@ -84,9 +81,8 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
+					<ManaButton
+						variant="secondary"
 						size="sm"
 						:disabled="module.kind === 'switch' && !isOn(module)"
 						@click="goToSection(module.section)"
@@ -96,7 +92,7 @@
 								? ts("guild_settings.modules.enable_first")
 								: ts("guild_settings.modules.configure")
 						}}
-					</UButton>
+					</ManaButton>
 				</div>
 			</UFormField>
 
@@ -127,14 +123,9 @@
 					</p>
 				</div>
 				<div class="mt-4 flex justify-end">
-					<UButton
-						color="neutral"
-						variant="ghost"
-						size="sm"
-						@click="goToSection(module.slug)"
-					>
+					<ManaButton variant="secondary" size="sm" @click="goToSection(module.slug)">
 						{{ ts("dashboard.coming_soon.learn_more") }}
-					</UButton>
+					</ManaButton>
 				</div>
 			</section>
 		</div>
@@ -150,7 +141,7 @@
 				{{ ts("guild_settings.modules.staryl_subtitle") }}
 			</p>
 		</div>
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
 			<GuildExternalModuleCard
 				v-for="module in EXTERNAL_GUILD_MODULES"
 				:key="module.key"
@@ -174,7 +165,6 @@ import type { ExternalModuleCardStatus } from "~/components/guild/ExternalModule
 import type { AutoChannelSlug } from "~/composables/useAutoChannels";
 const { tc, ts } = useI18n();
 const toast = useToast();
-const invites = useInvites();
 const { goToSection } = useDashboardNavigation();
 const { guildSettings } = useGuildSettings();
 
@@ -244,6 +234,22 @@ const moduleCards: AnyModuleCard[] = [
 		section: "joinguard",
 	},
 	{
+		descriptionKey: "guild_settings.modules.descriptions.antinuke",
+		icon: "lucide:shield-alert",
+		key: "antiNukeEnabled",
+		kind: "switch",
+		labelKey: "dashboard.nav.antinuke",
+		section: "antinuke",
+	},
+	{
+		descriptionKey: "guild_settings.modules.descriptions.onboarding",
+		icon: "lucide:list-checks",
+		key: "onboardingEnabled",
+		kind: "switch",
+		labelKey: "dashboard.nav.onboarding",
+		section: "onboarding",
+	},
+	{
 		descriptionKey: "guild_settings.modules.descriptions.appeals",
 		icon: "lucide:scale",
 		key: "appealsEnabled",
@@ -297,23 +303,22 @@ function isOn(module: AnyModuleCard): boolean {
 	return state[module.key] === true;
 }
 
-function statusLabel(module: SetupModuleCard | ListModuleCard): string {
-	if (module.kind === "list") {
-		return tc("guild_settings.modules.channel_count", lists[module.section].rows.value.length);
-	}
-	// Whether it has its channel, which the switch keeps while it is off.
-	return guildSettings.value?.honeypotChannel
-		? ts("guild_settings.modules.set_up")
-		: ts("guild_settings.modules.not_set_up");
-}
-
 // Modules the bot has and the dashboard cannot configure yet.
 const announcedModules = DASHBOARD_NAV.filter((item) => item.comingSoon);
 
 const enabledCount = computed(() => countEnabledModules(state));
 
+// The Anti-Nuke's switch is the owner's and the immune users': for anyone
+// else it stays as it is, which Enable all and Disable all leave alone too.
+const antiNuke = useAntiNukeAccess();
+
+function isLocked(key: (typeof MODULE_SWITCH_KEYS)[number]): boolean {
+	return key === "antiNukeEnabled" && !antiNuke.access.value.canEdit;
+}
+
 function setAll(enabled: boolean) {
 	for (const key of MODULE_SWITCH_KEYS) {
+		if (isLocked(key)) continue;
 		state[key] = enabled;
 	}
 }
@@ -338,7 +343,7 @@ const externalStatus = computed<
 						),
 					}
 				: status.kind === "not-installed"
-					? { kind: "not-installed", inviteUrl: invites.Staryl }
+					? { kind: "not-installed", inviteUrl: starylInviteURL(activeGuildId.value) }
 					: status,
 	};
 });

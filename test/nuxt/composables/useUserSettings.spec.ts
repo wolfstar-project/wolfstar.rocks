@@ -1,7 +1,8 @@
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 function deferred() {
 	let resolve!: () => void;
@@ -33,9 +34,8 @@ describe("useUserSettings", () => {
 		let patches = 0;
 		let firstDone = false;
 		let secondAfterFirst = false;
-		registerEndpoint("/api/users/settings", {
-			method: "PATCH",
-			handler: async () => {
+		server.use(
+			http.patch("/api/users/settings", async () => {
 				patches += 1;
 				if (patches === 1) {
 					await firstHeld.promise;
@@ -43,9 +43,9 @@ describe("useUserSettings", () => {
 				} else {
 					secondAfterFirst = firstDone;
 				}
-				return { report: false };
-			},
-		});
+				return HttpResponse.json({ report: false });
+			}),
+		);
 		const { settings } = await setup();
 
 		const first = settings.setReport(false);
@@ -68,17 +68,16 @@ describe("useUserSettings", () => {
 	it("keeps the newest change when an older save fails", async () => {
 		const firstHeld = deferred();
 		let patches = 0;
-		registerEndpoint("/api/users/settings", {
-			method: "PATCH",
-			handler: async () => {
+		server.use(
+			http.patch("/api/users/settings", async () => {
 				patches += 1;
 				if (patches === 1) {
 					await firstHeld.promise;
-					throw createError({ statusCode: 503 });
+					return errorResponse({ statusCode: 503 });
 				}
-				return { report: true };
-			},
-		});
+				return HttpResponse.json({ report: true });
+			}),
+		);
 		const { settings } = await setup();
 
 		const off = settings.setReport(false);

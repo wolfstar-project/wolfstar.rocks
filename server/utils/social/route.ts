@@ -4,13 +4,13 @@ import type {
 	SocialSubscription,
 	SocialTwitchSubscription,
 } from "#shared/utils/social";
-import type { H3Event } from "h3";
+import type { H3Event } from "nitro/h3";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
-import { guildSettingsUpdate } from "#shared/audit/actions";
+import { guildAudit } from "#shared/audit/actions";
 import { isSocialErrorCode } from "#shared/utils/social";
 import { useLogger, withAuditMethods } from "evlog";
-import { createError as createH3Error } from "h3";
+import { createError as createH3Error } from "nuxt/server";
 
 /**
  * `authorize` hook of the Social module's routes: who asks has to manage the
@@ -27,6 +27,11 @@ export const authorizeSocialManager = authorizeGuildManager(
  */
 function socialError(statusCode: number, statusMessage: string, code: SocialErrorCode) {
 	return createH3Error({ data: { code }, message: statusMessage, statusCode, statusMessage });
+}
+
+/** Answers an add for a platform the dashboard has turned off, as Staryl does for one it has no credentials for. */
+export function throwSocialProviderTurnedOff(): never {
+	throw socialError(422, "Provider is turned off", "provider-not-configured");
 }
 
 /** Answers a request whose body or path the validator refused. */
@@ -82,7 +87,7 @@ function auditSocialChange(
 	const { guild, member } = useManagedGuild(event);
 
 	withAuditMethods(useLogger(event)).audit(
-		guildSettingsUpdate({
+		guildAudit.SETTINGS_UPDATE({
 			actor: { type: "user", id: member.user.id, displayName: member.user.username },
 			changes: compactSettingsChanges(before, after),
 			outcome: "success",

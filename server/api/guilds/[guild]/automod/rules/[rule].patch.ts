@@ -10,7 +10,89 @@ import {
 import { updateAutoModerationRule } from "#server/utils/automod/rules";
 import { parseAutoModerationRulePatch } from "#server/utils/automod/validation";
 import { useManagedGuild } from "#server/utils/guilds/manager";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isSnowflake } from "#shared/utils/snowflake";
+import { defineRouteMeta } from "nitro";
+import { getRouterParam, readBody } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "patchGuildsGuildAutomodRulesRule",
+		description:
+			"`PATCH /api/guilds/:guild/automod/rules/:rule`: edits a rule. The body has what changes; the options that are not given keep their value, and the type of a rule cannot change.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							name: { type: "string" },
+							enabled: { type: "boolean" },
+							softAction: { type: "integer" },
+							hardAction: {
+								enum: [
+									"None",
+									"Warning",
+									"Mute",
+									"Kick",
+									"Softban",
+									"Ban",
+									"VoiceKick",
+								],
+							},
+							hardActionDuration: {},
+							escalation: {},
+							escalationDuration: {},
+							response: {},
+							logChannelId: { type: ["string", "null"] },
+							options: { type: "object" },
+						},
+					},
+				},
+			},
+			description: "Validated by parseAutoModerationRulePatch.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								id: { type: "string" },
+								guildId: { type: "string" },
+								name: { type: "string" },
+								type: { type: "string" },
+								enabled: { type: "boolean" },
+								softAction: { type: "number" },
+								hardAction: { type: "string" },
+								hardActionDuration: {
+									anyOf: [{ type: "null" }, { type: "number" }],
+								},
+								thresholdMaximum: { type: "number" },
+								thresholdDuration: { type: "number" },
+								ignoredRoles: { type: "array", items: { type: "string" } },
+								ignoredChannels: { type: "array", items: { type: "string" } },
+								options: { type: "object" },
+								escalation: { type: "array", items: { type: "object" } },
+								escalationDuration: { type: "number" },
+								response: { anyOf: [{ type: "null" }, { type: "string" }] },
+								logChannelId: { anyOf: [{ type: "null" }, { type: "string" }] },
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PATCH /api/guilds/:guild/automod/rules/:rule`: edits a rule. The body has

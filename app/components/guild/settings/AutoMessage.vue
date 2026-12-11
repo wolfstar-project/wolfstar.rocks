@@ -1,13 +1,12 @@
 <template>
 	<GuildAutoSection slug="automessage">
 		<template #default="{ rows, edit, remove, channelName }">
-			<ul
-				class="flex flex-col gap-3"
-				:aria-label="ts('guild_settings.automessage.list_aria')"
-			>
-				<li v-for="row in rows" :key="row.id" class="console-card">
+			<ul :aria-label="ts('guild_settings.automessage.list_aria')">
+				<li v-for="row in rows" :key="row.id" class="auto-message-row">
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-						<h2 class="text-[0.9375rem] font-bold">{{ channelName(row.channelId) }}</h2>
+						<h3 class="text-sm font-semibold text-highlighted">
+							{{ channelName(row.channelId) }}
+						</h3>
 						<UBadge color="neutral" variant="subtle" class="font-mono">
 							{{
 								ts("guild_settings.automessage.every", {
@@ -27,38 +26,35 @@
 							}}
 						</time>
 						<span class="flex-1"></span>
-						<UButton
-							color="neutral"
-							variant="ghost"
+						<ManaButton
+							variant="icon-only"
 							size="sm"
-							icon="ic:round-edit"
 							:aria-label="
 								ts('guild_settings.automessage.edit_aria', {
 									channel: channelName(row.channelId),
 								})
 							"
 							@click="edit(row)"
+							icon="ic:round-edit"
 						/>
-						<UButton
-							color="neutral"
-							variant="ghost"
+						<ManaButton
+							variant="icon-only"
 							size="sm"
-							icon="ic:round-close"
 							:aria-label="
 								ts('guild_settings.automessage.remove_aria', {
 									channel: channelName(row.channelId),
 								})
 							"
 							@click="remove(row)"
+							icon="ic:round-close"
 						/>
 					</div>
 
 					<p class="auto-message-content">{{ row.content }}</p>
 
 					<div class="mt-3 flex items-center gap-2.5">
-						<USwitch
+						<ManaSwitch
 							:model-value="row.mentions"
-							:loading="pending === row.channelId"
 							:disabled="pending !== null"
 							:aria-label="
 								ts('guild_settings.automessage.mentions_aria', {
@@ -68,6 +64,11 @@
 							@update:model-value="
 								toggleMentions(row, $event, channelName(row.channelId))
 							"
+						/>
+						<ManaSpinner
+							v-if="pending === row.channelId"
+							type="spinningCircleSimple"
+							class="size-4"
 						/>
 						<span class="text-[0.8125rem] text-muted">
 							{{
@@ -136,9 +137,16 @@ async function toggleMentions(row: AutoMessage, mentions: boolean, channel: stri
 <style scoped>
 @reference "@/assets/css/main.css";
 
+.auto-message-row {
+	@apply py-4 first:pt-0 last:pb-0;
+}
+
+.auto-message-row + .auto-message-row {
+	border-top: 1px solid var(--home-border-subtle);
+}
+
 .auto-message-content {
-	@apply mt-3 rounded-md px-3 py-2.5 text-sm break-words whitespace-pre-wrap;
+	@apply mt-2.5 rounded-md px-3 py-2.5 text-sm text-pretty break-words whitespace-pre-wrap;
 	background-color: var(--field-surface);
-	border-left: 4px solid var(--color-primary);
 }
 </style>

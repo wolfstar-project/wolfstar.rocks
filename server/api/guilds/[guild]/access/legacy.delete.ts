@@ -1,11 +1,50 @@
 import { writeSettingsTransaction } from "#server/database";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
-import { guildAccessLegacyRemoved, guildSettingsAccessDenied } from "#shared/audit/actions";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { guildAudit } from "#shared/audit/actions";
 import { LegacyRemovalSchema } from "#shared/schemas";
 import { stripLegacyNodes } from "#shared/utils/dashboard-access";
 import { createError, useLogger, withAuditMethods } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { readValidatedBody } from "nuxt/server";
 import { parse } from "valibot";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "deleteGuildsGuildAccessLegacy",
+		description:
+			"`DELETE /api/guilds/:guild/access/legacy`: removes every legacy permission node of the server, keeping its dashboard access rules. The owner's alone, as in the bot, and confirmed by typing `REMOVE`.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: { confirm: { const: "REMOVE" } },
+						required: ["confirm"],
+					},
+				},
+			},
+			description: "Validated by LegacyRemovalSchema.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: { type: "object", properties: { removed: { type: "number" } } },
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `DELETE /api/guilds/:guild/access/legacy`: removes every legacy permission
@@ -19,7 +58,7 @@ export default defineWrappedResponseHandler(
 
 		if (member.user.id !== guild.owner_id) {
 			log.audit(
-				guildSettingsAccessDenied({
+				guildAudit.SETTINGS_ACCESS_DENIED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "denied",
@@ -47,7 +86,7 @@ export default defineWrappedResponseHandler(
 		if (removed > 0) {
 			await trx.write({ permissionsUsers: users, permissionsRoles: roles }).submit();
 			log.audit(
-				guildAccessLegacyRemoved({
+				guildAudit.ACCESS_LEGACY_REMOVED({
 					actor: { type: "user", id: member.user.id, displayName: member.user.username },
 					target: { type: "guild", id: guild.id },
 					outcome: "success",

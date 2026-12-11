@@ -1,12 +1,12 @@
 <template>
-	<UModal
+	<ManaModal
+		size="lg"
 		v-model:open="open"
 		:title="ts('guild_settings.social.edit.title')"
-		:description="ts('guild_settings.social.edit.subtitle', { name: editing?.name ?? '' })"
-		:dismissible="!saving"
-		:ui="{ content: 'sm:max-w-xl' }"
+		:subtitle="ts('guild_settings.social.edit.subtitle', { name: editing?.name ?? '' })"
+		:dismissable="!saving"
 	>
-		<template #body>
+		<template #default>
 			<div v-if="editing" class="flex flex-col gap-5">
 				<!-- The account and the source identify the subscription: changing them makes a new one. -->
 				<p class="flex items-center gap-2 text-sm">
@@ -33,11 +33,10 @@
 					:help="messageHelp"
 					:required="editing.messageRequired"
 				>
-					<UTextarea
+					<ManaTextArea
 						v-model="message"
 						:rows="2"
-						autoresize
-						class="w-full"
+						autosize
 						:maxlength="messageLength"
 						:aria-label="ts('guild_settings.social.editor.message')"
 					/>
@@ -61,21 +60,15 @@
 
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
-				<UButton
-					color="neutral"
-					variant="outline"
-					class="dialog-cancel"
-					:disabled="saving"
-					@click="open = false"
-				>
+				<ManaButton variant="secondary" :disabled="saving" @click="open = false">
 					{{ ts("guild_settings.social.editor.cancel") }}
-				</UButton>
-				<UButton color="primary" :loading="saving" :disabled="!canSave" @click="save">
+				</ManaButton>
+				<ManaButton variant="primary" :loading="saving" :disabled="!canSave" @click="save">
 					{{ ts("guild_settings.social.edit.save") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">

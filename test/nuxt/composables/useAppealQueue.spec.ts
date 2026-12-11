@@ -4,10 +4,9 @@ import type {
 	AppealQueueResponse,
 	AppealRequestOutcome,
 } from "#shared/utils/appeal-queue";
-import type { H3Event } from "h3";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError, getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD = "777";
 
@@ -39,34 +38,29 @@ let requestCalls = 0;
 /** What the next questions about the request answer with instead of the outcome. */
 let requestErrors: number[] = [];
 
-registerEndpoint(`/api/guilds/${GUILD}/appeals`, {
-	method: "GET",
-	handler: (event) => {
+server.use(
+	http.get(`/api/guilds/${GUILD}/appeals`, ({ request }) => {
 		listCalls += 1;
-		lastQuery = getQuery(event);
-		return listAnswer(lastQuery);
-	},
-});
+		lastQuery = Object.fromEntries(new URL(request.url).searchParams);
+		return HttpResponse.json(listAnswer(lastQuery));
+	}),
+);
 
-// h3's `readBody` needs Node's `Buffer`, which the browser runner lacks; the
-// stub hands the handler the web request, whose body reads as it is.
-registerEndpoint(`/api/guilds/${GUILD}/appeals/1/decision`, {
-	method: "POST",
-	handler: async (event: H3Event) => {
-		lastBody = await event.web?.request?.json();
-		return decisionAnswer();
-	},
-});
+server.use(
+	http.post(`/api/guilds/${GUILD}/appeals/1/decision`, async ({ request }) => {
+		lastBody = await request.json();
+		return HttpResponse.json(decisionAnswer());
+	}),
+);
 
-registerEndpoint(`/api/guilds/${GUILD}/appeals/requests/9`, {
-	method: "GET",
-	handler: () => {
+server.use(
+	http.get(`/api/guilds/${GUILD}/appeals/requests/9`, () => {
 		const status = requestErrors.shift();
-		if (status !== undefined) throw createError({ statusCode: status });
+		if (status !== undefined) return errorResponse({ statusCode: status });
 		requestCalls += 1;
-		return outcomes[Math.min(requestCalls, outcomes.length) - 1];
-	},
-});
+		return HttpResponse.json(outcomes[Math.min(requestCalls, outcomes.length) - 1]);
+	}),
+);
 
 function response(entries: AppealQueueEntry[], total = entries.length): AppealQueueResponse {
 	return {
@@ -165,7 +159,7 @@ describe("useAppealQueue", () => {
 		await vi.waitUntil(() => status.value === "success", { timeout: 2000 });
 
 		listAnswer = () => {
-			throw createError({ statusCode: 500, statusMessage: "Server Error" });
+			throw errorResponse({ statusCode: 500, statusMessage: "Server Error" });
 		};
 		await loadMore();
 		expect(loadMoreFailed.value).toBe(true);
@@ -342,7 +336,7 @@ describe("useAppealQueue", () => {
 
 	it("reads the list again, and asks nothing, when somebody decided it first", async () => {
 		decisionAnswer = () => {
-			throw createError({
+			throw errorResponse({
 				statusCode: 409,
 				statusMessage: "Conflict",
 				data: { code: "decided" },
@@ -359,7 +353,7 @@ describe("useAppealQueue", () => {
 
 	it("reads any other refusal as a generic one", async () => {
 		decisionAnswer = () => {
-			throw createError({ statusCode: 500, statusMessage: "Server Error" });
+			throw errorResponse({ statusCode: 500, statusMessage: "Server Error" });
 		};
 		const { decide, status } = queue();
 		await vi.waitUntil(() => status.value === "success", { timeout: 2000 });

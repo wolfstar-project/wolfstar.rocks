@@ -25,7 +25,8 @@ export const APPEAL_QUESTION_KIND_ICONS: Record<AppealQuestionKind, string> = {
 export const APPEAL_CASE_TYPE_KEYS: Record<AppealCaseTypeName, string> = {
 	Ban: "guild_settings.appeals.case_types.ban",
 	Mute: "guild_settings.appeals.case_types.mute",
-	Timeout: "guild_settings.appeals.case_types.timeout",
+	Timeout: "guild_settings.appeals.case_types.mute",
+	Warning: "guild_settings.appeals.case_types.warning",
 };
 
 /** The line the editor shows for each problem `validateAppealFormDraft` finds. */

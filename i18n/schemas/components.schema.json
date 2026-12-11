@@ -94,6 +94,9 @@
 						"create_thread": {
 							"type": "string"
 						},
+						"invite_members": {
+							"type": "string"
+						},
 						"label": {
 							"type": "string"
 						},
@@ -161,9 +164,6 @@
 							"type": "string"
 						},
 						"matched": {
-							"type": "string"
-						},
-						"suggestion": {
 							"type": "string"
 						}
 					},
@@ -343,9 +343,6 @@
 						"dismiss": {
 							"type": "string"
 						},
-						"dismiss_aria": {
-							"type": "string"
-						},
 						"ephemeral_notice": {
 							"type": "string"
 						},
@@ -430,13 +427,34 @@
 		"feedback": {
 			"type": "object",
 			"properties": {
+				"add_images": {
+					"type": "string"
+				},
 				"description": {
+					"type": "string"
+				},
+				"drop_hint": {
 					"type": "string"
 				},
 				"email": {
 					"type": "string"
 				},
 				"email_placeholder": {
+					"type": "string"
+				},
+				"image_limit_error": {
+					"type": "string"
+				},
+				"image_size_error": {
+					"type": "string"
+				},
+				"image_type_error": {
+					"type": "string"
+				},
+				"images": {
+					"type": "string"
+				},
+				"images_help": {
 					"type": "string"
 				},
 				"message": {
@@ -449,6 +467,9 @@
 					"type": "string"
 				},
 				"name_placeholder": {
+					"type": "string"
+				},
+				"remove_image": {
 					"type": "string"
 				},
 				"send": {
@@ -469,7 +490,13 @@
 				"sent_toast_description": {
 					"type": "string"
 				},
+				"submit": {
+					"type": "string"
+				},
 				"title": {
+					"type": "string"
+				},
+				"unavailable": {
 					"type": "string"
 				}
 			},
@@ -508,16 +535,28 @@
 				"clear": {
 					"type": "string"
 				},
+				"clear_search": {
+					"type": "string"
+				},
 				"clear_selected": {
 					"type": "string"
 				},
-				"days": {
+				"dialog_help_channel": {
+					"type": "string"
+				},
+				"dialog_help_member": {
+					"type": "string"
+				},
+				"dialog_help_role": {
 					"type": "string"
 				},
 				"done": {
 					"type": "string"
 				},
-				"hours": {
+				"group_count": {
+					"type": "string"
+				},
+				"keyboard_hint": {
 					"type": "string"
 				},
 				"max_duration": {
@@ -526,7 +565,13 @@
 				"min_duration": {
 					"type": "string"
 				},
-				"minutes": {
+				"no_channel_matches": {
+					"type": "string"
+				},
+				"no_member_matches": {
+					"type": "string"
+				},
+				"no_role_matches": {
 					"type": "string"
 				},
 				"none": {
@@ -550,13 +595,67 @@
 				"search": {
 					"type": "string"
 				},
-				"seconds": {
+				"searching": {
+					"type": "string"
+				},
+				"selected": {
+					"type": "string"
+				},
+				"selected_count": {
 					"type": "string"
 				},
 				"unknown_channel": {
 					"type": "string"
 				},
 				"unknown_role": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false
+		},
+		"mana": {
+			"type": "object",
+			"properties": {
+				"loading": {
+					"type": "string"
+				},
+				"close": {
+					"type": "string"
+				},
+				"clear": {
+					"type": "string"
+				},
+				"remove": {
+					"type": "string"
+				},
+				"resize_sidebar": {
+					"type": "string"
+				},
+				"resize_aside": {
+					"type": "string"
+				},
+				"no_results": {
+					"type": "string"
+				},
+				"select_placeholder": {
+					"type": "string"
+				},
+				"back": {
+					"type": "string"
+				},
+				"add_attachment": {
+					"type": "string"
+				},
+				"send_message": {
+					"type": "string"
+				},
+				"user_area": {
+					"type": "string"
+				},
+				"decrement": {
+					"type": "string"
+				},
+				"increment": {
 					"type": "string"
 				}
 			},

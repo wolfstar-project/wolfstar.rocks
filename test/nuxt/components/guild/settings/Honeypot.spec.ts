@@ -77,14 +77,25 @@ describe("honeypot guild settings", () => {
 			mockGuildSettings.value = createMockGuildData(GUILD_ID, { modulesHoneypot: false });
 		});
 
-		it("is off, with the switch and the Discord way to set it up", async () => {
+		it("is off, and keeps its settings on view and editable", async () => {
 			const wrapper = await mountReady();
 
 			expect(moduleSwitch(wrapper).attributes("aria-checked")).toBe("false");
 			expect(wrapper.text()).toContain("Nobody is caught while it is off.");
-			expect(wrapper.text()).toContain("The honeypot is off");
 			expect(wrapper.text()).toContain("/honeypot setup in Discord");
-			expect(wrapper.findAllComponents(SelectChannel)).toHaveLength(0);
+			const pickers = wrapper.findAllComponents(SelectChannel);
+			expect(pickers.map((picker) => picker.props("label"))).toStrictEqual([
+				"Honeypot Channel",
+				"Honeypot Catches Channel",
+			]);
+
+			pickers[0]!.vm.$emit("update:modelValue", TRAP_CHANNEL);
+			await nextTick();
+
+			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
+				honeypotChannel: TRAP_CHANNEL,
+			});
+			expect(wrapper.text()).not.toContain("/honeypot setup in Discord");
 		});
 
 		it("copies the setup command", async () => {
@@ -101,16 +112,14 @@ describe("honeypot guild settings", () => {
 			);
 		});
 
-		it("stages the module's flag when switched on, and opens the form", async () => {
+		it("stages the module's flag when switched on", async () => {
 			const wrapper = await mountReady();
 
 			await moduleSwitch(wrapper).trigger("click");
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({ modulesHoneypot: true });
-			expect(wrapper.findAllComponents(SelectChannel)[0]!.props("label")).toBe(
-				"Honeypot Channel",
-			);
+			expect(moduleSwitch(wrapper).attributes("aria-checked")).toBe("true");
 		});
 	});
 
@@ -173,12 +182,13 @@ describe("honeypot guild settings", () => {
 				modulesHoneypot: false,
 			});
 			expect(wrapper.text()).toContain("Nobody is caught while it is off.");
+			expect(wrapper.findAllComponents(SelectChannel)).toHaveLength(2);
 		});
 
 		it("stages the action and the warning like the other settings", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[role="radio"][value="Kick"]').trigger("click");
+			await wrapper.find('input[type="radio"][value="Kick"]').setValue(true);
 			await nextTick();
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
 				honeypotAction: "Kick",

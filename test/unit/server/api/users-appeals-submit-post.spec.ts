@@ -22,12 +22,6 @@ const { mocks } = vi.hoisted(() => {
 	return { mocks };
 });
 
-vi.mock("h3", async (importOriginal) => ({
-	...(await importOriginal<typeof import("h3")>()),
-	getRouterParam: (_event: unknown, name: string) =>
-		name === "guild" ? "100000000000000009" : "builtin",
-}));
-
 vi.mock("#server/utils/bot-api/session", () => ({ botApiFetch: mocks.botApiFetch }));
 
 vi.mock("evlog", async (importOriginal) => ({
@@ -38,6 +32,7 @@ vi.mock("evlog", async (importOriginal) => ({
 
 import type { H3Event } from "h3";
 import postHandler from "#server/api/users/appeals/[guild]/[form].post";
+import { guildAudit } from "#shared/audit/actions";
 
 const callHandler = postHandler as unknown as (event: H3Event) => Promise<unknown>;
 
@@ -67,7 +62,7 @@ describe("POST /api/users/appeals/:guild/:form", () => {
 		expect(mocks.setResponseStatus).toHaveBeenCalledWith(expect.anything(), 201);
 		expect(mocks.audit).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
-				action: "guild.settings.update",
+				action: guildAudit.SETTINGS_UPDATE.action,
 				outcome: "success",
 				actor: expect.objectContaining({ id: "300000000000000003" }),
 				target: { type: "guild", id: GUILD },
@@ -86,7 +81,7 @@ describe("POST /api/users/appeals/:guild/:form", () => {
 			expect(error.data.code).toBe(code);
 			expect(mocks.audit).toHaveBeenCalledExactlyOnceWith(
 				expect.objectContaining({
-					action: "guild.settings.access-denied",
+					action: guildAudit.SETTINGS_ACCESS_DENIED.action,
 					outcome: "denied",
 				}),
 			);
@@ -100,3 +95,26 @@ describe("POST /api/users/appeals/:guild/:form", () => {
 		expect(mocks.audit).not.toHaveBeenCalled();
 	});
 });
+
+// Mock the explicit server imports at the same boundaries as the former globals.
+vi.mock("#server/utils/wrappedEventHandler", () => ({
+	defineWrappedResponseHandler: (...args: unknown[]) =>
+		(
+			Reflect.get(globalThis, "defineWrappedResponseHandler") as (
+				...args: unknown[]
+			) => unknown
+		)(...args),
+}));
+vi.mock("nuxt/server", async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
+	getRouterParam: (_event: unknown, name: string) =>
+		name === "guild" ? "100000000000000009" : "builtin",
+	readBody: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "readBody") as (...args: unknown[]) => unknown)(...args),
+	setResponseStatus: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("#server/utils/discord/index", () => ({
+	getCurrentUser: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getCurrentUser") as (...args: unknown[]) => unknown)(...args),
+}));

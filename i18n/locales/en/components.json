@@ -30,6 +30,7 @@
 		"channel_info": {
 			"back": "Back to channel",
 			"create_thread": "Create Thread",
+			"invite_members": "Invite Members",
 			"label": "Channel information for #{name}",
 			"members_in": "Members in #{name}",
 			"no_results": "We searched far and wide.",
@@ -52,8 +53,7 @@
 		},
 		"command": {
 			"label": "Slash command {command}",
-			"matched": "Slash command: {command}",
-			"suggestion": "{app} slash command: {command}"
+			"matched": "Slash command: {command}"
 		},
 		"composer": {
 			"close_apps": "Close apps and commands",
@@ -113,7 +113,6 @@
 		"message": {
 			"app_badge": "Application badge",
 			"dismiss": "Dismiss message",
-			"dismiss_aria": "Dismiss ephemeral message",
 			"ephemeral_notice": "Ephemeral message notice",
 			"from": "Message from {name}",
 			"only_you": "Only you can see this",
@@ -142,20 +141,30 @@
 		}
 	},
 	"feedback": {
+		"add_images": "Add images",
 		"description": "Report a bug or share your thoughts with the WolfStar team.",
+		"drop_hint": "or drop or paste them here",
 		"email": "Email",
 		"email_placeholder": "your@email.com",
+		"image_limit_error": "A message takes up to {count} images.",
+		"image_size_error": "An image can be up to {size}.",
+		"image_type_error": "Only PNG, JPEG, GIF and WebP images can be added.",
+		"images": "Images",
+		"images_help": "Optional. Up to {count} images, {size} each.",
 		"message": "Message",
 		"message_placeholder": "What happened? What did you expect to happen?",
 		"name": "Name",
 		"name_placeholder": "Your name",
+		"remove_image": "Remove {name}",
 		"send": "Send Feedback",
 		"send_failed_description": "Couldn't send feedback. {message}",
 		"send_failed_title": "Send Feedback Failed",
 		"sent_description": "Thanks for helping improve WolfStar.",
 		"sent_title": "Feedback Sent",
 		"sent_toast_description": "Your feedback has been sent. Thank you!",
-		"title": "Send Feedback"
+		"submit": "Submit",
+		"title": "Send Feedback",
+		"unavailable": "Feedback is not available right now."
 	},
 	"pwa": {
 		"dismiss": "Dismiss",
@@ -167,14 +176,20 @@
 	"select": {
 		"add": "Add",
 		"add_to": "Add to {name}",
-		"clear": "Clear",
+		"clear": "Clear selection",
+		"clear_search": "Clear search",
 		"clear_selected": "Clear selected",
-		"days": "Days",
+		"dialog_help_channel": "Tick each channel this applies to. Search by name or category.",
+		"dialog_help_member": "Search by name or paste a user ID, then tick each member this applies to.",
+		"dialog_help_role": "Tick each role this applies to.",
 		"done": "Done",
-		"hours": "Hours",
+		"group_count": "{picked} of {total} selected",
+		"keyboard_hint": "Press Down to reach the list and Enter to tick the first match.",
 		"max_duration": "The maximum duration is {value} {unit}.",
 		"min_duration": "The minimum duration is {value} {unit}.",
-		"minutes": "Minutes",
+		"no_channel_matches": "No channel matches “{query}”.",
+		"no_member_matches": "No member matches “{query}”.",
+		"no_role_matches": "No role matches “{query}”.",
 		"none": "None",
 		"nothing_chosen": "Nothing yet.",
 		"nothing_matches": "Nothing matches.",
@@ -182,8 +197,26 @@
 		"pick_role": "Select Role",
 		"remove_option": "Remove {name}",
 		"search": "Search…",
-		"seconds": "Seconds",
+		"searching": "Searching…",
+		"selected": "Selected",
+		"selected_count": "Nothing selected | 1 selected | {count} selected",
 		"unknown_channel": "Unknown channel",
 		"unknown_role": "Unknown role"
+	},
+	"mana": {
+		"loading": "Loading",
+		"close": "Close",
+		"clear": "Clear",
+		"remove": "Remove {name}",
+		"resize_sidebar": "Resize the sidebar",
+		"resize_aside": "Resize the side panel",
+		"no_results": "Nothing matches",
+		"select_placeholder": "Select an option",
+		"back": "Back",
+		"add_attachment": "Add attachment",
+		"send_message": "Send message",
+		"user_area": "User area",
+		"decrement": "Decrease",
+		"increment": "Increase"
 	}
 }

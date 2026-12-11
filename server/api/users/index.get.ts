@@ -1,23 +1,80 @@
+import type { H3Event } from "nitro/h3";
+import { readBotGuildIds } from "#server/utils/discord/bot-guilds";
 import { invalidateGuildCache, shouldRefreshCurrentUserCache } from "#server/utils/discord/cache";
+import { getCurrentUser, transformOauthGuildsAndUser } from "#server/utils/discord/index";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
+import { UserServerListQuerySchema } from "#shared/schemas/user-server-list";
 import { createError, useLogger } from "evlog";
+import { defineRouteMeta } from "nitro";
+import { defineCachedFunction } from "nitro/cache";
+import { setResponseHeader } from "nitro/h3";
+import { getValidatedQuery } from "nuxt/server";
+import { parse } from "valibot";
 
-export default defineWrappedResponseHandler(
-	async (event) => {
+defineRouteMeta({
+	openAPI: {
+		operationId: "getUsers",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		parameters: [
+			{
+				name: "refresh",
+				in: "query",
+				required: false,
+				schema: { enum: ["true", "false"], type: "string", default: "false" },
+			},
+		],
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							type: "object",
+							properties: {
+								guilds: { type: "array", items: { type: "object" } },
+								transformedGuilds: { type: "array", items: { type: "object" } },
+								user: { anyOf: [{ type: "null" }, { type: "object" }] },
+								connections: {
+									anyOf: [
+										{ type: "null" },
+										{ type: "array", items: { type: "object" } },
+									],
+								},
+							},
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+			"500": { description: "Internal Server Error" },
+		},
+	},
+});
+
+const readServerList = defineCachedFunction(
+	async (event: H3Event) => {
 		const log = useLogger(event);
-
+		const fresh = shouldRefreshCurrentUserCache(event);
+		const prefetchedBotGuildIds = readBotGuildIds(fresh);
+		// The list's length is unknown until the OAuth read answers, so the bot's list
+		// starts for every miss. Small lists do not await it; it is shared for a minute,
+		// so only a refresh pays a Discord read. Its work still belongs to this request.
+		event.waitUntil(prefetchedBotGuildIds);
 		const { user, guilds } = await getCurrentUser(event);
 
-		if (shouldRefreshCurrentUserCache(event)) {
+		if (fresh) {
 			await Promise.all(guilds.map((guild) => invalidateGuildCache(guild.id)));
 		}
 
 		log.set({ user: { id: user.id } });
 		log.set({ result: { guildCount: guilds.length } });
 
-		const transformedData = await transformOauthGuildsAndUser({
-			guilds,
-			user,
-		}).catch((error) => {
+		const transformedData = await transformOauthGuildsAndUser(
+			{ guilds, user },
+			{ fresh, prefetchedBotGuildIds, waitUntil: (promise) => event.waitUntil(promise) },
+		).catch((error) => {
 			throw createError({
 				why: "Failed to transform guilds and user data",
 				message: "An error occurred while processing your data",
@@ -26,13 +83,27 @@ export default defineWrappedResponseHandler(
 			});
 		});
 
-		setResponseHeader(
-			event,
-			"Cache-Control",
-			"private, max-age=30, stale-while-revalidate=300",
-		);
-
 		return { ...transformedData, guilds };
+	},
+	{
+		name: "userServerList",
+		getKey: async (event) => (await requireUserSession(event)).user.id,
+		maxAge: 15,
+		swr: true,
+		staleMaxAge: 45,
+	},
+);
+
+export default defineWrappedResponseHandler(
+	async (event) => {
+		const { refresh } = await getValidatedQuery(event, (query) =>
+			parse(UserServerListQuerySchema, query),
+		);
+		if (refresh) {
+			await Promise.all([readServerList.invalidate(event), getCurrentUser.invalidate(event)]);
+		}
+		setResponseHeader(event, "Cache-Control", "private, no-store");
+		return readServerList(event);
 	},
 	{
 		auth: true,

@@ -9,158 +9,317 @@
 		}"
 	>
 		<template #content>
-			<div class="settings" :class="{ 'settings--detail': detailOpen }">
-				<nav class="settings-nav" :aria-label="ts('profile.sections_aria')">
-					<div class="settings-mobile-header md:hidden">
-						<button
-							type="button"
-							class="settings-mobile-close"
-							:aria-label="ts('profile.close')"
-							@click="isOpen = false"
+			<!-- The list of pages and a page, drawn side by side or one over the other. -->
+			<DefineNavList v-slot="{ open }">
+				<!-- Discord's settings open on who is signed in, with the way to edit it. -->
+				<div v-if="account" class="settings-profile">
+					<AppUserAvatar :src="discordAvatar" :decoration avatar-class="size-14" />
+					<div class="min-w-0">
+						<p class="flex min-w-0 text-base font-semibold">
+							<AppDisplayName :name="account.display" :styles="nameStyles" />
+						</p>
+						<a
+							href="https://discord.com/channels/@me"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="settings-profile-edit"
 						>
-							<UIcon name="ic:round-close" class="size-5" aria-hidden="true" />
-						</button>
-						<h2 class="text-xl font-bold">{{ ts("profile.settings_title") }}</h2>
+							{{ ts("profile.edit_on_discord") }}
+							<UIcon name="ic:round-edit" class="size-3.5" aria-hidden="true" />
+						</a>
 					</div>
-					<!-- Discord's settings open on who is signed in, with the way to edit it. -->
-					<div v-if="account" class="settings-profile">
-						<AppUserAvatar :src="discordAvatar" :decoration avatar-class="size-14" />
-						<div class="min-w-0">
-							<p class="flex min-w-0 text-base font-semibold">
-								<AppDisplayName :name="account.display" :styles="nameStyles" />
-							</p>
-							<a
-								href="https://discord.com/channels/@me"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="settings-profile-edit"
-							>
-								{{ ts("profile.edit_on_discord") }}
-								<UIcon name="ic:round-edit" class="size-3.5" aria-hidden="true" />
-							</a>
-						</div>
-					</div>
-					<div class="settings-search">
-						<UInput
-							v-model="searchQuery"
-							icon="ic:round-search"
-							size="lg"
-							:placeholder="ts('common.search')"
-							:aria-label="ts('common.search')"
-							class="w-full"
-						/>
-					</div>
-					<p class="settings-nav-label md:hidden" aria-hidden="true">
-						{{ ts("profile.sections_aria") }}
-					</p>
-					<p
-						v-if="searchQuery.trim() && !pageGroups.length && !reportSection"
-						class="settings-empty"
-						role="status"
-					>
-						{{ ts("profile.search_empty") }}
-					</p>
-					<template v-for="(group, index) in pageGroups" :key="group.items[0]!.id">
-						<div v-if="index > 0" class="settings-nav-divider"></div>
-						<p v-if="group.label" class="settings-group-label">{{ group.label }}</p>
-						<div class="settings-nav-group">
-							<button
-								v-for="item in group.items"
-								:key="item.id"
-								type="button"
-								class="settings-nav-item"
-								:class="{ 'settings-nav-item--current': item.id === section }"
-								:aria-current="item.id === section ? 'page' : undefined"
-								@click="openSection(item.id)"
-							>
-								<UIcon
-									:name="item.icon"
-									class="size-5.5 shrink-0"
-									aria-hidden="true"
-								/>
-								<span class="grow">{{ item.label }}</span>
-								<UIcon
-									name="ic:round-chevron-right"
-									class="size-4.5 text-muted md:hidden"
-									aria-hidden="true"
-								/>
-							</button>
-						</div>
-					</template>
-					<div
-						v-if="pageGroups.length && (reportSection || !searchQuery.trim())"
-						class="settings-nav-divider"
-					></div>
-					<!-- Help and the cookie choice have a group; leaving is alone under it, as on Discord. -->
-					<p v-if="!searchQuery.trim()" class="settings-group-label">
-						{{ ts("profile.group_support") }}
-					</p>
-					<div v-if="reportSection || !searchQuery.trim()" class="settings-nav-group">
+				</div>
+				<div class="settings-search">
+					<UInput
+						v-model="searchQuery"
+						icon="ic:round-search"
+						size="lg"
+						:placeholder="ts('common.search')"
+						:aria-label="ts('common.search')"
+						class="w-full"
+					/>
+				</div>
+				<p class="settings-nav-label md:hidden" aria-hidden="true">
+					{{ ts("profile.sections_aria") }}
+				</p>
+				<p
+					v-if="searchQuery.trim() && !pageGroups.length && !reportSection"
+					class="settings-empty"
+					role="status"
+				>
+					{{ ts("profile.search_empty") }}
+				</p>
+				<template v-for="(group, index) in pageGroups" :key="group.items[0]!.id">
+					<div v-if="index > 0" class="settings-nav-divider"></div>
+					<p v-if="group.label" class="settings-group-label">{{ group.label }}</p>
+					<div class="settings-nav-group">
 						<button
-							v-if="reportSection"
+							v-for="item in group.items"
+							:key="item.id"
 							type="button"
 							class="settings-nav-item"
-							:class="{ 'settings-nav-item--current': section === 'report' }"
-							:aria-current="section === 'report' ? 'page' : undefined"
-							@click="openSection('report')"
+							:class="{
+								'settings-nav-item--current': isDesktop && item.id === section,
+							}"
+							:aria-current="isDesktop && item.id === section ? 'page' : undefined"
+							@click="open(item.id)"
 						>
-							<UIcon
-								:name="reportSection.icon"
-								class="size-5.5 shrink-0"
-								aria-hidden="true"
-							/>
-							<span class="grow">{{ reportSection.label }}</span>
+							<UIcon :name="item.icon" class="size-5.5 shrink-0" aria-hidden="true" />
+							<span class="grow">{{ item.label }}</span>
 							<UIcon
 								name="ic:round-chevron-right"
 								class="size-4.5 text-muted md:hidden"
 								aria-hidden="true"
 							/>
 						</button>
-						<!-- The dashboard has no footer: the cookie choice is changed or withdrawn from here. -->
-						<button
-							v-if="!searchQuery.trim()"
-							type="button"
-							class="settings-nav-item"
-							@click="openCookieSettings"
-						>
+					</div>
+				</template>
+				<div
+					v-if="pageGroups.length && (reportSection || !searchQuery.trim())"
+					class="settings-nav-divider"
+				></div>
+				<!-- Help and the cookie choice have a group; leaving is alone under it, as on Discord. -->
+				<p v-if="!searchQuery.trim()" class="settings-group-label">
+					{{ ts("profile.group_support") }}
+				</p>
+				<div v-if="reportSection || !searchQuery.trim()" class="settings-nav-group">
+					<button
+						v-if="reportSection"
+						type="button"
+						class="settings-nav-item"
+						:class="{ 'settings-nav-item--current': isDesktop && section === 'report' }"
+						:aria-current="isDesktop && section === 'report' ? 'page' : undefined"
+						@click="open('report')"
+					>
+						<UIcon
+							:name="reportSection.icon"
+							class="size-5.5 shrink-0"
+							aria-hidden="true"
+						/>
+						<span class="grow">{{ reportSection.label }}</span>
+						<UIcon
+							name="ic:round-chevron-right"
+							class="size-4.5 text-muted md:hidden"
+							aria-hidden="true"
+						/>
+					</button>
+					<!-- The dashboard has no footer: the cookie choice is changed or withdrawn from here. -->
+					<button
+						v-if="!searchQuery.trim()"
+						type="button"
+						class="settings-nav-item"
+						@click="openCookieSettings"
+					>
+						<UIcon
+							name="ic:round-cookie"
+							class="size-5.5 shrink-0"
+							aria-hidden="true"
+						/>
+						<span class="grow">{{ ts("consent.footer_link") }}</span>
+					</button>
+				</div>
+				<template v-if="account && !searchQuery.trim()">
+					<div class="settings-nav-divider"></div>
+					<div class="settings-nav-group">
+						<button type="button" class="settings-nav-item text-error!" @click="logOut">
 							<UIcon
-								name="ic:round-cookie"
+								name="ic:round-logout"
 								class="size-5.5 shrink-0"
 								aria-hidden="true"
 							/>
-							<span class="grow">{{ ts("consent.footer_link") }}</span>
+							<span class="grow">{{ ts("user_menu.sign_out") }}</span>
 						</button>
 					</div>
-					<template v-if="account && !searchQuery.trim()">
-						<div class="settings-nav-divider"></div>
-						<div class="settings-nav-group">
-							<button
-								type="button"
-								class="settings-nav-item text-error!"
-								@click="logOut"
+				</template>
+			</DefineNavList>
+			<DefinePage v-slot="{ page }">
+				<p v-if="page.description" class="mb-6 text-sm leading-[1.55] text-muted">
+					{{ page.description }}
+				</p>
+				<template v-if="page.id === 'account' && account">
+					<div class="settings-card overflow-hidden p-0!">
+						<div class="settings-banner" aria-hidden="true"></div>
+						<div class="flex flex-wrap items-end gap-x-4 gap-y-2 px-5 pb-4">
+							<AppUserAvatar
+								:src="discordAvatar"
+								:decoration
+								class="-mt-9"
+								avatar-class="size-20 ring-6 ring-(--console-surface,var(--ink-700))"
+							/>
+							<div class="min-w-0 grow pb-1">
+								<p class="flex min-w-0 text-xl font-bold">
+									<AppDisplayName :name="account.display" :styles="nameStyles" />
+								</p>
+								<p
+									v-if="account.username"
+									class="truncate text-[0.8125rem] text-muted"
+								>
+									@{{ account.username }}
+								</p>
+								<USkeleton v-else class="mt-1 h-3.5 w-28 rounded" />
+							</div>
+							<UButton
+								color="neutral"
+								variant="outline"
+								size="sm"
+								to="https://discord.com/channels/@me"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="mb-1 rounded-[5px]"
 							>
-								<UIcon
-									name="ic:round-logout"
-									class="size-5.5 shrink-0"
-									aria-hidden="true"
-								/>
-								<span class="grow">{{ ts("user_menu.sign_out") }}</span>
-							</button>
+								{{ ts("profile.edit_on_discord") }}
+							</UButton>
 						</div>
-					</template>
+						<dl class="settings-rows">
+							<div v-for="row in accountRows" :key="row.label">
+								<div class="min-w-0 grow">
+									<dt>{{ row.label }}</dt>
+									<dd v-if="row.value" class="truncate">
+										{{ row.value }}
+									</dd>
+									<!-- The Discord account is still on its way: no stand-in value. -->
+									<USkeleton v-else class="mt-1 h-4 w-40 rounded" />
+								</div>
+								<UButton
+									v-if="row.copy !== undefined"
+									:disabled="!row.copy"
+									color="neutral"
+									variant="ghost"
+									size="sm"
+									@click="row.copy && copy(row.copy)"
+								>
+									{{ copied ? ts("common.copied") : ts("profile.copy") }}
+								</UButton>
+								<span v-else class="flex items-center gap-1.5 text-xs text-muted">
+									<UIcon
+										name="ic:round-lock"
+										class="size-3.5"
+										aria-hidden="true"
+									/>
+									{{ ts("profile.from_discord") }}
+								</span>
+							</div>
+						</dl>
+					</div>
+
+					<!-- What WolfStar keeps about the user, the same in every server. -->
+					<h3 class="settings-section-label">
+						{{ ts("profile.your_settings") }}
+					</h3>
+					<p class="mb-3 text-[0.8125rem] text-muted">
+						{{ ts("profile.your_settings_description") }}
+					</p>
+					<div class="settings-card flex items-center gap-4 px-5! py-4!">
+						<div class="min-w-0 grow">
+							<p :id="moderationDmsLabelId" class="text-sm font-semibold">
+								{{ ts("profile.moderation_dms") }}
+							</p>
+							<p class="mt-0.5 text-xs leading-normal text-muted">
+								{{ ts("profile.moderation_dms_description") }}
+							</p>
+						</div>
+						<!-- A failed read says so and offers another try, instead of
+					     leaving the skeleton up for good. -->
+						<UButton
+							v-if="!userSettings && userSettingsStatus === 'error'"
+							color="neutral"
+							variant="outline"
+							size="sm"
+							icon="ic:round-refresh"
+							:aria-describedby="moderationDmsLabelId"
+							@click="refreshUserSettings()"
+						>
+							{{ ts("common.retry") }}
+						</UButton>
+						<USkeleton
+							v-else-if="!userSettings"
+							class="h-6 w-11 shrink-0 rounded-full"
+						/>
+						<USwitch
+							v-else
+							:model-value="userSettings.report"
+							:aria-label="ts('profile.moderation_dms')"
+							@update:model-value="saveReport"
+						/>
+					</div>
+				</template>
+
+				<AppPreferences v-else-if="page.id === 'appearance'" only="appearance" />
+				<AppPreferences v-else-if="page.id === 'accessibility'" only="accessibility" />
+				<AppPreferences v-else-if="page.id === 'language'" only="language" />
+
+				<div v-else-if="page.id === 'report'" class="settings-card">
+					<FeedbackForm :id="feedbackFormId" v-model:submitting="isSendingFeedback" />
+					<div class="mt-5 flex justify-end">
+						<UButton
+							type="submit"
+							:form="feedbackFormId"
+							color="primary"
+							:loading="isSendingFeedback"
+							icon="i-lucide-send"
+						>
+							{{ ts("feedback.send") }}
+						</UButton>
+					</div>
+				</div>
+
+				<div
+					v-else
+					class="settings-card flex flex-col items-center gap-3 py-12 text-center"
+				>
+					<span
+						class="flex size-12 items-center justify-center rounded-[8px] bg-base-content/8 text-muted"
+						aria-hidden="true"
+					>
+						<UIcon :name="page.icon" class="size-6" />
+					</span>
+					<UBadge color="neutral" variant="subtle" class="font-semibold">
+						{{ ts("dashboard.coming_soon.badge") }}
+					</UBadge>
+					<p class="max-w-md text-[0.8125rem] leading-normal text-muted">
+						{{ ts("dashboard.coming_soon.body", { name: page.label }) }}
+					</p>
+				</div>
+			</DefinePage>
+
+			<!-- A phone has one screen at a time: Mana's stack, the page over the list. -->
+			<ManaNavigationStack
+				v-if="!isDesktop"
+				:initial-stack="phoneStack()"
+				root-action="close"
+				:animated="false"
+				:screen-title="screenTitle"
+				class="settings-stack"
+				@close="isOpen = false"
+			>
+				<template #screen="{ entry, nav }">
+					<nav
+						v-if="entry.id === LIST_SCREEN"
+						class="settings-nav"
+						:aria-label="ts('profile.sections_aria')"
+					>
+						<ReuseNavList :open="(id: SettingsSection) => openOnPhone(nav, id)" />
+					</nav>
+					<section
+						v-else
+						class="settings-page-body"
+						:aria-label="sectionOf(entry.id).label"
+					>
+						<div class="settings-page-column">
+							<ReusePage :page="sectionOf(entry.id)" />
+						</div>
+					</section>
+				</template>
+			</ManaNavigationStack>
+
+			<div v-else class="settings">
+				<nav class="settings-nav" :aria-label="ts('profile.sections_aria')">
+					<ReuseNavList :open="(id: SettingsSection) => (section = id)" />
 				</nav>
 
 				<section class="settings-page" :aria-labelledby="headingId">
 					<!-- Discord's title bar: the page's name, and the way out on its right. -->
 					<header class="settings-page-header">
-						<UButton
-							color="neutral"
-							variant="ghost"
-							icon="ic:round-arrow-back"
-							class="-ml-2 md:hidden"
-							:aria-label="ts('profile.back')"
-							@click="detailOpen = false"
-						/>
 						<h2
 							:id="headingId"
 							class="min-w-0 grow truncate text-[1.0625rem] font-semibold"
@@ -179,175 +338,7 @@
 
 					<div class="settings-page-body">
 						<div class="settings-page-column">
-							<p
-								v-if="current.description"
-								class="mb-6 text-sm leading-[1.55] text-muted"
-							>
-								{{ current.description }}
-							</p>
-							<template v-if="section === 'account' && account">
-								<div class="settings-card overflow-hidden p-0!">
-									<div class="settings-banner" aria-hidden="true"></div>
-									<div class="flex flex-wrap items-end gap-x-4 gap-y-2 px-5 pb-4">
-										<AppUserAvatar
-											:src="discordAvatar"
-											:decoration
-											class="-mt-9"
-											avatar-class="size-20 ring-6 ring-(--console-surface,var(--ink-700))"
-										/>
-										<div class="min-w-0 grow pb-1">
-											<p class="flex min-w-0 text-xl font-bold">
-												<AppDisplayName
-													:name="account.display"
-													:styles="nameStyles"
-												/>
-											</p>
-											<p
-												v-if="account.username"
-												class="truncate text-[0.8125rem] text-muted"
-											>
-												@{{ account.username }}
-											</p>
-											<USkeleton v-else class="mt-1 h-3.5 w-28 rounded" />
-										</div>
-										<UButton
-											color="neutral"
-											variant="outline"
-											size="sm"
-											to="https://discord.com/channels/@me"
-											target="_blank"
-											rel="noopener noreferrer"
-											class="mb-1 rounded-[5px]"
-										>
-											{{ ts("profile.edit_on_discord") }}
-										</UButton>
-									</div>
-									<dl class="settings-rows">
-										<div v-for="row in accountRows" :key="row.label">
-											<div class="min-w-0 grow">
-												<dt>{{ row.label }}</dt>
-												<dd v-if="row.value" class="truncate">
-													{{ row.value }}
-												</dd>
-												<!-- The Discord account is still on its way: no stand-in value. -->
-												<USkeleton v-else class="mt-1 h-4 w-40 rounded" />
-											</div>
-											<UButton
-												v-if="row.copy !== undefined"
-												:disabled="!row.copy"
-												color="neutral"
-												variant="ghost"
-												size="sm"
-												@click="row.copy && copy(row.copy)"
-											>
-												{{
-													copied
-														? ts("common.copied")
-														: ts("profile.copy")
-												}}
-											</UButton>
-											<span
-												v-else
-												class="flex items-center gap-1.5 text-xs text-muted"
-											>
-												<UIcon
-													name="ic:round-lock"
-													class="size-3.5"
-													aria-hidden="true"
-												/>
-												{{ ts("profile.from_discord") }}
-											</span>
-										</div>
-									</dl>
-								</div>
-
-								<!-- What WolfStar keeps about the user, the same in every server. -->
-								<h3 class="settings-section-label">
-									{{ ts("profile.your_settings") }}
-								</h3>
-								<p class="mb-3 text-[0.8125rem] text-muted">
-									{{ ts("profile.your_settings_description") }}
-								</p>
-								<div class="settings-card flex items-center gap-4 px-5! py-4!">
-									<div class="min-w-0 grow">
-										<p :id="moderationDmsLabelId" class="text-sm font-semibold">
-											{{ ts("profile.moderation_dms") }}
-										</p>
-										<p class="mt-0.5 text-xs leading-normal text-muted">
-											{{ ts("profile.moderation_dms_description") }}
-										</p>
-									</div>
-									<!-- A failed read says so and offers another try, instead of
-								     leaving the skeleton up for good. -->
-									<UButton
-										v-if="!userSettings && userSettingsStatus === 'error'"
-										color="neutral"
-										variant="outline"
-										size="sm"
-										icon="ic:round-refresh"
-										:aria-describedby="moderationDmsLabelId"
-										@click="refreshUserSettings()"
-									>
-										{{ ts("common.retry") }}
-									</UButton>
-									<USkeleton
-										v-else-if="!userSettings"
-										class="h-6 w-11 shrink-0 rounded-full"
-									/>
-									<USwitch
-										v-else
-										:model-value="userSettings.report"
-										:aria-label="ts('profile.moderation_dms')"
-										@update:model-value="saveReport"
-									/>
-								</div>
-							</template>
-
-							<AppPreferences
-								v-else-if="section === 'appearance'"
-								only="appearance"
-							/>
-							<AppPreferences
-								v-else-if="section === 'accessibility'"
-								only="accessibility"
-							/>
-							<AppPreferences v-else-if="section === 'language'" only="language" />
-
-							<div v-else-if="section === 'report'" class="settings-card">
-								<FeedbackForm
-									:id="feedbackFormId"
-									v-model:submitting="isSendingFeedback"
-								/>
-								<div class="mt-5 flex justify-end">
-									<UButton
-										type="submit"
-										:form="feedbackFormId"
-										color="primary"
-										:loading="isSendingFeedback"
-										icon="i-lucide-send"
-									>
-										{{ ts("feedback.send") }}
-									</UButton>
-								</div>
-							</div>
-
-							<div
-								v-else
-								class="settings-card flex flex-col items-center gap-3 py-12 text-center"
-							>
-								<span
-									class="flex size-12 items-center justify-center rounded-[8px] bg-base-content/8 text-muted"
-									aria-hidden="true"
-								>
-									<UIcon :name="current.icon" class="size-6" />
-								</span>
-								<UBadge color="neutral" variant="subtle" class="font-semibold">
-									{{ ts("dashboard.coming_soon.badge") }}
-								</UBadge>
-								<p class="max-w-md text-[0.8125rem] leading-normal text-muted">
-									{{ ts("dashboard.coming_soon.body", { name: current.label }) }}
-								</p>
-							</div>
+							<ReusePage :page="current" />
 						</div>
 					</div>
 				</section>
@@ -357,6 +348,10 @@
 </template>
 
 <script setup lang="ts">
+import type {
+	NavigationStackContext,
+	NavigationStackScreen,
+} from "~/components/mana/NavigationStack.vue";
 import type { PreferencesSection as SettingsSection } from "~/composables/usePreferencesDialog";
 
 const { ts } = useI18n();
@@ -491,16 +486,39 @@ const reportSection = computed(() =>
 );
 
 const section = ref<SettingsSection>("appearance");
-// On a phone the dialog is one column: the list first, then the page picked.
-const detailOpen = ref(false);
+// Whether the opening asked for a page: a phone then opens on it, over the list.
+const startOnPage = ref(false);
 
-const current = computed(
-	() => sections.value.find((item) => item.id === section.value) ?? sections.value[0]!,
-);
+const current = computed(() => sectionOf(section.value));
 
-function openSection(id: SettingsSection) {
+function sectionOf(id: string) {
+	return sections.value.find((item) => item.id === id) ?? sections.value[0]!;
+}
+
+const isDesktop = useMediaQuery("(min-width: 768px)");
+const [DefineNavList, ReuseNavList] = createReusableTemplate<{
+	open: (id: SettingsSection) => void;
+}>();
+const [DefinePage, ReusePage] = createReusableTemplate<{
+	page: ReturnType<typeof sectionOf>;
+}>();
+
+const LIST_SCREEN = "list";
+
+/** The phone's stack as it opens: the list, and the page asked for over it. */
+function phoneStack(): [NavigationStackScreen, ...NavigationStackScreen[]] {
+	const list = { id: LIST_SCREEN, title: ts("profile.settings_title") };
+	return startOnPage.value ? [list, { id: section.value, title: current.value.label }] : [list];
+}
+
+/** Read on each render, so the headings follow a change of language. */
+function screenTitle(entry: NavigationStackScreen) {
+	return entry.id === LIST_SCREEN ? ts("profile.settings_title") : sectionOf(entry.id).label;
+}
+
+function openOnPhone(nav: NavigationStackContext, id: SettingsSection) {
 	section.value = id;
-	detailOpen.value = true;
+	nav.push(id, undefined, { title: sectionOf(id).label });
 }
 
 // Every opening starts from the first page the visitor has, on the list.
@@ -515,7 +533,7 @@ watch(
 		requestedSection.value = null;
 		const available = requested && sections.value.some((item) => item.id === requested);
 		section.value = available ? requested : account.value ? "account" : "appearance";
-		detailOpen.value = Boolean(available);
+		startOnPage.value = Boolean(available);
 		if (!account.value) return;
 		// The account page needs the Discord account; ask for it again if an
 		// earlier request failed (the route is rate limited).
@@ -540,21 +558,8 @@ async function logOut() {
 }
 
 .settings-nav {
-	@apply relative flex w-full shrink-0 flex-col overflow-auto px-4 pb-4 md:w-64 md:gap-0.5 md:px-3 md:pt-6 lg:w-79 lg:px-5;
+	@apply relative flex w-full shrink-0 flex-col overflow-auto px-4 pt-4 pb-4 md:w-64 md:gap-0.5 md:px-3 md:pt-6 lg:w-79 lg:px-5;
 	background-color: var(--ink-800);
-}
-
-.settings-mobile-header {
-	@apply sticky top-0 z-10 -mx-4 mb-4 flex items-center gap-3 px-4 py-3;
-	background-color: var(--ink-800);
-}
-
-.settings-mobile-close {
-	@apply flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted;
-}
-
-.settings-mobile-close:hover {
-	color: var(--ui-text-highlighted);
 }
 
 .settings-profile {
@@ -577,6 +582,11 @@ async function logOut() {
 	@apply px-1 py-4 text-sm text-muted md:px-3;
 }
 
+/* The stack's screens take the list's colour, with its header. */
+.settings-stack {
+	--mana-navigation-background: var(--ink-800);
+}
+
 .settings-nav-group {
 	@apply flex shrink-0 flex-col overflow-hidden rounded-xl md:contents;
 	background-color: var(--ink-700);
@@ -587,7 +597,7 @@ async function logOut() {
 }
 
 .settings-page {
-	@apply hidden min-w-0 flex-1 flex-col md:flex;
+	@apply flex min-w-0 flex-1 flex-col;
 }
 
 .settings-page-header {
@@ -602,15 +612,6 @@ async function logOut() {
 /* Discord keeps a page to one centred column, however wide the dialog is. */
 .settings-page-column {
 	@apply mx-auto w-full max-w-217.5;
-}
-
-/* One column below `md`: the list, or the page that was picked from it. */
-.settings--detail .settings-nav {
-	@apply hidden md:flex;
-}
-
-.settings--detail .settings-page {
-	@apply flex;
 }
 
 /* Discord's group names: small and quiet, in sentence case, over their group. */
@@ -644,10 +645,6 @@ async function logOut() {
 }
 
 @variant md {
-	.settings-mobile-header {
-		display: none;
-	}
-
 	.settings-nav {
 		background-color: var(--ink-700);
 		border-right: 1px solid var(--home-border-subtle);
@@ -666,7 +663,6 @@ async function logOut() {
 
 .settings-nav-item:focus-visible,
 .settings-close:focus-visible,
-.settings-mobile-close:focus-visible,
 .settings-profile-edit:focus-visible {
 	outline: 2px solid var(--color-primary);
 	outline-offset: -2px;
@@ -726,8 +722,11 @@ async function logOut() {
 }
 
 @variant theme-light {
-	.settings-nav,
-	.settings-mobile-header {
+	.settings-stack {
+		--mana-navigation-background: var(--color-base-200);
+	}
+
+	.settings-nav {
 		background-color: var(--color-base-200);
 	}
 

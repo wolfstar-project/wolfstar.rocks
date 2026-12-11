@@ -1,6 +1,8 @@
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineVitestProject } from "@nuxt/test-utils/config";
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
+import baseline from "./oxlint-baseline.ts";
 
 const rootDir = import.meta.dirname;
 
@@ -55,7 +57,11 @@ export default defineConfig({
 		},
 	},
 	lint: {
-		plugins: ["unicorn", "typescript", "oxc", "vue", "vitest"],
+		extends: [cloudflare],
+		// Keep type-aware lint opt-in; generated application types need preparation.
+		options: { typeAware: false, reportUnusedDisableDirectives: "off" },
+		env: cloudflare.env,
+		plugins: [...(cloudflare.plugins ?? []), "vue"],
 		jsPlugins: ["@e18e/eslint-plugin", "eslint-plugin-regexp"],
 		categories: {
 			correctness: "error",
@@ -63,6 +69,12 @@ export default defineConfig({
 			perf: "warn",
 		},
 		rules: {
+			// React compiler rules misread Vue composables and refs.
+			"react/rules-of-hooks": "off",
+			"react/immutability": "off",
+			"react/globals": "off",
+			"react/purity": "off",
+
 			"accessor-pairs": [
 				"error",
 				{
@@ -273,6 +285,7 @@ export default defineConfig({
 			"@typescript-eslint/unbound-method": "off",
 		},
 		ignorePatterns: [
+			...(cloudflare.ignorePatterns ?? []),
 			/** The bot's repository (git submodule), linted by its own tooling */
 			"vendor/**",
 			/** newt/ui components, copied from its registry: kept as written so `newtui diff` stays clean */
@@ -297,6 +310,15 @@ export default defineConfig({
 			".claude/**/*",
 		],
 		overrides: [
+			{
+				files: ["**/*.vue"],
+				rules: {
+					"react/rules-of-hooks": "off",
+					"react/immutability": "off",
+					"react/globals": "off",
+					"react/purity": "off",
+				},
+			},
 			{
 				files: ["scripts/**/*.ts"],
 				rules: {
@@ -447,6 +469,7 @@ export default defineConfig({
 					"no-console": "off",
 				},
 			},
+			...(baseline.lint?.overrides ?? []),
 		],
 	},
 	fmt: {
@@ -556,9 +579,47 @@ export default defineConfig({
 			() =>
 				defineVitestProject({
 					test: {
+						environment: "nuxt",
+						environmentOptions: {
+							nuxt: {
+								domEnvironment: "happy-dom",
+								overrides: {
+									runtimeConfig: {
+										public: {
+											clientId: "test-discord-client-id",
+										},
+									},
+									vue: { runtimeCompiler: true },
+									experimental: {
+										payloadExtraction: false,
+									},
+									pwa: { pwaAssets: { disabled: true } },
+									// Use nuxt-msw's Node server helper only in the Nuxt test project.
+									msw: { enable: true, testUtils: true },
+									sentry: { enabled: false },
+									sitemap: { enabled: false },
+									ogImage: { enabled: false },
+								},
+								rootDir,
+							},
+						},
+						include: ["test/nuxt/**/*.{test,spec}.ts"],
+						exclude: ["test/nuxt/**/*.browser.spec.ts"],
+						setupFiles: ["test/nuxt/setup.ts"],
+						name: "nuxt",
+					},
+				}),
+			// Specs that measure layout or computed styles: happy-dom draws nothing.
+			() =>
+				defineVitestProject({
+					test: {
 						browser: {
 							enabled: true,
 							instances: [{ browser: "chromium", headless: true }],
+							// Nuxt's environment imports the app before a spec runs, and an import map
+							// rule cannot replace a module that is already imported: keep mocks on request
+							// interception, as `mockNuxtImport` needs.
+							importMapMocks: false,
 							provider: playwright(),
 						},
 						environment: "nuxt",
@@ -571,10 +632,8 @@ export default defineConfig({
 										},
 									},
 									vue: { runtimeCompiler: true },
-									// Off for Vitest browser: VTU emit capture breaks with viteEnvironmentApi.
 									experimental: {
 										payloadExtraction: false,
-										viteEnvironmentApi: false,
 									},
 									pwa: { pwaAssets: { disabled: true } },
 									sentry: { enabled: false },
@@ -584,9 +643,9 @@ export default defineConfig({
 								rootDir,
 							},
 						},
-						include: ["test/nuxt/**/*.{test,spec}.ts"],
-						setupFiles: ["test/nuxt/setup.ts"],
-						name: "nuxt",
+						include: ["test/nuxt/**/*.browser.spec.ts"],
+						setupFiles: ["test/nuxt/setup-browser.ts"],
+						name: "nuxt-browser",
 					},
 				}),
 		],

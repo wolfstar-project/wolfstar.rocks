@@ -12,6 +12,8 @@ export const SETTING_CHOICES = {
 	honeypotAction: ["Kick", "Softban", "Ban"],
 	logsMessageUpdateStyle: ["Difference", "Separate"],
 	appealsThread: ["none", "public", "private"],
+	// The bot's `TimeFormats`: the style of a Discord timestamp, the default first.
+	timeFormat: ["ShortDateTime", "LongDateTime", "ShortDate", "LongDate", "ShortTime", "LongTime"],
 } as const satisfies { [Key in keyof GuildData]?: readonly GuildData[Key][] };
 
 /** A setting that holds one word of {@link SETTING_CHOICES}. */
@@ -57,12 +59,17 @@ export function clampSettingNumber(
 }
 
 /**
- * The list settings that hold fewer entries than the
- * `MAXIMUM_SETTING_LIST_LENGTH` every list has, with how many. The bot's
+ * The list settings whose limit the form says before the save is refused: fewer
+ * entries than the `MAXIMUM_SETTING_LIST_LENGTH` every list has, or that same
+ * 250 for a list a moderator can fill by hand. The bot's
  * `moderation.lockdown-channels` takes 25: `/lockdown` changes them one by one.
  */
 export const SETTING_LIST_LIMITS = {
+	// The bot's `MaximumAntiNukeImmuneEntries`.
+	antiNukeImmuneRoles: 25,
+	antiNukeImmuneUsers: 25,
 	moderationLockdownChannels: 25,
+	reportsBlockedUsers: 250,
 } as const satisfies {
 	[Key in keyof GuildData]?: GuildData[Key] extends string[] ? number : never;
 };

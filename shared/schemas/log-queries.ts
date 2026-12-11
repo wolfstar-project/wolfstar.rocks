@@ -14,7 +14,7 @@ import {
 	trim,
 	unknown,
 } from "valibot";
-import { MODERATION_CASE_STATUSES } from "../types/moderation-types";
+import { MODERATION_CASE_SOURCES, MODERATION_CASE_STATUSES } from "../types/moderation-types";
 import { isSnowflake } from "../utils/snowflake";
 
 const coercedNumber = (min = 0) =>
@@ -73,6 +73,8 @@ export const ModerationLogQuerySchema = object({
 	typeCode: optional(coercedNumber(0)),
 	/** Where the cases stand; absent for every state. */
 	status: optional(picklist(MODERATION_CASE_STATUSES)),
+	/** Who applied them: a moderator by hand in Discord, or WolfStar; absent for both. */
+	source: optional(picklist(MODERATION_CASE_SOURCES)),
 	from: optionalIsoDate,
 	to: optionalIsoDate,
 	q: optionalString(200),
@@ -105,4 +107,6 @@ export const ReportQuerySchema = object({
 	limit: optional(pipe(coercedNumber(1), maxValue(100)), 30),
 	offset: optional(coercedNumber(), 0),
 	status: optional(picklist(REPORT_STATUSES)),
+	/** Part of the reason or of the reported member's tag, or the reported member's ID. */
+	q: optionalString(200),
 });

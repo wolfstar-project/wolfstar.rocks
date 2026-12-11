@@ -91,6 +91,40 @@ describe("createConfigurationFile", () => {
 	});
 });
 
+describe("the Anti-Nuke in a configuration file", () => {
+	// Only the owner and the immune users write the Anti-Nuke, and an import is
+	// made by an administrator, so the file carries none of it, as the bot's.
+	it("is not written to the file, whatever the server set", () => {
+		const file = createConfigurationFile(
+			settings({
+				antiNukeEnabled: true,
+				antiNukeImmuneUsers: ["234567890123456789"],
+				antiNukeWatchBots: true,
+			}),
+			[],
+		);
+
+		expect(
+			Object.keys(file.settings).filter((name) => name.startsWith("anti-nuke")),
+		).toStrictEqual([]);
+		expect(JSON.stringify(file)).not.toContain("234567890123456789");
+	});
+
+	it("is left out, and reported, when a file names it, so an import cannot change who is immune", () => {
+		const parsed = read({
+			version: 2,
+			settings: {
+				"anti-nuke.enabled": false,
+				"anti-nuke.immune-users": [ROLE],
+				"language": "it-IT",
+			},
+		});
+
+		expect(parsed.unsupported).toStrictEqual(["anti-nuke.enabled", "anti-nuke.immune-users"]);
+		expect(parsed.settings.map(({ name }) => name)).toStrictEqual(["language"]);
+	});
+});
+
 describe("parseConfigurationFile", () => {
 	it("reads the file it wrote, as it is", () => {
 		const rules = [rule("Too many lines")];
@@ -224,8 +258,11 @@ describe("parseConfigurationFile", () => {
 			version: 2,
 			settings: {
 				"timezone": "Europe/Rome",
+				"time-format": "LongDate",
+				"ephemeral-responses": true,
 				"honeypot.action": "Ban",
 				"logs.message-update-style": "Separate",
+				"logs.components-layout": true,
 				"moderation.confirm-recent": 10,
 				"appeals.thread": "private",
 				"appeals.cooldown-days": 30,
@@ -238,8 +275,11 @@ describe("parseConfigurationFile", () => {
 			Object.fromEntries(parsed.settings.map(({ key, value }) => [key, value])),
 		).toStrictEqual({
 			timezone: "Europe/Rome",
+			timeFormat: "LongDate",
+			ephemeralResponses: true,
 			honeypotAction: "Ban",
 			logsMessageUpdateStyle: "Separate",
+			logsComponentsLayout: true,
 			moderationConfirmRecentMinutes: 10,
 			appealsThread: "private",
 			appealsCooldownDays: 30,
@@ -250,6 +290,8 @@ describe("parseConfigurationFile", () => {
 				version: 2,
 				settings: {
 					"timezone": "Mars/Olympus",
+					"time-format": "Relative",
+					"ephemeral-responses": "yes",
 					"honeypot.action": "Mute",
 					"moderation.confirm-recent": 61,
 					"appeals.thread": "secret",
@@ -259,6 +301,8 @@ describe("parseConfigurationFile", () => {
 			}).map((issue) => issue.path),
 		).toStrictEqual([
 			"settings.timezone",
+			"settings.time-format",
+			"settings.ephemeral-responses",
 			"settings.honeypot.action",
 			"settings.moderation.confirm-recent",
 			"settings.appeals.thread",

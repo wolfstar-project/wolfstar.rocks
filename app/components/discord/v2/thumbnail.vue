@@ -1,5 +1,13 @@
 <template>
-	<SectionThumbnail :as="NuxtImg" :src :alt width="85" height="85" loading="lazy" />
+	<SectionThumbnail
+		:as="NuxtImg"
+		:src
+		:alt
+		width="85"
+		height="85"
+		loading="lazy"
+		class="@max-[18rem]:size-16"
+	/>
 </template>
 
 <script setup lang="ts">

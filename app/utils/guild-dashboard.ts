@@ -1,3 +1,4 @@
+import { antiNukeErrors, honeypotErrors, joinGuardErrors } from "#shared/errors";
 import { guildIconURL, type IconGuild } from "#shared/utils/discord";
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 
@@ -71,17 +72,21 @@ export function guildSettingsSaveFailureToast(
 function settingsRefusalMessage(t: (key: string) => string, error: unknown): string | null {
 	const data = (error as { data?: { code?: unknown; data?: { code?: unknown } } } | null)?.data;
 	switch (data?.code ?? data?.data?.code) {
-		case "honeypot-same-channel":
+		case honeypotErrors.SAME_CHANNEL.code:
 			return t("guild_settings.honeypot.errors.same_channel");
-		case "honeypot-unknown-channel":
+		case honeypotErrors.UNKNOWN_CHANNEL.code:
 			return t("guild_settings.honeypot.errors.unknown_channel");
-		case "honeypot-trap-permissions":
+		case honeypotErrors.TRAP_PERMISSIONS.code:
 			return t("guild_settings.honeypot.errors.trap_permissions");
-		case "honeypot-log-permissions":
+		case honeypotErrors.LOG_PERMISSIONS.code:
 			return t("guild_settings.honeypot.errors.log_permissions");
-		case "join-guard-same-roles":
+		case antiNukeErrors.NOT_TRUSTED.code:
+			return t("guild_settings.antinuke.errors.not_trusted");
+		case antiNukeErrors.OWNER_ONLY.code:
+			return t("guild_settings.antinuke.errors.owner_only");
+		case joinGuardErrors.SAME_ROLES.code:
 			return t("guild_settings.joinguard.errors.same_roles");
-		case "join-guard-unmanageable-role":
+		case joinGuardErrors.UNMANAGEABLE_ROLE.code:
 			return t("guild_settings.joinguard.errors.unmanageable_role");
 		default:
 			return null;
@@ -142,8 +147,15 @@ export function selectDashboardRailGuilds(
  */
 export function resolveLegacyDashboardSection(slug: string): string {
 	if (slug.startsWith("moderation/")) return "automod";
+	// The cases were a section of their own for a day; they are a tab of the logs.
+	if (slug === "cases") return "logs";
 	if (slug === "events") return "moderation";
 	// Reports had a page of their own before they moved in with the cases.
 	if (slug === "reports") return "moderation";
 	return slug;
+}
+
+/** The tab of the logs that a legacy section slug stands for, `null` when it names none. */
+export function resolveLegacyLogsTab(slug: string): string | null {
+	return slug === "cases" ? "cases" : null;
 }

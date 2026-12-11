@@ -8,6 +8,7 @@
 		:disabled
 		:layout
 		:empty-label="emptyLabel"
+		:hide-label="hideLabel"
 		@update:model-value="emit('update:modelValue', $event)"
 		@change="emit('change', $event)"
 	/>
@@ -24,6 +25,7 @@ const {
 	disabled = false,
 	layout = "field",
 	emptyLabel,
+	hideLabel = false,
 	exclude = [],
 } = defineProps<{
 	/** The label of the field */
@@ -33,13 +35,15 @@ const {
 	guild:
 		| DeepReadonly<ValuesType<NonNullable<TransformedLoginData["transformedGuilds"]>>>
 		| undefined;
-	/** Help text: shown under a `field`, read to screen readers in a `row` */
+	/** Help text: shown under a `field`, read to screen readers in a `row` or `stacked` one */
 	tooltipTitle?: string;
 	/** Disable the field */
 	disabled?: boolean;
-	layout?: "field" | "row";
+	layout?: "field" | "row" | "stacked";
 	/** Text shown while nothing is selected */
 	emptyLabel?: string;
+	/** Keeps the label for screen readers only. */
+	hideLabel?: boolean;
 	/** Channels the setting cannot take, left out of the list. */
 	exclude?: readonly string[];
 }>();

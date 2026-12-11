@@ -37,12 +37,11 @@
 						{{ link.label }}
 					</a>
 					<div class="flex flex-wrap gap-2">
-						<UButton color="neutral" variant="ghost" size="sm" @click="copyLink">
+						<ManaButton variant="secondary" size="sm" @click="copyLink">
 							{{ ts("guild_settings.joinguard.checkpoint.copy_link") }}
-						</UButton>
-						<UButton
-							color="neutral"
-							variant="outline"
+						</ManaButton>
+						<ManaButton
+							variant="secondary"
 							size="sm"
 							:loading="posting"
 							:disabled="!savedChannel"
@@ -54,14 +53,14 @@
 							@click="emit('postButton')"
 						>
 							{{ ts("guild_settings.joinguard.checkpoint.post_button") }}
-						</UButton>
+						</ManaButton>
 					</div>
 				</div>
 				<p v-if="!savedChannel" class="mt-1.5 text-xs text-muted">
 					{{ ts("guild_settings.joinguard.checkpoint.post_needs_channel") }}
 				</p>
 
-				<div class="mt-4 grid gap-4 md:grid-cols-2">
+				<div class="mt-4 grid gap-4 @xl:grid-cols-2">
 					<SelectRole
 						v-model="state.joinGuardPendingRole"
 						layout="field"
@@ -98,7 +97,7 @@
 						}"
 					>
 						<div class="flex items-center gap-2.5">
-							<UInputNumber
+							<ManaNumberInput
 								:model-value="hours"
 								:min="0"
 								:max="JoinGuardCheckpointTimeoutHours.maximum"
@@ -118,17 +117,13 @@
 					<p :id="trustLabelId" class="mb-1.5 text-sm font-medium">
 						{{ ts("guild_settings.joinguard.checkpoint.minimum_trust") }}
 					</p>
-					<URadioGroup
+					<ManaRadioGroup
 						:model-value="String(state.joinGuardMinimumTrust)"
 						:items="trustItems"
 						variant="card"
 						orientation="horizontal"
 						:aria-labelledby="trustLabelId"
-						:ui="{
-							fieldset: 'grid gap-2.5 md:grid-cols-3',
-							item: 'rounded-lg',
-							description: 'text-[0.8125rem] leading-snug',
-						}"
+						items-class="grid gap-2.5 @xl:grid-cols-3"
 						@update:model-value="setTrust"
 					/>
 					<p class="mt-1.5 text-[0.8125rem] leading-normal text-muted">

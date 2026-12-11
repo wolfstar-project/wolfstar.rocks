@@ -12,11 +12,7 @@
 				:aria-label="ts('header.home', { name: currentApp.name })"
 			>
 				<AppLogoMark v-if="currentApp.name === 'WolfStar'" class="h-20 w-45" />
-				<span
-					v-else
-					class="text-lg font-bold tracking-(--home-ls-tight) text-base-content"
-					>{{ currentApp.name }}</span
-				>
+				<AppStarylLogoMark v-else class="h-12 w-auto text-base-content" />
 			</NuxtLink>
 		</template>
 
@@ -121,13 +117,7 @@
 					:items="mobileLinks"
 					class="-mx-1"
 					:aria-label="ts('nav.mobile_navigation')"
-					:ui="{
-						link: 'rounded-lg px-3 py-3 text-base font-medium',
-						childLink: 'rounded-lg px-3 py-2.5 text-sm',
-						childLinkIcon: 'size-5 shrink-0 text-primary group-hover:text-primary',
-						linkLeadingAvatarSize: 'xs',
-						childList: 'ms-2 border-s border-default ps-2',
-					}"
+					:ui="mobileNavigationUi"
 				/>
 
 				<div class="mt-auto flex flex-col items-center gap-3 border-t border-default pt-5">
@@ -163,6 +153,23 @@ const { applicationLinks, currentApp, desktopLinks, featureLinks, mobileLinks } 
 const mobileMenuUi = {
 	content: "bg-base-100",
 	header: "h-20",
+};
+
+/**
+ * The vertical menu theme (`app/themes/navigation-menu.ts`) is dressed for the
+ * dashboard's sidebar: a tinted panel behind open groups and a raised, shadowed
+ * pill for the active row. On the phone menu, which is one flat `bg-base-100`
+ * sheet, both read as dark boxes. Groups stay on the sheet, with the rail as
+ * their only edge, and the active row takes the same soft primary tint as the
+ * desktop dropdown's icons.
+ */
+const mobileNavigationUi = {
+	childLink: "rounded-lg px-3 py-2.5 text-sm",
+	childLinkIcon: "size-5 shrink-0 text-primary group-hover:text-primary",
+	childList: "ms-2 border-s border-default ps-2",
+	content: "bg-transparent",
+	link: "rounded-lg px-3 py-3 text-base font-medium aria-[current=page]:shadow-none aria-[current=page]:before:bg-(--home-blurple-soft)",
+	linkLeadingAvatarSize: "xs",
 };
 
 /**

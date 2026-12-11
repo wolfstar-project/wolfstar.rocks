@@ -1,11 +1,12 @@
 import type { GuildData } from "#server/database";
 import type { DOMWrapper } from "@vue/test-utils";
-import type { H3Event } from "h3";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DisabledCommands from "~/components/guild/settings/DisabledCommands.vue";
 import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { exactPath, jsonResolver, server } from "~~/test/nuxt/msw";
 
 // Mock composables at module scope
 const mockGuildSettings = createMockGuildData("123456789012345678", {
@@ -51,42 +52,21 @@ mockNuxtImport("useGuildData", () => () => ({
 	guildData: ref(createMockOauthFlattenedGuild({ id: "123456789012345678" })),
 }));
 
-// h3's `readBody` needs Node's `Buffer`, which the browser runner lacks; the
-// stub hands the handler the web request, whose body reads as it is.
 let lastBody: Record<string, unknown> | undefined;
-async function readSentBody(event: H3Event): Promise<Record<string, unknown>> {
-	lastBody = (await event.web?.request?.json()) as Record<string, unknown>;
+async function readSentBody(request: Request): Promise<Record<string, unknown>> {
+	lastBody = (await request.json()) as Record<string, unknown>;
 	return lastBody;
 }
 function lastPutBody(): Record<string, unknown> | undefined {
 	return lastBody;
 }
 
-registerEndpoint("/api/guilds/123456789012345678/command-rules/ban", {
-	method: "GET",
-	handler: () => ({
-		command: "ban",
-		enabled: false,
-		onlyAllowed: false,
-		rule: {
+server.use(
+	http.get("/api/guilds/123456789012345678/command-rules/ban", () =>
+		HttpResponse.json({
 			command: "ban",
-			allowedChannels: [],
-			ignoredChannels: [],
-			allowedRoles: [],
-			ignoredRoles: [],
-			allowedUsers: [],
-			ignoredUsers: [],
-		},
-		revision: 3,
-	}),
-});
-registerEndpoint("/api/guilds/123456789012345678/command-rules/ban", {
-	method: "PUT",
-	handler: async (event) => {
-		const body = await readSentBody(event);
-		return {
-			command: "ban",
-			enabled: body.enabled,
+			enabled: false,
+			onlyAllowed: false,
 			rule: {
 				command: "ban",
 				allowedChannels: [],
@@ -96,55 +76,91 @@ registerEndpoint("/api/guilds/123456789012345678/command-rules/ban", {
 				allowedUsers: [],
 				ignoredUsers: [],
 			},
-			revision: 4,
-			commandsDisabled: body.enabled ? [] : ["ban"],
-			commandsRestrictions: [],
-		};
-	},
-});
+			revision: 3,
+		}),
+	),
+);
+server.use(
+	http.put(
+		"/api/guilds/123456789012345678/command-rules/ban",
+		jsonResolver(async (request) => {
+			const body = await readSentBody(request);
+			return {
+				command: "ban",
+				enabled: body.enabled,
+				rule: {
+					command: "ban",
+					allowedChannels: [],
+					ignoredChannels: [],
+					allowedRoles: [],
+					ignoredRoles: [],
+					allowedUsers: [],
+					ignoredUsers: [],
+				},
+				revision: 4,
+				commandsDisabled: body.enabled ? [] : ["ban"],
+				commandsRestrictions: [],
+			};
+		}),
+	),
+);
 
 const APP_ID = "500000000000000009";
 const KICK_ID = "600000000000000002";
 const MUTE_ID = "600000000000000003";
 
-registerEndpoint("/api/guilds/123456789012345678/command-permissions", {
-	method: "GET",
-	handler: () => ({
-		applicationId: APP_ID,
-		commands: [
-			{ id: KICK_ID, name: "kick", command: "kick", category: "Moderation", description: "" },
-			{ id: MUTE_ID, name: "mute", command: "mute", category: "Moderation", description: "" },
-		],
-		permissions: {
-			// The rule of kick, as Discord's permissions.
-			[KICK_ID]: [{ id: "400000000000000001", type: 3, permission: false }],
-			// Not the rule of mute: changed in Discord.
-			[MUTE_ID]: [{ id: "300000000000000001", type: 1, permission: false }],
-		},
-		snapshot: "x",
-		authorization: { scopeGranted: true, manageGuild: true, manageRoles: true },
-	}),
-});
+server.use(
+	http.get("/api/guilds/123456789012345678/command-permissions", () =>
+		HttpResponse.json({
+			applicationId: APP_ID,
+			commands: [
+				{
+					id: KICK_ID,
+					name: "kick",
+					command: "kick",
+					category: "Moderation",
+					description: "",
+				},
+				{
+					id: MUTE_ID,
+					name: "mute",
+					command: "mute",
+					category: "Moderation",
+					description: "",
+				},
+			],
+			permissions: {
+				// The rule of kick, as Discord's permissions.
+				[KICK_ID]: [{ id: "400000000000000001", type: 3, permission: false }],
+				// Not the rule of mute: changed in Discord.
+				[MUTE_ID]: [{ id: "300000000000000001", type: 1, permission: false }],
+			},
+			snapshot: "x",
+			authorization: { scopeGranted: true, manageGuild: true, manageRoles: true },
+		}),
+	),
+);
 
 for (const target of ["kick", "*"]) {
-	registerEndpoint(`/api/guilds/123456789012345678/command-rules/${target}`, {
-		method: "GET",
-		handler: () => ({
-			command: target,
-			enabled: true,
-			onlyAllowed: false,
-			rule: {
+	server.use(
+		http.get(exactPath(`/api/guilds/123456789012345678/command-rules/${target}`), () =>
+			HttpResponse.json({
 				command: target,
-				allowedChannels: [],
-				ignoredChannels: [],
-				allowedRoles: [],
-				ignoredRoles: [],
-				allowedUsers: [],
-				ignoredUsers: [],
-			},
-			revision: 1,
-		}),
-	});
+				enabled: true,
+				onlyAllowed: false,
+				rule: {
+					command: target,
+					allowedChannels: [],
+					ignoredChannels: [],
+					allowedRoles: [],
+					ignoredRoles: [],
+					allowedUsers: [],
+					ignoredUsers: [],
+				},
+				revision: 1,
+			}),
+		),
+	);
 }
 
 // Mock commands data with multiple categories
@@ -586,16 +602,24 @@ describe("disabledCommands", () => {
 		expect(ban.classList).toContain("command-tile--off");
 	});
 
-	it("names each tile for what it opens, and describes it by its status", async () => {
+	// The name is the text the tile shows (WCAG 2.5.3), its status included.
+	it("names each tile by the text it shows, its status included", async () => {
 		const wrapper = await mountCommands({
 			props: { commands: mockCommands },
 		});
 
-		const kick = wrapper.get('button[aria-label="Settings for kick"]');
-		expect(kick.attributes("aria-haspopup")).toBe("dialog");
-		const description = kick.find(`[id="${kick.attributes("aria-describedby")}"]`);
-		expect(description.text()).toContain("On");
-		expect(description.text()).toContain("1 rule");
+		const kick = getCommandCard(wrapper, "kick");
+		expect(kick.getAttribute("aria-haspopup")).toBe("dialog");
+		expect(kick.hasAttribute("aria-label")).toBe(false);
+		expect(kick.hasAttribute("aria-describedby")).toBe(false);
+
+		// Without a label, the name is the text a screen reader is not told to skip.
+		const named = kick.cloneNode(true) as HTMLElement;
+		for (const hidden of named.querySelectorAll("[aria-hidden='true']")) hidden.remove();
+		const name = named.textContent.replaceAll(/\s+/g, " ");
+		expect(name).toContain("kick");
+		expect(name).toContain("On");
+		expect(name).toContain("1 rule");
 	});
 
 	describe("with the rules and the disabled names of a group", () => {
@@ -663,7 +687,7 @@ describe("disabledCommands", () => {
 			props: { commands: mockCommands },
 			attachTo: document.body,
 		});
-		const every = wrapper.get('button[aria-label="Rules of every command"]');
+		const every = wrapper.get("button.command-every");
 
 		expect(every.attributes("aria-haspopup")).toBe("dialog");
 		expect(every.text()).toContain("The rules every command follows, besides its own.");
@@ -742,7 +766,7 @@ describe("disabledCommands", () => {
 			.find((btn) => btn.text().includes("Disable all") && btn.isVisible())!
 			.trigger("click");
 
-		await wrapper.get('button[aria-label="Settings for ban"]').trigger("click");
+		(getCommandCard(wrapper, "ban") as HTMLElement).click();
 		await vi.waitFor(() =>
 			expect(document.querySelector('[role="dialog"] form')).not.toBeNull(),
 		);

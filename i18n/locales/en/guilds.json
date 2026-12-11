@@ -4,37 +4,10 @@
 		"invite_bot_aria": "Invite WolfStar bot to {name}"
 	},
 	"guild_member_picker": {
-		"add": "Add member",
-		"add_member": "Add {name}",
-		"add_to": "Add a member to {name}",
-		"added": "Added",
-		"dialog_description": "Search the members of this server by name, or paste a user ID.",
-		"dialog_title": "Add a member to {name}",
+		"list_partial": "Showing the first {count} members. Type a name or ID to find the others.",
 		"not_in_server": "Not in the server",
 		"search_placeholder": "Search members by name or ID",
 		"type_to_search": "Type a name or paste a user ID to search."
-	},
-	"guild_member_select": {
-		"app": "App",
-		"every_member": "Every member",
-		"group_by_id": "By ID",
-		"group_members": "Members — {count}",
-		"group_roles": "Roles — {count}",
-		"hint_members": "Type a name, an @username or paste a user ID.",
-		"hint_mentionables": "Type a name, a role, an @username or paste an ID.",
-		"label_member": "Member",
-		"label_mentionable": "Members and roles",
-		"managed": "Managed by an app",
-		"pick_member": "Select a member",
-		"pick_members": "Select members",
-		"pick_mentionable": "Select a member or role",
-		"pick_mentionables": "Select members or roles",
-		"role": "Role",
-		"search_mentionables": "Search members and roles",
-		"show": "Show",
-		"tab_all": "All",
-		"tab_members": "Members",
-		"tab_roles": "Roles"
 	},
 	"guild_settings": {
 		"access": {
@@ -52,7 +25,6 @@
 			"legacy_drops": "It no longer applies to {commands}: slash commands never read it.",
 			"legacy_import": "Import rule",
 			"legacy_import_all": "Import every convertible deny",
-			"legacy_import_aria": "Import the legacy node of {name} as a dashboard rule",
 			"legacy_member": "Member {id}",
 			"legacy_not_convertible": "Not convertible: it names neither the settings command nor its category. It still applies to the dashboard until it is removed.",
 			"legacy_remove": "Remove legacy nodes",
@@ -76,12 +48,172 @@
 			"subtitle": "Let roles and members open this server's dashboard, or keep them out of it.",
 			"title": "Dashboard access"
 		},
+		"antinuke": {
+			"access": {
+				"aria": "Anti-Nuke access",
+				"immune_owner_only": "Only the owner changes who is immune.",
+				"not_trusted": "Only the owner and the immune users change the Anti-Nuke. Ask the server owner to change it, or to make you immune.",
+				"title": "Read only"
+			},
+			"actions": {
+				"bot_add": "App added",
+				"channel_create": "Channel created",
+				"channel_delete": "Channel deleted",
+				"channel_update": "Channel updated",
+				"emoji_delete": "Emoji deleted",
+				"guild_update": "Server updated",
+				"member_ban": "Member banned",
+				"member_kick": "Member kicked",
+				"member_prune": "Members pruned",
+				"overwrite_create": "Channel permission created",
+				"overwrite_delete": "Channel permission deleted",
+				"overwrite_update": "Channel permission updated",
+				"role_create": "Role created",
+				"role_delete": "Role deleted",
+				"role_update": "Role updated",
+				"sound_delete": "Sound deleted",
+				"sticker_delete": "Sticker deleted",
+				"unknown": "Action {code}",
+				"webhook_create": "Webhook created",
+				"webhook_delete": "Webhook deleted",
+				"webhook_update": "Webhook updated"
+			},
+			"alerts": {
+				"form_aria": "Anti-Nuke alerts form",
+				"log": "Alert channel",
+				"log_help": "The channel where the Anti-Nuke reports each incident.",
+				"no_role": "No role",
+				"not_logged": "No alert channel",
+				"notify_owner": "Message the owner",
+				"notify_owner_help": "Sends the server owner a direct message for each incident.",
+				"role": "Alert role",
+				"role_help": "The role the Anti-Nuke mentions in an alert.",
+				"title": "Alerts",
+				"watch_bots": "Act on apps",
+				"watch_bots_help": "While this is off, the Anti-Nuke only reports the actions of apps and takes no action against them. Turn it on to punish apps like members."
+			},
+			"categories": {
+				"bots": {
+					"help": "Adding apps to the server.",
+					"label": "Apps"
+				},
+				"channels": {
+					"help": "Creating, changing and deleting channels and channel permissions.",
+					"label": "Channels"
+				},
+				"expressions": {
+					"help": "Deleting emoji, stickers and soundboard sounds.",
+					"label": "Expressions"
+				},
+				"members": {
+					"help": "Kicking, banning and pruning members.",
+					"label": "Members"
+				},
+				"roles": {
+					"help": "Creating, changing and deleting roles.",
+					"label": "Roles"
+				},
+				"server": {
+					"help": "Changing the settings of the server.",
+					"label": "Server"
+				},
+				"webhooks": {
+					"help": "Creating, changing and deleting webhooks.",
+					"label": "Webhooks"
+				}
+			},
+			"errors": {
+				"not_trusted": "Only the owner and the immune users change the Anti-Nuke.",
+				"owner_only": "Only the owner changes who is immune to the Anti-Nuke."
+			},
+			"form_aria": "Anti-Nuke settings form",
+			"immune": {
+				"form_aria": "Anti-Nuke immunity form",
+				"help": "The Anti-Nuke never counts or acts on an immune member, or on a member with an immune role.",
+				"members": "Immune members",
+				"nobody": "Nobody is immune yet.",
+				"roles": "Immune roles",
+				"title": "Immune members and roles",
+				"trusted_help": "A member on this list also changes the Anti-Nuke. A role on the list does not. Only the owner changes the lists."
+			},
+			"incidents": {
+				"actions": "No actions | 1 action | {count} actions",
+				"discord_note": "Returning the roles and dismissing an incident happen in Discord, with the buttons of the alert.",
+				"dismissed": "Dismissed",
+				"dismissed_by": "Dismissed by {name}",
+				"empty": "No incidents yet. The Anti-Nuke records one when a member crosses a threshold.",
+				"help": "Incidents of the last {days} days, newest first.",
+				"list_aria": "Anti-Nuke incidents",
+				"load_failed": "Couldn't load the incidents. Check your connection and retry.",
+				"load_more": "Show more incidents",
+				"load_more_failed": "Couldn't load older incidents. The ones above are still here.",
+				"load_more_retry": "Try again",
+				"more_actions": "{count} more actions are counted and not listed.",
+				"open": "Open",
+				"outcomes": {
+					"failed": "Failed",
+					"punished": "Punished",
+					"reported": "Reported"
+				},
+				"refresh": "Refresh incidents",
+				"roles_returned": "Roles returned",
+				"roles_returned_by": "Roles returned by {name}",
+				"show_entries": "Show actions | Show 1 action | Show {count} actions",
+				"summary": "{count} counted.",
+				"summary_punished": "{count} counted. Punishment: {punishment}.",
+				"title": "Incidents",
+				"unknown_member": "Unknown member {id}"
+			},
+			"off_summary": "Off. The Anti-Nuke counts no actions and acts on none.",
+			"on_summary": "On. Each category below counts the actions of one member and acts at its threshold.",
+			"policies": {
+				"custom_badge": "Custom",
+				"default_badge": "Default",
+				"duration": "Timeout length",
+				"duration_help": "How long the timeout lasts, from 1 minute to 28 days.",
+				"enabled_aria": "Enable the {category} policy",
+				"errors": {
+					"duration": "Use a timeout from 1 minute to 28 days.",
+					"generic": "Couldn't save the policy. Check your connection and retry.",
+					"invalid": "A value is out of range. Check the fields and try again.",
+					"not_trusted": "Only the owner and the immune users change a policy.",
+					"threshold": "Use a whole number from {min} to {max}.",
+					"unknown": "This category already uses the default.",
+					"window": "Use a window from 10 seconds to 1 hour."
+				},
+				"help": "One policy per category. A category with no policy of its own uses the default of the bot.",
+				"load_failed": "Couldn't load the policies. Check your connection and retry.",
+				"punishment": "Punishment",
+				"restore": "Restore default",
+				"restore_aria": "Restore default for {category}",
+				"restored_title": "{category} policy restored",
+				"save": "Save policy",
+				"save_aria": "Save policy for {category}",
+				"saved_description": "The bot uses it from now on.",
+				"saved_title": "{category} policy saved",
+				"threshold": "Threshold",
+				"threshold_help": "How many actions of one member trigger the Anti-Nuke, from {min} to {max}.",
+				"title": "Policies",
+				"window": "Window",
+				"window_help": "The time the actions are counted in, from 10 seconds to 1 hour."
+			},
+			"punishments": {
+				"ban": "Ban",
+				"kick": "Kick",
+				"strip_roles": "Remove roles",
+				"timeout": "Timeout"
+			},
+			"retry": "Try again",
+			"subtitle": "Stop a member or an app that bans, deletes or changes things in bulk.",
+			"switch_aria": "Enable the Anti-Nuke",
+			"title": "Anti-Nuke"
+		},
 		"appeals": {
 			"appealable_title": "What can be appealed",
 			"case_types": {
 				"ban": "Bans",
 				"mute": "Mutes",
-				"timeout": "Timeouts"
+				"warning": "Warnings"
 			},
 			"days": "days",
 			"editor": {
@@ -238,9 +370,7 @@
 				"text_help": "A line or a paragraph the member writes."
 			},
 			"limits_title": "Limits",
-			"off_body": "Turn them on and the direct message of a ban, a mute or a timeout links to the appeal page of this server.",
 			"off_summary": "Nobody can appeal a case.",
-			"off_title": "Appeals are off",
 			"on_summary": "Members can appeal the cases chosen below.",
 			"per_member": "per member",
 			"queue": {
@@ -248,9 +378,8 @@
 				"accept_aria": "Accept the appeal of {name}",
 				"case_number": "Case #{id}",
 				"decision": {
-					"at": "Decided {time}",
-					"by": "Decided by {name}, {time}",
-					"reason": "Reason: {reason}"
+					"by": "by {name}",
+					"reason": "Reason"
 				},
 				"deny": "Deny",
 				"deny_aria": "Deny the appeal of {name}",
@@ -310,7 +439,7 @@
 			},
 			"review_title": "Review",
 			"settings_title": "Settings",
-			"subtitle": "Members appeal their bans, mutes and timeouts on WolfStar.rocks, from the link in the direct message of the punishment.",
+			"subtitle": "Members appeal their bans, mutes and warnings on WolfStar.rocks, from the link in the direct message of the punishment.",
 			"switch_aria": "Let the members appeal",
 			"thread": {
 				"none": "None",
@@ -441,8 +570,6 @@
 			"remove_description": "WolfStar stops deleting the messages of {channel}. The messages it already deleted stay deleted.",
 			"remove_title": "Stop deleting the messages of this channel?",
 			"removed_description": "The messages of {channel} are no longer deleted.",
-			"restart_body": "WolfStar reads these channels when it starts, and when /autodelete changes them in Discord. A change made here applies once WolfStar restarts.",
-			"restart_title": "Changes apply after a restart of WolfStar",
 			"saved_description": "WolfStar deletes the messages of {channel}.",
 			"subtitle": "Messages in these channels are deleted after a delay.",
 			"table_aria": "Channels whose messages are deleted"
@@ -459,6 +586,7 @@
 			"mentions_on": "Mentions ping",
 			"mentions_saved_off": "The mentions of the message in {channel} no longer ping.",
 			"mentions_saved_on": "The mentions of the message in {channel} ping who they mention.",
+			"messages_title": "Messages",
 			"next": "next {when}",
 			"remove": "Stop sending",
 			"remove_aria": "Stop sending the message of {channel}",
@@ -518,7 +646,10 @@
 					"create": "Create rule",
 					"create_title": "New rule",
 					"duration": "Duration",
-					"duration_unit_aria": "{label} unit",
+					"duration_add": "Add {duration}",
+					"duration_add_group": "Add to {label}",
+					"duration_hint": "Write d, h, m and s, like 1h 20m.",
+					"duration_unreadable": "The field could not read “{text}”, so it kept the duration above. Write d, h, m and s, like 1h 20m.",
 					"edit_title": "Edit {name}",
 					"enabled": "Enabled",
 					"escalation": "Escalation",
@@ -830,12 +961,12 @@
 		"channels": {
 			"bulk": {
 				"all_help": "Sets the channel of every log at once.",
-				"all_label": "Every log",
+				"all_label": "Every Log",
 				"cancel_selection": "Cancel selection",
 				"group_help": "Sets the channel of every log in this group.",
-				"group_label": "All {group} logs",
-				"mixed": "mixed channels",
-				"no_logs_selected": "no logs selected",
+				"group_label": "All {group} Logs",
+				"mixed": "Mixed",
+				"no_logs_selected": "No logs selected",
 				"remove_channel": "Remove channel",
 				"select_group": "Select every log in {group}",
 				"select_log": "Select {name}",
@@ -871,7 +1002,7 @@
 			"logging_channels": "Logging Channels",
 			"logging_channels_help": "Select which channels should receive specific log events. Leave empty to disable logging for that event.",
 			"module_hint": "Turning this off keeps the channels below but stops every event log. The moderation log, reports and honeypot log still post.",
-			"not_logged": "not logged",
+			"not_logged": "Not logged",
 			"nothing_ignored": "Nothing ignored.",
 			"routed_count": "{routed} of {total} routed",
 			"search_text_channels": "Search text channels…",
@@ -947,7 +1078,6 @@
 				"off_note": "Its rules are kept and come back when you turn the command on again.",
 				"only_allowed": "Only the allowed roles and members",
 				"only_allowed_hint": "Everyone else cannot run it.",
-				"open_aria": "Settings for {name}",
 				"retry": "Try again",
 				"save": "Save rules",
 				"save_failed_description": "Couldn't save the rules of {name}. {message}",
@@ -978,7 +1108,6 @@
 			"enable_all": "Enable all",
 			"enabled_count": "{enabled} / {total} on",
 			"every": "Every command",
-			"every_aria": "Rules of every command",
 			"every_hint": "The rules every command follows, besides its own.",
 			"form_aria": "Disabled commands settings form",
 			"off": "Off",
@@ -990,6 +1119,8 @@
 		},
 		"general": {
 			"copy_server_id": "Copy Server ID",
+			"ephemeral_responses": "Ephemeral responses",
+			"ephemeral_responses_description": "Replies that are public by default, such as moderation actions and profiles, are only seen by whoever ran the command.",
 			"form_aria": "General server settings form",
 			"language": "Language",
 			"language_aria": "Select bot language",
@@ -1025,6 +1156,16 @@
 			"stat_open_reports_note": "awaiting review",
 			"stat_roles": "Roles",
 			"subtitle": "Configure basic server settings for WolfStar.",
+			"time_format": "Time format",
+			"time_format_description": "How WolfStar writes dates and times in logs and cases. Everyone sees them in their own language and time zone.",
+			"time_format_options": {
+				"long_date": "Long date",
+				"long_date_time": "Long date and time",
+				"long_time": "Long time",
+				"short_date": "Short date",
+				"short_date_time": "Short date and time",
+				"short_time": "Short time"
+			},
 			"time_zone": "Time zone",
 			"time_zone_description": "The time zone of your server, UTC until you set one.",
 			"time_zone_now": "It is {time} there now.",
@@ -1096,10 +1237,9 @@
 			"form_aria": "Honeypot settings form",
 			"module_off_summary": "Nobody is caught while it is off.",
 			"not_reported": "Not reported",
-			"off_body": "Turn it on and pick a channel no member has a reason to write in. Or run /honeypot setup in Discord: WolfStar creates one at the top of the list, where the bots look first.",
 			"off_summary": "Nobody is caught while it has no channel.",
-			"off_title": "The honeypot is off",
 			"pick_channel": "Pick the honeypot channel",
+			"setup_hint": "No channel yet? Pick one no member has a reason to write in, or run /honeypot setup in Discord: WolfStar creates one at the top of the list, where the bots look first.",
 			"subtitle": "A trap for spam bots: no member has a reason to write in its channel, so WolfStar acts on whoever does and deletes what they sent. The moderators are never caught.",
 			"title": "Honeypot",
 			"warning_help": "Without it the channel says nothing, which is harder for a bot to learn to avoid, and for a member too. WolfStar posts or takes down the warning when you save."
@@ -1247,9 +1387,7 @@
 				"not_logged": "Not logged",
 				"title": "Log and notices"
 			},
-			"off_body": "Turn it on and every account that joins is checked against the rules; the ones that match are held at the checkpoint, kicked or banned, as each rule says.",
 			"off_summary": "Every account gets in as it joins.",
-			"off_title": "Join Guard is off",
 			"on_summary": "{stopped} this week, {waiting} waiting at the checkpoint.",
 			"problems": {
 				"account_age": "The account age is a number of days, at least 1.",
@@ -1375,6 +1513,12 @@
 				"unverified_bot": "an unverified app account"
 			},
 			"switch_aria": "Turn Join Guard on or off",
+			"tabs": {
+				"aria": "Join Guard sections",
+				"checkpoint": "Checkpoint",
+				"queue": "Queue",
+				"rules": "Rules"
+			},
 			"title": "Join Guard",
 			"trust": {
 				"0": "Not Trusted",
@@ -1403,10 +1547,10 @@
 		},
 		"modules": {
 			"active_hint": "Module is active on this server.",
-			"channel_count": "No channel | 1 channel | {count} channels",
 			"configure": "Configure",
 			"descriptions": {
-				"appeals": "Members appeal their bans, mutes and timeouts on WolfStar.rocks.",
+				"antinuke": "Stop a member or an app that bans, deletes or changes things in bulk.",
+				"appeals": "Members appeal their bans, mutes and warnings on WolfStar.rocks.",
 				"autodelete": "Delete the messages of a channel as they are sent, or a delay after.",
 				"automessage": "Send a message in a channel again and again.",
 				"automod": "Message filters and their escalation rules.",
@@ -1415,6 +1559,7 @@
 				"honeypot": "A channel no member has a reason to write in: WolfStar acts on the spam bots that do.",
 				"joinguard": "Check the accounts that join, and hold, kick or ban the look-alike ones.",
 				"moderation": "Manual moderation actions and their case history.",
+				"onboarding": "Ask every new member to pass a sequence of challenges before they are in.",
 				"roles": "Role automation: initial roles and sticky roles.",
 				"social": "Staryl posts a notification in a channel when an account or a feed has something new."
 			},
@@ -1429,10 +1574,9 @@
 			"manage": "Manage modules",
 			"not_in_server": "{service} is not in this server",
 			"not_set_up": "Not set up",
-			"off": "Off",
+			"off": "Disabled",
 			"on": "Enabled",
 			"retry": "Retry {title}",
-			"set_up": "Set up",
 			"staryl_subtitle": "What Staryl does in this server. A change here is saved at once.",
 			"staryl_title": "Staryl",
 			"subscription_count": "No subscription | 1 subscription | {count} subscriptions",
@@ -1446,16 +1590,229 @@
 			"as_role": "With this duration, the mute gives the muted role.",
 			"as_timeout": "With this duration, the mute is a Discord timeout."
 		},
+		"onboarding": {
+			"blockers": {
+				"captcha_fix": "Pick another challenge for it, or turn it off.",
+				"captcha_title": "{stages} uses the captcha challenge, and this site can't check a captcha. | {stages} uses the captcha challenge, and this site can't check a captcha. | {stages} use the captcha challenge, and this site can't check a captcha.",
+				"community_fix": "In Discord, open Server Settings, then Enable Community. Then turn on Onboarding there.",
+				"community_title": "{stages} waits for Discord's onboarding, and this server has no Community. | {stages} waits for Discord's onboarding, and this server has no Community. | {stages} wait for Discord's onboarding, and this server has no Community.",
+				"log_missing_fix": "Pick another log channel, or none.",
+				"log_missing_title": "The log channel no longer exists.",
+				"log_permissions_fix": "Give WolfStar those permissions in that channel, or pick another one.",
+				"log_permissions_title": "WolfStar cannot post in {channel}: it lacks {permissions}.",
+				"message_fix": "Pick a channel in the Verification message card below and post it. Members press its button to start a stage.",
+				"message_title": "WolfStar has no verification message in this server.",
+				"native_fix": "In Discord, open Server Settings, then Onboarding, and turn it on.",
+				"native_title": "{stages} waits for Discord's onboarding, which is off in this server. | {stages} waits for Discord's onboarding, which is off in this server. | {stages} wait for Discord's onboarding, which is off in this server.",
+				"permission_fix": "In Discord, open Server Settings, then Roles, and give WolfStar's role {permission}.",
+				"permission_title": "WolfStar lacks {permission}, which {stages} needs. | WolfStar lacks {permission}, which {stages} needs. | WolfStar lacks {permission}, which {stages} need.",
+				"role_missing_fix": "Edit the stage and pick another role, or none.",
+				"role_missing_title": "{stage} gives a role that no longer exists.",
+				"role_unmanageable_fix": "In Discord, move WolfStar's role above {role}, or pick another role for the stage.",
+				"role_unmanageable_title": "WolfStar cannot give {role} in {stage}: the role is above its own, or another app manages it.",
+				"stage": "Stage {number} “{name}”",
+				"title": "What is blocked"
+			},
+			"chips": {
+				"challenge": {
+					"Button": "Button",
+					"Captcha": "Captcha",
+					"Emoji": "Emoji",
+					"Question": "Question"
+				},
+				"failure_kick": "Kick on failure",
+				"failure_none": "Nothing on failure",
+				"failure_timeout": "Timeout {duration} on failure",
+				"role": "Gives {role}",
+				"trigger": {
+					"Join": "On join",
+					"NativeOnboarding": "After Discord's onboarding"
+				}
+			},
+			"conflict": {
+				"body": "Your change was not saved. Reload to see the latest settings, then make your change again.",
+				"reload": "Reload onboarding",
+				"title": "Another administrator changed the onboarding while this page was open."
+			},
+			"duration": {
+				"days": "{count} days | 1 day | {count} days",
+				"hours": "{count} h | 1 h | {count} h",
+				"minutes": "{count} min | 1 min | {count} min"
+			},
+			"editor": {
+				"add_answer": "Add answer",
+				"answer_aria": "Accepted answer {number}",
+				"answer_placeholder": "yes",
+				"answers": "Accepted answers",
+				"answers_help": "WolfStar compares the answers whatever the case.",
+				"attempts": "Attempts",
+				"attempts_help": "How many wrong answers fail the stage.",
+				"cancel": "Cancel",
+				"challenge": "Challenge",
+				"challenge_button_help": "The member presses one button.",
+				"challenge_captcha_help": "The member signs in on the WolfStar website and solves a captcha there.",
+				"challenge_emoji_help": "The member picks the emoji WolfStar names among several.",
+				"challenge_question_help": "The member answers a question you write.",
+				"create": "Create stage",
+				"delete": "Delete stage",
+				"description": "One challenge a new member must pass.",
+				"edit_title": "Edit stage {name}",
+				"enabled": "On",
+				"failure": "When the member fails",
+				"failure_kick": "Kick",
+				"failure_kick_help": "WolfStar kicks the member and opens a case.",
+				"failure_none": "Nothing",
+				"failure_none_help": "The member can press the button and try again.",
+				"failure_timeout": "Timeout",
+				"failure_timeout_help": "WolfStar times the member out and opens a case.",
+				"failure_timeout_length": "Timeout length",
+				"name": "Name",
+				"name_placeholder": "Are you human?",
+				"new_title": "New stage",
+				"pick_role": "No role",
+				"question": "Question",
+				"question_placeholder": "Did you read the rules?",
+				"remove_answer_aria": "Remove answer {number}",
+				"role": "Role on pass",
+				"role_help": "WolfStar gives it when the member passes the stage.",
+				"save": "Save stage",
+				"time_limit": "Time limit",
+				"time_limit_help": "How long the member has to pass. 0 sets no limit.",
+				"trigger": "When the stage starts",
+				"trigger_join_help": "As soon as the member joins the server.",
+				"trigger_native_help": "When the member finishes Discord's own onboarding. Needs Community and Onboarding on in Server Settings."
+			},
+			"errors": {
+				"conflict": "Another administrator changed the onboarding. Reload it, then try again.",
+				"generic": "Check your connection and try again.",
+				"invalid": "The change was refused. Check the fields and try again.",
+				"limit": "A server has 5 stages at most. Delete one to add another.",
+				"logChannel": "That channel is not a text channel of this server. Pick another one.",
+				"logPermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The log channel was not changed.",
+				"messageChannel": "That channel is not a text channel of this server. Pick another one.",
+				"messagePermissions": "WolfStar cannot post in {channel}: it lacks {permissions}. The verification message was not posted.",
+				"nameTaken": "Another stage has that name, whatever its case. Pick another name.",
+				"role": "WolfStar cannot give that role: it is above its own, or another app manages it. Pick another role.",
+				"unknown": "This stage no longer exists. Reload the onboarding."
+			},
+			"form_aria": "Onboarding switch form",
+			"load_failed": "Couldn't load the onboarding. Check your connection and try again.",
+			"loading_aria": "Loading the onboarding",
+			"log": {
+				"channel": "Channel",
+				"help": "Every pass, failure and action WolfStar takes.",
+				"none": "No log channel",
+				"removed_description": "WolfStar no longer reports the onboarding.",
+				"save": "Save log channel",
+				"saved_description": "WolfStar reports the next passes and failures there.",
+				"saved_title": "Log channel saved",
+				"title": "Log channel"
+			},
+			"message": {
+				"channel": "Channel",
+				"missing": "Not posted yet. Pick a channel and post it: members press its button to start a stage.",
+				"move": "Move message",
+				"moved_title": "Verification message moved",
+				"pick": "Pick a channel",
+				"post": "Post message",
+				"posted": "Posted in {channel}. Pick another channel to move it.",
+				"posted_description": "Members press its button in {channel} to start a stage.",
+				"posted_title": "Verification message posted",
+				"title": "Verification message"
+			},
+			"passed_badge": "{count} passed this week | 1 passed this week | {count} passed this week",
+			"permissions": {
+				"EmbedLinks": "Embed Links",
+				"KickMembers": "Kick Members",
+				"ManageRoles": "Manage Roles",
+				"ModerateMembers": "Timeout Members",
+				"SendMessages": "Send Messages",
+				"ViewChannel": "View Channel"
+			},
+			"problems": {
+				"answers": "Add 1 to 5 accepted answers, 100 characters each at most.",
+				"attempts": "The attempts are a whole number from 1 to 5.",
+				"captcha": "This site can't check a captcha. Pick another challenge.",
+				"failureTimeout": "The timeout lasts 1 minute to 28 days.",
+				"name": "Give the stage a name, 32 characters at most.",
+				"question": "Write the question, 200 characters at most.",
+				"timeLimit": "The time limit is 0, or 1 minute to 1 day."
+			},
+			"retry": "Try again",
+			"stages": {
+				"cancel": "Cancel",
+				"count": "{count} / {max}",
+				"delete_confirm": "Delete stage",
+				"delete_description": "{name} leaves the sequence, and members no longer take it. This cannot be undone.",
+				"delete_title": "Delete this stage?",
+				"edit": "Edit stage",
+				"edit_aria": "Edit stage {name}",
+				"empty_description": "A stage is one challenge a new member must pass: a button, an emoji, or a question. Stages run in order.",
+				"empty_title": "No stage yet",
+				"help": "Stages run in order. A member starts a stage after they passed every stage before it.",
+				"move_down_aria": "Move stage {name} down",
+				"move_up_aria": "Move stage {name} up",
+				"new": "New stage",
+				"stats": "{passed} passed · {failed} failed this week",
+				"stats_waiting": "{count} waiting now | 1 waiting now | {count} waiting now",
+				"status": {
+					"blocked": "Blocked",
+					"off": "Off",
+					"ready": "Ready"
+				},
+				"title": "Stages",
+				"toasts": {
+					"applies": "WolfStar runs the stages as they are now for the members who join next.",
+					"created": "Stage {name} created",
+					"deleted": "Stage {name} deleted",
+					"moved": "Stage {name} moved",
+					"saved": "Stage {name} saved"
+				},
+				"toggle_aria": "Turn the stage {name} on or off"
+			},
+			"stages_badge": "No stage | {on} of 1 stage on | {on} of {count} stages on",
+			"subtitle": "What a new member must pass before they are in: a sequence of stages, each with a challenge. WolfStar runs them in Discord as members join.",
+			"switch_aria": "Turn Onboarding on or off",
+			"title": "Onboarding",
+			"unknown_channel": "deleted-channel",
+			"unknown_role": "deleted role",
+			"verdict": {
+				"blocked": "No stage is blocked. | 1 stage is blocked. Members stop there until it is fixed. | {count} stages are blocked. Members stop there until they are fixed.",
+				"empty": "No stage is on. New members get in with no challenge.",
+				"off": "Onboarding is off. New members get in with no challenge.",
+				"ready": "Every stage that is on can run."
+			}
+		},
 		"please_try_again": "Please try again.",
 		"reports": {
+			"blocked_help": "Members listed here cannot file reports. A moderator can also block a reporter from the buttons of a report in Discord.",
+			"blocked_title": "Blocked reporters",
+			"blocked_too_many": "At most {maximum} members can be blocked. Remove some before you save.",
+			"module_description": "Off, members cannot file reports.",
+			"module_title": "Reports",
 			"queue": {
 				"columns": {
+					"details": "Details",
 					"filed": "Filed",
 					"reason": "Reason",
 					"status": "Status",
 					"target": "Target"
 				},
+				"detail": {
+					"actioned": "Actioned with {action} on {date}.",
+					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
+					"attachments": "No attachments | 1 attachment | {count} attachments",
+					"dismissed": "Dismissed on {date}.",
+					"member": "Reported member ID",
+					"message": "Reported message",
+					"open_message": "Open the message in Discord",
+					"outcome": "Outcome",
+					"reason": "Reason"
+				},
+				"details_toggle": "Show the details of report {id}",
 				"empty_description": "When a member reports someone, the report waits here until a moderator actions or dismisses it.",
+				"empty_search_description": "No report matches this search. Try part of the reason, the name of the member, or their ID.",
+				"empty_search_title": "No report found",
 				"empty_status_description": "No report has that status right now.",
 				"empty_status_title": "Nothing in this bucket",
 				"empty_title": "No reports yet",
@@ -1463,6 +1820,8 @@
 				"load_failed": "Could not load the reports.",
 				"refresh": "Refresh reports",
 				"retry": "Try again",
+				"search_aria": "Search reports",
+				"search_placeholder": "Search by reason, name or ID...",
 				"status": {
 					"actioned": "Actioned",
 					"all": "All",
@@ -1604,11 +1963,11 @@
 				"channel": "Channel",
 				"channel_help": "Staryl needs View Channel, Send Messages and Embed Links there.",
 				"channel_placeholder": "Pick a channel",
-				"disabled_help": "A greyed source needs credentials Staryl does not have yet.",
+				"disabled_help": "A greyed source cannot be added right now.",
 				"message": "Message",
 				"message_help": "Optional. Staryl posts it above each notification.",
 				"message_required_help": "Required when the stream ends: Staryl posts it as the notification.",
-				"not_available": "{name} (not on Staryl yet)",
+				"not_available": "{name} (not available)",
 				"provider": "Source",
 				"provider_placeholder": "Pick a source",
 				"source_full": "{name} · {used} / {maximum}, limit reached",
@@ -1782,7 +2141,7 @@
 				"name": "Appeal Cooldown"
 			},
 			"appealsEnabled": {
-				"description": "Lets the members appeal their bans, mutes and timeouts.",
+				"description": "Lets the members appeal their bans, mutes and warnings.",
 				"name": "Appeals"
 			},
 			"appealsManagerRoles": {
@@ -1794,7 +2153,7 @@
 				"name": "Pending Appeals per Member"
 			},
 			"appealsMutes": {
-				"description": "Muted members can appeal their mute.",
+				"description": "Muted and timed out members can appeal while it lasts.",
 				"name": "Appealable Mutes"
 			},
 			"appealsPingRoles": {
@@ -1805,9 +2164,9 @@
 				"description": "Whether each appeal gets a thread for the staff, and of which kind.",
 				"name": "Appeal Threads"
 			},
-			"appealsTimeouts": {
-				"description": "Members can appeal a timeout while it lasts.",
-				"name": "Appealable Timeouts"
+			"appealsWarnings": {
+				"description": "Warned members can appeal their warnings; accepting an appeal removes that warning.",
+				"name": "Appealable Warnings"
 			},
 			"automodChannel": {
 				"description": "Receives a log message when an auto-moderation rule acts on a message.",
@@ -1884,6 +2243,10 @@
 			"logsChannelUpdate": {
 				"description": "Receives a log message when any channel is updated, including the changes made.",
 				"name": "Channel Update Logs"
+			},
+			"logsComponentsLayout": {
+				"description": "Experimental. The logs of the events of the server, such as members joining or leaving and changes to channels, roles and emojis, are sent in a new layout: a title, the changes and the images that changed. Off, they are sent as embeds. The moderation log, the reports, the honeypot and the auto-moderation logs are not changed.",
+				"name": "Experimental Logs Layout"
 			},
 			"logsEmojiCreate": {
 				"description": "Receives a log message when a new emoji is created.",
@@ -1966,8 +2329,8 @@
 				"name": "Edited Messages"
 			},
 			"logsPrune": {
-				"description": "Receives a log message when messages are bulk-deleted (pruned).",
-				"name": "Prune Logs"
+				"description": "Receives a log message when many messages are deleted at once, for example with a prune.",
+				"name": "Bulk Delete Logs"
 			},
 			"logsReactionEmojiAdd": {
 				"description": "Receives a log message when a reaction is added to a message.",
@@ -2159,6 +2522,23 @@
 		"load_failed_body": "Check your connection and try again.",
 		"load_failed_title": "Couldn't load this page",
 		"loading": "Loading the verification page",
+		"onboarding": {
+			"body": "{server} asks new members to solve a captcha. Solve it, then verify.",
+			"deadline": "Solve it before",
+			"done_body": "Head back to {server}. If it has another stage, press the button of the verification message again.",
+			"done_title": "You passed {stage}",
+			"failures": {
+				"expired": "Your time for this stage ran out.",
+				"failed": "Something went wrong. Try again in a minute.",
+				"not_member": "You're not a member of this server.",
+				"off": "The onboarding of this server is off now.",
+				"role_refused": "WolfStar couldn't give you the role of this stage. Tell the moderators, then try again.",
+				"stale": "This stage changed. In Discord, press the button of the verification message again."
+			},
+			"not_waiting": "You no longer wait at this stage. In Discord, press the button of the verification message again.",
+			"timeout": "WolfStar hasn't answered yet. Check Discord in a minute.",
+			"title": "Pass the stage {stage}"
+		},
 		"open_discord": "Open Discord",
 		"reads": "WolfStar reads your Discord account: its age, avatar and badges, and the accounts linked to it when the server asks. Nothing here looks at IPs or cookies.",
 		"result": {

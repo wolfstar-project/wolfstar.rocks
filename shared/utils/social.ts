@@ -44,6 +44,17 @@ const SOCIAL_PROVIDERS = [
 ] as const;
 export type SocialProviderName = (typeof SOCIAL_PROVIDERS)[number];
 
+/**
+ * Platforms the dashboard does not offer, whatever Staryl says. X's API is paid per call and Staryl's
+ * adds of an X account end in "could not reach the account". Take a platform off this list once
+ * Staryl can read it again.
+ */
+const SOCIAL_PROVIDERS_TURNED_OFF: ReadonlySet<SocialProviderName> = new Set(["X"]);
+
+export function isSocialProviderTurnedOff(provider: SocialProviderName): boolean {
+	return SOCIAL_PROVIDERS_TURNED_OFF.has(provider);
+}
+
 /** How a followed account or feed is doing (`describeSourceHealth`, and `unavailable`). */
 const SOCIAL_HEALTHS = [
 	"active",

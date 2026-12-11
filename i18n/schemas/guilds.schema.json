@@ -16,22 +16,7 @@
 		"guild_member_picker": {
 			"type": "object",
 			"properties": {
-				"add": {
-					"type": "string"
-				},
-				"add_member": {
-					"type": "string"
-				},
-				"add_to": {
-					"type": "string"
-				},
-				"added": {
-					"type": "string"
-				},
-				"dialog_description": {
-					"type": "string"
-				},
-				"dialog_title": {
+				"list_partial": {
 					"type": "string"
 				},
 				"not_in_server": {
@@ -41,72 +26,6 @@
 					"type": "string"
 				},
 				"type_to_search": {
-					"type": "string"
-				}
-			},
-			"additionalProperties": false
-		},
-		"guild_member_select": {
-			"type": "object",
-			"properties": {
-				"app": {
-					"type": "string"
-				},
-				"every_member": {
-					"type": "string"
-				},
-				"group_by_id": {
-					"type": "string"
-				},
-				"group_members": {
-					"type": "string"
-				},
-				"group_roles": {
-					"type": "string"
-				},
-				"hint_members": {
-					"type": "string"
-				},
-				"hint_mentionables": {
-					"type": "string"
-				},
-				"label_member": {
-					"type": "string"
-				},
-				"label_mentionable": {
-					"type": "string"
-				},
-				"managed": {
-					"type": "string"
-				},
-				"pick_member": {
-					"type": "string"
-				},
-				"pick_members": {
-					"type": "string"
-				},
-				"pick_mentionable": {
-					"type": "string"
-				},
-				"pick_mentionables": {
-					"type": "string"
-				},
-				"role": {
-					"type": "string"
-				},
-				"search_mentionables": {
-					"type": "string"
-				},
-				"show": {
-					"type": "string"
-				},
-				"tab_all": {
-					"type": "string"
-				},
-				"tab_members": {
-					"type": "string"
-				},
-				"tab_roles": {
 					"type": "string"
 				}
 			},
@@ -158,9 +77,6 @@
 							"type": "string"
 						},
 						"legacy_import_all": {
-							"type": "string"
-						},
-						"legacy_import_aria": {
 							"type": "string"
 						},
 						"legacy_member": {
@@ -232,6 +148,486 @@
 					},
 					"additionalProperties": false
 				},
+				"antinuke": {
+					"type": "object",
+					"properties": {
+						"access": {
+							"type": "object",
+							"properties": {
+								"aria": {
+									"type": "string"
+								},
+								"immune_owner_only": {
+									"type": "string"
+								},
+								"not_trusted": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"actions": {
+							"type": "object",
+							"properties": {
+								"bot_add": {
+									"type": "string"
+								},
+								"channel_create": {
+									"type": "string"
+								},
+								"channel_delete": {
+									"type": "string"
+								},
+								"channel_update": {
+									"type": "string"
+								},
+								"emoji_delete": {
+									"type": "string"
+								},
+								"guild_update": {
+									"type": "string"
+								},
+								"member_ban": {
+									"type": "string"
+								},
+								"member_kick": {
+									"type": "string"
+								},
+								"member_prune": {
+									"type": "string"
+								},
+								"overwrite_create": {
+									"type": "string"
+								},
+								"overwrite_delete": {
+									"type": "string"
+								},
+								"overwrite_update": {
+									"type": "string"
+								},
+								"role_create": {
+									"type": "string"
+								},
+								"role_delete": {
+									"type": "string"
+								},
+								"role_update": {
+									"type": "string"
+								},
+								"sound_delete": {
+									"type": "string"
+								},
+								"sticker_delete": {
+									"type": "string"
+								},
+								"unknown": {
+									"type": "string"
+								},
+								"webhook_create": {
+									"type": "string"
+								},
+								"webhook_delete": {
+									"type": "string"
+								},
+								"webhook_update": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"alerts": {
+							"type": "object",
+							"properties": {
+								"form_aria": {
+									"type": "string"
+								},
+								"log": {
+									"type": "string"
+								},
+								"log_help": {
+									"type": "string"
+								},
+								"no_role": {
+									"type": "string"
+								},
+								"not_logged": {
+									"type": "string"
+								},
+								"notify_owner": {
+									"type": "string"
+								},
+								"notify_owner_help": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"role_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"watch_bots": {
+									"type": "string"
+								},
+								"watch_bots_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"categories": {
+							"type": "object",
+							"properties": {
+								"bots": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"channels": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"expressions": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"members": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"roles": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"server": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"webhooks": {
+									"type": "object",
+									"properties": {
+										"help": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								}
+							},
+							"additionalProperties": false
+						},
+						"errors": {
+							"type": "object",
+							"properties": {
+								"not_trusted": {
+									"type": "string"
+								},
+								"owner_only": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"form_aria": {
+							"type": "string"
+						},
+						"immune": {
+							"type": "object",
+							"properties": {
+								"form_aria": {
+									"type": "string"
+								},
+								"help": {
+									"type": "string"
+								},
+								"members": {
+									"type": "string"
+								},
+								"nobody": {
+									"type": "string"
+								},
+								"roles": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"trusted_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"incidents": {
+							"type": "object",
+							"properties": {
+								"actions": {
+									"type": "string"
+								},
+								"discord_note": {
+									"type": "string"
+								},
+								"dismissed": {
+									"type": "string"
+								},
+								"dismissed_by": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"help": {
+									"type": "string"
+								},
+								"list_aria": {
+									"type": "string"
+								},
+								"load_failed": {
+									"type": "string"
+								},
+								"load_more": {
+									"type": "string"
+								},
+								"load_more_failed": {
+									"type": "string"
+								},
+								"load_more_retry": {
+									"type": "string"
+								},
+								"more_actions": {
+									"type": "string"
+								},
+								"open": {
+									"type": "string"
+								},
+								"outcomes": {
+									"type": "object",
+									"properties": {
+										"failed": {
+											"type": "string"
+										},
+										"punished": {
+											"type": "string"
+										},
+										"reported": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"refresh": {
+									"type": "string"
+								},
+								"roles_returned": {
+									"type": "string"
+								},
+								"roles_returned_by": {
+									"type": "string"
+								},
+								"show_entries": {
+									"type": "string"
+								},
+								"summary": {
+									"type": "string"
+								},
+								"summary_punished": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"unknown_member": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"off_summary": {
+							"type": "string"
+						},
+						"on_summary": {
+							"type": "string"
+						},
+						"policies": {
+							"type": "object",
+							"properties": {
+								"custom_badge": {
+									"type": "string"
+								},
+								"default_badge": {
+									"type": "string"
+								},
+								"duration": {
+									"type": "string"
+								},
+								"duration_help": {
+									"type": "string"
+								},
+								"enabled_aria": {
+									"type": "string"
+								},
+								"errors": {
+									"type": "object",
+									"properties": {
+										"duration": {
+											"type": "string"
+										},
+										"generic": {
+											"type": "string"
+										},
+										"invalid": {
+											"type": "string"
+										},
+										"not_trusted": {
+											"type": "string"
+										},
+										"threshold": {
+											"type": "string"
+										},
+										"unknown": {
+											"type": "string"
+										},
+										"window": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"help": {
+									"type": "string"
+								},
+								"load_failed": {
+									"type": "string"
+								},
+								"punishment": {
+									"type": "string"
+								},
+								"restore": {
+									"type": "string"
+								},
+								"restore_aria": {
+									"type": "string"
+								},
+								"restored_title": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"save_aria": {
+									"type": "string"
+								},
+								"saved_description": {
+									"type": "string"
+								},
+								"saved_title": {
+									"type": "string"
+								},
+								"threshold": {
+									"type": "string"
+								},
+								"threshold_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"window": {
+									"type": "string"
+								},
+								"window_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"punishments": {
+							"type": "object",
+							"properties": {
+								"ban": {
+									"type": "string"
+								},
+								"kick": {
+									"type": "string"
+								},
+								"strip_roles": {
+									"type": "string"
+								},
+								"timeout": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"retry": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"switch_aria": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"appeals": {
 					"type": "object",
 					"properties": {
@@ -247,7 +643,7 @@
 								"mute": {
 									"type": "string"
 								},
-								"timeout": {
+								"warning": {
 									"type": "string"
 								}
 							},
@@ -718,13 +1114,7 @@
 						"limits_title": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {
@@ -748,9 +1138,6 @@
 								"decision": {
 									"type": "object",
 									"properties": {
-										"at": {
-											"type": "string"
-										},
 										"by": {
 											"type": "string"
 										},
@@ -1327,12 +1714,6 @@
 						"removed_description": {
 							"type": "string"
 						},
-						"restart_body": {
-							"type": "string"
-						},
-						"restart_title": {
-							"type": "string"
-						},
 						"saved_description": {
 							"type": "string"
 						},
@@ -1379,6 +1760,9 @@
 							"type": "string"
 						},
 						"mentions_saved_on": {
+							"type": "string"
+						},
+						"messages_title": {
 							"type": "string"
 						},
 						"next": {
@@ -1558,7 +1942,16 @@
 										"duration": {
 											"type": "string"
 										},
-										"duration_unit_aria": {
+										"duration_add": {
+											"type": "string"
+										},
+										"duration_add_group": {
+											"type": "string"
+										},
+										"duration_hint": {
+											"type": "string"
+										},
+										"duration_unreadable": {
 											"type": "string"
 										},
 										"edit_title": {
@@ -2845,9 +3238,6 @@
 								"only_allowed_hint": {
 									"type": "string"
 								},
-								"open_aria": {
-									"type": "string"
-								},
 								"retry": {
 									"type": "string"
 								},
@@ -2938,9 +3328,6 @@
 						"every": {
 							"type": "string"
 						},
-						"every_aria": {
-							"type": "string"
-						},
 						"every_hint": {
 							"type": "string"
 						},
@@ -2972,6 +3359,12 @@
 					"type": "object",
 					"properties": {
 						"copy_server_id": {
+							"type": "string"
+						},
+						"ephemeral_responses": {
+							"type": "string"
+						},
+						"ephemeral_responses_description": {
 							"type": "string"
 						},
 						"form_aria": {
@@ -3078,6 +3471,36 @@
 						},
 						"subtitle": {
 							"type": "string"
+						},
+						"time_format": {
+							"type": "string"
+						},
+						"time_format_description": {
+							"type": "string"
+						},
+						"time_format_options": {
+							"type": "object",
+							"properties": {
+								"long_date": {
+									"type": "string"
+								},
+								"long_date_time": {
+									"type": "string"
+								},
+								"long_time": {
+									"type": "string"
+								},
+								"short_date": {
+									"type": "string"
+								},
+								"short_date_time": {
+									"type": "string"
+								},
+								"short_time": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
 						},
 						"time_zone": {
 							"type": "string"
@@ -3292,16 +3715,13 @@
 						"not_reported": {
 							"type": "string"
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
 							"type": "string"
 						},
-						"off_title": {
+						"pick_channel": {
 							"type": "string"
 						},
-						"pick_channel": {
+						"setup_hint": {
 							"type": "string"
 						},
 						"subtitle": {
@@ -3745,13 +4165,7 @@
 							},
 							"additionalProperties": false
 						},
-						"off_body": {
-							"type": "string"
-						},
 						"off_summary": {
-							"type": "string"
-						},
-						"off_title": {
 							"type": "string"
 						},
 						"on_summary": {
@@ -4129,6 +4543,24 @@
 						"switch_aria": {
 							"type": "string"
 						},
+						"tabs": {
+							"type": "object",
+							"properties": {
+								"aria": {
+									"type": "string"
+								},
+								"checkpoint": {
+									"type": "string"
+								},
+								"queue": {
+									"type": "string"
+								},
+								"rules": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
 						"title": {
 							"type": "string"
 						},
@@ -4213,15 +4645,15 @@
 						"active_hint": {
 							"type": "string"
 						},
-						"channel_count": {
-							"type": "string"
-						},
 						"configure": {
 							"type": "string"
 						},
 						"descriptions": {
 							"type": "object",
 							"properties": {
+								"antinuke": {
+									"type": "string"
+								},
 								"appeals": {
 									"type": "string"
 								},
@@ -4247,6 +4679,9 @@
 									"type": "string"
 								},
 								"moderation": {
+									"type": "string"
+								},
+								"onboarding": {
 									"type": "string"
 								},
 								"roles": {
@@ -4300,9 +4735,6 @@
 						"retry": {
 							"type": "string"
 						},
-						"set_up": {
-							"type": "string"
-						},
 						"staryl_subtitle": {
 							"type": "string"
 						},
@@ -4342,18 +4774,615 @@
 					},
 					"additionalProperties": false
 				},
+				"onboarding": {
+					"type": "object",
+					"properties": {
+						"blockers": {
+							"type": "object",
+							"properties": {
+								"captcha_fix": {
+									"type": "string"
+								},
+								"captcha_title": {
+									"type": "string"
+								},
+								"community_fix": {
+									"type": "string"
+								},
+								"community_title": {
+									"type": "string"
+								},
+								"log_missing_fix": {
+									"type": "string"
+								},
+								"log_missing_title": {
+									"type": "string"
+								},
+								"log_permissions_fix": {
+									"type": "string"
+								},
+								"log_permissions_title": {
+									"type": "string"
+								},
+								"message_fix": {
+									"type": "string"
+								},
+								"message_title": {
+									"type": "string"
+								},
+								"native_fix": {
+									"type": "string"
+								},
+								"native_title": {
+									"type": "string"
+								},
+								"permission_fix": {
+									"type": "string"
+								},
+								"permission_title": {
+									"type": "string"
+								},
+								"role_missing_fix": {
+									"type": "string"
+								},
+								"role_missing_title": {
+									"type": "string"
+								},
+								"role_unmanageable_fix": {
+									"type": "string"
+								},
+								"role_unmanageable_title": {
+									"type": "string"
+								},
+								"stage": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"chips": {
+							"type": "object",
+							"properties": {
+								"challenge": {
+									"type": "object",
+									"properties": {
+										"Button": {
+											"type": "string"
+										},
+										"Captcha": {
+											"type": "string"
+										},
+										"Emoji": {
+											"type": "string"
+										},
+										"Question": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"failure_kick": {
+									"type": "string"
+								},
+								"failure_none": {
+									"type": "string"
+								},
+								"failure_timeout": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"trigger": {
+									"type": "object",
+									"properties": {
+										"Join": {
+											"type": "string"
+										},
+										"NativeOnboarding": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								}
+							},
+							"additionalProperties": false
+						},
+						"conflict": {
+							"type": "object",
+							"properties": {
+								"body": {
+									"type": "string"
+								},
+								"reload": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"duration": {
+							"type": "object",
+							"properties": {
+								"days": {
+									"type": "string"
+								},
+								"hours": {
+									"type": "string"
+								},
+								"minutes": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"editor": {
+							"type": "object",
+							"properties": {
+								"add_answer": {
+									"type": "string"
+								},
+								"answer_aria": {
+									"type": "string"
+								},
+								"answer_placeholder": {
+									"type": "string"
+								},
+								"answers": {
+									"type": "string"
+								},
+								"answers_help": {
+									"type": "string"
+								},
+								"attempts": {
+									"type": "string"
+								},
+								"attempts_help": {
+									"type": "string"
+								},
+								"cancel": {
+									"type": "string"
+								},
+								"challenge": {
+									"type": "string"
+								},
+								"challenge_button_help": {
+									"type": "string"
+								},
+								"challenge_captcha_help": {
+									"type": "string"
+								},
+								"challenge_emoji_help": {
+									"type": "string"
+								},
+								"challenge_question_help": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								},
+								"delete": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"edit_title": {
+									"type": "string"
+								},
+								"enabled": {
+									"type": "string"
+								},
+								"failure": {
+									"type": "string"
+								},
+								"failure_kick": {
+									"type": "string"
+								},
+								"failure_kick_help": {
+									"type": "string"
+								},
+								"failure_none": {
+									"type": "string"
+								},
+								"failure_none_help": {
+									"type": "string"
+								},
+								"failure_timeout": {
+									"type": "string"
+								},
+								"failure_timeout_help": {
+									"type": "string"
+								},
+								"failure_timeout_length": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"name_placeholder": {
+									"type": "string"
+								},
+								"new_title": {
+									"type": "string"
+								},
+								"pick_role": {
+									"type": "string"
+								},
+								"question": {
+									"type": "string"
+								},
+								"question_placeholder": {
+									"type": "string"
+								},
+								"remove_answer_aria": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"role_help": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"time_limit": {
+									"type": "string"
+								},
+								"time_limit_help": {
+									"type": "string"
+								},
+								"trigger": {
+									"type": "string"
+								},
+								"trigger_join_help": {
+									"type": "string"
+								},
+								"trigger_native_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"errors": {
+							"type": "object",
+							"properties": {
+								"conflict": {
+									"type": "string"
+								},
+								"generic": {
+									"type": "string"
+								},
+								"invalid": {
+									"type": "string"
+								},
+								"limit": {
+									"type": "string"
+								},
+								"logChannel": {
+									"type": "string"
+								},
+								"logPermissions": {
+									"type": "string"
+								},
+								"messageChannel": {
+									"type": "string"
+								},
+								"messagePermissions": {
+									"type": "string"
+								},
+								"nameTaken": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"unknown": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"form_aria": {
+							"type": "string"
+						},
+						"load_failed": {
+							"type": "string"
+						},
+						"loading_aria": {
+							"type": "string"
+						},
+						"log": {
+							"type": "object",
+							"properties": {
+								"channel": {
+									"type": "string"
+								},
+								"help": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"removed_description": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"saved_description": {
+									"type": "string"
+								},
+								"saved_title": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"message": {
+							"type": "object",
+							"properties": {
+								"channel": {
+									"type": "string"
+								},
+								"missing": {
+									"type": "string"
+								},
+								"move": {
+									"type": "string"
+								},
+								"moved_title": {
+									"type": "string"
+								},
+								"pick": {
+									"type": "string"
+								},
+								"post": {
+									"type": "string"
+								},
+								"posted": {
+									"type": "string"
+								},
+								"posted_description": {
+									"type": "string"
+								},
+								"posted_title": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"passed_badge": {
+							"type": "string"
+						},
+						"permissions": {
+							"type": "object",
+							"properties": {
+								"EmbedLinks": {
+									"type": "string"
+								},
+								"KickMembers": {
+									"type": "string"
+								},
+								"ManageRoles": {
+									"type": "string"
+								},
+								"ModerateMembers": {
+									"type": "string"
+								},
+								"SendMessages": {
+									"type": "string"
+								},
+								"ViewChannel": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"problems": {
+							"type": "object",
+							"properties": {
+								"answers": {
+									"type": "string"
+								},
+								"attempts": {
+									"type": "string"
+								},
+								"captcha": {
+									"type": "string"
+								},
+								"failureTimeout": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"question": {
+									"type": "string"
+								},
+								"timeLimit": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"retry": {
+							"type": "string"
+						},
+						"stages": {
+							"type": "object",
+							"properties": {
+								"cancel": {
+									"type": "string"
+								},
+								"count": {
+									"type": "string"
+								},
+								"delete_confirm": {
+									"type": "string"
+								},
+								"delete_description": {
+									"type": "string"
+								},
+								"delete_title": {
+									"type": "string"
+								},
+								"edit": {
+									"type": "string"
+								},
+								"edit_aria": {
+									"type": "string"
+								},
+								"empty_description": {
+									"type": "string"
+								},
+								"empty_title": {
+									"type": "string"
+								},
+								"help": {
+									"type": "string"
+								},
+								"move_down_aria": {
+									"type": "string"
+								},
+								"move_up_aria": {
+									"type": "string"
+								},
+								"new": {
+									"type": "string"
+								},
+								"stats": {
+									"type": "string"
+								},
+								"stats_waiting": {
+									"type": "string"
+								},
+								"status": {
+									"type": "object",
+									"properties": {
+										"blocked": {
+											"type": "string"
+										},
+										"off": {
+											"type": "string"
+										},
+										"ready": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"title": {
+									"type": "string"
+								},
+								"toasts": {
+									"type": "object",
+									"properties": {
+										"applies": {
+											"type": "string"
+										},
+										"created": {
+											"type": "string"
+										},
+										"deleted": {
+											"type": "string"
+										},
+										"moved": {
+											"type": "string"
+										},
+										"saved": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"toggle_aria": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"stages_badge": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"switch_aria": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"unknown_channel": {
+							"type": "string"
+						},
+						"unknown_role": {
+							"type": "string"
+						},
+						"verdict": {
+							"type": "object",
+							"properties": {
+								"blocked": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								},
+								"ready": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
 				"please_try_again": {
 					"type": "string"
 				},
 				"reports": {
 					"type": "object",
 					"properties": {
+						"blocked_help": {
+							"type": "string"
+						},
+						"blocked_title": {
+							"type": "string"
+						},
+						"blocked_too_many": {
+							"type": "string"
+						},
+						"module_description": {
+							"type": "string"
+						},
+						"module_title": {
+							"type": "string"
+						},
 						"queue": {
 							"type": "object",
 							"properties": {
 								"columns": {
 									"type": "object",
 									"properties": {
+										"details": {
+											"type": "string"
+										},
 										"filed": {
 											"type": "string"
 										},
@@ -4369,7 +5398,49 @@
 									},
 									"additionalProperties": false
 								},
+								"detail": {
+									"type": "object",
+									"properties": {
+										"actioned": {
+											"type": "string"
+										},
+										"actioned_case": {
+											"type": "string"
+										},
+										"attachments": {
+											"type": "string"
+										},
+										"dismissed": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"open_message": {
+											"type": "string"
+										},
+										"outcome": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"details_toggle": {
+									"type": "string"
+								},
 								"empty_description": {
+									"type": "string"
+								},
+								"empty_search_description": {
+									"type": "string"
+								},
+								"empty_search_title": {
 									"type": "string"
 								},
 								"empty_status_description": {
@@ -4391,6 +5462,12 @@
 									"type": "string"
 								},
 								"retry": {
+									"type": "string"
+								},
+								"search_aria": {
+									"type": "string"
+								},
+								"search_placeholder": {
 									"type": "string"
 								},
 								"status": {
@@ -5419,7 +6496,7 @@
 							},
 							"additionalProperties": false
 						},
-						"appealsTimeouts": {
+						"appealsWarnings": {
 							"type": "object",
 							"properties": {
 								"description": {
@@ -5648,6 +6725,18 @@
 							"additionalProperties": false
 						},
 						"logsChannelUpdate": {
+							"type": "object",
+							"properties": {
+								"description": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"logsComponentsLayout": {
 							"type": "object",
 							"properties": {
 								"description": {
@@ -6480,6 +7569,57 @@
 				},
 				"loading": {
 					"type": "string"
+				},
+				"onboarding": {
+					"type": "object",
+					"properties": {
+						"body": {
+							"type": "string"
+						},
+						"deadline": {
+							"type": "string"
+						},
+						"done_body": {
+							"type": "string"
+						},
+						"done_title": {
+							"type": "string"
+						},
+						"failures": {
+							"type": "object",
+							"properties": {
+								"expired": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								},
+								"not_member": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								},
+								"role_refused": {
+									"type": "string"
+								},
+								"stale": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"not_waiting": {
+							"type": "string"
+						},
+						"timeout": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"open_discord": {
 					"type": "string"

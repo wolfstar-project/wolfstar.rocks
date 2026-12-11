@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordMessage from "./message.vue";
 import DiscordMessages from "./messages.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordMessages,
 	title: "Components/Discord/Messages",
 	decorators: [discordDecorator],
-} satisfies Meta<typeof DiscordMessages>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	render: () => ({
 		components: { DiscordMessages, DiscordMessage },
 		template: `
@@ -26,4 +23,4 @@ export const Default: Story = {
 			</DiscordMessages>
 		`,
 	}),
-};
+});

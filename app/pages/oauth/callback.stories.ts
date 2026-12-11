@@ -1,22 +1,20 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
+import preview from "../../../.storybook/preview";
 
 /**
  * The callback page hydrates the OAuth session and redirects immediately.
  * Stories use inline render functions to display each visual state statically,
  * without mounting the full page and triggering navigation.
  */
-const meta: Meta = {
+const meta = preview.meta({
 	title: "Pages/OAuth/Callback",
+	tags: ["!autodocs"],
 	parameters: {
 		layout: "padded",
 		chromatic: { disableSnapshot: true },
 	},
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NoCode: Story = {
+export const NoCode = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -40,9 +38,9 @@ export const NoCode: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const SigningIn: Story = {
+export const SigningIn = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -57,9 +55,9 @@ export const SigningIn: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const SignInError: Story = {
+export const SignInError = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -80,9 +78,9 @@ export const SignInError: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const SessionNotFound: Story = {
+export const SessionNotFound = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -103,9 +101,9 @@ export const SessionNotFound: Story = {
 			</div>
 		`,
 	}),
-};
+});
 
-export const SignInSuccess: Story = {
+export const SignInSuccess = meta.story({
 	render: () => ({
 		template: `
 			<div>
@@ -119,4 +117,4 @@ export const SignInSuccess: Story = {
 			</div>
 		`,
 	}),
-};
+});

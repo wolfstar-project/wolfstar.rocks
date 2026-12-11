@@ -153,6 +153,8 @@ export const AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> 
 		]),
 		["language", { label: "Language", type: "language", array: false }],
 		["timezone", { label: "Time Zone", type: "string", array: false }],
+		["timeFormat", { label: "Time Format", type: "string", array: false }],
+		["ephemeralResponses", { label: "Ephemeral Responses", type: "boolean", array: false }],
 		["commandsDisabled", { label: "Disabled Commands", type: "command-name", array: true }],
 	] satisfies [string, AuditFieldMetadata][]);
 
@@ -199,6 +201,8 @@ const LEGACY_AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> 
 	logsSettings: { label: "Settings Logs", type: "channel", array: false },
 	// The questions of the appeals became forms: rows written before still carry the key.
 	appealsQuestions: { label: "Appeal Form Questions", type: "string", array: true },
+	// Timeouts are appealed with the mutes now: rows written before still carry the key.
+	appealsTimeouts: { label: "Appealable Timeouts", type: "boolean", array: false },
 };
 
 export function humanizeKey(key: string): string {

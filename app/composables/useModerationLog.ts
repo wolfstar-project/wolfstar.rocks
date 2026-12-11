@@ -21,6 +21,7 @@ export function useModerationLog({
 		moderatorId?: string;
 		typeCode?: number;
 		status?: ModerationCaseStatus;
+		source?: ModerationCaseSource;
 		from?: string;
 		to?: string;
 		q?: string;
@@ -50,6 +51,7 @@ export function useModerationLog({
 				if (f.moderatorId) query.moderatorId = f.moderatorId;
 				if (f.typeCode !== undefined) query.typeCode = f.typeCode;
 				if (f.status) query.status = f.status;
+				if (f.source) query.source = f.source;
 				if (f.from) query.from = f.from;
 				if (f.to) query.to = f.to;
 				if (f.q) query.q = f.q;
@@ -65,9 +67,25 @@ export function useModerationLog({
 	const entries = computed(() => asyncData.data.value?.entries ?? []);
 	const total = computed(() => asyncData.data.value?.total ?? 0);
 
+	/**
+	 * Shows a change without asking for the list again: the route keeps its answer
+	 * for half a minute, so reading it right after a write would give back the
+	 * old rows. Whoever calls it has the server's own answer to the write.
+	 */
+	function patchEntries(patch: (current: ModerationLogEntry[]) => ModerationLogEntry[]) {
+		const current = asyncData.data.value;
+		if (!current) return;
+		const next = patch(current.entries);
+		asyncData.data.value = {
+			entries: next,
+			total: Math.max(0, current.total - (current.entries.length - next.length)),
+		};
+	}
+
 	return {
 		...asyncData,
 		entries,
+		patchEntries,
 		total,
 	};
 }

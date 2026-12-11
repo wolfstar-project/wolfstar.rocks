@@ -1,7 +1,8 @@
 <template>
-	<Invite class="mt-2">
+	<Invite class="@container mt-2">
 		<InviteEyebrow>You've been invited to join a server</InviteEyebrow>
-		<InviteBody>
+		<!-- In a narrow message, as on Discord mobile, Join takes its own row under the server. -->
+		<InviteBody class="flex-wrap gap-y-3">
 			<InviteIcon
 				:as="NuxtImg"
 				src="/avatars/wolfstar.png"
@@ -14,12 +15,23 @@
 			/>
 			<InviteInfo>
 				<InviteName :as="NuxtLink" :href="link">WolfStar Lounge</InviteName>
-				<InviteCounts>
-					<InviteCount online>{{ online.toLocaleString() }} Online</InviteCount>
-					<InviteCount>{{ members.toLocaleString() }} Members</InviteCount>
+				<InviteCounts class="flex-wrap gap-y-0.5">
+					<InviteCount online class="whitespace-nowrap"
+						>{{ online.toLocaleString() }} Online</InviteCount
+					>
+					<InviteCount class="whitespace-nowrap"
+						>{{ members.toLocaleString() }} Members</InviteCount
+					>
 				</InviteCounts>
 			</InviteInfo>
-			<Button :as="NuxtLink" :href="link" variant="success" size="sm">Join</Button>
+			<Button
+				:as="NuxtLink"
+				:href="link"
+				variant="success"
+				size="sm"
+				class="shrink-0 @max-xs:w-full"
+				>Join</Button
+			>
 		</InviteBody>
 	</Invite>
 </template>

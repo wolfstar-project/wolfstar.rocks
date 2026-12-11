@@ -87,27 +87,26 @@ jobs:
       - name: 🧪 Unit tests
         run: vp test --project unit --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
-      - parallel:
-          - name: ⬆︎ Upload test results to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: test-report.junit.xml
-              flags: unit
-              report_type: test_results
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: test-report.junit.xml
+          flags: unit
+          report_type: test_results
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-          - name: ⬆︎ Upload coverage reports to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: coverage/clover.xml
-              flags: unit
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload coverage reports to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: coverage/clover.xml
+          flags: unit
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   test:
     name: 🧪 Component tests
@@ -134,13 +133,13 @@ jobs:
       - name: 🔼 Generate Prisma Client
         run: vp run prisma:generate
 
-      # One Chromium session does not outlive the whole suite: after some 80 of the
-      # 118 files it drops the connection (`Browser connection was closed while
-      # running tests`) with every assertion so far passing. So the files run in
-      # shards, each in a browser of its own, one after the other, and the blob
-      # reports merge into the one JUnit and coverage report Codecov reads. A shard
-      # the provider still drops (`route.fulfill: Route is already handled!`) runs
-      # once more on its own.
+      # Most component specs run in happy-dom; the `*.browser.spec.ts` ones measure
+      # layout in Chromium. One Chromium session has dropped the connection
+      # (`Browser connection was closed while running tests`) with every assertion
+      # so far passing. So the files run in shards, each in a browser of its own,
+      # one after the other, and the blob reports merge into the one JUnit and
+      # coverage report Codecov reads. A shard the provider still drops
+      # (`route.fulfill: Route is already handled!`) runs once more on its own.
       - name: 🧪 Component tests
         run: |
           set -euo pipefail
@@ -149,7 +148,7 @@ jobs:
           failed=0
           for shard in $(seq 1 "${shards}"); do
             attempt=1
-            until vp test --project nuxt --coverage --shard="${shard}/${shards}" --reporter=blob; do
+            until vp test --project nuxt --project nuxt-browser --coverage --shard="${shard}/${shards}" --reporter=blob; do
               if [ "${attempt}" -ge "${max_attempts}" ]; then
                 echo "::error::Component tests shard ${shard}/${shards} failed ${max_attempts} times"
                 failed=1
@@ -161,39 +160,38 @@ jobs:
             done
           done
           # Merged even after a failure, so Codecov still gets the results of the run.
-          vp test --project nuxt --mergeReports --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml || failed=1
+          vp test --project nuxt --project nuxt-browser --mergeReports --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml || failed=1
           exit "${failed}"
         env:
           NODE_OPTIONS: --max-old-space-size=8192
 
-      - parallel:
-          - name: ⬆︎ Upload test results to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: test-report.junit.xml
-              flags: component
-              report_type: test_results
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: test-report.junit.xml
+          flags: component
+          report_type: test_results
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-          - name: ⬆︎ Upload coverage reports to Codecov
-            if: ${{ !cancelled() }}
-            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-            with:
-              disable_search: true
-              files: coverage/clover.xml
-              flags: component
-            env:
-              CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: ⬆︎ Upload coverage reports to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          disable_search: true
+          files: coverage/clover.xml
+          flags: component
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   browser:
     name: 🖥️ Browser tests
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -321,6 +319,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
           NUXT_BETTER_AUTH_SECRET: only-for-the-prerender-of-this-check
           NUXT_OAUTH_DISCORD_CLIENT_ID: "0"
+
+      - name: 🔍 Check the Worker bundle has no Node-only module
+        run: node scripts/check-worker-bundle.ts
 
       - name: ☁️ Check the Worker can be deployed
         run: npx --yes wrangler@4.156.0 deploy --dry-run -c .output/server/wrangler.json --autoconfig=false

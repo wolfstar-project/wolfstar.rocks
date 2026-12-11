@@ -231,6 +231,17 @@ describe("the Social module's routes", () => {
 			]);
 		});
 
+		it("refuses a platform the dashboard has turned off without asking Staryl", async () => {
+			mocks.body = { ...body, provider: "X", target: "@wolfstar" };
+
+			await expect(call(postHandler)).rejects.toMatchObject({
+				data: { code: "provider-not-configured" },
+				statusCode: 422,
+			});
+
+			expect(mocks.addSocialSubscription).not.toHaveBeenCalled();
+		});
+
 		it("sends a blank message as none", async () => {
 			mocks.body = { ...body, message: "   " };
 			mocks.addSocialSubscription.mockResolvedValue(
@@ -645,3 +656,24 @@ describe("the Social module's routes", () => {
 		});
 	});
 });
+
+// Mock the explicit server imports at the same boundaries as the former globals.
+vi.mock("#server/utils/wrappedEventHandler", () => ({
+	defineWrappedResponseHandler: (...args: unknown[]) =>
+		(
+			Reflect.get(globalThis, "defineWrappedResponseHandler") as (
+				...args: unknown[]
+			) => unknown
+		)(...args),
+}));
+vi.mock("nuxt/server", async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
+	readBody: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "readBody") as (...args: unknown[]) => unknown)(...args),
+	getQuery: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getQuery") as (...args: unknown[]) => unknown)(...args),
+	getRouterParam: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getRouterParam") as (...args: unknown[]) => unknown)(...args),
+	setResponseStatus: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
+}));

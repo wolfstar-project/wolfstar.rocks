@@ -7,7 +7,88 @@ import {
 } from "#server/utils/auto-channels/route";
 import { assertGuildTextChannel, setAutoMessage } from "#server/utils/auto-channels/write";
 import { useManagedGuild } from "#server/utils/guilds/manager";
+import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { parseAutoMessageData } from "#shared/utils/auto-channels";
+import { defineRouteMeta } from "nitro";
+import { readBody, setResponseStatus } from "nuxt/server";
+
+defineRouteMeta({
+	openAPI: {
+		operationId: "putGuildsGuildAutomessageChannel",
+		description:
+			"`PUT /api/guilds/:guild/automessage/:channel`: sets the automatic message of a channel: `content`, `interval` in seconds and `mentions`. It answers 201 for a channel that had none, 200 for one that had it.",
+		security: [{ secureSession: [] }, { localSession: [] }],
+		requestBody: {
+			required: true,
+			content: {
+				"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+							content: { type: "string" },
+							interval: { type: "integer" },
+							mentions: { type: "boolean" },
+						},
+						required: ["content", "interval", "mentions"],
+					},
+				},
+			},
+			description: "Validated by parseAutoMessageData.",
+		},
+		responses: {
+			"200": {
+				description: "OK",
+				content: {
+					"application/json": {
+						schema: {
+							anyOf: [
+								{ type: "null" },
+								{
+									type: "object",
+									properties: {
+										id: { type: "string" },
+										channelId: { type: "string" },
+										content: { type: "string" },
+										interval: { type: "number" },
+										mentions: { type: "boolean" },
+										nextRunAt: { type: "string" },
+									},
+								},
+							],
+						},
+					},
+				},
+			},
+			"201": {
+				description: "Created",
+				content: {
+					"application/json": {
+						schema: {
+							anyOf: [
+								{ type: "null" },
+								{
+									type: "object",
+									properties: {
+										id: { type: "string" },
+										channelId: { type: "string" },
+										content: { type: "string" },
+										interval: { type: "number" },
+										mentions: { type: "boolean" },
+										nextRunAt: { type: "string" },
+									},
+								},
+							],
+						},
+					},
+				},
+			},
+			"401": { description: "Unauthorized" },
+			"403": { description: "Forbidden" },
+			"409": { description: "Conflict" },
+			"429": { description: "Too Many Requests" },
+		},
+	},
+});
 
 /**
  * `PUT /api/guilds/:guild/automessage/:channel`: sets the automatic message of a channel: `content`, `interval` in seconds and `mentions`. It answers

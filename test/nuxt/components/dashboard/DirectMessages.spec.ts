@@ -1,28 +1,30 @@
 import { DashboardDirectMessages, DashboardDirectMessageThread } from "#components";
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
 import {
 	MOCK_ANNOUNCEMENTS,
 	MOCK_APP_INVITE,
 	MOCK_COMPONENTS_V2,
 } from "~~/test/mocks/announcements";
+import { page } from "~~/test/nuxt/interaction";
+import { jsonResolver, server } from "~~/test/nuxt/msw";
 
-registerEndpoint("/api/users/appeals", {
-	method: "GET",
-	handler: () => ({ entries: [], openCount: 2 }),
-});
+server.use(http.get("/api/users/appeals", () => HttpResponse.json({ entries: [], openCount: 2 })));
 
 let failing = false;
 let posts = MOCK_ANNOUNCEMENTS;
-registerEndpoint("/api/announcements/wolfstar", {
-	method: "GET",
-	handler: () => {
-		if (failing) throw new Error("Discord is down");
-		return posts;
-	},
-});
+server.use(
+	http.get(
+		"/api/announcements/wolfstar",
+		jsonResolver(() => {
+			if (failing) throw new Error("Discord is down");
+			return posts;
+		}),
+	),
+);
 
+// The checks that measure the thread's layout are in DirectMessages.browser.spec.ts.
 describe("dashboard direct messages", () => {
 	// A desktop's Home, where the thread is on screen: a phone's list keeps the
 	// thread mounted but hidden, and marks nothing read (its own test, below).
@@ -44,7 +46,7 @@ describe("dashboard direct messages", () => {
 	it("shows the announcement channel's posts and marks them read once open", async () => {
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(2));
 		expect(thread.text()).toContain("Dashboard v3");
 		expect(thread.text()).toContain("@Moderator");
 		// A name with a space is still a mention, not the raw `<@…>`.
@@ -64,10 +66,10 @@ describe("dashboard direct messages", () => {
 		useLogDensity().value = "compact";
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
-		const post = thread.get("article");
-		expect(post.find("[data-slot='message-avatar']").exists()).toBe(false);
-		expect(post.get("time").classes()).toContain("order-first");
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(2));
+		const post = thread.get('[role="article"]');
+		expect(post.find(".avatar_2i8Bfm").exists()).toBe(false);
+		expect(post.get("h3").element.firstElementChild?.querySelector("time")).not.toBeNull();
 
 		useLogDensity().value = "cozy";
 		thread.unmount();
@@ -110,7 +112,7 @@ describe("dashboard direct messages", () => {
 		await vi.waitFor(() => expect(thread.text()).toContain("couldn't be loaded"));
 		failing = false;
 		await thread.get("button").trigger("click");
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(2));
 		thread.unmount();
 	});
 
@@ -125,7 +127,7 @@ describe("dashboard direct messages", () => {
 		];
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(1));
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(1));
 		const nested = thread.get("ul > li > ul > li");
 		expect(nested.text()).toBe("If your server still has old nodes");
 		expect(thread.get("ul > li").text()).toContain("Removed");
@@ -140,12 +142,14 @@ describe("dashboard direct messages", () => {
 				...MOCK_ANNOUNCEMENTS[1]!,
 				apps: [MOCK_APP_INVITE],
 				content: `Re-invite her with ${url}`,
+				embeds: [],
 			},
 		];
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article article")).toHaveLength(1));
-		const card = thread.get("article article");
+		// newt/ui's app card is the post's only `<article>`: its embeds are gone.
+		await vi.waitFor(() => expect(thread.findAll('[role="article"] article')).toHaveLength(1));
+		const card = thread.get('[role="article"] article');
 		expect(card.text()).toContain("WolfStar Alpha");
 		expect(card.text()).toContain("Moderation, in alpha.");
 		const invite = card.get(`a[href="${url}"]`);
@@ -159,10 +163,12 @@ describe("dashboard direct messages", () => {
 		posts = [{ ...MOCK_ANNOUNCEMENTS[1]!, components: MOCK_COMPONENTS_V2, embeds: [] }];
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(1));
-		const post = thread.get("article");
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(1));
+		const post = thread.get('[role="article"]');
 		expect(post.text()).toContain("@Subscribers");
-		expect(post.get("h2, h3, h4").text()).toBe("wolfstar.rocks v0.16.0 preview");
+		expect(post.get(".discord-v2-container :is(h2, h3, h4)").text()).toBe(
+			"wolfstar.rocks v0.16.0 preview",
+		);
 		const notes = post.get('a[href="https://wolfstar.rocks/changelog"]');
 		expect(notes.text()).toBe("Release notes");
 		expect(notes.attributes("target")).toBe("_blank");
@@ -195,41 +201,9 @@ describe("dashboard direct messages", () => {
 		await page.viewport(390, 844);
 		const thread = await mountSuspended(DashboardDirectMessageThread);
 
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
+		await vi.waitFor(() => expect(thread.findAll('[role="article"]')).toHaveLength(2));
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		expect(useDirectMessages().totalUnread.value).toBe(2);
-		thread.unmount();
-		await page.viewport(1280, 900);
-	});
-
-	// The link floats over the post above, so while it is hidden a click there
-	// must reach that post, not open this one in Discord.
-	it("takes no clicks from its hidden 'Open in Discord' link", async () => {
-		const thread = await mountSuspended(DashboardDirectMessageThread, {
-			attachTo: document.body,
-		});
-
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
-		const link = thread.get<HTMLElement>("article a.dm-open").element;
-		expect(getComputedStyle(link).pointerEvents).toBe("none");
-		thread.unmount();
-	});
-
-	// A phone has no room to spare beside a post's name and time: the thread
-	// must fit the screen, never scroll sideways.
-	it("fits a phone's width without scrolling sideways", async () => {
-		await page.viewport(390, 844);
-		posts = [
-			MOCK_ANNOUNCEMENTS[0]!,
-			{ ...MOCK_ANNOUNCEMENTS[1]!, components: MOCK_COMPONENTS_V2, embeds: [] },
-		];
-		const thread = await mountSuspended(DashboardDirectMessageThread, {
-			attachTo: document.body,
-		});
-
-		await vi.waitFor(() => expect(thread.findAll("article")).toHaveLength(2));
-		const log = thread.get<HTMLElement>('[role="log"]').element;
-		expect(log.scrollWidth).toBeLessThanOrEqual(log.clientWidth);
 		thread.unmount();
 		await page.viewport(1280, 900);
 	});

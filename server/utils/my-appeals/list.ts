@@ -24,9 +24,13 @@ import {
 	type EligibleAppeal,
 } from "#server/utils/my-appeals/eligibility";
 import { useApi } from "#server/utils/shared";
+import { MaximumLinkedAppealGuilds } from "#shared/schemas/my-appeals";
 
-/** The most servers the list reads: Discord lets a member be in 200. */
-export const MaximumMyAppealGuilds = 200;
+/**
+ * The most servers the list reads: Discord lets a member be in 200, and the
+ * servers of the bot's links, which a banned member is not in, come on top.
+ */
+export const MaximumMyAppealGuilds = 200 + MaximumLinkedAppealGuilds;
 
 /** How many servers are read at once, for their settings, forms and the member's roles. */
 const GUILD_CONCURRENCY = 5;
@@ -105,7 +109,7 @@ function guildEntries(input: GuildEntriesInput): MyAppealEntry[] {
 	const eligibleAppeals = appeals.map((appeal) => toEligibleAppeal(appeal));
 	const byCase = new Map(appeals.map((appeal) => [appeal.caseId, appeal]));
 	const listed = new Set([
-		...findCasesInCourse(cases).map((entry) => entry.id),
+		...findCasesInCourse(cases, new Set(byCase.keys())).map((entry) => entry.id),
 		...byCase.keys(),
 	]);
 	const again = cooldownEnd(eligibleAppeals, context.settings);

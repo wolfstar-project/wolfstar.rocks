@@ -1,5 +1,5 @@
 import {
-	CLIENT_OUTDATED_HEADER,
+	CLIENT_OUTDATED_MESSAGE,
 	DEFAULT_SKEW_COOKIE_MAX_AGE,
 	DEFAULT_SKEW_COOKIE_NAME,
 	isClientOutdatedResponse,
@@ -52,23 +52,33 @@ describe("resolveSkewCookie", () => {
 });
 
 describe("isClientOutdatedResponse", () => {
-	function response(status: number, headers: Record<string, string>) {
-		return { status, headers: new Headers(headers) };
+	function response(status: number, body: unknown) {
+		return new Response(JSON.stringify(body), { status });
 	}
 
-	it("detects the 409 the wrapped handler sends to a stale client", () => {
-		expect(isClientOutdatedResponse(response(409, { [CLIENT_OUTDATED_HEADER]: "true" }))).toBe(
-			true,
-		);
+	it("detects the 409 the wrapped handler sends to a stale client", async () => {
+		const outdated = response(409, { message: CLIENT_OUTDATED_MESSAGE, status: 409 });
+
+		expect(await isClientOutdatedResponse(outdated)).toBe(true);
+		// The caller still gets a body it can read.
+		expect(await outdated.json()).toMatchObject({ message: CLIENT_OUTDATED_MESSAGE });
 	});
 
-	it("ignores an unrelated 409", () => {
-		expect(isClientOutdatedResponse(response(409, {}))).toBe(false);
-	});
-
-	it("ignores the header on a non-409 response", () => {
-		expect(isClientOutdatedResponse(response(200, { [CLIENT_OUTDATED_HEADER]: "true" }))).toBe(
+	it("ignores an unrelated 409", async () => {
+		expect(await isClientOutdatedResponse(response(409, { message: "Stale write" }))).toBe(
 			false,
 		);
+	});
+
+	it("ignores a 409 whose body is not JSON", async () => {
+		expect(await isClientOutdatedResponse(new Response("conflict", { status: 409 }))).toBe(
+			false,
+		);
+	});
+
+	it("ignores the message on a non-409 response", async () => {
+		expect(
+			await isClientOutdatedResponse(response(200, { message: CLIENT_OUTDATED_MESSAGE })),
+		).toBe(false);
 	});
 });

@@ -4,37 +4,10 @@
 		"invite_bot_aria": ""
 	},
 	"guild_member_picker": {
-		"add": "",
-		"add_member": "",
-		"add_to": "",
-		"added": "",
-		"dialog_description": "",
-		"dialog_title": "",
+		"list_partial": "",
 		"not_in_server": "",
 		"search_placeholder": "",
 		"type_to_search": ""
-	},
-	"guild_member_select": {
-		"app": "",
-		"every_member": "",
-		"group_by_id": "",
-		"group_members": "",
-		"group_roles": "",
-		"hint_members": "",
-		"hint_mentionables": "",
-		"label_member": "",
-		"label_mentionable": "",
-		"managed": "",
-		"pick_member": "",
-		"pick_members": "",
-		"pick_mentionable": "",
-		"pick_mentionables": "",
-		"role": "",
-		"search_mentionables": "",
-		"show": "",
-		"tab_all": "",
-		"tab_members": "",
-		"tab_roles": ""
 	},
 	"guild_settings": {
 		"access": {
@@ -52,7 +25,6 @@
 			"legacy_drops": "",
 			"legacy_import": "",
 			"legacy_import_all": "",
-			"legacy_import_aria": "",
 			"legacy_member": "",
 			"legacy_not_convertible": "",
 			"legacy_remove": "",
@@ -76,12 +48,172 @@
 			"subtitle": "",
 			"title": ""
 		},
+		"antinuke": {
+			"access": {
+				"aria": "",
+				"immune_owner_only": "",
+				"not_trusted": "",
+				"title": ""
+			},
+			"actions": {
+				"bot_add": "",
+				"channel_create": "",
+				"channel_delete": "",
+				"channel_update": "",
+				"emoji_delete": "",
+				"guild_update": "",
+				"member_ban": "",
+				"member_kick": "",
+				"member_prune": "",
+				"overwrite_create": "",
+				"overwrite_delete": "",
+				"overwrite_update": "",
+				"role_create": "",
+				"role_delete": "",
+				"role_update": "",
+				"sound_delete": "",
+				"sticker_delete": "",
+				"unknown": "",
+				"webhook_create": "",
+				"webhook_delete": "",
+				"webhook_update": ""
+			},
+			"alerts": {
+				"form_aria": "",
+				"log": "",
+				"log_help": "",
+				"no_role": "",
+				"not_logged": "",
+				"notify_owner": "",
+				"notify_owner_help": "",
+				"role": "",
+				"role_help": "",
+				"title": "",
+				"watch_bots": "",
+				"watch_bots_help": ""
+			},
+			"categories": {
+				"bots": {
+					"help": "",
+					"label": ""
+				},
+				"channels": {
+					"help": "",
+					"label": ""
+				},
+				"expressions": {
+					"help": "",
+					"label": ""
+				},
+				"members": {
+					"help": "",
+					"label": ""
+				},
+				"roles": {
+					"help": "",
+					"label": ""
+				},
+				"server": {
+					"help": "",
+					"label": ""
+				},
+				"webhooks": {
+					"help": "",
+					"label": ""
+				}
+			},
+			"errors": {
+				"not_trusted": "",
+				"owner_only": ""
+			},
+			"form_aria": "",
+			"immune": {
+				"form_aria": "",
+				"help": "",
+				"members": "",
+				"nobody": "",
+				"roles": "",
+				"title": "",
+				"trusted_help": ""
+			},
+			"incidents": {
+				"actions": "",
+				"discord_note": "",
+				"dismissed": "",
+				"dismissed_by": "",
+				"empty": "",
+				"help": "",
+				"list_aria": "",
+				"load_failed": "",
+				"load_more": "",
+				"load_more_failed": "",
+				"load_more_retry": "",
+				"more_actions": "",
+				"open": "",
+				"outcomes": {
+					"failed": "",
+					"punished": "",
+					"reported": ""
+				},
+				"refresh": "",
+				"roles_returned": "",
+				"roles_returned_by": "",
+				"show_entries": "",
+				"summary": "",
+				"summary_punished": "",
+				"title": "",
+				"unknown_member": ""
+			},
+			"off_summary": "",
+			"on_summary": "",
+			"policies": {
+				"custom_badge": "",
+				"default_badge": "",
+				"duration": "",
+				"duration_help": "",
+				"enabled_aria": "",
+				"errors": {
+					"duration": "",
+					"generic": "",
+					"invalid": "",
+					"not_trusted": "",
+					"threshold": "",
+					"unknown": "",
+					"window": ""
+				},
+				"help": "",
+				"load_failed": "",
+				"punishment": "",
+				"restore": "",
+				"restore_aria": "",
+				"restored_title": "",
+				"save": "",
+				"save_aria": "",
+				"saved_description": "",
+				"saved_title": "",
+				"threshold": "",
+				"threshold_help": "",
+				"title": "",
+				"window": "",
+				"window_help": ""
+			},
+			"punishments": {
+				"ban": "",
+				"kick": "",
+				"strip_roles": "",
+				"timeout": ""
+			},
+			"retry": "",
+			"subtitle": "",
+			"switch_aria": "",
+			"title": ""
+		},
 		"appeals": {
 			"appealable_title": "",
 			"case_types": {
 				"ban": "",
 				"mute": "",
-				"timeout": ""
+				"warning": ""
 			},
 			"days": "",
 			"editor": {
@@ -238,9 +370,7 @@
 				"text_help": ""
 			},
 			"limits_title": "",
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"on_summary": "",
 			"per_member": "",
 			"queue": {
@@ -248,7 +378,6 @@
 				"accept_aria": "",
 				"case_number": "",
 				"decision": {
-					"at": "",
 					"by": "",
 					"reason": ""
 				},
@@ -441,8 +570,6 @@
 			"remove_description": "",
 			"remove_title": "",
 			"removed_description": "",
-			"restart_body": "",
-			"restart_title": "",
 			"saved_description": "",
 			"subtitle": "",
 			"table_aria": ""
@@ -459,6 +586,7 @@
 			"mentions_on": "",
 			"mentions_saved_off": "",
 			"mentions_saved_on": "",
+			"messages_title": "",
 			"next": "",
 			"remove": "",
 			"remove_aria": "",
@@ -518,7 +646,10 @@
 					"create": "",
 					"create_title": "",
 					"duration": "",
-					"duration_unit_aria": "",
+					"duration_add": "",
+					"duration_add_group": "",
+					"duration_hint": "",
+					"duration_unreadable": "",
 					"edit_title": "",
 					"enabled": "",
 					"escalation": "",
@@ -947,7 +1078,6 @@
 				"off_note": "",
 				"only_allowed": "",
 				"only_allowed_hint": "",
-				"open_aria": "",
 				"retry": "",
 				"save": "",
 				"save_failed_description": "",
@@ -978,7 +1108,6 @@
 			"enable_all": "",
 			"enabled_count": "",
 			"every": "",
-			"every_aria": "",
 			"every_hint": "",
 			"form_aria": "",
 			"off": "",
@@ -990,6 +1119,8 @@
 		},
 		"general": {
 			"copy_server_id": "",
+			"ephemeral_responses": "",
+			"ephemeral_responses_description": "",
 			"form_aria": "",
 			"language": "",
 			"language_aria": "",
@@ -1025,6 +1156,16 @@
 			"stat_open_reports_note": "",
 			"stat_roles": "",
 			"subtitle": "",
+			"time_format": "",
+			"time_format_description": "",
+			"time_format_options": {
+				"long_date": "",
+				"long_date_time": "",
+				"long_time": "",
+				"short_date": "",
+				"short_date_time": "",
+				"short_time": ""
+			},
 			"time_zone": "",
 			"time_zone_description": "",
 			"time_zone_now": "",
@@ -1096,10 +1237,9 @@
 			"form_aria": "",
 			"module_off_summary": "",
 			"not_reported": "",
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"pick_channel": "",
+			"setup_hint": "",
 			"subtitle": "",
 			"title": "",
 			"warning_help": ""
@@ -1247,9 +1387,7 @@
 				"not_logged": "",
 				"title": ""
 			},
-			"off_body": "",
 			"off_summary": "",
-			"off_title": "",
 			"on_summary": "",
 			"problems": {
 				"account_age": "",
@@ -1375,6 +1513,12 @@
 				"unverified_bot": ""
 			},
 			"switch_aria": "",
+			"tabs": {
+				"aria": "",
+				"checkpoint": "",
+				"queue": "",
+				"rules": ""
+			},
 			"title": "",
 			"trust": {
 				"0": "",
@@ -1403,9 +1547,9 @@
 		},
 		"modules": {
 			"active_hint": "",
-			"channel_count": "",
 			"configure": "",
 			"descriptions": {
+				"antinuke": "",
 				"appeals": "",
 				"autodelete": "",
 				"automessage": "",
@@ -1415,6 +1559,7 @@
 				"honeypot": "",
 				"joinguard": "",
 				"moderation": "",
+				"onboarding": "",
 				"roles": "",
 				"social": ""
 			},
@@ -1432,7 +1577,6 @@
 			"off": "",
 			"on": "",
 			"retry": "",
-			"set_up": "",
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",
@@ -1446,16 +1590,229 @@
 			"as_role": "",
 			"as_timeout": ""
 		},
+		"onboarding": {
+			"blockers": {
+				"captcha_fix": "",
+				"captcha_title": "",
+				"community_fix": "",
+				"community_title": "",
+				"log_missing_fix": "",
+				"log_missing_title": "",
+				"log_permissions_fix": "",
+				"log_permissions_title": "",
+				"message_fix": "",
+				"message_title": "",
+				"native_fix": "",
+				"native_title": "",
+				"permission_fix": "",
+				"permission_title": "",
+				"role_missing_fix": "",
+				"role_missing_title": "",
+				"role_unmanageable_fix": "",
+				"role_unmanageable_title": "",
+				"stage": "",
+				"title": ""
+			},
+			"chips": {
+				"challenge": {
+					"Button": "",
+					"Captcha": "",
+					"Emoji": "",
+					"Question": ""
+				},
+				"failure_kick": "",
+				"failure_none": "",
+				"failure_timeout": "",
+				"role": "",
+				"trigger": {
+					"Join": "",
+					"NativeOnboarding": ""
+				}
+			},
+			"conflict": {
+				"body": "",
+				"reload": "",
+				"title": ""
+			},
+			"duration": {
+				"days": "",
+				"hours": "",
+				"minutes": ""
+			},
+			"editor": {
+				"add_answer": "",
+				"answer_aria": "",
+				"answer_placeholder": "",
+				"answers": "",
+				"answers_help": "",
+				"attempts": "",
+				"attempts_help": "",
+				"cancel": "",
+				"challenge": "",
+				"challenge_button_help": "",
+				"challenge_captcha_help": "",
+				"challenge_emoji_help": "",
+				"challenge_question_help": "",
+				"create": "",
+				"delete": "",
+				"description": "",
+				"edit_title": "",
+				"enabled": "",
+				"failure": "",
+				"failure_kick": "",
+				"failure_kick_help": "",
+				"failure_none": "",
+				"failure_none_help": "",
+				"failure_timeout": "",
+				"failure_timeout_help": "",
+				"failure_timeout_length": "",
+				"name": "",
+				"name_placeholder": "",
+				"new_title": "",
+				"pick_role": "",
+				"question": "",
+				"question_placeholder": "",
+				"remove_answer_aria": "",
+				"role": "",
+				"role_help": "",
+				"save": "",
+				"time_limit": "",
+				"time_limit_help": "",
+				"trigger": "",
+				"trigger_join_help": "",
+				"trigger_native_help": ""
+			},
+			"errors": {
+				"conflict": "",
+				"generic": "",
+				"invalid": "",
+				"limit": "",
+				"logChannel": "",
+				"logPermissions": "",
+				"messageChannel": "",
+				"messagePermissions": "",
+				"nameTaken": "",
+				"role": "",
+				"unknown": ""
+			},
+			"form_aria": "",
+			"load_failed": "",
+			"loading_aria": "",
+			"log": {
+				"channel": "",
+				"help": "",
+				"none": "",
+				"removed_description": "",
+				"save": "",
+				"saved_description": "",
+				"saved_title": "",
+				"title": ""
+			},
+			"message": {
+				"channel": "",
+				"missing": "",
+				"move": "",
+				"moved_title": "",
+				"pick": "",
+				"post": "",
+				"posted": "",
+				"posted_description": "",
+				"posted_title": "",
+				"title": ""
+			},
+			"passed_badge": "",
+			"permissions": {
+				"EmbedLinks": "",
+				"KickMembers": "",
+				"ManageRoles": "",
+				"ModerateMembers": "",
+				"SendMessages": "",
+				"ViewChannel": ""
+			},
+			"problems": {
+				"answers": "",
+				"attempts": "",
+				"captcha": "",
+				"failureTimeout": "",
+				"name": "",
+				"question": "",
+				"timeLimit": ""
+			},
+			"retry": "",
+			"stages": {
+				"cancel": "",
+				"count": "",
+				"delete_confirm": "",
+				"delete_description": "",
+				"delete_title": "",
+				"edit": "",
+				"edit_aria": "",
+				"empty_description": "",
+				"empty_title": "",
+				"help": "",
+				"move_down_aria": "",
+				"move_up_aria": "",
+				"new": "",
+				"stats": "",
+				"stats_waiting": "",
+				"status": {
+					"blocked": "",
+					"off": "",
+					"ready": ""
+				},
+				"title": "",
+				"toasts": {
+					"applies": "",
+					"created": "",
+					"deleted": "",
+					"moved": "",
+					"saved": ""
+				},
+				"toggle_aria": ""
+			},
+			"stages_badge": "",
+			"subtitle": "",
+			"switch_aria": "",
+			"title": "",
+			"unknown_channel": "",
+			"unknown_role": "",
+			"verdict": {
+				"blocked": "",
+				"empty": "",
+				"off": "",
+				"ready": ""
+			}
+		},
 		"please_try_again": "",
 		"reports": {
+			"blocked_help": "",
+			"blocked_title": "",
+			"blocked_too_many": "",
+			"module_description": "",
+			"module_title": "",
 			"queue": {
 				"columns": {
+					"details": "",
 					"filed": "",
 					"reason": "",
 					"status": "",
 					"target": ""
 				},
+				"detail": {
+					"actioned": "",
+					"actioned_case": "",
+					"attachments": "",
+					"dismissed": "",
+					"member": "",
+					"message": "",
+					"open_message": "",
+					"outcome": "",
+					"reason": ""
+				},
+				"details_toggle": "",
 				"empty_description": "",
+				"empty_search_description": "",
+				"empty_search_title": "",
 				"empty_status_description": "",
 				"empty_status_title": "",
 				"empty_title": "",
@@ -1463,6 +1820,8 @@
 				"load_failed": "",
 				"refresh": "",
 				"retry": "",
+				"search_aria": "",
+				"search_placeholder": "",
 				"status": {
 					"actioned": "",
 					"all": "",
@@ -1805,7 +2164,7 @@
 				"description": "",
 				"name": ""
 			},
-			"appealsTimeouts": {
+			"appealsWarnings": {
 				"description": "",
 				"name": ""
 			},
@@ -1882,6 +2241,10 @@
 				"name": ""
 			},
 			"logsChannelUpdate": {
+				"description": "",
+				"name": ""
+			},
+			"logsComponentsLayout": {
 				"description": "",
 				"name": ""
 			},
@@ -2159,6 +2522,23 @@
 		"load_failed_body": "",
 		"load_failed_title": "",
 		"loading": "",
+		"onboarding": {
+			"body": "",
+			"deadline": "",
+			"done_body": "",
+			"done_title": "",
+			"failures": {
+				"expired": "",
+				"failed": "",
+				"not_member": "",
+				"off": "",
+				"role_refused": "",
+				"stale": ""
+			},
+			"not_waiting": "",
+			"timeout": "",
+			"title": ""
+		},
 		"open_discord": "",
 		"reads": "",
 		"result": {

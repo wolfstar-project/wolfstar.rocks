@@ -1,6 +1,7 @@
 import type { DashboardAuditEntry } from "#shared/types/audit-log";
 import type { AuditFieldType } from "#shared/utils/audit-field-metadata";
 import type { APIGuildMember } from "discord-api-types/v10";
+import { guildAudit } from "#shared/audit/actions";
 import { getAuditFieldMetadata } from "#shared/utils/audit-field-metadata";
 
 export interface AuditChangeResolver {
@@ -182,21 +183,21 @@ const MAXIMUM_DESCRIBED_CHANGES = 2;
 // change of Discord's command permissions is keyed by the command's name.
 function ownActionParts(entry: DashboardAuditEntry): AuditActionPart[] | null {
 	switch (entry.action) {
-		case "guild.access.legacy-removed": {
+		case guildAudit.ACCESS_LEGACY_REMOVED.action: {
 			const removed = entry.changes.changed?.legacyPermissionNodes?.from;
 			return [
 				{ strong: false, text: "Legacy permission nodes removed: " },
 				{ strong: true, text: String(removed ?? 0) },
 			];
 		}
-		case "guild.command-permissions.update": {
+		case guildAudit.COMMAND_PERMISSIONS_UPDATE.action: {
 			const commands = Object.keys(entry.changes.changed ?? {});
 			return [
 				{ strong: false, text: "Command permissions updated: " },
 				{ strong: true, text: commands.join(", ") },
 			];
 		}
-		case "guild.command-permissions.access-denied":
+		case guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action:
 			return [{ strong: false, text: "Command permissions change refused" }];
 		default:
 			return null;

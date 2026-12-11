@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook-vue/nuxt";
 import { discordDecorator } from "../../../.storybook/decorators";
+import preview from "../../../.storybook/preview";
 import DiscordAvatar from "./avatar.vue";
 
-const meta = {
+const meta = preview.meta({
 	component: DiscordAvatar,
 	title: "Components/Discord/Avatar",
 	decorators: [discordDecorator],
@@ -20,16 +20,13 @@ const meta = {
 			options: ["medium", "tiny"],
 		},
 	},
-} satisfies Meta<typeof DiscordAvatar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Medium = meta.story();
 
-export const Medium: Story = {};
-
-export const Tiny: Story = {
+export const Tiny = meta.story({
 	args: {
 		size: "tiny",
 		user: "stella",
 	},
-};
+});

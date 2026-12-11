@@ -15,11 +15,11 @@
 
 		<EmbedTitle v-if="title">{{ title }}</EmbedTitle>
 
-		<EmbedDescription v-if="$slots.default">
+		<EmbedDescription v-if="$slots.default" class="[overflow-wrap:anywhere]">
 			<slot />
 		</EmbedDescription>
 
-		<EmbedFooter v-if="footer || timestamp !== undefined">
+		<EmbedFooter v-if="footer || timestamp !== undefined" class="items-start">
 			<EmbedFooterIcon
 				v-if="footer?.icon"
 				:as="NuxtImg"
@@ -29,15 +29,18 @@
 				height="16"
 				decoding="async"
 			/>
-			<span v-if="footer">{{ footer.text }}</span>
-			<EmbedFooterSeparator v-if="footer && timestamp !== undefined" />
-			<!-- In UTC on the server and in the browser, so hydration writes the same text. -->
-			<EmbedTimestamp
-				v-if="timestamp !== undefined"
-				:date="timestamp"
-				:locale="timeLocale"
-				time-zone="UTC"
-			/>
+			<!-- One run of text, so a narrow embed wraps it as a line, as Discord does, not item by item. -->
+			<span class="min-w-0 leading-4">
+				<template v-if="footer">{{ footer.text }}</template>
+				<EmbedFooterSeparator v-if="footer && timestamp !== undefined" />
+				<!-- In UTC on the server and in the browser, so hydration writes the same text. -->
+				<EmbedTimestamp
+					v-if="timestamp !== undefined"
+					:date="timestamp"
+					:locale="timeLocale"
+					time-zone="UTC"
+				/>
+			</span>
 		</EmbedFooter>
 	</Embed>
 </template>

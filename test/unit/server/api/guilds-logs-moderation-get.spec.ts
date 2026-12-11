@@ -134,6 +134,7 @@ const muteMetadata = (flags: number) => MODERATION_TYPE_ENCODED_MARKER | (MUTE <
 function moderationRow(overrides: Record<string, unknown> = {}) {
 	return {
 		id: 7,
+		hash: "a1b2c3d4",
 		guildId: 123456789012345678n,
 		action: "AddRole",
 		metadata: muteMetadata(COMPLETED),
@@ -180,18 +181,25 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		expect(statusFilter).toMatchObject({ op: "or" });
 		if (statusFilter?.op !== "or") throw new Error("expected an `or` filter");
 
-		const [encoded, legacy] = statusFilter.args;
+		const [encoded, ...legacy] = statusFilter.args;
 		expect(encoded).toMatchObject({ column: "metadata", op: "in" });
 		const encodedValues = (encoded as { value: number[] }).value;
 		expect(encodedValues).toContain(muteMetadata(ARCHIVED));
 		expect(encodedValues).not.toContain(muteMetadata(COMPLETED));
 
-		// Unmarked rows: any action, flags that leave the case archived.
-		expect(legacy).toMatchObject({ op: "and" });
-		const legacyArgs = (legacy as { args: Expression[] }).args;
-		expect(legacyArgs).toHaveLength(1);
-		expect(legacyArgs[0]).toMatchObject({ column: "metadata", op: "in" });
-		expect((legacyArgs[0] as { value: number[] }).value).toContain(ARCHIVED);
+		// Unmarked rows: each action with the flags that leave the case archived.
+		expect(legacy).toHaveLength(11);
+		const ban = legacy.find((filter) =>
+			(filter as { args: Expression[] }).args.some(
+				(arg) =>
+					(arg as { column?: string; value?: unknown }).column === "action" &&
+					(arg as { value: string[] }).value[0] === "Ban",
+			),
+		);
+		expect(ban).toMatchObject({ op: "and" });
+		const banArgs = (ban as { args: Expression[] }).args;
+		expect(banArgs[0]).toMatchObject({ column: "metadata", op: "in" });
+		expect((banArgs[0] as { value: number[] }).value).toContain(ARCHIVED);
 	});
 
 	it("combines the type and the state in one filter", async () => {
@@ -200,11 +208,95 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 
 		const filter = lastActionFilters()[1];
 		if (filter?.op !== "or") throw new Error("expected an `or` filter");
+		// A removed warning is an undo, so only an unmarked `AddWarning` row can be open.
+		expect(filter.args).toHaveLength(2);
 		const legacyArgs = (filter.args[1] as { args: Expression[] }).args;
 		expect(legacyArgs[1]).toStrictEqual({
 			column: "action",
 			op: "in",
-			value: ["AddWarning", "RemoveWarning"],
+			value: ["AddWarning"],
+		});
+	});
+
+	it("searches the reason only for a plain word", async () => {
+		state.query = { q: "spam" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%spam%",
+		});
+	});
+
+	it("also finds the member or the moderator when the search is a Discord ID", async () => {
+		state.query = { q: "111111111111111111" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%111111111111111111%" },
+				{ column: "targetId", op: "eq", value: 111111111111111111n },
+				{ column: "moderatorId", op: "eq", value: 111111111111111111n },
+			],
+		});
+	});
+
+	it("also finds the case itself when the search is a short number", async () => {
+		state.query = { q: "42" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%42%" },
+				{ column: "id", op: "eq", value: 42 },
+			],
+		});
+	});
+
+	it("also finds the case by its ID, in any letter case", async () => {
+		state.query = { q: "A1B2C3D4" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%A1B2C3D4%" },
+				{ column: "hash", op: "eq", value: "a1b2c3d4" },
+			],
+		});
+	});
+
+	it("does not read a word that only looks like an ID as one", async () => {
+		state.query = { q: "g1b2c3d4" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%g1b2c3d4%",
+		});
+	});
+
+	it("finds a case by a ten-digit number up to the largest one, and no further", async () => {
+		state.query = { q: "2147483647" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%2147483647%" },
+				{ column: "id", op: "eq", value: 2147483647 },
+			],
+		});
+
+		state.query = { q: "2147483648" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%2147483648%",
 		});
 	});
 
@@ -233,7 +325,8 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 			],
 		});
 		expect(entries[0]).toMatchObject({
-			caseId: 7,
+			id: "a1b2c3d4",
+			caseNumber: 7,
 			typeName: "Mute",
 			status: "completed",
 			extra: { kind: "roles", roleIds: ["444444444444444444"] },
@@ -264,3 +357,44 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		expect(mockCanManage).toHaveBeenCalledOnce();
 	});
 });
+
+// Mock the explicit server imports at the same boundaries as the former globals.
+vi.mock("#server/utils/wrappedEventHandler", () => ({
+	defineWrappedCachedResponseHandler: (...args: unknown[]) =>
+		(
+			Reflect.get(globalThis, "defineWrappedCachedResponseHandler") as (
+				...args: unknown[]
+			) => unknown
+		)(...args),
+}));
+vi.mock("#server/utils/shared", () => ({
+	getGuildParam: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getGuildParam") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("#server/utils/discord/index", () => ({
+	getGuild: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getGuild") as (...args: unknown[]) => unknown)(...args),
+	getCurrentMember: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getCurrentMember") as (...args: unknown[]) => unknown)(...args),
+	canManage: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "canManage") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("nuxt/server", async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
+	getRequestURL: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getRequestURL") as (...args: unknown[]) => unknown)(...args),
+	getValidatedQuery: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "getValidatedQuery") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("#server/utils/timestamp-string", () => ({
+	timestampStringToUtcIso: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "timestampStringToUtcIso") as (...args: unknown[]) => unknown)(
+			...args,
+		),
+	asTimestampString: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "asTimestampString") as (...args: unknown[]) => unknown)(...args),
+}));
+vi.mock("#server/utils/like-pattern", () => ({
+	containsPattern: (...args: unknown[]) =>
+		(Reflect.get(globalThis, "containsPattern") as (...args: unknown[]) => unknown)(...args),
+}));

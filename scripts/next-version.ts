@@ -1,6 +1,6 @@
 /**
  * Calculates the next semantic version based on conventional commits since the
- * last reachable `v*` tag.
+ * last reachable stable `v*` tag (pre-release tags such as `v1.2.3-beta.4` are skipped).
  *
  * Zero external dependencies — uses `child_process` to shell out to `git`.
  *
@@ -23,9 +23,21 @@
 
 import { execFileSync } from "node:child_process";
 
-function git(...args: string[]): string {
-	return execFileSync("git", args, { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] }).trim();
+function git(cwd: string | undefined, ...args: string[]): string {
+	return execFileSync("git", args, {
+		cwd,
+		encoding: "utf-8",
+		stdio: ["pipe", "pipe", "pipe"],
+	}).trim();
 }
+
+/**
+ * `git describe` arguments that only match a stable release tag (`v1.2.3`).
+ * The pre-releases of `deploy-beta.yml` (`v1.2.3-beta.4`) are tagged on `main`
+ * and become reachable from `release` once a release PR merges, so describing
+ * without the exclusion would take one of them for the current version.
+ */
+const STABLE_TAG = ["--match", "v*", "--exclude", "v*-*"];
 
 export interface VersionInfo {
 	/** The current version (from the latest tag), e.g. `"0.1.0"` */
@@ -36,31 +48,31 @@ export interface VersionInfo {
 	from: string;
 }
 
-export async function getNextVersion(): Promise<VersionInfo> {
+export async function getNextVersion(cwd?: string): Promise<VersionInfo> {
 	let current: string;
 	let from: string;
 
 	try {
-		const tag = git("describe", "--tags", "--abbrev=0", "--match", "v*", "origin/release");
+		const tag = git(cwd, "describe", "--tags", "--abbrev=0", ...STABLE_TAG, "origin/release");
 		current = tag.replace(/^v/, "");
 		from = tag;
 	} catch {
 		try {
 			// Fallback: check tags reachable from HEAD (works in local dev)
-			const tag = git("describe", "--tags", "--abbrev=0", "--match", "v*");
+			const tag = git(cwd, "describe", "--tags", "--abbrev=0", ...STABLE_TAG);
 			current = tag.replace(/^v/, "");
 			from = tag;
 		} catch {
 			// No reachable tags — start from the initial commit
 			current = "0.0.0";
-			from = git("rev-list", "--max-parents=0", "HEAD");
+			from = git(cwd, "rev-list", "--max-parents=0", "HEAD");
 		}
 	}
 
 	// Collect commit subjects since last tag (exclude merges)
 	let commits: string[];
 	try {
-		const log = git("log", `${from}..HEAD`, "--format=%s%n%b", "--no-merges");
+		const log = git(cwd, "log", `${from}..HEAD`, "--format=%s%n%b", "--no-merges");
 		commits = log ? log.split("\n") : [];
 	} catch {
 		commits = [];

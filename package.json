@@ -116,6 +116,7 @@
 		"vite-plus": "catalog:vite-plus"
 	},
 	"devDependencies": {
+		"@cloudflare/oxlint-config": "0.2.0",
 		"@commitlint/cli": "21.3.0",
 		"@commitlint/config-conventional": "21.3.0",
 		"@discordjs/collection": "2.1.1",

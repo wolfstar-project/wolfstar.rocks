@@ -238,6 +238,31 @@ describe("CasesTable", () => {
 		component.unmount();
 	});
 
+	it("asks the phone for its ordinary keyboard in the ID filters", async () => {
+		const component = await mountSuspended(CasesTable);
+		await component
+			.findAll("button")
+			.find((button) => button.text().startsWith("Filters"))
+			?.trigger("click");
+
+		const [userField, moderatorField] =
+			component.findAll<HTMLInputElement>("#cases-filters input");
+		expect(userField?.attributes("inputmode")).toBeUndefined();
+		expect(moderatorField?.attributes("inputmode")).toBeUndefined();
+	});
+
+	it("opens a case from anywhere on its card or row, not only its number", async () => {
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
+
+		await component.get("ul > li .logs-line:last-child").trigger("click");
+		await vi.waitFor(() => {
+			expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+		});
+		expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Case 100");
+
+		component.unmount();
+	});
+
 	it("opens a case from its number and gives focus back on close", async () => {
 		const component = await mountSuspended(CasesTable, { attachTo: document.body });
 		const rowButton = component.get<HTMLButtonElement>("table tbody tr button");

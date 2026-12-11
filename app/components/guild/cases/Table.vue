@@ -37,7 +37,6 @@
 					:label="ts('guild_cases.filters.user')"
 					:placeholder="ts('guild_cases.filters.id_placeholder')"
 					:error-message="userIdError"
-					inputmode="numeric"
 					clearable
 				/>
 				<ManaTextInput
@@ -45,7 +44,6 @@
 					:label="ts('guild_cases.filters.moderator')"
 					:placeholder="ts('guild_cases.filters.id_placeholder')"
 					:error-message="moderatorIdError"
-					inputmode="numeric"
 					clearable
 				/>
 				<ManaField :label="ts('guild_cases.filters.type')">
@@ -82,17 +80,22 @@
 			:aria-label="ts('guild_cases.table_aria')"
 			:style="{ '--logs-min-width': '62.25rem' }"
 			:ui="LOGS_TABLE_UI"
+			@select="(event, row) => openCase(row.original.caseId, event)"
 		/>
 
 		<ul class="logs-table md:hidden" :aria-label="ts('guild_cases.table_aria')">
-			<li v-for="row in rows" :key="row.caseId" class="logs-card">
+			<li
+				v-for="row in rows"
+				:key="row.caseId"
+				class="logs-card case-row"
+				@click="openCase(row.caseId, $event)"
+			>
 				<div class="logs-line">
 					<button
 						type="button"
 						class="logs-case case-open"
 						aria-haspopup="dialog"
 						:aria-label="ts('guild_logs.open_case', { id: row.caseId })"
-						@click="openCase(row.caseId, $event)"
 					>
 						#{{ row.caseId }}
 					</button>
@@ -303,7 +306,10 @@ let focusFiltersOnClose = false;
 function openCase(caseId: number, event: Event) {
 	const entry = entries.value.find((item) => item.caseId === caseId);
 	if (!entry) return;
-	opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+	// Any part of a row opens its case, so the trigger is the row, and focus goes
+	// back to the case number inside it, the one control a keyboard reaches.
+	const row = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+	opener = row?.querySelector<HTMLElement>(".case-open") ?? row;
 	selectedCase.value = entry;
 	caseOpen.value = true;
 }
@@ -500,6 +506,10 @@ const columns = computed<TableColumn<Row>[]>(() => [
 	@apply grid grid-cols-1 gap-3 rounded-[8px] p-3 sm:grid-cols-2 xl:grid-cols-5;
 	border: 1px solid var(--console-border);
 	background-color: var(--console-input);
+}
+
+.case-row {
+	@apply cursor-pointer;
 }
 
 .case-open:focus-visible {

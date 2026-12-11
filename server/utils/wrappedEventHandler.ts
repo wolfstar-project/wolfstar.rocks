@@ -478,6 +478,11 @@ export function defineWrappedCachedResponseHandler<D>(
 	const opts: CachedHandlerOptions = {
 		...rest,
 		swr: rest.swr ?? true,
+		// ocache rebuilds the request the resolver sees with only the query
+		// names in `allowQuery`, none by default, so a resolver read an empty
+		// query and validated or filtered nothing. The routes key their entries
+		// on the whole query (`getKey`), so the resolver gets all of it too.
+		allowQuery: rest.allowQuery ?? true,
 		...((options.auth || options.authorize) && { sendCacheControl: false }),
 		...(getKey && { getKey: (event: HTTPEvent) => getKey(requireRouteEvent(event)) }),
 	};

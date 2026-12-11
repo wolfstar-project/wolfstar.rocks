@@ -5,6 +5,7 @@ Read before adding or changing a route under `server/api/`.
 - Routes go under `server/api/` with HTTP suffix (`.get.ts`, `.post.ts`)
 - Always wrap handlers with `defineWrappedResponseHandler` for auth + rate limiting
 - Use `defineWrappedCachedResponseHandler` for cached responses
+- The cache under Nitro v3 (ocache) rebuilds the request the resolver reads, keeping only the query names in `allowQuery` and only the headers it keys on, so cookies never reach it. `defineWrappedCachedResponseHandler` passes `allowQuery: true` unless a route sets its own, since the routes key on the whole query with `getKey`. A route that narrows `allowQuery` must key on the same names. A resolver must not read cookies; read the session in the outer handler (`auth`, `authorize`)
 - Rate limiting (`server/utils/wrappedEventHandler.ts`) reserves a fixed- or sliding-window quota in storage before the handler runs and rolls the reservation back if the handler throws; it fails open (lets the request through) if the rate-limit storage read/write itself errors
 - Use the `authorize` option (not an inline check in the handler body) for per-request permission checks — e.g. `canManage()` — that must run on every request, including warm cache hits on `defineWrappedCachedResponseHandler` routes
 - Use `createError` for error responses with proper status codes. An error the dashboard branches on has a `code`, and that code comes from a typed catalog (see [Error catalogs](#error-catalogs)), never from a string written at the call site

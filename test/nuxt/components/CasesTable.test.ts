@@ -263,6 +263,20 @@ describe("CasesTable", () => {
 		component.unmount();
 	});
 
+	it("opens a case from any cell of its table row, which stays out of the tab order", async () => {
+		const component = await mountSuspended(CasesTable, { attachTo: document.body });
+		const row = component.get("table tbody tr");
+		expect(row.attributes("tabindex")).toBeUndefined();
+
+		await row.findAll("td")[4]?.trigger("click");
+		await vi.waitFor(() => {
+			expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+		});
+		expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Case 100");
+
+		component.unmount();
+	});
+
 	it("opens a case from its number and gives focus back on close", async () => {
 		const component = await mountSuspended(CasesTable, { attachTo: document.body });
 		const rowButton = component.get<HTMLButtonElement>("table tbody tr button");

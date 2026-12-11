@@ -80,7 +80,8 @@
 			:aria-label="ts('guild_cases.table_aria')"
 			:style="{ '--logs-min-width': '62.25rem' }"
 			:ui="LOGS_TABLE_UI"
-			@select="(event, row) => openCase(row.original.caseId, event)"
+			:meta="{ class: { tr: 'cursor-pointer' } }"
+			@click="openFromRow"
 		/>
 
 		<ul class="logs-table md:hidden" :aria-label="ts('guild_cases.table_aria')">
@@ -88,7 +89,7 @@
 				v-for="row in rows"
 				:key="row.caseId"
 				class="logs-card case-row"
-				@click="openCase(row.caseId, $event)"
+				@click="openFromCard(row.caseId, $event)"
 			>
 				<div class="logs-line">
 					<button
@@ -303,11 +304,27 @@ const caseOpen = ref(false);
 let opener: HTMLElement | null = null;
 let focusFiltersOnClose = false;
 
+// A drag over the reason to copy it ends in a click on the row: it selects, it does not open.
+function hasTextSelection() {
+	return Boolean(window.getSelection()?.toString());
+}
+
+function openFromCard(caseId: number, event: Event) {
+	if (!hasTextSelection()) openCase(caseId, event);
+}
+
+// The row is not a tab stop: the case number in it stays the one control a
+// keyboard reaches, and a click anywhere else in the row clicks it.
+function openFromRow(event: MouseEvent) {
+	if (!(event.target instanceof Element) || hasTextSelection()) return;
+	if (event.target.closest("a, button, input, label, select, textarea")) return;
+	event.target.closest("tbody tr")?.querySelector<HTMLElement>(".case-open")?.click();
+}
+
 function openCase(caseId: number, event: Event) {
 	const entry = entries.value.find((item) => item.caseId === caseId);
 	if (!entry) return;
-	// Any part of a row opens its case, so the trigger is the row, and focus goes
-	// back to the case number inside it, the one control a keyboard reaches.
+	// A card opens its case from anywhere, so focus goes back to the case number inside it.
 	const row = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
 	opener = row?.querySelector<HTMLElement>(".case-open") ?? row;
 	selectedCase.value = entry;

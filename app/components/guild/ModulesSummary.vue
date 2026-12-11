@@ -95,10 +95,15 @@ const enabledCount = computed(() => modules.value.filter((module) => module.enab
 <style scoped>
 @reference "@/assets/css/main.css";
 
+/* The divider sits on the item, the hover on the row: the row reaches 0.625rem past
+   the divider on each side, so its background has room around the dot and the state. */
 .module-row {
-	@apply flex min-h-9 w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent py-2 text-left;
-	border-top: 1px solid var(--home-border-subtle);
+	@apply -mx-2.5 flex min-h-9 w-[calc(100%+1.25rem)] cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 py-2 text-left;
 	transition: background-color var(--motion-fast) var(--ease-console);
+}
+
+li:has(> .module-row) {
+	border-top: 1px solid var(--home-border-subtle);
 }
 
 .module-row:hover {

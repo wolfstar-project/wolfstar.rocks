@@ -1,7 +1,6 @@
-import type { H3Event } from "h3";
 // oxlint-disable jest/valid-expect
-import { createError, getHeader } from "h3";
 import { expect } from "vitest";
+import { errorResponse } from "~~/test/nuxt/msw";
 
 /**
  * Custom header used by tests to simulate an authenticated Discord session.
@@ -40,15 +39,20 @@ export function authHeaders(userId?: string): Record<string, string> {
 }
 
 /**
- * Guard for use inside `registerEndpoint` handlers.
+ * Guard for use inside MSW handlers.
  *
- * Checks for the {@link TEST_AUTH_HEADER} header and throws a 401 H3Error if it is
- * absent. Returns the user-ID string when present.
+ * Checks for the {@link TEST_AUTH_HEADER} header and throws a 401 response if it is
+ * absent; MSW answers a thrown response as it is. Returns the user-ID string when
+ * present.
  */
-export function requireTestSession(event: H3Event): string {
-	const id = getHeader(event, TEST_AUTH_HEADER);
+export function requireTestSession(request: Request): string {
+	const id = request.headers.get(TEST_AUTH_HEADER);
 	if (!id) {
-		throw createError({ message: "Unauthorized", status: 401, statusMessage: "Unauthorized" });
+		throw errorResponse({
+			message: "Unauthorized",
+			status: 401,
+			statusMessage: "Unauthorized",
+		});
 	}
 	return id;
 }

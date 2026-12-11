@@ -117,12 +117,12 @@
 					<DashboardBuildInfo />
 					<span
 						class="console-status"
-						:data-unsaved="isReadyToSubmit ? 'true' : undefined"
+						:data-unsaved="hasUnsavedChanges ? 'true' : undefined"
 					>
 						<span class="console-status-dot" aria-hidden="true"></span>
 						<ManaText as="span" variant="body-xs/normal" color="currentColor">
 							{{
-								isReadyToSubmit
+								hasUnsavedChanges
 									? ts("dashboard.unsaved_title")
 									: ts("dashboard.status_saved")
 							}}
@@ -441,9 +441,11 @@ watch(isReadyToSubmit, () => {
 	});
 });
 
-const { showDialog, confirmLeave, cancelLeave } = useUnsavedChanges(isReadyToSubmit);
+const { hasUnsavedPolicyDrafts } = useAntiNukePolicyDrafts();
+const hasUnsavedChanges = computed(() => isReadyToSubmit.value || hasUnsavedPolicyDrafts.value);
+const { showDialog, confirmLeave, cancelLeave } = useUnsavedChanges(hasUnsavedChanges);
 
-// One dialog covers both ways of leaving staged edits behind: a route change
+// One dialog covers both ways of leaving unsaved edits behind: a route change
 // (router guard) and a guild/section switch inside `/app` (pending navigation).
 const leaveDialogOpen = computed(() => showDialog.value || pendingNavigation.value !== null);
 
@@ -454,7 +456,8 @@ function stayOnPage() {
 
 function discardAndLeave() {
 	if (pendingNavigation.value) {
-		resetGuildSettingsChanges();
+		// A section change only discards the policy cards, not staged guild settings.
+		if (pendingNavigation.value.guildId !== undefined) resetGuildSettingsChanges();
 		confirmPendingNavigation();
 		return;
 	}

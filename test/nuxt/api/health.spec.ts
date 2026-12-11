@@ -10,20 +10,19 @@
  * validating the URL contract and response shape.
  */
 
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
+import { server } from "~~/test/nuxt/msw";
 
-registerEndpoint("/api", {
-	method: "GET",
-	handler: (event) => {
-		const query = getQuery(event);
-		if (query.test) {
-			return { message: `GET: hello world with query test=${query.test}` };
+server.use(
+	http.get("/api", ({ request }) => {
+		const test = new URL(request.url).searchParams.get("test");
+		if (test) {
+			return HttpResponse.json({ message: `GET: hello world with query test=${test}` });
 		}
-		return { message: "hello world" };
-	},
-});
+		return HttpResponse.json({ message: "hello world" });
+	}),
+);
 
 describe("GET /api (health check)", () => {
 	it("returns 200 with { message: 'hello world' } when no query params", async () => {

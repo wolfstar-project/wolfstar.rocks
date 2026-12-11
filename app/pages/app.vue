@@ -71,6 +71,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import { DashboardSkeleton } from "#components";
+import { isChunkLoadError } from "#shared/utils/stale-build";
 import * as Sentry from "@sentry/nuxt";
 
 definePageMeta({
@@ -119,11 +120,19 @@ const sectionKey = computed(
 
 // A section's code is loaded on its first opening; the skeleton stands in for
 // it when that takes a moment.
+// A tab left open across a deployment asks for a chunk the server no longer
+// has: Nuxt's own chunk reload only covers router navigations, so without this
+// the skeleton would stay on screen for good.
+const { $staleBuild } = useNuxtApp();
 function sectionComponent(loader: () => Promise<Component>, kind: DashboardSkeletonKind) {
 	return defineAsyncComponent({
 		delay: 150,
 		loader,
 		loadingComponent: h(DashboardSkeleton, { kind }),
+		onError(error, _retry, fail) {
+			if (isChunkLoadError(error)) void $staleBuild.recover("chunk");
+			fail();
+		},
 	});
 }
 
@@ -131,6 +140,7 @@ function sectionComponent(loader: () => Promise<Component>, kind: DashboardSkele
 // wrapper instances on every reactive update, which would unmount/remount.
 const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>> = {
 	access: sectionComponent(() => import("~/components/guild/settings/Access.vue"), "form"),
+	antinuke: sectionComponent(() => import("~/components/guild/settings/AntiNuke.vue"), "form"),
 	appeals: sectionComponent(() => import("~/components/guild/settings/Appeals.vue"), "form"),
 	autodelete: sectionComponent(
 		() => import("~/components/guild/settings/AutoDelete.vue"),

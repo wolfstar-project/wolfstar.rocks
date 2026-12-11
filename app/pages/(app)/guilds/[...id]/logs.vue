@@ -26,9 +26,9 @@ if (import.meta.client) {
 	const tab = Array.isArray(route.params.tab) ? route.params.tab[0] : route.params.tab;
 	selectGuild(id ?? null);
 	setSection("logs");
-	if (tab) {
-		logsTab.value = tab;
-	}
+	// The moderation log and the warnings became the Cases tab.
+	if (tab === "moderation" || tab === "warnings") logsTab.value = "cases";
+	else if (tab) logsTab.value = tab;
 	await navigateTo({ path: "/app", query: route.query }, { replace: true });
 }
 </script>

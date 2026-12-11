@@ -1,7 +1,6 @@
-import type { H3Event } from "h3";
 import { commandPermissionErrors, commandRuleErrors } from "#shared/errors";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import RuleEditor from "~/components/guild/commands/RuleEditor.vue";
@@ -12,6 +11,7 @@ import {
 	createMockOauthFlattenedGuild,
 	createMockRole,
 } from "~~/test/mocks/discord";
+import { errorResponse, exactPath, jsonResolver, server } from "~~/test/nuxt/msw";
 import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
@@ -55,10 +55,8 @@ function rule(lists: Record<string, string[]> = {}, command = "archive") {
 	};
 }
 
-// h3's `readBody` needs Node's `Buffer`, which the browser runner lacks; the
-// stub hands the handler the web request, whose body reads as it is.
-async function readSentBody(event: H3Event): Promise<Record<string, unknown>> {
-	return (await event.req.json()) as Record<string, unknown>;
+async function readSentBody(request: Request): Promise<Record<string, unknown>> {
+	return (await request.json()) as Record<string, unknown>;
 }
 
 let stored = { command: "archive", enabled: true, onlyAllowed: false, rule: rule(), revision: 1 };
@@ -73,87 +71,98 @@ let discordPut: { commandId: string; body: Record<string, unknown> } | undefined
 let discordPutError: { status: number; code: string } | undefined;
 
 for (const target of ["archive", "*"]) {
-	registerEndpoint(`/api/guilds/${GUILD_ID}/command-rules/${target}`, {
-		method: "GET",
-		handler: () => {
-			gets++;
-			return stored;
-		},
-	});
-	registerEndpoint(`/api/guilds/${GUILD_ID}/command-rules/${target}`, {
-		method: "PUT",
-		handler: async (event) => {
-			rulePut = await readSentBody(event);
-			if (putStatus === 409)
-				throw createError({ status: 409, data: { code: commandRuleErrors.CONFLICT.code } });
-			return {
-				...stored,
-				enabled: rulePut.enabled,
-				revision: 2,
-				commandsDisabled: rulePut.enabled ? [] : ["archive"],
-				commandsRestrictions: [],
-			};
-		},
-	});
+	server.use(
+		http.get(
+			exactPath(`/api/guilds/${GUILD_ID}/command-rules/${target}`),
+			jsonResolver(() => {
+				gets++;
+				return stored;
+			}),
+		),
+	);
+	server.use(
+		http.put(
+			exactPath(`/api/guilds/${GUILD_ID}/command-rules/${target}`),
+			jsonResolver(async (request) => {
+				rulePut = await readSentBody(request);
+				if (putStatus === 409)
+					throw errorResponse({
+						status: 409,
+						data: { code: commandRuleErrors.CONFLICT.code },
+					});
+				return {
+					...stored,
+					enabled: rulePut.enabled,
+					revision: 2,
+					commandsDisabled: rulePut.enabled ? [] : ["archive"],
+					commandsRestrictions: [],
+				};
+			}),
+		),
+	);
 }
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/command-permissions`, {
-	method: "GET",
-	handler: () => ({
-		applicationId: APP_ID,
-		commands: [
-			{
-				id: registered ? ARCHIVE_ID : null,
-				name: "archive",
-				command: "archive",
-				category: "Moderation",
-				description: "Archive",
-			},
-		],
-		permissions:
-			discordRows.length > 0 ? { [ARCHIVE_ID]: discordRows, [APP_ID]: discordRows } : {},
-		snapshot: "x",
-		authorization: { ...authorization },
-	}),
-});
+server.use(
+	http.get(`/api/guilds/${GUILD_ID}/command-permissions`, () =>
+		HttpResponse.json({
+			applicationId: APP_ID,
+			commands: [
+				{
+					id: registered ? ARCHIVE_ID : null,
+					name: "archive",
+					command: "archive",
+					category: "Moderation",
+					description: "Archive",
+				},
+			],
+			permissions:
+				discordRows.length > 0 ? { [ARCHIVE_ID]: discordRows, [APP_ID]: discordRows } : {},
+			snapshot: "x",
+			authorization: { ...authorization },
+		}),
+	),
+);
 
 for (const commandId of [ARCHIVE_ID, APP_ID]) {
-	registerEndpoint(`/api/guilds/${GUILD_ID}/command-permissions/${commandId}`, {
-		method: "PUT",
-		handler: async (event) => {
-			const body = await readSentBody(event);
-			discordPut = { commandId, body };
-			if (discordPutError) {
-				throw createError({
-					status: discordPutError.status,
-					data: { code: discordPutError.code },
-				});
-			}
-			return { permissions: body.permissions, snapshot: "y" };
-		},
-	});
+	server.use(
+		http.put(
+			`/api/guilds/${GUILD_ID}/command-permissions/${commandId}`,
+			jsonResolver(async (request) => {
+				const body = await readSentBody(request);
+				discordPut = { commandId, body };
+				if (discordPutError) {
+					throw errorResponse({
+						status: discordPutError.status,
+						data: { code: discordPutError.code },
+					});
+				}
+				return { permissions: body.permissions, snapshot: "y" };
+			}),
+		),
+	);
 }
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/members/search`, {
-	method: "GET",
-	handler: () => [
-		{
-			guildId: GUILD_ID,
-			id: USER,
-			joinedTimestamp: null,
-			premiumSinceTimestamp: null,
-			roles: [],
-			user: {
-				avatar: null,
-				bot: false,
-				discriminator: "0",
-				globalName: "Stella",
+server.use(
+	http.get(`/api/guilds/${GUILD_ID}/members/search`, () =>
+		HttpResponse.json([
+			{
+				guildId: GUILD_ID,
 				id: USER,
-				username: "stella",
+				joinedTimestamp: null,
+				premiumSinceTimestamp: null,
+				roles: [],
+				user: {
+					avatar: null,
+					bot: false,
+					discriminator: "0",
+					globalName: "Stella",
+					id: USER,
+					username: "stella",
+				},
 			},
-		},
-	],
-});
+		]),
+	),
+);
 
 // The dialog is teleported to the body: a wrapper left mounted keeps it there.
 const mounted: { unmount: () => void }[] = [];

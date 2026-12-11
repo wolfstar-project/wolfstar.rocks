@@ -186,7 +186,10 @@ describe("the Social section", () => {
 			expect(wrapper.text()).toContain("Staryl is not in this server");
 			const invite = wrapper.get("a");
 			expect(invite.text()).toBe("Invite Staryl");
-			expect(invite.attributes("href")).toBe(useInvites().Staryl);
+			const href = new URL(invite.attributes("href") ?? "");
+			expect(href.searchParams.get("client_id")).toBe("1489991104672567386");
+			expect(href.searchParams.get("guild_id")).toBe(GUILD_ID);
+			expect(href.searchParams.get("disable_guild_select")).toBe("true");
 			expect(wrapper.find('[role="switch"]').exists()).toBe(false);
 		});
 	});

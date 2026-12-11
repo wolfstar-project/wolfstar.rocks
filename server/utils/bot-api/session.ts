@@ -88,7 +88,10 @@ function botSessionCookie(userId: string): string {
 export function botApiFetch<T>(
 	userId: string,
 	path: string,
-	init: { method?: "GET" | "POST"; body?: Record<string, unknown> } = {},
+	init: {
+		method?: "GET" | "POST" | "PATCH" | "DELETE";
+		body?: Record<string, unknown>;
+	} = {},
 ): Promise<T> {
 	const {
 		public: { apiBaseUrl },

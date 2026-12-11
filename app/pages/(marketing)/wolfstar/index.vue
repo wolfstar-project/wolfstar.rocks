@@ -8,11 +8,17 @@
 
 		<WolfstarProductProofSection />
 
-		<WolfstarModerationShowcaseSection />
+		<SectionBoundary>
+			<WolfstarModerationShowcaseSection />
+		</SectionBoundary>
 
-		<WolfstarDashboardSection />
+		<SectionBoundary>
+			<WolfstarDashboardSection />
+		</SectionBoundary>
 
-		<WolfstarCommandsSection />
+		<SectionBoundary>
+			<WolfstarCommandsSection />
+		</SectionBoundary>
 
 		<OtherApps :apps="[otherApps.Staryl]" />
 

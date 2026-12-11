@@ -1,8 +1,8 @@
 import { ManaSelect } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
 import { nextTick } from "vue";
+import { userEvent } from "~~/test/nuxt/interaction";
 
 const ITEMS = [
 	{ label: "All", value: null },

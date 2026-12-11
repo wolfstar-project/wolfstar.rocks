@@ -25,6 +25,8 @@
 		"not_found_description": "La pagina che stai cercando non esiste o potrebbe essere stata spostata. Controlla il link o torna alla home.",
 		"generic_title": "Errore imprevisto",
 		"generic_description": "Qualcosa non è andato come previsto. Puoi riprovare o tornare alla home.",
+		"section_unavailable": "",
+		"section_unavailable_description": "",
 		"back_to_home": "Torna alla home"
 	}
 }

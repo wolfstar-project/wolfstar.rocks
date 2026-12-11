@@ -12,7 +12,7 @@ export type DashboardModuleGroup = (typeof DASHBOARD_MODULE_GROUPS)[number];
 /**
  * `overview` and `tools` have no title: the overview holds the two pages about
  * the server, each module group the feature modules of one category, and
- * `tools` what is not a module: the commands, the access and the logs.
+ * `tools` what is not a module: the commands, the access, the cases and the logs.
  */
 export type DashboardNavGroup = "overview" | DashboardModuleGroup | "tools";
 
@@ -87,6 +87,13 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		labelKey: "dashboard.nav.joinguard",
 		moduleKey: "joinGuardEnabled",
 		slug: "joinguard",
+	},
+	{
+		group: "moderation",
+		icon: "ic:round-gpp-maybe",
+		labelKey: "dashboard.nav.antinuke",
+		moduleKey: "antiNukeEnabled",
+		slug: "antinuke",
 	},
 	{
 		group: "moderation",

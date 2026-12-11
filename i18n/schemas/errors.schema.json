@@ -79,6 +79,12 @@
 				"generic_description": {
 					"type": "string"
 				},
+				"section_unavailable": {
+					"type": "string"
+				},
+				"section_unavailable_description": {
+					"type": "string"
+				},
 				"back_to_home": {
 					"type": "string"
 				}

@@ -25,6 +25,8 @@
 		"not_found_description": "La página que buscas no existe o puede haber sido movida. Revisa el enlace o vuelve al inicio.",
 		"generic_title": "Error inesperado",
 		"generic_description": "Algo no salió como estaba previsto. Puedes volver a intentarlo o regresar al inicio.",
+		"section_unavailable": "",
+		"section_unavailable_description": "",
 		"back_to_home": "Volver al inicio"
 	}
 }

@@ -29,6 +29,7 @@
 						<GuildAutomodDurationInput
 							v-model="delayMilliseconds"
 							:label="ts('guild_settings.auto.editor.delete_after')"
+							:steps="AUTO_DELETE_STEPS"
 						/>
 					</UFormField>
 					<UFormField

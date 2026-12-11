@@ -13,4 +13,5 @@ export * from "./command-permissions";
 export * from "./command-rules";
 export * from "./appeal-queue";
 export * from "./join-guard";
+export * from "./anti-nuke";
 export * from "./my-appeals";

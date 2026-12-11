@@ -1,9 +1,9 @@
 import { AppCustomThemePanel, AppPreferences } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 import { DEFAULT_CUSTOM_THEME } from "~/utils/color-themes";
+import { userEvent } from "~~/test/nuxt/interaction";
 
 describe("useCustomThemePanel", () => {
 	beforeEach(() => {

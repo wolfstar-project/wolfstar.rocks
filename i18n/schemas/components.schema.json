@@ -427,13 +427,34 @@
 		"feedback": {
 			"type": "object",
 			"properties": {
+				"add_images": {
+					"type": "string"
+				},
 				"description": {
+					"type": "string"
+				},
+				"drop_hint": {
 					"type": "string"
 				},
 				"email": {
 					"type": "string"
 				},
 				"email_placeholder": {
+					"type": "string"
+				},
+				"image_limit_error": {
+					"type": "string"
+				},
+				"image_size_error": {
+					"type": "string"
+				},
+				"image_type_error": {
+					"type": "string"
+				},
+				"images": {
+					"type": "string"
+				},
+				"images_help": {
 					"type": "string"
 				},
 				"message": {
@@ -446,6 +467,9 @@
 					"type": "string"
 				},
 				"name_placeholder": {
+					"type": "string"
+				},
+				"remove_image": {
 					"type": "string"
 				},
 				"send": {
@@ -466,7 +490,13 @@
 				"sent_toast_description": {
 					"type": "string"
 				},
+				"submit": {
+					"type": "string"
+				},
 				"title": {
+					"type": "string"
+				},
+				"unavailable": {
 					"type": "string"
 				}
 			},
@@ -511,9 +541,6 @@
 				"clear_selected": {
 					"type": "string"
 				},
-				"days": {
-					"type": "string"
-				},
 				"dialog_help_channel": {
 					"type": "string"
 				},
@@ -529,9 +556,6 @@
 				"group_count": {
 					"type": "string"
 				},
-				"hours": {
-					"type": "string"
-				},
 				"keyboard_hint": {
 					"type": "string"
 				},
@@ -539,9 +563,6 @@
 					"type": "string"
 				},
 				"min_duration": {
-					"type": "string"
-				},
-				"minutes": {
 					"type": "string"
 				},
 				"no_channel_matches": {
@@ -575,9 +596,6 @@
 					"type": "string"
 				},
 				"searching": {
-					"type": "string"
-				},
-				"seconds": {
 					"type": "string"
 				},
 				"selected": {

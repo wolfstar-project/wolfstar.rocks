@@ -208,6 +208,8 @@ const ValueValidators: Partial<Record<StoredKey, Validator>> = {
 	...TextValidators,
 	...NumberValidators,
 	moderationLockdownChannels: snowflakesUpTo(SETTING_LIST_LIMITS.moderationLockdownChannels),
+	antiNukeImmuneUsers: snowflakesUpTo(SETTING_LIST_LIMITS.antiNukeImmuneUsers),
+	antiNukeImmuneRoles: snowflakesUpTo(SETTING_LIST_LIMITS.antiNukeImmuneRoles),
 	language: validateLanguage,
 	timezone: validateTimeZone,
 	commandsDisabled: validateCommandNames,

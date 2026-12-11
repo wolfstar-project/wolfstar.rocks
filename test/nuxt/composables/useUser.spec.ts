@@ -1,14 +1,12 @@
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ref } from "vue";
 import { createMockOauthFlattenedGuild, createMockUser } from "~~/test/mocks/discord";
+import { server } from "~~/test/nuxt/msw";
 
 let mockApiResponse: Record<string, unknown> = { transformedGuilds: [], user: null };
 
-registerEndpoint("/api/users", {
-	method: "GET",
-	handler: () => mockApiResponse,
-});
+server.use(http.get("/api/users", () => HttpResponse.json(mockApiResponse)));
 
 describe("useUser", () => {
 	beforeEach(() => {

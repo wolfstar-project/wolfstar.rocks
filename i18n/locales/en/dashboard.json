@@ -171,6 +171,7 @@
 		},
 		"nav": {
 			"access": "Dashboard access",
+			"antinuke": "Anti-Nuke",
 			"appeals": "Appeals",
 			"autodelete": "Auto-Delete",
 			"automessage": "Auto-Message",
@@ -236,15 +237,118 @@
 		"user_settings_for": "User settings for {name}",
 		"user_sign_out": "Sign out"
 	},
+	"guild_cases": {
+		"actions": {
+			"cancel": "Cancel",
+			"warnings": "The bot could not do everything:",
+			"errors": {
+				"forbidden": "Only moderators can change a case.",
+				"generic": "The case could not be changed. Try again in a moment.",
+				"invalid": "The bot refused the change:",
+				"not_found": "This case no longer exists.",
+				"unavailable": "WolfStar could not be reached. Try again in a moment."
+			}
+		},
+		"archive": {
+			"action": "Archive",
+			"confirm": "Archive case",
+			"description": "An archived case stays in the list and in its history, but it stops counting.",
+			"done": "The case was archived.",
+			"notify": "Tell the member",
+			"notify_hint": "Send them a direct message that the case was closed.",
+			"reason": "Why it is archived",
+			"reason_hint": "Optional. It is shown on the case.",
+			"title": "Close the case without deleting it."
+		},
+		"delete": {
+			"action": "Delete",
+			"confirm": "Delete case",
+			"description": "Delete case #{id}? It is removed from the list and from the server's records.",
+			"hint": "This cannot be undone. To keep a record, archive the case instead.",
+			"title": "Delete the case for good."
+		},
+		"dialog": {
+			"back": "Back to the case",
+			"case_id": "Case ID",
+			"case_number": "Case number",
+			"close_reason": "Why it was closed",
+			"closed": "Closed",
+			"description": "Everything WolfStar recorded for this case.",
+			"details_failed": "The note, the proof and the history could not be loaded.",
+			"history": "History",
+			"loading_details": "Loading the rest of the case...",
+			"open_proof": "Open the proof",
+			"proof": "Proof",
+			"proof_gone": "The proof is no longer available.",
+			"staff_note": "Internal note",
+			"staff_note_hint": "Only moderators see this note. The member is never told."
+		},
+		"edit": {
+			"action": "Edit Case",
+			"done": "The case was updated.",
+			"duration": "Duration",
+			"duration_hint": "Now: {current}. Leave it empty to keep it, write 0 to remove it, or write a new one such as 2h or 3d.",
+			"duration_placeholder": "2h",
+			"notify": "Tell the member",
+			"notify_hint": "Send them a direct message about the new reason or duration. The internal note is never sent.",
+			"reason": "Reason",
+			"reason_hint": "Empty the field to remove the reason.",
+			"save": "Save changes",
+			"title": "Edit the reason, the duration or the internal note."
+		},
+		"empty": "No cases found",
+		"filters": {
+			"button": "Filters",
+			"id_invalid": "Enter a Discord ID: 17 to 19 digits.",
+			"id_placeholder": "Discord ID",
+			"moderator": "Moderator ID",
+			"source": "Applied by",
+			"status": "Status",
+			"type": "Type",
+			"user": "User ID"
+		},
+		"history": {
+			"empty": "Nobody has edited this case.",
+			"fields": {
+				"close_reason": "Why it was closed",
+				"duration": "Duration",
+				"proof": "Proof",
+				"reason": "Reason",
+				"staff_note": "Internal note",
+				"status": "Status"
+			},
+			"loading": "Loading the history...",
+			"none": "None",
+			"proof_message": "A proof",
+			"status_closed": "Closed",
+			"status_open": "Open",
+			"title": "History of the case"
+		},
+		"page_title": "Cases",
+		"refresh": "Refresh cases",
+		"search_aria": "Search cases",
+		"search_placeholder": "Search by user ID, moderator ID or reason...",
+		"source": {
+			"all": "Anyone",
+			"bot": "WolfStar",
+			"discord": "By hand in Discord",
+			"native": "Applied in Discord",
+			"native_mark": "Applied in Discord"
+		},
+		"table_aria": "Moderation cases",
+		"untracked": {
+			"action": "Open moderation settings",
+			"description": "Bans, timeouts and kicks that moderators give in Discord are not recorded as cases. Turn on tracking for them in the moderation settings to see them here.",
+			"title": "Punishments given by hand are not tracked"
+		}
+	},
 	"guild_logs": {
 		"all_actions": "All actions",
 		"all_statuses": "All statuses",
 		"by_moderator": "by {name}",
 		"case": {
 			"created": "Created",
-			"description": "Everything WolfStar recorded for this case.",
 			"duration": "Duration",
-			"edit_hint": "To change the reason or the duration, use /case edit in Discord.",
 			"ended": "Ended",
 			"ends": "Ends",
 			"message": "Message",
@@ -313,8 +417,6 @@
 			"slash": "Slash",
 			"user": "User menu"
 		},
-		"filter_action": "Filter by action type",
-		"filter_case_status": "Filter by case status",
 		"filter_member": "Member: {name}",
 		"filter_moderator": "Moderator: {name}",
 		"filter_status": "Filter by status",
@@ -322,9 +424,7 @@
 		"no_commands_filter_match": "No commands match the current filters.",
 		"no_filter_match": "No cases match the current filters.",
 		"no_logs": "No logs found",
-		"no_moderation_cases": "No moderation cases found",
 		"no_reason": "No reason provided",
-		"no_warnings": "No warnings found",
 		"open_case": "Open case {id}",
 		"outcomes": {
 			"denied": "Denied",
@@ -337,7 +437,6 @@
 		"refresh_activity": "Refresh activity log",
 		"refresh_audit": "Refresh audit log",
 		"refresh_command": "Refresh command log",
-		"refresh_moderation": "Refresh moderation log",
 		"remove_filter": "Remove filter {filter}",
 		"result_succeeded": "Succeeded",
 		"search_aria": "Search logs",
@@ -348,8 +447,6 @@
 		"status_success": "Success",
 		"tab_activity": "Dashboard Activity",
 		"tab_commands": "Commands",
-		"tab_moderation": "Moderation",
-		"tab_warnings": "Warnings",
 		"tabs_aria": "Log type",
 		"undo_action": "Undo {action}",
 		"unknown": "Unknown"

@@ -15,6 +15,15 @@ describe("MemberSearchQuerySchema", () => {
 		expect(safeParse(MemberSearchQuerySchema, { query: "a".repeat(101) }).success).toBe(false);
 	});
 
+	it("reads no parameter as the list of the first members", () => {
+		const result = safeParse(MemberSearchQuerySchema, {});
+		expect(result.success && result.output).toEqual({});
+	});
+
+	it("refuses an unknown parameter instead of listing", () => {
+		expect(safeParse(MemberSearchQuerySchema, { limit: "5" }).success).toBe(false);
+	});
+
 	it("reads a list of ids", () => {
 		const result = safeParse(MemberSearchQuerySchema, {
 			ids: `${SNOWFLAKE},200000000000000002`,
@@ -26,6 +35,7 @@ describe("MemberSearchQuerySchema", () => {
 
 	it("refuses a list with a non-snowflake or more than 25 ids", () => {
 		expect(safeParse(MemberSearchQuerySchema, { ids: "nope" }).success).toBe(false);
+		expect(safeParse(MemberSearchQuerySchema, { ids: "" }).success).toBe(false);
 		const many = Array.from({ length: 26 }, (_, index) =>
 			String(200000000000000000n + BigInt(index)),
 		);

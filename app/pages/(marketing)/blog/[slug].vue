@@ -105,11 +105,12 @@
 
 			<div ref="articleBody" class="min-w-0 xl:col-start-2 xl:row-start-2">
 				<!-- A command with its arguments has no space to break at: let it wrap inside its chip rather than run off a phone's screen. -->
-				<ContentRenderer
-					v-if="article.body"
-					:value="article"
-					class="[&_:not(pre)>code]:max-w-full [&_:not(pre)>code]:wrap-anywhere"
-				/>
+				<SectionBoundary v-if="article.body" :contained="false">
+					<ContentRenderer
+						:value="article"
+						class="[&_:not(pre)>code]:max-w-full [&_:not(pre)>code]:wrap-anywhere"
+					/>
+				</SectionBoundary>
 
 				<div v-if="editUrl" class="mt-16 border-t border-default pt-6">
 					<UButton

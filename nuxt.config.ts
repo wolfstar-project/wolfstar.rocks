@@ -31,6 +31,8 @@ const sentryBuild = {
 	project: process.env.SENTRY_PROJECT,
 };
 const isStorybook = process.env.STORYBOOK === "true" || process.env.VITEST_STORYBOOK === "true";
+// Opt-in: `MSW_ENABLED=true pnpm dev` answers the handlers of `app/msw/worker.ts` from the browser.
+const isMsw = process.env.MSW_ENABLED === "true";
 // Opt-in: only the deploy workflows keep the assets of past deploys, in a store
 // they carry from one deploy to the next (see `skewProtection` below).
 const bundleSkewAssets =
@@ -69,6 +71,7 @@ export default defineNuxtConfig({
 		"nuxt-vitalizer",
 		"stale-dep/nuxt",
 		"@nuxt/test-utils/module",
+		"@redstardev/nuxt-msw",
 		[
 			"vite-doctor/nuxt",
 			{
@@ -76,6 +79,11 @@ export default defineNuxtConfig({
 			},
 		],
 	],
+
+	// @redstardev/nuxt-msw. The module stays registered when off, so `defineNuxtMswWorkerOption`
+	// still types; `enable` decides whether the worker starts. `testUtils` stays off: the Nuxt test
+	// project runs in Chromium, where `msw/node` cannot load.
+	msw: { enable: isMsw },
 
 	// @nuxtjs/better-auth. Redirect targets are centralised here so route rules,
 	// page meta, `useSignIn('social')` and `signOut()` all agree on where users
@@ -373,12 +381,10 @@ export default defineNuxtConfig({
 		"/": { appLayout: "default", prerender: true, robots: true },
 		"/_og/d/**": getISRConfig(60 * 60 * 24), // 1 day
 		"/api/auth/**": { isr: false, cache: false },
-		"/api/users": {
-			headers: {
-				"Cache-Control": "private, max-age=30, stale-while-revalidate=300",
-				"Vary": "Cookie, Authorization",
-			},
-		},
+		// No `max-age` rule on an authenticated route (`/api/users` had one): a rule's
+		// headers reach error responses too, and a browser keeps a 409 or a 401 as long
+		// as a success, so a tab that reloaded onto the new build was answered with
+		// the old 409 from its own cache. The handlers set their own cache policy.
 
 		"/oauth/**": {
 			robots: "nosnippet,notranslate,noimageindex,noarchive,max-snippet:-1,max-image-preview:none,max-video-preview:-1",
@@ -513,6 +519,8 @@ export default defineNuxtConfig({
 		early404: true,
 		// Reject $fetch/useFetch calls to paths no server route answers.
 		strictRouteTypes: true,
+		// Registers page tools with browsers that ship WebMCP; a no-op elsewhere.
+		webmcp: true,
 	},
 
 	compatibilityDate: "2025-09-20",
@@ -586,6 +594,8 @@ export default defineNuxtConfig({
 				maxAge: 24 * 60 * 60 * 30, // 30 days
 				baseURL: "/avatars",
 			},
+			// The worker file Storybook already holds, served at `/mockServiceWorker.js` only while MSW is on.
+			...(isMsw ? [{ dir: resolve("./.storybook/.public"), baseURL: "/" }] : []),
 		],
 		rolldownConfig: {
 			external: process.env.NITRO_PRESET !== "node-server" ? ["pg-native"] : undefined,
@@ -880,6 +890,8 @@ export default defineNuxtConfig({
 					"https://*.wolfstar.rocks",
 					"https://*.ingest.us.sentry.io",
 					"https://*.sentry.io",
+					// DevTools fetches the source maps of Sentry's Replay script from the CDN (`replay.min.js.map`)
+					"https://browser.sentry-cdn.com",
 				],
 				"default-src": ["'self'"],
 				"font-src": ["'self'", "data:"],

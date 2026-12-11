@@ -66,6 +66,7 @@ minimumReleaseAgeExclude:
     - discord-mana-ui@0.6.4
     - "@wolfstar/experiments@0.1.1"
     - "@storybook-vue/nuxt@11.0.0"
+    - "@redstardev/nuxt-msw@2.0.0 || 2.2.0"
 
 overrides:
     # Storybook renders MDX in React even for Vue stories. React and React DOM
@@ -117,3 +118,6 @@ patchedDependencies:
     nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
     ocache@0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
+permissions:
+    "@cloudflare/oxlint-config":
+        skills: true

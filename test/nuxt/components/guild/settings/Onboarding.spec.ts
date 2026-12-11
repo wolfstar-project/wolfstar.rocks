@@ -1,8 +1,9 @@
 import type { OnboardingState } from "#shared/utils/onboarding";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { enableAutoUnmount } from "@vue/test-utils";
 import { ChannelType } from "discord-api-types/v10";
-import { createError, readBody } from "h3";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HttpResponse, http } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import LogChannel from "~/components/guild/onboarding/LogChannel.vue";
 import Message from "~/components/guild/onboarding/Message.vue";
@@ -14,6 +15,7 @@ import {
 } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
 import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
+import { errorResponse, jsonResolver, server } from "~~/test/nuxt/msw";
 import { visibleText } from "~~/test/nuxt/utils/fields";
 
 const GUILD_ID = "123456789012345678";
@@ -49,16 +51,18 @@ async function mountSection(settings: { onboardingEnabled?: boolean } = {}) {
 	return wrapper;
 }
 
+// A section left mounted would read and write for the next test's server.
+enableAutoUnmount(afterEach);
+
 // Accessibility audits for the Onboarding section live in test/nuxt/a11y.spec.ts.
 describe("GuildSettingsOnboarding", () => {
 	beforeEach(() => {
 		guildNumber += 1;
 		guildId = `${GUILD_ID.slice(0, -3)}${String(guildNumber).padStart(3, "0")}`;
 		answer = () => createMockOnboardingState();
-		registerEndpoint(`/api/guilds/${guildId}/onboarding`, {
-			handler: () => answer(),
-			method: "GET",
-		});
+		server.use(
+			http.get(`/api/guilds/${guildId}/onboarding`, () => HttpResponse.json(answer())),
+		);
 	});
 
 	it("counts the stages that are on and the passes of the week", async () => {
@@ -189,31 +193,33 @@ describe("GuildSettingsOnboarding", () => {
 	});
 
 	it("moves a stage down with its button, and sends the new order", async () => {
-		let server = createMockOnboardingState({
+		let stored = createMockOnboardingState({
 			revision: 3,
 			stages: [
 				createMockOnboardingStage({ id: "1" }),
 				createMockOnboardingStage({ id: "2", name: "Server rules", position: 1 }),
 			],
 		});
-		answer = () => server;
+		answer = () => stored;
 		const orders: unknown[] = [];
-		registerEndpoint(`/api/guilds/${guildId}/onboarding/stages/order`, {
-			handler: async (event) => {
-				const body = (await event.req.json()) as { order: string[]; revision: number };
-				orders.push(body);
-				server = {
-					...server,
-					revision: server.revision + 1,
-					stages: body.order.flatMap((id, position) => {
-						const stage = server.stages.find((entry) => entry.id === id);
-						return stage ? [{ ...stage, position }] : [];
-					}),
-				};
-				return server;
-			},
-			method: "PUT",
-		});
+		server.use(
+			http.put(
+				`/api/guilds/${guildId}/onboarding/stages/order`,
+				jsonResolver(async (request) => {
+					const body = (await request.json()) as { order: string[]; revision: number };
+					orders.push(body);
+					stored = {
+						...stored,
+						revision: stored.revision + 1,
+						stages: body.order.flatMap((id, position) => {
+							const stage = stored.stages.find((entry) => entry.id === id);
+							return stage ? [{ ...stage, position }] : [];
+						}),
+					};
+					return stored;
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.findAll("h4")).toHaveLength(2));
@@ -233,23 +239,25 @@ describe("GuildSettingsOnboarding", () => {
 	});
 
 	it("saves an open editor with the revision it opened on, even after the page read again", async () => {
-		let server = createMockOnboardingState({
+		let stored = createMockOnboardingState({
 			revision: 3,
 			stages: [createMockOnboardingStage({ id: "1" })],
 		});
-		answer = () => server;
+		answer = () => stored;
 		const sent: unknown[] = [];
-		registerEndpoint(`/api/guilds/${guildId}/onboarding/stages/1`, {
-			handler: async (event) => {
-				const body = (await event.req.json()) as { revision: number };
-				sent.push(body.revision);
-				if (body.revision !== server.revision) {
-					throw createError({ data: { code: "conflict" }, statusCode: 409 });
-				}
-				return server;
-			},
-			method: "PATCH",
-		});
+		server.use(
+			http.patch(
+				`/api/guilds/${guildId}/onboarding/stages/1`,
+				jsonResolver(async (request) => {
+					const body = (await request.json()) as { revision: number };
+					sent.push(body.revision);
+					if (body.revision !== stored.revision) {
+						throw errorResponse({ data: { code: "conflict" }, statusCode: 409 });
+					}
+					return stored;
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.find("h4").exists()).toBe(true));
@@ -259,8 +267,8 @@ describe("GuildSettingsOnboarding", () => {
 		);
 
 		// Another administrator renames the stage; the page reads it behind the editor.
-		server = {
-			...server,
+		stored = {
+			...stored,
 			revision: 4,
 			stages: [createMockOnboardingStage({ id: "1", name: "Renamed elsewhere" })],
 		};
@@ -282,23 +290,25 @@ describe("GuildSettingsOnboarding", () => {
 	});
 
 	it("explains a conflict, stops the writes, and lets the administrator reload", async () => {
-		let server = createMockOnboardingState({
+		let stored = createMockOnboardingState({
 			revision: 3,
 			stages: [createMockOnboardingStage({ id: "1" })],
 		});
-		answer = () => server;
-		registerEndpoint(`/api/guilds/${guildId}/onboarding/stages/1`, {
-			handler: () => {
-				throw createError({ data: { code: "conflict" }, statusCode: 409 });
-			},
-			method: "PATCH",
-		});
+		answer = () => stored;
+		server.use(
+			http.patch(
+				`/api/guilds/${guildId}/onboarding/stages/1`,
+				jsonResolver(() => {
+					throw errorResponse({ data: { code: "conflict" }, statusCode: 409 });
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.find("h4").exists()).toBe(true));
 		// Another administrator renames the stage from the bot's panel.
-		server = {
-			...server,
+		stored = {
+			...stored,
 			revision: 4,
 			stages: [createMockOnboardingStage({ id: "1", name: "Renamed elsewhere" })],
 		};
@@ -332,15 +342,17 @@ describe("GuildSettingsOnboarding", () => {
 
 	it("names the permissions WolfStar lacks when the log channel is refused", async () => {
 		answer = () => createMockOnboardingState({ logChannelId: null });
-		registerEndpoint(`/api/guilds/${guildId}/onboarding`, {
-			handler: () => {
-				throw createError({
-					data: { code: "logPermissions", missing: ["ViewChannel", "SendMessages"] },
-					statusCode: 422,
-				});
-			},
-			method: "PATCH",
-		});
+		server.use(
+			http.patch(
+				`/api/guilds/${guildId}/onboarding`,
+				jsonResolver(() => {
+					throw errorResponse({
+						data: { code: "logPermissions", missing: ["ViewChannel", "SendMessages"] },
+						statusCode: 422,
+					});
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Log channel"));
@@ -362,14 +374,16 @@ describe("GuildSettingsOnboarding", () => {
 		let state = createMockOnboardingState({ messageChannelId: null, revision: 4 });
 		answer = () => state;
 		const bodies: unknown[] = [];
-		registerEndpoint(`/api/guilds/${guildId}/onboarding/message`, {
-			handler: async (event) => {
-				bodies.push(await readBody(event));
-				state = createMockOnboardingState({ messageChannelId: VERIFY, revision: 5 });
-				return state;
-			},
-			method: "PUT",
-		});
+		server.use(
+			http.put(
+				`/api/guilds/${guildId}/onboarding/message`,
+				jsonResolver(async (request) => {
+					bodies.push(await request.json());
+					state = createMockOnboardingState({ messageChannelId: VERIFY, revision: 5 });
+					return state;
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Not posted yet."));
@@ -386,15 +400,17 @@ describe("GuildSettingsOnboarding", () => {
 
 	it("names the permissions WolfStar lacks when the message is refused", async () => {
 		answer = () => createMockOnboardingState({ messageChannelId: null });
-		registerEndpoint(`/api/guilds/${guildId}/onboarding/message`, {
-			handler: () => {
-				throw createError({
-					data: { code: "messagePermissions", missing: ["SendMessages"] },
-					statusCode: 422,
-				});
-			},
-			method: "PUT",
-		});
+		server.use(
+			http.put(
+				`/api/guilds/${guildId}/onboarding/message`,
+				jsonResolver(() => {
+					throw errorResponse({
+						data: { code: "messagePermissions", missing: ["SendMessages"] },
+						statusCode: 422,
+					});
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Not posted yet."));
@@ -412,12 +428,14 @@ describe("GuildSettingsOnboarding", () => {
 	});
 
 	it("offers to try again when the onboarding cannot be read", async () => {
-		registerEndpoint(`/api/guilds/${guildId}/onboarding`, {
-			handler: () => {
-				throw createError({ statusCode: 500 });
-			},
-			method: "GET",
-		});
+		server.use(
+			http.get(
+				`/api/guilds/${guildId}/onboarding`,
+				jsonResolver(() => {
+					throw errorResponse({ statusCode: 500 });
+				}),
+			),
+		);
 
 		const wrapper = await mountSection();
 

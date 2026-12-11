@@ -1,4 +1,6 @@
 import type { AuditEventChanges, PermissionsNode, UniqueRoleSet } from "#server/database";
+import type { ModerationCaseChange } from "#shared/types/moderation-log";
+import type { AntiNukeIncidentEntry } from "#shared/utils/anti-nuke";
 import type { AppealQuestion } from "#shared/utils/appeal-forms";
 import type {
 	AutoModerationRuleEscalationStep,
@@ -8,6 +10,8 @@ import type {
 type StoredAuditEventChanges = AuditEventChanges;
 type StoredAutoModerationRuleOptions = AutoModerationRuleOptions;
 type StoredAppealQuestion = AppealQuestion;
+type StoredAntiNukeIncidentEntry = AntiNukeIncidentEntry;
+type StoredModerationCaseChange = ModerationCaseChange;
 
 /**
  * A file of an answer to an `attachment` question, which the website keeps
@@ -64,5 +68,7 @@ declare global {
 		type MessageHistoryMessages = StoredMessageHistoryMessage[];
 		type AppealFormQuestions = StoredAppealQuestion[];
 		type AppealAnswers = StoredAppealAnswer[];
+		type AntiNukeIncidentEntries = StoredAntiNukeIncidentEntry[];
+		type ModerationCaseEditChanges = StoredModerationCaseChange[];
 	}
 }

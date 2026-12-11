@@ -77,7 +77,7 @@ describe("ModulesSummary", () => {
 		const wrapper = await mountSuspended(ModulesSummary);
 		const shown = wrapper.findAll(".module-row .bg-success").length;
 
-		expect(wrapper.text()).toContain(`${shown} / 12 enabled`);
+		expect(wrapper.text()).toContain(`${shown} / 13 enabled`);
 	});
 
 	it("lists the modules in the order of the sidebar's categories", async () => {
@@ -89,6 +89,7 @@ describe("ModulesSummary", () => {
 			"Auto Moderation",
 			"Moderation",
 			"Join Guard",
+			"Anti-Nuke",
 			"Honeypot",
 			"Appeals",
 			"Auto-Delete",

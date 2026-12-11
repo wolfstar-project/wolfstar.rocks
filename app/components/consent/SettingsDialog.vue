@@ -1,10 +1,10 @@
 <template>
-	<UModal
+	<ManaModal
 		v-model:open="isSettingsOpen"
 		:title="ts('consent.settings_title')"
-		:description="ts('consent.settings_description')"
+		:subtitle="ts('consent.settings_description')"
 	>
-		<template #body>
+		<template #default>
 			<div class="flex flex-col gap-6">
 				<!-- The one group with a choice comes first, in view without scrolling on a phone. -->
 				<section :aria-labelledby="optionalId">
@@ -13,7 +13,7 @@
 					</h3>
 					<ul class="consent-list">
 						<li v-for="cookie in optionalCookies" :key="cookie.id" class="consent-item">
-							<USwitch
+							<ManaSwitch
 								:model-value="draft.includes(cookie.id)"
 								:label="cookieText(cookie.id).name"
 								:description="cookieText(cookie.id).description"
@@ -34,19 +34,15 @@
 							:key="cookie.id"
 							class="consent-item"
 						>
-							<div class="min-w-0 grow">
-								<p class="font-medium text-highlighted">
+							<div class="flex min-w-0 grow flex-col gap-0.5">
+								<ManaText variant="body-md/medium" color="text-strong">
 									{{ cookieText(cookie.id).name }}
-								</p>
-								<p class="text-sm text-muted">
+								</ManaText>
+								<ManaText variant="body-sm/normal" color="text-subtle">
 									{{ cookieText(cookie.id).description }}
-								</p>
+								</ManaText>
 							</div>
-							<UBadge
-								color="neutral"
-								variant="subtle"
-								:label="ts('consent.always_on')"
-							/>
+							<ManaBadge>{{ ts("consent.always_on") }}</ManaBadge>
 						</li>
 					</ul>
 				</section>
@@ -55,18 +51,22 @@
 
 		<template #footer>
 			<div class="flex w-full flex-wrap justify-end gap-2.5">
-				<UButton color="neutral" variant="outline" @click="acceptAllAndClose">
+				<ManaButton variant="secondary" @click="acceptAllAndClose">
 					{{ ts("consent.accept_all") }}
-				</UButton>
-				<UButton color="primary" @click="save">
+				</ManaButton>
+				<ManaButton variant="primary" @click="save">
 					{{ ts("consent.save") }}
-				</UButton>
+				</ManaButton>
 			</div>
 		</template>
-	</UModal>
+	</ManaModal>
 </template>
 
 <script setup lang="ts">
+// Mana's styles load with the dialog, not with the page: the marketing pages have
+// none otherwise, and a visitor who never opens the dialog does not pay for them.
+import "~/assets/css/mana.css";
+
 const { ts } = useI18n();
 const necessaryId = useId();
 const optionalId = useId();
@@ -132,11 +132,14 @@ function cookieText(id: string): { name: string; description: string } {
 @reference "@/assets/css/main.css";
 
 .consent-group-title {
-	@apply mb-2 text-xs font-bold tracking-wider text-muted uppercase;
+	@apply mb-2 text-xs font-bold tracking-wider uppercase;
+	color: var(--text-subtle, var(--ui-text-muted));
 }
 
 .consent-list {
-	@apply flex flex-col divide-y divide-default rounded-lg border border-default;
+	@apply flex flex-col divide-y rounded-lg border;
+	border-color: var(--border-subtle, var(--ui-border));
+	--tw-divide-color: var(--border-subtle, var(--ui-border));
 }
 
 .consent-item {

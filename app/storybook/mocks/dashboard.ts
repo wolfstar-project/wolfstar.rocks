@@ -1,34 +1,25 @@
 import type { GuildData } from "#server/database";
 import { http, HttpResponse } from "msw/http";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { createDashboardOnboardingHandlers } from "./dashboard-onboarding";
+import {
+	createDashboardAutoChannelHandlers,
+	createDashboardDirectory,
+	createDashboardDirectoryHandlers,
+	createDashboardThresholdHandlers,
+} from "./dashboard-resources";
+import { createDashboardCommandHandlers, createDashboardRuleHandlers } from "./dashboard-rules";
+import { createDashboardSocialHandlers } from "./dashboard-social";
 import { mockGuild, mockUser } from "./fixtures";
 
 export const dashboardGuildId = mockGuild.id;
 
 const previewUser = { ...mockUser, username: "preview", globalName: "Preview Moderator" };
-// Discord ChannelType.GuildText; avoid loading the enum through Vite CJS interop.
-const guildTextChannelType = 0;
 const guilds = [
 	{
 		...mockGuild,
 		name: "WolfStar Dev",
 		ownerId: previewUser.id,
-		channels: [
-			{
-				id: "200000000000000001",
-				name: "general",
-				type: guildTextChannelType,
-				parentId: null,
-				position: 0,
-			},
-			{
-				id: "200000000000000002",
-				name: "moderation",
-				type: guildTextChannelType,
-				parentId: null,
-				position: 1,
-			},
-		],
 	},
 	{
 		...mockGuild,
@@ -37,7 +28,7 @@ const guilds = [
 		acronym: "SD",
 		ownerId: previewUser.id,
 	},
-];
+].map((guild, index) => Object.assign(guild, createDashboardDirectory(guild.id, index)));
 
 export function createDashboardHandlers() {
 	let signedIn = true;
@@ -47,6 +38,13 @@ export function createDashboardHandlers() {
 	);
 
 	return [
+		...createDashboardDirectoryHandlers(guilds),
+		...createDashboardThresholdHandlers(guilds.map(({ id }) => id)),
+		...createDashboardAutoChannelHandlers(guilds),
+		...createDashboardRuleHandlers(guilds.map(({ id }) => id)),
+		...createDashboardOnboardingHandlers(guilds.map(({ id }) => id)),
+		...createDashboardCommandHandlers(settings),
+		...createDashboardSocialHandlers(guilds.map(({ id }) => id)),
 		http.get("*/api/auth/get-session", () =>
 			HttpResponse.json(
 				signedIn
@@ -120,27 +118,6 @@ export function createDashboardHandlers() {
 		),
 		http.get("*/api/guilds/:guildId/reports", () =>
 			HttpResponse.json({ entries: [], total: 0 }),
-		),
-		http.get("*/api/guilds/:guildId/social", () =>
-			HttpResponse.json({
-				installed: false,
-				enabled: false,
-				limits: {
-					subscriptions: 0,
-					twitchLive: 0,
-					xAccounts: 0,
-					messageLength: 0,
-					targetLength: 0,
-				},
-				providers: [],
-				twitchLiveConfigured: false,
-				subscriptions: [],
-				twitch: [],
-			}),
-		),
-		// Chromatic and standalone Storybook serve the asset, but do not run Nitro's image proxy.
-		http.get(/\/_ipx\/[^/]+\/avatars\/wolfstar\.png$/, ({ request }) =>
-			fetch(new URL("/avatars/wolfstar.png", request.url)),
 		),
 		http.get("*/api/announcements/wolfstar", () => HttpResponse.json([])),
 	];

@@ -1,12 +1,32 @@
 import { http, HttpResponse } from "msw/http";
 import { mockCommands, mockGuild, mockGuildList, mockUser } from "./fixtures";
 
+// Keep dictionaries lazy so a preview loads only the languages it uses.
+const localeBundles = import.meta.glob<Record<string, unknown>>(
+	"../../../i18n/.locales-build/*.json",
+	{
+		import: "default",
+	},
+);
+
 export const handlers = [
 	// Standalone Storybook has no Nitro locale route. All WolfStar messages are
-	// global, so serve Nuxt's generated English dictionary for any story route.
-	http.get(/\/_locales\/[^/]+\/en-US\/data\.json$/, async () => {
-		const { default: messages } = await import("~~/i18n/.locales-build/en-US.json");
-		return HttpResponse.json(messages);
+	// global, so serve the generated dictionary for any story route and language.
+	http.get("*/_locales/:page/:locale/data.json", async ({ params }) => {
+		const load = localeBundles[`../../../i18n/.locales-build/${params.locale}.json`];
+		if (!load) return new HttpResponse(null, { status: 404 });
+		return HttpResponse.json(await load());
+	}),
+
+	// Chromatic and standalone Storybook serve the original files, but run no Nitro
+	// image proxy. Serve any `/_ipx/<modifiers>/<path>` from `/<path>` instead.
+	http.get(/\/_ipx\/[^/]+\/(?!https?(?::|%3A))(.+)$/, ({ request }) => {
+		const target = new URL(request.url);
+		// Set the pathname on the request's own URL so a path that starts with `/`
+		// can never turn into another host.
+		target.pathname = `/${target.pathname.replace(/^\/_ipx\/[^/]+\/+/, "")}`;
+		target.search = "";
+		return fetch(target);
 	}),
 
 	// Better Auth fetches its own session on startup. A null result keeps the

@@ -37,6 +37,18 @@ describe("ConsentManager", () => {
 
 	afterEach(() => {
 		for (const wrapper of mounted.splice(0)) wrapper.unmount();
+		vi.unstubAllEnvs();
+	});
+
+	it("does not show consent UI or save a choice in Storybook", async () => {
+		vi.stubEnv("STORYBOOK", "true");
+		useCookieControl().isModalActive.value = true;
+		const wrapper = await mountManager();
+
+		expect(wrapper.find("section").exists()).toBe(false);
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		expect(cookieValue("ncc_c")).toBeUndefined();
+		expect(cookieValue("ncc_e")).toBeUndefined();
 	});
 
 	it("asks until a choice is made", async () => {
@@ -66,13 +78,17 @@ describe("ConsentManager", () => {
 		await mountManager();
 		button("Choose cookies").click();
 
-		const replay = await vi.waitFor(() => {
-			const element = document.querySelector<HTMLButtonElement>(
-				'[role="dialog"] [role="switch"]',
-			);
-			if (!element) throw new Error("dialog not open");
-			return element;
-		});
+		// The dialog is a lazy chunk, loaded the first time it is asked for.
+		const replay = await vi.waitFor(
+			() => {
+				const element = document.querySelector<HTMLButtonElement>(
+					'[role="dialog"] [role="switch"]',
+				);
+				if (!element) throw new Error("dialog not open");
+				return element;
+			},
+			{ timeout: 15_000 },
+		);
 		expect(replay.getAttribute("aria-checked")).toBe("false");
 		replay.click();
 		await vi.waitFor(() => expect(replay.getAttribute("aria-checked")).toBe("true"));
@@ -80,5 +96,5 @@ describe("ConsentManager", () => {
 
 		await vi.waitFor(() => expect(cookieValue("ncc_e")?.split("~")).toContain("r"));
 		expect(useCookieControl().isModalActive.value).toBe(false);
-	});
+	}, 30_000);
 });

@@ -53,19 +53,21 @@ onMounted(() => {
 
 async function startSignIn() {
 	const queryNext = route.query.next;
-	// A sign-in started without a destination (the header button) lands on the
-	// dashboard, the same place `auth.redirects.authenticated` names.
-	const nextUrl = (Array.isArray(queryNext) ? queryNext[0] : queryNext) || "/app";
-	const safeNext = isSafeRedirectPath(nextUrl) ? nextUrl : "/app";
+	const nextUrl = Array.isArray(queryNext) ? queryNext[0] : queryNext;
+	// A login opened without a destination (the Login buttons) lands on the
+	// dashboard, the same place `auth.redirects.authenticated` names, and gets
+	// Discord's own screen: only a redirect from a protected page carries `next`.
+	const safeNext = nextUrl && isSafeRedirectPath(nextUrl) ? nextUrl : null;
 	const queryPrompt = route.query.prompt;
 	const prompt = Array.isArray(queryPrompt) ? queryPrompt[0] : queryPrompt;
-	log.info({ tag: "oauth:login", action: "login_redirect", next: safeNext, prompt });
+	log.info({ tag: "oauth:login", action: "login_redirect", next: safeNext ?? "/app", prompt });
 
 	// `execute` never throws: a failed hand-off lands in `signInDiscord.error`
 	// and renders the retry panel instead of leaving a spinner up forever. The
-	// first attempt skips Discord's authorization screen for a member who has
-	// approved WolfStar already; `loginSignInOptions()` sends a refusal back
-	// here with `?prompt=consent`, which asks again with the screen.
+	// first attempt of a redirect from a protected page skips Discord's
+	// authorization screen for a member who has approved WolfStar already;
+	// `loginSignInOptions()` sends a refusal back here with `?prompt=consent`,
+	// which asks again with the screen. The Login buttons never skip it.
 	await signInDiscord.execute(loginSignInOptions(safeNext, prompt));
 }
 

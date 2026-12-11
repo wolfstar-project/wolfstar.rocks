@@ -1,7 +1,8 @@
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 import { mockAuth } from "../utils/auth";
 
 mockAuth({ name: "Wolf" });
@@ -10,12 +11,18 @@ enablePersistedCacheInTests("cache-experiments");
 const GUILD = "123456789012345678";
 const OTHER = "223456789012345678";
 
-registerEndpoint(`/api/guilds/${GUILD}/experiments`, () => ({
-	settings: ["logsComponentsLayout"],
-}));
-registerEndpoint(`/api/guilds/${OTHER}/experiments`, () => {
-	throw createError({ status: 503, statusMessage: "Ring is down" });
-});
+server.use(
+	http.all(`/api/guilds/${GUILD}/experiments`, () =>
+		HttpResponse.json({
+			settings: ["logsComponentsLayout"],
+		}),
+	),
+);
+server.use(
+	http.all(`/api/guilds/${OTHER}/experiments`, () =>
+		errorResponse({ status: 503, statusMessage: "Ring is down" }),
+	),
+);
 
 async function setup(guildId: Ref<string | null>) {
 	let experiments!: ReturnType<typeof useGuildExperiments>;

@@ -190,17 +190,26 @@
 										:color="option.color"
 										:avatar="option.avatar"
 									/>
-									<span class="min-w-0 truncate">{{ option.label }}</span>
-									<span
-										v-if="option.note"
-										class="ml-auto shrink-0 text-[0.75rem] text-muted"
-									>
-										{{ option.note }}
+									<span class="flex min-w-0 flex-col leading-tight">
+										<span class="truncate">{{ option.label }}</span>
+										<!-- A member's username under their display name. -->
+										<span
+											v-if="option.note"
+											class="truncate text-[0.75rem] text-muted"
+										>
+											{{ option.note }}
+										</span>
 									</span>
 								</span>
 							</ManaCheckbox>
 						</div>
 					</section>
+					<p
+						v-if="remote && listHint && !needle && !searching && groups.length > 0"
+						class="select-chips-hint"
+					>
+						{{ listHint }}
+					</p>
 				</div>
 			</template>
 
@@ -240,6 +249,8 @@ import type { SelectKind, SelectOption } from "./Base.vue";
 const model = defineModel<string[]>({ required: true });
 /** What is typed in the dialog's search. Bind it to follow the search from outside. */
 const query = defineModel<string>("query", { default: "" });
+/** Whether the dialog is open. Bind it to know when to load a `remote` list. */
+const open = defineModel<boolean>("open", { default: false });
 
 const {
 	label,
@@ -256,6 +267,7 @@ const {
 	loading = false,
 	resolved = [],
 	idleText,
+	listHint,
 } = defineProps<{
 	label: string;
 	description?: string;
@@ -276,22 +288,24 @@ const {
 	/**
 	 * The list is too long to hold, so the parent searches it: `options` are the
 	 * matches of `v-model:query` and are listed as they come, and nothing is
-	 * listed before something is typed.
+	 * listed before something is typed, unless the parent lists a first page
+	 * of them (`listHint` then tells it is only a part).
 	 */
 	remote?: boolean;
 	/** For `remote`: a search is under way. */
 	loading?: boolean;
 	/** For `remote`: how the chosen values read, since they need not be among `options`. */
 	resolved?: readonly SelectOption[];
-	/** For `remote`: shown in the dialog before something is typed. */
+	/** For `remote`: shown in the dialog while nothing is listed and nothing is typed. */
 	idleText?: string;
+	/** For `remote`: shown under a list of first matches, before something is typed. */
+	listHint?: string;
 }>();
 
 const { ts, tc } = useI18n();
 const labelId = useId();
 const listId = useId();
 const hintId = useId();
-const open = ref(false);
 // Category headings the administrator folded, by name.
 const collapsed = ref(new Set<string>());
 const searchRef = useTemplateRef<HTMLElement>("search");
@@ -360,8 +374,8 @@ const groups = computed(() => {
 	})).filter((group) => group.options.length > 0);
 });
 
-// A remote list is empty until something is typed; a local one is empty when nothing matches.
-const searching = computed(() => remote && loading && needle.value !== "");
+// A remote list is empty until the parent has loaded it; a local one is empty when nothing matches.
+const searching = computed(() => remote && loading);
 const emptyIcon = computed(() => {
 	if (searching.value) return "ic:round-autorenew";
 	return remote && !needle.value ? "ic:round-search" : "ic:round-search-off";
@@ -567,7 +581,7 @@ function addPicked() {
 }
 
 .select-chips-row {
-	@apply flex min-h-10 cursor-pointer items-center gap-3 rounded-[5px] px-2;
+	@apply flex min-h-11 cursor-pointer items-center gap-3 rounded-[5px] px-2;
 }
 
 .select-chips-row:hover {
@@ -581,6 +595,10 @@ function addPicked() {
 .select-chips-row :deep(.mana-checkbox-text),
 .select-chips-row :deep(.mana-checkbox-label) {
 	@apply min-w-0 flex-1;
+}
+
+.select-chips-hint {
+	@apply px-3 py-2 text-[0.75rem] text-muted;
 }
 
 .select-chips-row-label {

@@ -1,6 +1,7 @@
 import type { GuildData } from "#server/database";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { ChannelType } from "discord-api-types/v10";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import General from "~/components/guild/settings/General.vue";
@@ -11,6 +12,7 @@ import {
 	createMockRole,
 } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { server } from "~~/test/nuxt/msw";
 
 const createInitialGuildSettings = () =>
 	createMockGuildData("123456789012345678", {
@@ -33,7 +35,11 @@ const mockGuildData = ref(
 	}),
 );
 // Two members' reports wait for a moderator; the tile reads only the count.
-registerEndpoint("/api/guilds/123456789012345678/reports", () => ({ entries: [], total: 2 }));
+server.use(
+	http.all("/api/guilds/123456789012345678/reports", () =>
+		HttpResponse.json({ entries: [], total: 2 }),
+	),
+);
 
 const mockToastAdd = vi.fn();
 const mockCopy = vi.fn();

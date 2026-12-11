@@ -1,18 +1,17 @@
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
-import { getQuery } from "h3";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { server } from "~~/test/nuxt/msw";
 
 let fetchCount = 0;
 let lastQuery: Record<string, unknown> = {};
 
-registerEndpoint("/api/guilds/123/logs/moderation", {
-	method: "GET",
-	handler: (event) => {
+server.use(
+	http.get("/api/guilds/123/logs/moderation", ({ request }) => {
 		fetchCount += 1;
-		lastQuery = getQuery(event);
-		return { entries: [], total: 0 };
-	},
-});
+		lastQuery = Object.fromEntries(new URL(request.url).searchParams);
+		return HttpResponse.json({ entries: [], total: 0 });
+	}),
+);
 
 describe("useModerationLog", () => {
 	beforeEach(() => {

@@ -119,10 +119,6 @@ export function createDashboardHandlers() {
 		http.get("*/api/guilds/:guildId/reports", () =>
 			HttpResponse.json({ entries: [], total: 0 }),
 		),
-		// Chromatic and standalone Storybook serve the asset, but do not run Nitro's image proxy.
-		http.get(/\/_ipx\/[^/]+\/avatars\/wolfstar\.png$/, ({ request }) =>
-			fetch(new URL("/avatars/wolfstar.png", request.url)),
-		),
 		http.get("*/api/announcements/wolfstar", () => HttpResponse.json([])),
 	];
 }

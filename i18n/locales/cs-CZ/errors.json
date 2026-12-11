@@ -25,6 +25,8 @@
 		"not_found_description": "",
 		"generic_title": "",
 		"generic_description": "",
+		"section_unavailable": "",
+		"section_unavailable_description": "",
 		"back_to_home": ""
 	}
 }

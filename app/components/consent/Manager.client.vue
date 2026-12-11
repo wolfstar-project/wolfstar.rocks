@@ -45,7 +45,8 @@
 			</div>
 		</section>
 
-		<ConsentSettingsDialog />
+		<!-- Mounted the first time it is asked for, and kept so that it can animate out. -->
+		<LazyConsentSettingsDialog v-if="settingsRequested" />
 	</div>
 </template>
 
@@ -55,6 +56,10 @@ const { ts } = useI18n();
 const titleId = useId();
 const route = useRoute();
 const { hasChosen, isSettingsOpen, isEnabled, acceptAll, acceptNecessary } = useCookieConsent();
+const settingsRequested = ref(isSettingsOpen.value);
+watch(isSettingsOpen, (open) => {
+	if (open) settingsRequested.value = true;
+});
 
 // A choice made during the visit takes effect at once, and a visitor who allowed
 // replay on a marketing page gets it once a client-side navigation reaches the

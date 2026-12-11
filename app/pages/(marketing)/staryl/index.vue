@@ -4,11 +4,15 @@
 
 		<StarylProductProofSection />
 
-		<StarylNotificationShowcaseSection />
+		<SectionBoundary>
+			<StarylNotificationShowcaseSection />
+		</SectionBoundary>
 
 		<StarylSetupSection :invite-url="Invites.Staryl" />
 
-		<StarylCommandsSection />
+		<SectionBoundary>
+			<StarylCommandsSection />
+		</SectionBoundary>
 
 		<OtherApps :apps="[otherApps.WolfStar]" />
 

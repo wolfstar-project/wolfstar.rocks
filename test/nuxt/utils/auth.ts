@@ -2,8 +2,26 @@ import type { AuthSession, AuthUser } from "#nuxt-better-auth";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { beforeEach, vi } from "vitest";
 
+// `mockNuxtImport()` is hoisted above this module's code, so its factory reads
+// the signed-in account from this hoisted holder, which `mockAuth()` fills.
+const signedIn = vi.hoisted(() => ({
+	session: null as AuthSession | null,
+	user: null as AuthUser | null,
+}));
+
+mockNuxtImport("useUserSession", () => () => ({
+	user: ref(signedIn.user),
+	session: ref(signedIn.session),
+	loggedIn: computed(() => !!signedIn.user),
+	ready: computed(() => true),
+	signOut: vi.fn(),
+	waitForSession: vi.fn().mockResolvedValue(undefined),
+	fetchSession: vi.fn().mockResolvedValue(undefined),
+	updateUser: vi.fn().mockResolvedValue(undefined),
+}));
+
 /**
- * Mock authentication for Nuxt browser tests.
+ * Mock authentication for Nuxt tests.
  * @see https://better-auth.nuxt.dev/guides/testing
  */
 export function mockAuth(user: Partial<AuthUser> | null = null) {
@@ -19,7 +37,8 @@ export function mockAuth(user: Partial<AuthUser> | null = null) {
 			}
 		: null;
 
-	const resolvedSession: AuthSession | null = resolvedUser
+	signedIn.user = resolvedUser;
+	signedIn.session = resolvedUser
 		? {
 				id: "test-session",
 				createdAt: new Date(0),
@@ -30,21 +49,9 @@ export function mockAuth(user: Partial<AuthUser> | null = null) {
 			}
 		: null;
 
-	mockNuxtImport("useUserSession", () => () => ({
-		user: ref(resolvedUser),
-		session: ref(resolvedSession),
-		loggedIn: computed(() => !!resolvedUser),
-		ready: computed(() => true),
-		signOut: vi.fn(),
-		waitForSession: vi.fn().mockResolvedValue(undefined),
-		fetchSession: vi.fn().mockResolvedValue(undefined),
-		updateUser: vi.fn().mockResolvedValue(undefined),
-	}));
-
 	beforeEach(() => {
-		// mockNuxtImport cannot replace useUserSession in Vitest browser mode, so
-		// when the authorization-resolver plugin ran its resolveClientUser reads the
-		// real (empty) session: override the method on the provided object;
+		// The authorization-resolver plugin may have run before the mock, with
+		// the real (empty) session: override the method on the provided object;
 		// otherwise provide the mock ourselves.
 		const app = useNuxtApp();
 		if (app.$authorization) {

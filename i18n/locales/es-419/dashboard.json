@@ -171,6 +171,7 @@
 		},
 		"nav": {
 			"access": "Acceso al panel",
+			"antinuke": "",
 			"appeals": "Apelaciones",
 			"autodelete": "Eliminación automática",
 			"automessage": "Mensaje automático",
@@ -236,15 +237,118 @@
 		"user_settings_for": "Configuración de usuario de {name}",
 		"user_sign_out": "Cerrar sesión"
 	},
+	"guild_cases": {
+		"actions": {
+			"cancel": "",
+			"warnings": "",
+			"errors": {
+				"forbidden": "",
+				"generic": "",
+				"invalid": "",
+				"not_found": "",
+				"unavailable": ""
+			}
+		},
+		"archive": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"done": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"title": ""
+		},
+		"delete": {
+			"action": "",
+			"confirm": "",
+			"description": "",
+			"hint": "",
+			"title": ""
+		},
+		"dialog": {
+			"back": "",
+			"case_id": "",
+			"case_number": "",
+			"close_reason": "",
+			"closed": "",
+			"description": "",
+			"details_failed": "",
+			"history": "",
+			"loading_details": "",
+			"open_proof": "",
+			"proof": "",
+			"proof_gone": "",
+			"staff_note": "",
+			"staff_note_hint": ""
+		},
+		"edit": {
+			"action": "",
+			"done": "",
+			"duration": "",
+			"duration_hint": "",
+			"duration_placeholder": "",
+			"notify": "",
+			"notify_hint": "",
+			"reason": "",
+			"reason_hint": "",
+			"save": "",
+			"title": ""
+		},
+		"empty": "",
+		"filters": {
+			"button": "",
+			"id_invalid": "",
+			"id_placeholder": "",
+			"moderator": "",
+			"source": "",
+			"status": "",
+			"type": "",
+			"user": ""
+		},
+		"history": {
+			"empty": "",
+			"fields": {
+				"close_reason": "",
+				"duration": "",
+				"proof": "",
+				"reason": "",
+				"staff_note": "",
+				"status": ""
+			},
+			"loading": "",
+			"none": "",
+			"proof_message": "",
+			"status_closed": "",
+			"status_open": "",
+			"title": ""
+		},
+		"page_title": "",
+		"refresh": "",
+		"search_aria": "",
+		"search_placeholder": "",
+		"source": {
+			"all": "",
+			"bot": "",
+			"discord": "",
+			"native": "",
+			"native_mark": ""
+		},
+		"table_aria": "",
+		"untracked": {
+			"action": "",
+			"description": "",
+			"title": ""
+		}
+	},
 	"guild_logs": {
 		"all_actions": "Todas las acciones",
 		"all_statuses": "Todos los estados",
 		"by_moderator": "por {name}",
 		"case": {
 			"created": "Creado",
-			"description": "Todo lo que WolfStar registró para este caso.",
 			"duration": "Duración",
-			"edit_hint": "Para cambiar el motivo o la duración, usa /case edit en Discord.",
 			"ended": "Finalizado",
 			"ends": "Finaliza",
 			"message": "Mensaje",
@@ -313,8 +417,6 @@
 			"slash": "Barra diagonal",
 			"user": "Menú de usuario"
 		},
-		"filter_action": "Filtrar por tipo de acción",
-		"filter_case_status": "Filtrar por estado del caso",
 		"filter_member": "Miembro: {name}",
 		"filter_moderator": "Moderador: {name}",
 		"filter_status": "Filtrar por estado",
@@ -322,9 +424,7 @@
 		"no_commands_filter_match": "Ningún comando coincide con los filtros actuales.",
 		"no_filter_match": "Ningún caso coincide con los filtros actuales.",
 		"no_logs": "No se encontraron registros",
-		"no_moderation_cases": "No se encontraron casos de moderación",
 		"no_reason": "No se proporcionó ningún motivo",
-		"no_warnings": "No se encontraron advertencias",
 		"open_case": "Abrir caso {id}",
 		"outcomes": {
 			"denied": "Denegado",
@@ -337,7 +437,6 @@
 		"refresh_activity": "Actualizar registro de actividad",
 		"refresh_audit": "Actualizar registro de auditoría",
 		"refresh_command": "Actualizar registro de comandos",
-		"refresh_moderation": "Actualizar registro de moderación",
 		"remove_filter": "Eliminar filtro {filter}",
 		"result_succeeded": "Exitoso",
 		"search_aria": "Buscar registros",
@@ -348,8 +447,6 @@
 		"status_success": "Éxito",
 		"tab_activity": "Actividad del panel",
 		"tab_commands": "Comandos",
-		"tab_moderation": "Moderación",
-		"tab_warnings": "Advertencias",
 		"tabs_aria": "Tipo de registro",
 		"undo_action": "Deshacer {action}",
 		"unknown": "Desconocido"

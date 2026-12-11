@@ -60,7 +60,8 @@ export const MOCK_AUDIT_ENTRY: DashboardAuditEntry = {
 };
 
 export const MOCK_MODERATION_ENTRY: ModerationLogEntry = {
-	caseId: 1,
+	id: "a1b2c3d4",
+	caseNumber: 1,
 	guildId: GUILD_ID,
 	userId: "111111111111111111",
 	targetMember: null,
@@ -71,7 +72,13 @@ export const MOCK_MODERATION_ENTRY: ModerationLogEntry = {
 	reason: "Spamming",
 	referenceId: null,
 	duration: 0,
-	metadata: { archived: false, completed: false, temporary: false, undo: false },
+	metadata: {
+		archived: false,
+		completed: false,
+		temporary: false,
+		undo: false,
+		native: false,
+	},
 	status: "open",
 	extra: null,
 	message: null,

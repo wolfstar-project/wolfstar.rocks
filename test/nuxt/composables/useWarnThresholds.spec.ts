@@ -1,8 +1,8 @@
 import type { WarnThreshold } from "#shared/utils/warn-thresholds";
-import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
-import { createError } from "h3";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD = "778";
 const BASE = `/api/guilds/${GUILD}/warn-thresholds`;
@@ -11,23 +11,21 @@ let rows: WarnThreshold[] = [];
 let readFails = false;
 let removeAnswer: () => null = () => null;
 
-registerEndpoint(BASE, {
-	method: "GET",
-	handler: () => {
-		if (readFails) throw createError({ statusCode: 429, statusMessage: "Too Many Requests" });
-		return rows;
-	},
-});
+server.use(
+	http.get(BASE, () => {
+		if (readFails)
+			return errorResponse({ statusCode: 429, statusMessage: "Too Many Requests" });
+		return HttpResponse.json(rows);
+	}),
+);
 
-registerEndpoint(`${BASE}/3`, {
-	method: "PUT",
-	handler: () => ({ action: "Kick", count: 3, duration: null, period: 0 }),
-});
+server.use(
+	http.put(`${BASE}/3`, () =>
+		HttpResponse.json({ action: "Kick", count: 3, duration: null, period: 0 }),
+	),
+);
 
-registerEndpoint(`${BASE}/5`, {
-	method: "DELETE",
-	handler: () => removeAnswer(),
-});
+server.use(http.delete(`${BASE}/5`, () => HttpResponse.json(removeAnswer())));
 
 describe("useWarnThresholds", () => {
 	beforeEach(() => {
@@ -61,7 +59,7 @@ describe("useWarnThresholds", () => {
 
 		rows = [];
 		removeAnswer = () => {
-			throw createError({
+			throw errorResponse({
 				data: { code: "unknown" },
 				statusCode: 404,
 				statusMessage: "Warning threshold not set",

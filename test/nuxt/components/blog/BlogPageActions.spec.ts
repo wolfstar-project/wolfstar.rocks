@@ -1,6 +1,8 @@
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BlogPageActions from "~/pages/(marketing)/blog/@components/BlogPageActions.vue";
+import { server } from "~~/test/nuxt/msw";
 
 const MARKDOWN = "---\ntitle: WolfStar v7 alpha\n---\n\nThe WolfStar v7 alpha is live.\n";
 
@@ -14,7 +16,11 @@ describe("BlogPageActions", () => {
 		const markdownSent = new Promise<string>((resolve) => {
 			sendMarkdown = resolve;
 		});
-		registerEndpoint("/blog/wolfstar-v7-alpha.md", { handler: () => markdownSent });
+		server.use(
+			http.all("/blog/wolfstar-v7-alpha.md", async () =>
+				HttpResponse.text(await markdownSent),
+			),
+		);
 
 		const write = vi.fn<(items: ClipboardItem[]) => Promise<void>>(() => Promise.resolve());
 		vi.stubGlobal("navigator", { ...navigator, clipboard: { write } });

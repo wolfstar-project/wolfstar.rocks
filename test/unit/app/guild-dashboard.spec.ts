@@ -8,6 +8,7 @@ import {
 	parseGuildSettingsSaveResponse,
 	resolveGuildIconSrc,
 	resolveLegacyDashboardSection,
+	resolveLegacyLogsTab,
 	selectDashboardRailGuilds,
 } from "~/utils/guild-dashboard";
 import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
@@ -274,6 +275,17 @@ describe("resolveLegacyDashboardSection", () => {
 
 	it("sends the removed Reports page to moderation, which holds its settings now", () => {
 		expect(resolveLegacyDashboardSection("reports")).toBe("moderation");
+	});
+
+	it("sends the Cases section, which became a tab of the logs, to the logs", () => {
+		expect(resolveLegacyDashboardSection("cases")).toBe("logs");
+		expect(resolveLegacyLogsTab("cases")).toBe("cases");
+	});
+
+	it("names no tab of the logs for the other sections", () => {
+		for (const slug of ["", "logs", "moderation", "commands"]) {
+			expect(resolveLegacyLogsTab(slug)).toBeNull();
+		}
 	});
 
 	it("leaves the sections that still exist alone", () => {

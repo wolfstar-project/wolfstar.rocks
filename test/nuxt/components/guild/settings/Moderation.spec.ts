@@ -321,5 +321,6 @@ describe("moderation guild settings", () => {
 		await nextTick();
 
 		expect(wrapper.text()).toContain("At most 250 members can be blocked.");
-	});
+		// 251 member chips take a few seconds to draw on a busy runner.
+	}, 20_000);
 });

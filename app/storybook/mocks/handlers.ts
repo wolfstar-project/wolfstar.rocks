@@ -18,6 +18,17 @@ export const handlers = [
 		return HttpResponse.json(await load());
 	}),
 
+	// Chromatic and standalone Storybook serve the original files, but run no Nitro
+	// image proxy. Serve any `/_ipx/<modifiers>/<path>` from `/<path>` instead.
+	http.get(/\/_ipx\/[^/]+\/(?!https?(?::|%3A))(.+)$/, ({ request }) => {
+		const target = new URL(request.url);
+		// Set the pathname on the request's own URL so a path that starts with `/`
+		// can never turn into another host.
+		target.pathname = `/${target.pathname.replace(/^\/_ipx\/[^/]+\/+/, "")}`;
+		target.search = "";
+		return fetch(target);
+	}),
+
 	// Better Auth fetches its own session on startup. A null result keeps the
 	// preview anonymous; dashboard stories seed their own guild state.
 	http.get(/\/api\/auth\/get-session$/, () => HttpResponse.json(null)),

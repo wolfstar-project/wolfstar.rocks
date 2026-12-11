@@ -31,20 +31,36 @@
 		</GuildModuleBanner>
 	</GuildSettingsForm>
 
-	<GuildJoinguardRules />
-	<GuildJoinguardCheckpoint :posting="queue.postingButton.value" @post-button="postButton" />
-	<GuildJoinguardAllowList />
-	<GuildJoinguardNotices />
-	<GuildJoinguardQueue v-model:filter="filter" :queue="queue" />
+	<ManaTabs v-model="tab" :items="tabs" :aria-label="ts('guild_settings.joinguard.tabs.aria')">
+		<template #panel="{ item }">
+			<div class="flex flex-col gap-5">
+				<template v-if="item.id === 'rules'">
+					<GuildJoinguardRules />
+					<GuildJoinguardNotices />
+				</template>
+				<template v-else-if="item.id === 'checkpoint'">
+					<GuildJoinguardCheckpoint
+						:posting="queue.postingButton.value"
+						@post-button="postButton"
+					/>
+					<GuildJoinguardAllowList />
+				</template>
+				<GuildJoinguardQueue v-else v-model:filter="filter" :queue="queue" />
+			</div>
+		</template>
+	</ManaTabs>
 </template>
 
 <script setup lang="ts">
 import type { JoinGuardQueueFilter } from "#shared/utils/join-guard";
 import type { JoinGuardActionResult } from "~/composables/useJoinGuardQueue";
+
+type JoinGuardTab = "rules" | "checkpoint" | "queue";
 /**
- * The Join Guard section: the module's switch, its rules (written at once),
- * its checkpoint, allow list and notices (staged with the save bar), and the
- * queue of the members it stopped this week.
+ * The Join Guard section: the module's switch, then three tabs. Rules holds
+ * the rules (written at once) and the notices, Checkpoint the checkpoint and
+ * the allow list (staged with the save bar), Queue the members it stopped this
+ * week. The switch stays above the tabs, since it is the whole module's.
  */
 const { ts, tc } = useI18n();
 const toast = useToast();
@@ -60,6 +76,15 @@ const { mapToGuildData, onError, schema, state } = useSettingsForm({
 // section owns it and hands it to the card that lists it.
 const filter = ref<JoinGuardQueueFilter>("Waiting");
 const queue = useJoinGuardQueue({ filter, guildId: activeGuildId });
+
+// A staged change lives in the draft of the save bar, not in the tab, so the
+// tab that is not on screen is unmounted without losing it.
+const tab = useState<JoinGuardTab>("app:joinguard-tab", () => "rules");
+const tabs = computed(() => [
+	{ id: "rules", label: ts("guild_settings.joinguard.tabs.rules") },
+	{ id: "checkpoint", label: ts("guild_settings.joinguard.tabs.checkpoint") },
+	{ count: queue.waiting.value, id: "queue", label: ts("guild_settings.joinguard.tabs.queue") },
+]);
 
 const bannerHint = computed(() =>
 	state.joinGuardEnabled

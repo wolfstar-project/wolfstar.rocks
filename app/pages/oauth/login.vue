@@ -57,15 +57,16 @@ async function startSignIn() {
 	// dashboard, the same place `auth.redirects.authenticated` names.
 	const nextUrl = (Array.isArray(queryNext) ? queryNext[0] : queryNext) || "/app";
 	const safeNext = isSafeRedirectPath(nextUrl) ? nextUrl : "/app";
-	log.info({ tag: "oauth:login", action: "login_redirect", next: safeNext });
+	const queryPrompt = route.query.prompt;
+	const prompt = Array.isArray(queryPrompt) ? queryPrompt[0] : queryPrompt;
+	log.info({ tag: "oauth:login", action: "login_redirect", next: safeNext, prompt });
 
 	// `execute` never throws: a failed hand-off lands in `signInDiscord.error`
-	// and renders the retry panel instead of leaving a spinner up forever.
-	await signInDiscord.execute({
-		provider: "discord",
-		callbackURL: `/oauth/callback?next=${encodeURIComponent(safeNext)}`,
-		errorCallbackURL: "/oauth/callback",
-	});
+	// and renders the retry panel instead of leaving a spinner up forever. The
+	// first attempt skips Discord's authorization screen for a member who has
+	// approved WolfStar already; `loginSignInOptions()` sends a refusal back
+	// here with `?prompt=consent`, which asks again with the screen.
+	await signInDiscord.execute(loginSignInOptions(safeNext, prompt));
 }
 
 useSeoMetadata({

@@ -1,21 +1,21 @@
-import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 import { createMockGuildData } from "~~/test/mocks/guildData";
+import { errorResponse, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
 const OTHER_ID = "223456789012345678";
 
 let mode: "ok" | "fail" = "ok";
 
-registerEndpoint(`/api/guilds/${GUILD_ID}/settings`, {
-	method: "PATCH",
-	handler: () => {
-		if (mode === "fail") throw createError({ statusCode: 500 });
-		return JSON.stringify(createMockGuildData(GUILD_ID, { language: "it-IT" }));
-	},
-});
+server.use(
+	http.patch(`/api/guilds/${GUILD_ID}/settings`, () => {
+		if (mode === "fail") return errorResponse({ statusCode: 500 });
+		return HttpResponse.json(createMockGuildData(GUILD_ID, { language: "it-IT" }));
+	}),
+);
 
 async function setup() {
 	let saver!: ReturnType<typeof useSaveGuildSettings>;

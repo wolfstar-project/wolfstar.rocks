@@ -1,9 +1,9 @@
 import type { MessageComposerInputProps } from "~/components/ui/message-composer";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterAll, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
 import { h, nextTick } from "vue";
 import DiscordChatMessageComposer from "~/components/discord/chat-message-composer.vue";
+import { page } from "~~/test/nuxt/interaction";
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended>>;
 

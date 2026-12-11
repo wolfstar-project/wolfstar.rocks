@@ -1,6 +1,7 @@
 import {
 	decodeModerationMetadata,
 	decodeModerationRecord,
+	MODERATION_CASE_SOURCES,
 	MODERATION_CASE_STATUSES,
 	MODERATION_CASE_TYPES,
 	MODERATION_TYPE_CODE,
@@ -42,12 +43,14 @@ describe("decodeModerationMetadata", () => {
 			completed: false,
 			temporary: false,
 			undo: false,
+			native: false,
 		});
 		expect(decodeModerationMetadata(1 << 0).undo).toBe(true);
 		expect(decodeModerationMetadata(1 << 1).temporary).toBe(true);
 		expect(decodeModerationMetadata(1 << 2).temporary).toBe(true);
 		expect(decodeModerationMetadata(1 << 3).archived).toBe(true);
 		expect(decodeModerationMetadata(1 << 4).completed).toBe(true);
+		expect(decodeModerationMetadata(1 << 5).native).toBe(true);
 	});
 });
 
@@ -64,7 +67,13 @@ describe("decodeModerationRecord", () => {
 	it("reads the flags next to the encoded type", () => {
 		const decoded = decodeModerationRecord("RemoveRole", encode("Mute", 0b11));
 		expect(decoded).toStrictEqual({
-			metadata: { archived: false, completed: false, temporary: true, undo: true },
+			metadata: {
+				archived: false,
+				completed: false,
+				temporary: true,
+				undo: true,
+				native: false,
+			},
 			type: "Mute",
 		});
 	});
@@ -72,7 +81,13 @@ describe("decodeModerationRecord", () => {
 	it("falls back to the action on a row written without the marker", () => {
 		expect(decodeModerationRecord("AddWarning", 0).type).toBe("Warning");
 		expect(decodeModerationRecord("Unban", 0)).toStrictEqual({
-			metadata: { archived: false, completed: false, temporary: false, undo: true },
+			metadata: {
+				archived: false,
+				completed: false,
+				temporary: false,
+				undo: true,
+				native: false,
+			},
 			type: "Ban",
 		});
 	});
@@ -117,6 +132,7 @@ const UNDO = 1 << 0;
 const TEMPORARY = 1 << 1;
 const ARCHIVED = 1 << 3;
 const COMPLETED = 1 << 4;
+const NATIVE = 1 << 5;
 
 describe("moderationCaseStatus", () => {
 	const status = (type: (typeof MODERATION_CASE_TYPES)[number], flags: number) =>
@@ -243,5 +259,66 @@ describe("moderationRecordFilter with a status", () => {
 			(status) => moderationRecordFilter(undefined, status).encodedMetadata,
 		);
 		expect(split.toSorted((a, b) => a - b)).toStrictEqual(all.toSorted((a, b) => a - b));
+	});
+});
+
+describe("a case applied by hand in Discord", () => {
+	it("reads the flag on a ban, an unban and a timeout the bot recorded", () => {
+		expect(decodeModerationRecord("Ban", encode("Ban", NATIVE)).metadata.native).toBe(true);
+		expect(
+			decodeModerationRecord("Unban", encode("Ban", UNDO | NATIVE)).metadata,
+		).toMatchObject({ native: true, undo: true });
+		expect(
+			decodeModerationRecord("Timeout", encode("Timeout", TEMPORARY | NATIVE)).metadata,
+		).toMatchObject({ native: true, temporary: true });
+		expect(decodeModerationRecord("Ban", encode("Ban")).metadata.native).toBe(false);
+	});
+
+	it("does not change the state of the case", () => {
+		expect(moderationCaseStatus("Ban", decodeModerationMetadata(NATIVE))).toBe("open");
+		expect(moderationCaseStatus("Kick", decodeModerationMetadata(NATIVE))).toBe("completed");
+		expect(moderationCaseStatus("Ban", decodeModerationMetadata(NATIVE | ARCHIVED))).toBe(
+			"archived",
+		);
+	});
+
+	it("keeps those cases in a state filter, whatever the source", () => {
+		const open = moderationRecordFilter("Ban", "open").encodedMetadata;
+		expect(open).toContain(encode("Ban", NATIVE));
+		expect(open).toContain(encode("Ban"));
+		const archived = moderationRecordFilter("Ban", "archived").encodedMetadata;
+		expect(archived).toContain(encode("Ban", NATIVE | ARCHIVED));
+	});
+
+	it("selects only the cases applied by hand, with no unmarked row", () => {
+		const { encodedMetadata, legacy } = moderationRecordFilter(undefined, undefined, "discord");
+		expect(legacy).toStrictEqual([]);
+		expect(encodedMetadata).toContain(encode("Ban", NATIVE));
+		expect(encodedMetadata).toContain(encode("Timeout", TEMPORARY | NATIVE | ARCHIVED));
+		expect(encodedMetadata).not.toContain(encode("Ban"));
+		for (const metadata of encodedMetadata) {
+			expect(decodeModerationRecord("Kick", metadata).metadata.native).toBe(true);
+		}
+	});
+
+	it("selects the cases WolfStar applied, the unmarked rows included", () => {
+		const { encodedMetadata, legacy } = moderationRecordFilter("Ban", "open", "bot");
+		expect(encodedMetadata).toContain(encode("Ban"));
+		expect(encodedMetadata).not.toContain(encode("Ban", NATIVE));
+		expect(legacy.map(({ action }) => action)).toStrictEqual(["Ban"]);
+	});
+
+	it("splits the cases by source: no value is in both, none is in neither", () => {
+		const everything = moderationRecordFilter(undefined).encodedMetadata;
+		const hand = moderationRecordFilter(undefined, undefined, "discord").encodedMetadata;
+		const bot = moderationRecordFilter(undefined, undefined, "bot").encodedMetadata;
+		expect(hand.filter((value) => bot.includes(value))).toStrictEqual([]);
+		expect([...hand, ...bot].toSorted((a, b) => a - b)).toStrictEqual(
+			everything.toSorted((a, b) => a - b),
+		);
+	});
+
+	it("names the sources the query string accepts", () => {
+		expect(MODERATION_CASE_SOURCES).toStrictEqual(["discord", "bot"]);
 	});
 });

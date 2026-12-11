@@ -91,6 +91,40 @@ describe("createConfigurationFile", () => {
 	});
 });
 
+describe("the Anti-Nuke in a configuration file", () => {
+	// Only the owner and the immune users write the Anti-Nuke, and an import is
+	// made by an administrator, so the file carries none of it, as the bot's.
+	it("is not written to the file, whatever the server set", () => {
+		const file = createConfigurationFile(
+			settings({
+				antiNukeEnabled: true,
+				antiNukeImmuneUsers: ["234567890123456789"],
+				antiNukeWatchBots: true,
+			}),
+			[],
+		);
+
+		expect(
+			Object.keys(file.settings).filter((name) => name.startsWith("anti-nuke")),
+		).toStrictEqual([]);
+		expect(JSON.stringify(file)).not.toContain("234567890123456789");
+	});
+
+	it("is left out, and reported, when a file names it, so an import cannot change who is immune", () => {
+		const parsed = read({
+			version: 2,
+			settings: {
+				"anti-nuke.enabled": false,
+				"anti-nuke.immune-users": [ROLE],
+				"language": "it-IT",
+			},
+		});
+
+		expect(parsed.unsupported).toStrictEqual(["anti-nuke.enabled", "anti-nuke.immune-users"]);
+		expect(parsed.settings.map(({ name }) => name)).toStrictEqual(["language"]);
+	});
+});
+
 describe("parseConfigurationFile", () => {
 	it("reads the file it wrote, as it is", () => {
 		const rules = [rule("Too many lines")];

@@ -1,8 +1,9 @@
-import { mockComponent, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
-import { createError } from "h3";
+import { mockComponent, mountSuspended } from "@nuxt/test-utils/runtime";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import OnboardingCaptcha from "~/components/verify/OnboardingCaptcha.vue";
+import { errorResponse, jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "254360814063058944";
 
@@ -27,25 +28,27 @@ let bodies: unknown[] = [];
 let refusal: { status: number; code: string } | null = null;
 let botError: string | null = null;
 
-// h3's `readBody` needs Node's `Buffer`: the body is read off the web request.
-registerEndpoint(`/api/verify/${GUILD_ID}/onboarding`, {
-	method: "POST",
-	handler: async (event) => {
-		bodies.push(await event.req.json());
-		if (refusal) {
-			throw createError({ data: { code: refusal.code }, statusCode: refusal.status });
-		}
-		return { id: "12" };
-	},
-});
-registerEndpoint(`/api/verify/${GUILD_ID}/onboarding/requests/12`, {
-	method: "GET",
-	handler: () => ({
-		error: botError === null ? null : { code: botError, detail: "" },
-		id: "12",
-		processed: true,
-	}),
-});
+server.use(
+	http.post(
+		`/api/verify/${GUILD_ID}/onboarding`,
+		jsonResolver(async (request) => {
+			bodies.push(await request.json());
+			if (refusal) {
+				throw errorResponse({ data: { code: refusal.code }, statusCode: refusal.status });
+			}
+			return { id: "12" };
+		}),
+	),
+);
+server.use(
+	http.get(`/api/verify/${GUILD_ID}/onboarding/requests/12`, () =>
+		HttpResponse.json({
+			error: botError === null ? null : { code: botError, detail: "" },
+			id: "12",
+			processed: true,
+		}),
+	),
+);
 
 const prompt = {
 	expiresAt: "2026-11-27T12:10:00.000Z",

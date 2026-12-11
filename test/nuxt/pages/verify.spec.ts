@@ -1,9 +1,11 @@
 import type { JoinGuardVerifyPage } from "#shared/utils/join-guard";
 import type { JoinGuardPassState } from "~/composables/useJoinGuardVerify";
-import { mockNuxtImport, mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import VerifyPage from "~/pages/verify/[guild].vue";
+import { jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "254360814063058944";
 
@@ -21,13 +23,15 @@ const mockRefresh = vi.fn();
 // The page signs in with the module's own `useSignIn("social")`. Its client calls
 // the page's origin (`app/auth.config.ts`), and the endpoint answers without a
 // redirect so the test page stays put.
-registerEndpoint(`${window.location.origin}/api/auth/sign-in/social`, {
-	method: "POST",
-	handler: async (event) => {
-		mockSignIn(await event.req.json());
-		return { redirect: false };
-	},
-});
+server.use(
+	http.post(
+		`${window.location.origin}/api/auth/sign-in/social`,
+		jsonResolver(async (request) => {
+			mockSignIn(await request.json());
+			return { redirect: false };
+		}),
+	),
+);
 
 mockNuxtImport("useJoinGuardVerify", () => () => ({
 	error: mockError,

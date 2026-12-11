@@ -1,5 +1,6 @@
 import type { NuxtAppManifestMeta } from "#app";
 import { isClientOutdatedResponse, resolveSkewCookie } from "#shared/utils/skew-protection";
+import { isLongAbsence } from "#shared/utils/stale-build";
 
 /**
  * Makes `nuxt-skew-protection` behave correctly on this deployment.
@@ -28,7 +29,9 @@ import { isClientOutdatedResponse, resolveSkewCookie } from "#shared/utils/skew-
  * 3. **A genuine skew surfaced as a raw error.** A tab left open across a deploy hit
  *    the 409 with no client-side handling, so the user saw "Client version outdated"
  *    instead of the update prompt. Re-checking the manifest on that response flips
- *    `isAppOutdated`, which is what the prompt renders from.
+ *    `isAppOutdated`, which is what the prompt renders from. The page is failing by
+ *    then, so the same response also hands the tab to `plugins/stale-build.client.ts`,
+ *    which reloads it when nothing is unsaved.
  */
 export default defineNuxtPlugin({
 	name: "wolfstar:skew-protection",
@@ -76,15 +79,34 @@ export default defineNuxtPlugin({
 		const nativeFetch = globalThis.fetch.bind(globalThis);
 		globalThis.fetch = async (...args: Parameters<typeof fetch>) => {
 			const response = await nativeFetch(...args);
-			if (isClientOutdatedResponse(response)) void checkNow();
+			// Read beside the response, which goes back to the caller at once.
+			void isClientOutdatedResponse(response).then((outdated) => {
+				if (!outdated) return;
+				void checkNow();
+				void nuxtApp.$staleBuild?.recover("api");
+			});
 			return response;
 		};
 
 		// The manifest poll Nuxt runs for `checkOutdatedBuildInterval` keeps ticking
 		// while a tab is hidden, but a tab restored after a long sleep should not wait
-		// out the remainder of the interval before it learns it is behind.
+		// out the remainder of the interval before it learns it is behind. After a
+		// long absence on a build the server has moved past, reload before the first
+		// request fails, as the page would otherwise open on a wall of errors.
+		let hiddenAt: number | undefined;
 		document.addEventListener("visibilitychange", () => {
-			if (document.visibilityState === "visible") void checkNow();
+			if (document.visibilityState === "hidden") {
+				hiddenAt = Date.now();
+				return;
+			}
+			const away = hiddenAt;
+			hiddenAt = undefined;
+			void checkNow().then(() => {
+				const latest = manifest.value;
+				if (latest && latest.id !== buildId && isLongAbsence(away, Date.now())) {
+					void nuxtApp.$staleBuild?.recover("return");
+				}
+			});
 		});
 	},
 });

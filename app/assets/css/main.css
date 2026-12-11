@@ -209,6 +209,11 @@
 		--motion-enter: 260ms;
 		--branding-wolfstar: oklch(63% 0.2502 28.13);
 		--branding-staryl: oklch(0.5873 0.0204 272.13);
+		/* The two colors of the Staryl logo in the design kit: its gold star
+		   (#FEC609) and the brand blue (#2F5BD6, lighter than the kit's navy so
+		   it still shows on the page). */
+		--staryl-yellow: oklch(85.3% 0.173 87.8);
+		--staryl-blue: oklch(51.6% 0.195 265.1);
 
 		/* Spectrum ring — boost / badge accents from the WolfStar design system.
 		   Mirrors the design's --spectrum-* tokens (#FD0000, #FC8B00, #FEE400,

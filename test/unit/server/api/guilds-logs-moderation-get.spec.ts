@@ -134,6 +134,7 @@ const muteMetadata = (flags: number) => MODERATION_TYPE_ENCODED_MARKER | (MUTE <
 function moderationRow(overrides: Record<string, unknown> = {}) {
 	return {
 		id: 7,
+		hash: "a1b2c3d4",
 		guildId: 123456789012345678n,
 		action: "AddRole",
 		metadata: muteMetadata(COMPLETED),
@@ -217,6 +218,88 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 		});
 	});
 
+	it("searches the reason only for a plain word", async () => {
+		state.query = { q: "spam" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%spam%",
+		});
+	});
+
+	it("also finds the member or the moderator when the search is a Discord ID", async () => {
+		state.query = { q: "111111111111111111" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%111111111111111111%" },
+				{ column: "targetId", op: "eq", value: 111111111111111111n },
+				{ column: "moderatorId", op: "eq", value: 111111111111111111n },
+			],
+		});
+	});
+
+	it("also finds the case itself when the search is a short number", async () => {
+		state.query = { q: "42" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%42%" },
+				{ column: "id", op: "eq", value: 42 },
+			],
+		});
+	});
+
+	it("also finds the case by its ID, in any letter case", async () => {
+		state.query = { q: "A1B2C3D4" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%A1B2C3D4%" },
+				{ column: "hash", op: "eq", value: "a1b2c3d4" },
+			],
+		});
+	});
+
+	it("does not read a word that only looks like an ID as one", async () => {
+		state.query = { q: "g1b2c3d4" };
+		await callHandler(event);
+
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%g1b2c3d4%",
+		});
+	});
+
+	it("finds a case by a ten-digit number up to the largest one, and no further", async () => {
+		state.query = { q: "2147483647" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			op: "or",
+			args: [
+				{ column: "reason", op: "ilike", value: "%2147483647%" },
+				{ column: "id", op: "eq", value: 2147483647 },
+			],
+		});
+
+		state.query = { q: "2147483648" };
+		await callHandler(event);
+		expect(lastActionFilters()[1]).toStrictEqual({
+			column: "reason",
+			op: "ilike",
+			value: "%2147483648%",
+		});
+	});
+
 	it("refuses a state the bot does not know", async () => {
 		state.query = { status: "pending" };
 		await expect(callHandler(event)).rejects.toThrow(/"open" \| "completed" \| "archived"/u);
@@ -242,7 +325,8 @@ describe("GET /api/guilds/:guild/logs/moderation", () => {
 			],
 		});
 		expect(entries[0]).toMatchObject({
-			caseId: 7,
+			id: "a1b2c3d4",
+			caseNumber: 7,
 			typeName: "Mute",
 			status: "completed",
 			extra: { kind: "roles", roleIds: ["444444444444444444"] },

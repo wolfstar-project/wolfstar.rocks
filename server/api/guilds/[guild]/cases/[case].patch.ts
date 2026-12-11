@@ -21,7 +21,13 @@ defineRouteMeta({
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
-			{ name: "case", in: "path", required: true, schema: { type: "integer" } },
+			{
+				name: "case",
+				in: "path",
+				required: true,
+				schema: { type: "string" },
+				description: "The ID of the case, or its number.",
+			},
 		],
 		requestBody: {
 			required: true,
@@ -55,18 +61,18 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event) => {
 		const { guild, member } = useManagedGuild(event);
-		const caseId = readCaseParam(event);
+		const target = await readCaseParam(event, guild.id);
 
 		const parsed = parseCaseEditData(await readBody(event));
 		if (parsed.errors) throwInvalidCaseBody(parsed.errors);
 
 		const outcome = await botApiFetch<ModerationCaseWriteOutcome>(
 			member.user.id,
-			`/guilds/${guild.id}/cases/${caseId}`,
+			`/guilds/${guild.id}/cases/${target.id}`,
 			{ body: { ...parsed.data }, method: "PATCH" },
 		).catch(throwCaseBotRefusal);
 
-		auditCaseChange(event, caseId, outcome.changes);
+		auditCaseChange(event, target.number, outcome.changes);
 		return outcome;
 	},
 	{

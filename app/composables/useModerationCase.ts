@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from "vue";
 
 /**
- * One case with everything its dialog shows (`GET /api/guilds/:guild/cases/:case`):
+ * One case, named by its ID, with everything its dialog shows (`GET /api/guilds/:guild/cases/:case`):
  * the note only the moderators read, the proof, why it was closed and its history.
  * Nothing is fetched while there is no case to ask for, and a case is read
  * again every time it is opened, since a moderator may have edited it since.
@@ -11,7 +11,7 @@ export function useModerationCase({
 	caseId,
 }: {
 	guildId: MaybeRefOrGetter<string | undefined>;
-	caseId: MaybeRefOrGetter<number | null>;
+	caseId: MaybeRefOrGetter<string | null>;
 }) {
 	const asyncData = useAsyncData(
 		() => `guild:${toValue(guildId)}:case:${toValue(caseId) ?? "none"}`,

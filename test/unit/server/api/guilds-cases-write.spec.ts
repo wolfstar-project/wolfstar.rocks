@@ -8,6 +8,7 @@ const { state, mocks } = vi.hoisted(() => {
 		state: { caseParam: "7", body: undefined as unknown },
 		mocks: {
 			audit: vi.fn(),
+			findCaseRow: vi.fn(),
 			botApiFetch: vi.fn(),
 			guildManager: vi.fn(),
 			isCaseModerator: vi.fn(),
@@ -33,6 +34,7 @@ vi.mock("#server/database/settings/functions", () => ({
 }));
 vi.mock("#server/utils/discord/admin", () => ({ memberPermissions: () => 0n }));
 vi.mock("#server/utils/moderation/access", () => ({ isCaseModerator: mocks.isCaseModerator }));
+vi.mock("#server/utils/moderation/case-detail", () => ({ findCaseRow: mocks.findCaseRow }));
 vi.mock("nuxt/server", () => ({
 	createError: (opts: Record<string, unknown>) =>
 		Object.assign(new Error(String(opts["message"])), {
@@ -89,6 +91,7 @@ beforeEach(() => {
 	mocks.botApiFetch.mockResolvedValue(outcome);
 	mocks.isCaseModerator.mockReturnValue(true);
 	mocks.guildManager.mockResolvedValue(undefined);
+	mocks.findCaseRow.mockResolvedValue({ hash: "a1b2c3d4", id: 7 });
 });
 
 describe("PATCH /api/guilds/:guild/cases/:case", () => {
@@ -98,10 +101,49 @@ describe("PATCH /api/guilds/:guild/cases/:case", () => {
 		await expect(edit(event)).resolves.toStrictEqual(outcome);
 		expect(mocks.botApiFetch).toHaveBeenCalledWith(
 			"333333333333333333",
-			"/guilds/123456789012345678/cases/7",
+			"/guilds/123456789012345678/cases/a1b2c3d4",
 			{ body: { reason: "Spam in #general", notify: true }, method: "PATCH" },
 		);
 		expect(mocks.audit).toHaveBeenCalledOnce();
+	});
+
+	it("takes the case by its number or by its ID, and always asks the bot by the ID", async () => {
+		state.body = { reason: "x" };
+
+		await edit(event);
+		expect(mocks.findCaseRow).toHaveBeenLastCalledWith("123456789012345678", {
+			kind: "number",
+			number: 7,
+		});
+
+		state.caseParam = "A1B2C3D4";
+		await edit(event);
+		expect(mocks.findCaseRow).toHaveBeenLastCalledWith("123456789012345678", {
+			kind: "hash",
+			hash: "a1b2c3d4",
+		});
+		for (const call of mocks.botApiFetch.mock.calls) {
+			expect(call[1]).toBe("/guilds/123456789012345678/cases/a1b2c3d4");
+		}
+	});
+
+	it("files the audit under the number of the case, whichever way it was named", async () => {
+		state.body = { reason: "Spam in #general" };
+		state.caseParam = "a1b2c3d4";
+
+		await edit(event);
+		expect(JSON.stringify(mocks.audit.mock.calls[0])).toContain("case.7");
+	});
+
+	it("answers 404 for a case the server does not have, without calling the bot", async () => {
+		state.body = { reason: "x" };
+		mocks.findCaseRow.mockResolvedValue(null);
+
+		await expect(edit(event)).rejects.toMatchObject({
+			data: { code: "notFound" },
+			status: 404,
+		});
+		expect(mocks.botApiFetch).not.toHaveBeenCalled();
 	});
 
 	it("answers 400 with the messages of a body that is no edit, without calling the bot", async () => {
@@ -118,8 +160,8 @@ describe("PATCH /api/guilds/:guild/cases/:case", () => {
 		expect(mocks.audit).not.toHaveBeenCalled();
 	});
 
-	it.each(["0", "-1", "1.5", "abc", "99999999999"])(
-		"answers 404 for the case id %s",
+	it.each(["0", "-1", "1.5", "abc", "99999999999", "g1b2c3d4"])(
+		"answers 404 for the case reference %s",
 		async (param) => {
 			state.caseParam = param;
 			state.body = { reason: "x" };
@@ -179,7 +221,7 @@ describe("POST /api/guilds/:guild/cases/:case/archive", () => {
 		await expect(archiveCase(requestWith(0))).resolves.toStrictEqual(outcome);
 		expect(mocks.botApiFetch).toHaveBeenCalledWith(
 			"333333333333333333",
-			"/guilds/123456789012345678/cases/7/archive",
+			"/guilds/123456789012345678/cases/a1b2c3d4/archive",
 			{ body: { notify: false, reason: null }, method: "POST" },
 		);
 		expect(mocks.audit).toHaveBeenCalledOnce();
@@ -220,7 +262,7 @@ describe("DELETE /api/guilds/:guild/cases/:case", () => {
 		await expect(deleteCase(event)).resolves.toBeNull();
 		expect(mocks.botApiFetch).toHaveBeenCalledWith(
 			"333333333333333333",
-			"/guilds/123456789012345678/cases/7",
+			"/guilds/123456789012345678/cases/a1b2c3d4",
 			{ method: "DELETE" },
 		);
 		expect(mocks.setResponseStatus).toHaveBeenCalledWith(event, 204);

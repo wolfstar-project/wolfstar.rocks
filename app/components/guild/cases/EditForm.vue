@@ -76,7 +76,7 @@ const emit = defineEmits<{
 const { ts } = useI18n();
 const { guildData } = useGuildData();
 const { edit, pending } = useModerationCaseActions({
-	caseId: () => entry.caseId,
+	caseId: () => entry.id,
 	guildId: () => guildData.value?.id,
 });
 

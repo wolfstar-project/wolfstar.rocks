@@ -35,7 +35,7 @@
 import type { ModerationCaseWriteOutcome } from "#shared/types/moderation-log";
 import { MAXIMUM_CASE_REASON_LENGTH } from "#shared/utils/case-edit";
 
-const { caseId } = defineProps<{ caseId: number }>();
+const { caseId } = defineProps<{ caseId: string }>();
 
 const emit = defineEmits<{
 	cancel: [];

@@ -5,7 +5,9 @@ import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
 import { memberPermissions } from "#server/utils/discord/admin";
 import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/manager";
 import { isCaseModerator } from "#server/utils/moderation/access";
+import { findCaseRow } from "#server/utils/moderation/case-detail";
 import { guildAudit } from "#shared/audit/actions";
+import { parseCaseReference } from "#shared/utils/case-reference";
 import { useLogger, withAuditMethods } from "evlog";
 import { createError as createH3Error, getRouterParam } from "nuxt/server";
 
@@ -20,14 +22,25 @@ function caseError(status: number, message: string, data: Record<string, unknown
 	return createH3Error({ data, message, statusCode: status, statusMessage: message });
 }
 
-/** The number of the case of the path: a whole number the `id` column holds. */
-export function readCaseParam(event: H3Event): number {
-	const value = getRouterParam(event, "case") ?? "";
-	const id = /^\d{1,10}$/u.test(value) ? Number(value) : 0;
-	if (id < 1 || id > 2_147_483_647) {
+/** The case a write is about, named both ways: the ID goes to the bot, the number is what the audit trail files it under. */
+export interface CaseTarget {
+	id: string;
+	number: number;
+}
+
+/**
+ * The case of the path, which names it by its ID or by its number. A path that
+ * is neither, or a case the guild does not have, is a 404; the row is read so
+ * the rest of the route holds the ID the bot is asked about, whichever way it
+ * was named.
+ */
+export async function readCaseParam(event: H3Event, guildId: string): Promise<CaseTarget> {
+	const reference = parseCaseReference(getRouterParam(event, "case"));
+	const row = reference ? await findCaseRow(guildId, reference) : null;
+	if (!row) {
 		throw caseError(404, "Case not found", { code: "notFound" satisfies CaseWriteErrorCode });
 	}
-	return id;
+	return { id: row.hash, number: row.id };
 }
 
 /** Answers a request whose body the validator refused, one message per field. */

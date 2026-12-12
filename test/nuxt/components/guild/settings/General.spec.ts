@@ -35,10 +35,38 @@ const mockGuildData = ref(
 	}),
 );
 // Two members' reports wait for a moderator; the tile reads only the count.
+// The server counted the week: a Monday to a Sunday, cases on two days.
+const statisticsQueries: Array<URLSearchParams> = [];
 server.use(
 	http.all("/api/guilds/123456789012345678/reports", () =>
 		HttpResponse.json({ entries: [], total: 2 }),
 	),
+	http.get("/api/guilds/123456789012345678/statistics", ({ request }) => {
+		statisticsQueries.push(new URL(request.url).searchParams);
+		return HttpResponse.json({
+			cases: { daily: [3, 0, 0, 0, 0, 0, 2], total: 5, types: [] },
+			commands: {
+				daily: [0, 0, 0, 0, 0, 0, 4],
+				dailyFailed: [0, 0, 0, 0, 0, 0, 1],
+				failed: 1,
+				latency: null,
+				top: [],
+				total: 4,
+			},
+			days: [
+				"2026-12-07",
+				"2026-12-08",
+				"2026-12-09",
+				"2026-12-10",
+				"2026-12-11",
+				"2026-12-12",
+				"2026-12-13",
+			],
+			incidents: { total: 0 },
+			reports: { total: 0 },
+			timeZone: "UTC",
+		});
+	}),
 );
 
 const mockToastAdd = vi.fn();
@@ -239,7 +267,15 @@ describe("general guild settings", () => {
 		expect(chart.props("type")).toBe("bar");
 		// Drawn from its own definition: narrow bars with their counts, no y axis.
 		expect(chart.props("definition")).toBeDefined();
-		expect(chart.props("ariaLabel")).toContain("Mon");
+		await vi.waitFor(() => expect(chart.props("ariaLabel")).toContain("Mon 3"));
+		expect(chart.props("ariaLabel")).toContain("Sun 2");
+		// The week the server counts, on the days of the browser's zone.
+		expect(statisticsQueries.at(-1)?.get("days")).toBe("7");
+		expect(statisticsQueries.at(-1)?.get("timeZone")).toBe(
+			Intl.DateTimeFormat().resolvedOptions().timeZone,
+		);
+		// The bars hold every case the server counted, so there is no partial note.
+		expect(wrapper.text()).toContain("5 total");
 	});
 
 	describe("information section", () => {
@@ -272,6 +308,17 @@ describe("general guild settings", () => {
 					.findAll("dl > div")
 					.find((card) => card.find("dt").text() === "Open reports");
 				expect(openReports?.find("dd").text()).toBe("2");
+			});
+			// The cases and commands of the week are the server's counts.
+			await vi.waitFor(() => {
+				const value = (label: string) =>
+					wrapper
+						.findAll("dl > div")
+						.find((card) => card.find("dt").text() === label)
+						?.find("dd")
+						.text();
+				expect(value("Cases")).toBe("5");
+				expect(value("Commands")).toBe("4");
 			});
 			// Three channels besides the category, which has its own note.
 			expect(stats.find((stat) => stat.label === "Channels")?.value).toBe("3");

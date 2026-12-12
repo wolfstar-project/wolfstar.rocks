@@ -38,7 +38,11 @@
 			"staryl_intro": "",
 			"title": "",
 			"unread": "",
-			"wolfstar_intro": ""
+			"wolfstar_intro": "",
+			"zoom_close": "",
+			"zoom_image": "",
+			"zoom_named": "",
+			"zoom_title": ""
 		},
 		"error_aria": "Error loading dashboard",
 		"error_fallback": "Something went wrong while loading the dashboard. Please try again, or contact support if the problem continues.",
@@ -189,6 +193,7 @@
 			"overview": "",
 			"roles": "Roles",
 			"social": "",
+			"statistics": "",
 			"support_server": ""
 		},
 		"build_commit": "",

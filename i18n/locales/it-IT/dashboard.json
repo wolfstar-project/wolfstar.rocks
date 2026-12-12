@@ -38,7 +38,11 @@
 			"staryl_intro": "Staryl non ha ancora inviato niente qui.",
 			"title": "Messaggi diretti",
 			"unread": "{count} messaggi non letti",
-			"wolfstar_intro": "Qui arrivano i post del canale degli annunci di WolfStar."
+			"wolfstar_intro": "Qui arrivano i post del canale degli annunci di WolfStar.",
+			"zoom_close": "",
+			"zoom_image": "",
+			"zoom_named": "",
+			"zoom_title": ""
 		},
 		"error_aria": "Errore nel caricamento della dashboard",
 		"error_fallback": "Qualcosa è andato storto durante il caricamento della dashboard. Riprova, o contatta il supporto se il problema persiste.",
@@ -189,6 +193,7 @@
 			"overview": "Panoramica",
 			"roles": "Ruoli",
 			"social": "",
+			"statistics": "",
 			"support_server": "Server di supporto"
 		},
 		"build_commit": "",

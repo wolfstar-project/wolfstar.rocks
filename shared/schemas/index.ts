@@ -15,3 +15,4 @@ export * from "./appeal-queue";
 export * from "./join-guard";
 export * from "./anti-nuke";
 export * from "./my-appeals";
+export * from "./statistics";

@@ -6,6 +6,17 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const SCRIPT = resolve(__dirname, "../../../scripts/tolgee-pull-remap.ts");
 const SENTINEL = '{"sentinel":"kept"}\n';
+// Every namespace of `.tolgeerc.cjs`: none is declared unpushed any more, so a pull must carry all.
+const ALL_NAMESPACES = [
+	"common",
+	"auth",
+	"dashboard",
+	"guilds",
+	"profile",
+	"components",
+	"errors",
+	"marketing",
+];
 
 let cwd: string;
 
@@ -43,13 +54,15 @@ describe("tolgee-pull-remap", () => {
 		rmSync(cwd, { recursive: true, force: true });
 	});
 
-	it("remaps pulled namespaces and leaves unpushed ones untouched", () => {
-		stagePull("it", ["common", "auth", "dashboard", "guilds", "profile", "components"]);
+	it("remaps every namespace, errors and marketing included", () => {
+		stagePull("it", ALL_NAMESPACES);
 
 		const result = runRemap();
 
 		expect(result.status).toBe(0);
-		expect(readFileSync(join(cwd, "i18n/locales/it-IT/errors.json"), "utf8")).toBe(SENTINEL);
+		expect(readFileSync(join(cwd, "i18n/locales/it-IT/errors.json"), "utf8")).toContain(
+			"translated",
+		);
 		expect(readFileSync(join(cwd, "i18n/locales/it-IT/common.json"), "utf8")).toContain(
 			"translated",
 		);
@@ -57,7 +70,7 @@ describe("tolgee-pull-remap", () => {
 
 	it("never overwrites the source locale or its en-US mirror", () => {
 		writeJson(join(cwd, "i18n/locales/en-US/common.json"), SENTINEL);
-		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		const namespaces = ALL_NAMESPACES;
 		stagePull("en", namespaces);
 		stagePull("it", namespaces);
 
@@ -73,7 +86,7 @@ describe("tolgee-pull-remap", () => {
 	});
 
 	describe("merging onto the repository's copy", () => {
-		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		const namespaces = ALL_NAMESPACES;
 
 		function stageLocale(tag: string, localDir: string, pulled: object, local: object) {
 			stagePull(tag, namespaces);
@@ -146,7 +159,7 @@ describe("tolgee-pull-remap", () => {
 	});
 
 	it("names the source export when it is malformed and another language is read first", () => {
-		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		const namespaces = ALL_NAMESPACES;
 		writeJson(join(cwd, "i18n/locales/cs-CZ/common.json"), SENTINEL);
 		stagePull("cs", namespaces);
 		stagePull("en", namespaces);
@@ -160,7 +173,7 @@ describe("tolgee-pull-remap", () => {
 	});
 
 	it("fails instead of overwriting a local locale file it cannot read", () => {
-		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		const namespaces = ALL_NAMESPACES;
 		stagePull("en", namespaces);
 		stagePull("it", namespaces);
 		writeJson(join(cwd, "i18n/locales/it-IT/common.json"), "{ not json");
@@ -175,7 +188,7 @@ describe("tolgee-pull-remap", () => {
 	});
 
 	it("fails and writes nothing when the source locale export is malformed", () => {
-		const namespaces = ["common", "auth", "dashboard", "guilds", "profile", "components"];
+		const namespaces = ALL_NAMESPACES;
 		stagePull("en", namespaces);
 		stagePull("it", namespaces);
 		writeJson(join(cwd, "i18n/.tolgee-pull/en/auth.json"), "{ not json");
@@ -189,8 +202,11 @@ describe("tolgee-pull-remap", () => {
 	});
 
 	it("fails and writes nothing when an active namespace is missing from a language", () => {
-		stagePull("en", ["common", "auth", "dashboard", "guilds", "profile", "components"]);
-		stagePull("it", ["common", "auth", "dashboard", "guilds", "profile"]);
+		stagePull("en", ALL_NAMESPACES);
+		stagePull(
+			"it",
+			ALL_NAMESPACES.filter((ns) => ns !== "components"),
+		);
 
 		const result = runRemap();
 

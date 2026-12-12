@@ -1,6 +1,9 @@
 - name: release
   color: "68D7F0"
   description: Release the version
+- name: rc
+  color: "68D7F0"
+  description: Release PR only. The pre-releases from main are release candidates (-rc.N)
 - name: stale
   color: "ededed"
 - name: bug

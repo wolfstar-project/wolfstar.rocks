@@ -73,6 +73,12 @@ describe("DASHBOARD_NAV", () => {
 		expect(findDashboardNavItem("honeypot")?.requiredKey).toBe("honeypotChannel");
 	});
 
+	// The Anti-Nuke is still being tried out, so it is the one tagged BETA.
+	it("tags the Anti-Nuke as beta and no other section", () => {
+		const tagged = DASHBOARD_NAV.filter((item) => item.badge !== undefined);
+		expect(tagged.map((item) => [item.slug, item.badge])).toStrictEqual([["antinuke", "beta"]]);
+	});
+
 	// Staryl holds its switch: the dashboard has no setting to read it from.
 	it("lists Staryl's Social with the engagement modules, without a switch of the settings", () => {
 		expect(findDashboardNavItem("social")?.group).toBe("engagement");

@@ -23,14 +23,19 @@
 					<slot></slot>
 				</div>
 				<div v-if="image" class="embedMedia_XyW1ZT embedImage_XyW1ZT">
-					<img
-						:src="image.url"
-						:width="image.width"
-						:height="image.height"
-						:alt="image.alt ?? ''"
-						loading="lazy"
-						class="mana-embed-image"
-					/>
+					<DashboardZoomableImage
+						:image="{ src: image.url, alt: image.alt }"
+						class="mana-embed-zoom"
+					>
+						<img
+							:src="image.url"
+							:width="image.width"
+							:height="image.height"
+							:alt="image.alt ?? ''"
+							loading="lazy"
+							class="mana-embed-image"
+						/>
+					</DashboardZoomableImage>
 				</div>
 			</div>
 		</div>
@@ -54,6 +59,11 @@ const { title, url, color, image } = defineProps<{
 
 <style scoped>
 /* Discord caps an embed's image at 400 by 300 and keeps its ratio. */
+.mana-embed-zoom {
+	width: fit-content;
+	max-width: min(100%, 400px);
+}
+
 .mana-embed-image {
 	display: block;
 	width: auto;

@@ -2,6 +2,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { AppHeader } from "#components";
 import { mockComponent, mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 
 // Stub the auth dropdown so the header test doesn't trigger a real session fetch.
 // The stub keeps an accessible name so it doesn't introduce axe violations.
@@ -52,6 +53,27 @@ describe("AppHeader", () => {
 			expect(rows[1]!.find(".app-navbar-row-description").text()).toBe(
 				"Social updates for Discord",
 			);
+		});
+
+		it("keeps the Features panel inside the dropdown", async () => {
+			const { innerWidth, innerHeight } = window;
+			await page.viewport(1280, 900);
+			const wrapper = await mountSuspended(AppHeader, { attachTo: document.body });
+
+			try {
+				await openDesktopMenu(wrapper, "Features");
+
+				const viewport = wrapper.get<HTMLElement>(".app-navbar-viewport").element;
+				const panel = wrapper.get<HTMLElement>(".app-navbar-panel").element;
+				// Layout widths exclude the scale from the opening animation.
+				await expect.poll(() => panel.offsetWidth).toBeGreaterThan(0);
+				await expect
+					.poll(() => viewport.offsetWidth)
+					.toBeGreaterThanOrEqual(panel.offsetWidth);
+			} finally {
+				wrapper.unmount();
+				await page.viewport(innerWidth, innerHeight);
+			}
 		});
 
 		it("dismisses the panel when an entry is selected", async () => {

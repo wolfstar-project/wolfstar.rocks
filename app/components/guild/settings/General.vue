@@ -91,13 +91,15 @@
 					:tooltip="false"
 					:aria-label="chartAria"
 				/>
-				<p v-if="isChartPartial" class="mt-3 text-xs text-muted">
-					{{
-						ts("guild_settings.general.mod_actions_partial", {
-							count: CHART_ENTRY_LIMIT,
-						})
-					}}
-				</p>
+				<ManaButton
+					variant="secondary"
+					size="sm"
+					class="mt-3"
+					icon="ic:round-insights"
+					@click="goToSection('statistics')"
+				>
+					{{ ts("guild_settings.general.open_statistics") }}
+				</ManaButton>
 			</div>
 		</section>
 
@@ -296,12 +298,18 @@ const toast = useToast();
 
 const { copy, copied } = useClipboard();
 
-// The log is asked for the last seven days only; its own total is exact even
-// when the page of entries below is not.
+// The cases and commands of the last seven days are counted by the server,
+// on the calendar days of the browser's zone.
 const CHART_DAYS = 7;
-const CHART_ENTRY_LIMIT = 100;
 const now = ref(new Date());
-const activityFrom = computed(() => moderationActivityStart(now.value, CHART_DAYS).toISOString());
+const { goToSection } = useDashboardNavigation();
+const { statistics } = useGuildStatistics({ guildId: () => guildData.value?.id, days: CHART_DAYS });
+// Local midnight of the first of the seven days: the window the server counts.
+const activityFrom = computed(() => {
+	const start = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate());
+	start.setDate(start.getDate() - (CHART_DAYS - 1));
+	return start.toISOString();
+});
 
 // Recent activity is the same seven days. When they were quiet, the newest
 // entry of all says when the settings last changed, and who changed them.
@@ -325,11 +333,7 @@ const { entries: latestAuditEntries, status: latestAuditStatus } = useAuditLog({
 	limit: 1,
 });
 
-const { entries: moderationEntries, total: moderationTotal } = useModerationLog({
-	guildId: () => guildData.value?.id,
-	limit: CHART_ENTRY_LIMIT,
-	filters: computed(() => ({ from: activityFrom.value })),
-});
+const moderationTotal = computed(() => statistics.value?.cases.total ?? 0);
 // Only the count is read: one report is the smallest page the route serves.
 const { total: openReportTotal } = useReports({
 	guildId: () => guildData.value?.id,
@@ -337,21 +341,15 @@ const { total: openReportTotal } = useReports({
 	status: "Open",
 });
 
-const { total: commandTotal } = useCommandLog({
-	guildId: () => guildData.value?.id,
-	limit: 1,
-	filters: computed(() => ({ from: activityFrom.value })),
-});
+const commandTotal = computed(() => statistics.value?.commands.total ?? 0);
 
 const { locale, timeLocale } = useAppLocale();
-const activityDays = computed(() =>
-	bucketModerationActivity(moderationEntries.value, {
-		days: CHART_DAYS,
+const chartDays = computed(() =>
+	activityDays(statistics.value?.days ?? [], statistics.value?.cases.daily ?? [], {
+		format: "weekday",
 		locale: locale.value,
-		now: now.value,
 	}),
 );
-const isChartPartial = computed(() => moderationTotal.value > moderationEntries.value.length);
 
 // A count of actions is never fractional.
 const countFormat = computed(
@@ -367,7 +365,7 @@ const chartHeight = computed(() => {
 	return 180;
 });
 
-const chartDefinition = computed(() => moderationActivityChart(activityDays.value, formatCount));
+const chartDefinition = computed(() => activityChart(chartDays.value, formatCount));
 
 // A server nobody has changed yet reads differently from a quiet week.
 const hasNoActivityEver = computed(
@@ -385,7 +383,7 @@ const lastChangeNote = computed(() => {
 
 const chartAria = computed(() =>
 	ts("guild_settings.general.mod_actions_aria", {
-		days: activityDays.value.map((day) => `${day.label} ${day.count}`).join(", "),
+		days: chartDays.value.map((day) => `${day.label} ${day.count}`).join(", "),
 	}),
 );
 

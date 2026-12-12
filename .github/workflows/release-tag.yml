@@ -97,6 +97,19 @@ jobs:
             --notes-file /tmp/release-notes.md \
             --title "$VERSION"
 
+      # The beta and rc pre-releases (`deploy-beta.yml`) of this version and of older ones
+      # are obsolete now. A failure here must not fail the release.
+      - name: 🧹 Delete the pre-releases
+        if: steps.check.outputs.skip == 'false'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          node scripts/prerelease.ts obsolete "$VERSION" | while read -r tag; do
+            gh release delete "$tag" --cleanup-tag --yes || echo "::warning::Could not delete $tag"
+          done
+
   # The agent drafts the Discord announcement from the pull requests in this
   # release, with the After screenshot of their PR evidence comments, and the
   # post job waits on the discord-announcements environment: add required

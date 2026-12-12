@@ -116,16 +116,21 @@
 									/>
 								</AppInviteBody>
 							</AppInvite>
-							<img
+							<DashboardZoomableImage
 								v-for="image of item.images"
 								:key="image.url"
-								:src="image.url"
-								:width="image.width"
-								:height="image.height"
-								alt=""
-								loading="lazy"
-								class="max-h-87.5 w-auto max-w-full rounded-md"
-							/>
+								:image="{ src: image.url }"
+								class="w-fit max-w-full"
+							>
+								<img
+									:src="image.url"
+									:width="image.width"
+									:height="image.height"
+									alt=""
+									loading="lazy"
+									class="max-h-87.5 w-auto max-w-full rounded-md"
+								/>
+							</DashboardZoomableImage>
 						</template>
 						<template #actions>
 							<a
@@ -144,6 +149,8 @@
 			</template>
 		</div>
 
+		<DashboardImageViewer v-model="viewing" />
+
 		<div class="flex shrink-0 flex-col gap-2 px-4 pb-4">
 			<slot name="notice"></slot>
 			<UAlert
@@ -159,6 +166,7 @@
 
 <script setup lang="ts">
 import type { Announcement } from "#shared/types/announcement";
+import type { ViewableImage } from "~/composables/useImageViewer";
 import {
 	AppInvite,
 	AppInviteBanner,
@@ -229,6 +237,12 @@ function reactionsOf(item: Announcement) {
 }
 
 const log = useTemplateRef<HTMLElement>("log");
+
+// Any picture of a post below opens at full size, over the thread.
+const viewing = ref<ViewableImage | null>(null);
+provideImageViewer((image) => {
+	viewing.value = image;
+});
 
 // A thread opens on its newest post, as a conversation does, and is read. A
 // phone's list keeps the thread mounted but hidden: it is read once shown.

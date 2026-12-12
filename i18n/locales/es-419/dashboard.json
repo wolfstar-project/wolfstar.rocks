@@ -38,7 +38,11 @@
 			"staryl_intro": "Staryl aún no ha enviado nada aquí.",
 			"title": "Mensajes directos",
 			"unread": "{count} mensajes no leídos",
-			"wolfstar_intro": "Las publicaciones del canal de anuncios de WolfStar aparecen aquí."
+			"wolfstar_intro": "Las publicaciones del canal de anuncios de WolfStar aparecen aquí.",
+			"zoom_close": "",
+			"zoom_image": "",
+			"zoom_named": "",
+			"zoom_title": ""
 		},
 		"error_aria": "Error al cargar el panel",
 		"error_fallback": "Algo salió mal al cargar el panel. Inténtalo de nuevo o contacta a soporte si el problema persiste.",
@@ -189,6 +193,7 @@
 			"overview": "Descripción general",
 			"roles": "Roles",
 			"social": "",
+			"statistics": "",
 			"support_server": "Servidor de soporte"
 		},
 		"build_commit": "",

@@ -15,11 +15,11 @@
  * `$schema` key left on the platform from an earlier push is inert but should be
  * deleted once in the Tolgee UI.
  *
- * The Tolgee project holds all eight namespaces (3,315 base-language keys on 2026-12-12), so
- * the free plan's old 500-key cap no longer limits a push. `.github/workflows/tolgee-push.yml`
- * runs `tolgee push --languages en --force-mode OVERRIDE` on every merge that touches
- * `i18n/locales/en/`; the key limit was per-project, not per-language, so scoping a push with
- * `--languages` never reduced the key count.
+ * The Tolgee project holds all eight namespaces (3,315 base-language keys on 2026-12-12).
+ * `.github/workflows/tolgee-push.yml` runs `tolgee push --languages en --force-mode OVERRIDE`
+ * on every merge that touches `i18n/locales/en/`, after staging only the `en` files
+ * (`node scripts/tolgee-push-prepare.ts en`), so a missing file of another language cannot
+ * block the English push.
  *
  * NAMESPACES is derived from i18n/locale-features.json so the two sources
  * can't drift; `.json` suffixes are stripped to get Tolgee namespace names.
@@ -31,12 +31,12 @@ const localeFeatures = require("./i18n/locale-features.json");
 const NAMESPACES = localeFeatures.features.map((file) => file.replace(/\.json$/, ""));
 
 /**
- * Namespaces that exist locally but were never pushed to Tolgee (the ~907 keys
- * exceed the free plan's 500-key cap). `scripts/tolgee-pull-remap.ts` skips them
- * only while the platform has no copy; remove an entry once it has been pushed
- * so a missing export fails the sync again.
+ * Namespaces that exist locally but are not on Tolgee yet. `scripts/tolgee-pull-remap.ts`
+ * skips them only while the platform has no copy. Empty since `errors` and `marketing`
+ * reached the platform: a namespace missing from an export fails the sync. List a new
+ * namespace here only for the time between adding its file and its first push.
  */
-const UNPUSHED_NAMESPACES = ["errors", "marketing"];
+const UNPUSHED_NAMESPACES = [];
 
 /** Local directory → Tolgee language tag (canonical sources only). */
 const LOCALE_MAP = {
@@ -102,7 +102,6 @@ module.exports = {
 	],
 	push: {
 		forceMode: "KEEP",
-		tagNewKeys: ["migrated"],
 		files: pushEntries.map(({ source: _source, ...file }) => file),
 	},
 	pull: {
@@ -125,6 +124,6 @@ module.exports = {
 	// Exported for scripts/tolgee-push-prepare.ts
 	pushStaging: {
 		path: PUSH_STAGING_DIR,
-		files: pushEntries.map(({ source, path }) => ({ source, path })),
+		files: pushEntries.map(({ source, path, language }) => ({ source, path, language })),
 	},
 };

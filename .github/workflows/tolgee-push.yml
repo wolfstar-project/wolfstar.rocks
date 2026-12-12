@@ -2,7 +2,7 @@ name: tolgee-push
 
 # `tolgee-sync.yml` only pulls translations. This workflow is the other direction: it sends the
 # English source (the repository is its source of truth) so keys added or reworded in a pull
-# request exist on Tolgee for translators. Only `en` is pushed, so no other language is touched.
+# request exist on Tolgee for translators. Only `en-US` is pushed, so no other language is touched.
 
 on:
   push:
@@ -47,5 +47,5 @@ jobs:
         env:
           TOLGEE_API_KEY: ${{ secrets.TOLGEE_API_KEY }}
         run: |
-          node scripts/tolgee-push-prepare.ts en
-          vp exec tolgee push --languages en --force-mode OVERRIDE
+          node scripts/tolgee-push-prepare.ts en-US
+          vp exec tolgee push --languages en-US --force-mode OVERRIDE

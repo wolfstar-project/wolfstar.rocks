@@ -29,7 +29,7 @@
 		"copy_page_failed": "",
 		"copy_page_failed_description": "",
 		"copy_url": "Copiar URL",
-		"edit_article": "",
+		"edit_article": "Editar este artículo",
 		"empty": {
 			"description": "",
 			"title": ""
@@ -53,12 +53,12 @@
 			"older": "",
 			"view_all": ""
 		},
-		"toc": "",
+		"toc": "Tabla de contenido",
 		"view_markdown": ""
 	},
 	"changelog": {
 		"description": "Sigue cada lanzamiento, mejora y corrección del Proyecto WolfStar.",
-		"empty": "",
+		"empty": "Aún no se ha publicado ninguna versión.",
 		"entries": "",
 		"github_releases": "Versiones de GitHub",
 		"kind": {

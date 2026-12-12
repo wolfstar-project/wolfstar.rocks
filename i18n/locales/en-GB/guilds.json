@@ -985,7 +985,7 @@
 				},
 				"title": ""
 			},
-			"excluded_channels": "",
+			"excluded_channels": "Excluded Channels",
 			"excluded_channels_help": "Select channels that should be ignored for specific logging events. Messages and events in these channels won't be logged.",
 			"form_aria": "Channel settings form",
 			"groups": {
@@ -1007,7 +1007,7 @@
 			"routed_count": "",
 			"search_text_channels": "",
 			"subtitle": "Choose where WolfStar posts logs and which channels to ignore.",
-			"title": ""
+			"title": "Channel Settings"
 		},
 		"command_rules": {
 			"allowed_channels": "",
@@ -1114,7 +1114,7 @@
 			"on": "",
 			"reset": "Reset",
 			"save_failed": "Could not save command settings. {message}",
-			"subtitle": "Choose which commands to enable or disable on your server. Click a command for its rules.",
+			"subtitle": "Choose which commands to enable or disable on your server",
 			"title": "Commands"
 		},
 		"general": {
@@ -1131,7 +1131,7 @@
 			"mod_actions_title": "",
 			"mod_actions_total": "",
 			"need_help": "Need Help?",
-			"no_activity": "",
+			"no_activity": "No settings changes yet",
 			"no_activity_description": "",
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
@@ -1542,8 +1542,8 @@
 			"module_hint": "",
 			"responses_help": "",
 			"responses_title": "",
-			"subtitle": "",
-			"title": ""
+			"subtitle": "Configure how WolfStar handles moderation actions like bans, kicks, and mutes.",
+			"title": "Punishment Settings"
 		},
 		"modules": {
 			"active_hint": "",
@@ -2362,8 +2362,8 @@
 				"name": ""
 			},
 			"logsPrune": {
-				"description": "Receives a log message when many messages are deleted at once, for example with a prune.",
-				"name": "Bulk Delete Logs"
+				"description": "Receives a log message when messages are bulk-deleted (pruned).",
+				"name": "Prune Logs"
 			},
 			"logsReactionEmojiAdd": {
 				"description": "Receives a log message when a reaction is added to a message.",

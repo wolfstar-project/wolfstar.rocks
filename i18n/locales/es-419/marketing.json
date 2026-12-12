@@ -43,34 +43,34 @@
 			"eyebrow": "Otras apps",
 			"invite": "Invitar a {app}",
 			"logo_alt": "Logo de {app}",
-			"staryl_description": "",
+			"staryl_description": "Staryl lleva las notificaciones de Twitch en vivo y sin conexión a Discord.",
 			"title": "Dos aplicaciones, un proyecto.",
 			"wolfstar_description": "WolfStar combina moderación configurable, registro de eventos del servidor y ajustes administrados desde el panel."
 		},
 		"staryl": {
 			"commands": {
-				"description": "",
+				"description": "Usa los comandos de suscripción de Twitch de Staryl para enviar notificaciones de conexión y desconexión de streams al canal correcto.",
 				"eyebrow": "Vista previa del flujo de comandos",
-				"title": ""
+				"title": "Configura las notificaciones de Twitch con Staryl."
 			},
 			"cta": {
 				"ask_in_support": "Preguntar en soporte",
 				"eyebrow": "Staryl para Discord",
 				"invite": "Invitar a Staryl",
 				"subtitle": "Invita a Staryl ahora o únete al servidor de soporte si primero quieres hacer una pregunta.",
-				"title": ""
+				"title": "Trae a tus streamers a tu servidor."
 			},
 			"features": {
 				"command_hint": "Con {command}",
-				"description": "",
+				"description": "Una alerta en vivo con el título, el juego y la vista previa del stream, una nota de desconexión con tus propias palabras y una prueba cuando quieras revisar el canal.",
 				"eyebrow": "Lo que llega al canal",
 				"feed_body": "",
 				"feed_title": "",
 				"live_body": "El título del stream enlaza al canal, junto al juego y su portada, encima de una vista previa del stream y un botón para verlo.",
 				"live_title": "Transmitir en vivo",
 				"next": "Siguiente notificación",
-				"notifications_description": "",
-				"notifications_title": "",
+				"notifications_description": "Cada suscripción envía la actualización de conexión o desconexión de un streamer a un canal. Elige un tipo para ver qué se publica allí.",
+				"notifications_title": "Notificaciones de Twitch",
 				"offline_body": "Una suscripción sin conexión publica el mensaje que escribiste para ella, junto con la hora a la que terminó la transmisión. Las suscripciones sin conexión necesitan ese mensaje.",
 				"offline_message": "¡La transmisión de Stella terminó, gracias por verla!",
 				"offline_title": "Transmite sin conexión",
@@ -84,7 +84,7 @@
 				"test_notice": "esta es una vista previa solicitada por un administrador del servidor, no una actualización real de la transmisión.",
 				"test_notice_label": "Probar notificación",
 				"test_title": "Pruébalo",
-				"title": ""
+				"title": "Un mensaje por transmisión, en tu canal."
 			},
 			"hero": {
 				"brief_aria": "Resumen de capacidades de Staryl",
@@ -93,13 +93,13 @@
 				"kicker": "Notificaciones sociales de código abierto",
 				"release": "Versión v{version}",
 				"routing_term": "Enrutamiento",
-				"routing_value": "",
+				"routing_value": "Un streamer, un canal, un tipo de alerta por suscripción",
 				"see_work": "Mira cómo funciona Staryl",
 				"setup_term": "Configuración",
 				"setup_value": "Se ejecuta con {command}, sin necesidad de un panel",
 				"sources_term": "Fuentes",
-				"sources_value": "",
-				"subtitle": "",
+				"sources_value": "Alertas de Twitch en vivo y sin conexión hoy, próximamente habrá más fuentes",
+				"subtitle": "Staryl publica un mensaje en el canal que elijas cuando un streamer de Twitch inicia o finaliza una transmisión. Configúralo con un solo comando.",
 				"title": "Actualizaciones sociales, donde ya está tu servidor.",
 				"view_source": "Ver código fuente"
 			},
@@ -126,42 +126,42 @@
 			},
 			"proof": {
 				"eyebrow": "Lo que hace Staryl",
-				"step_1_body": "",
+				"step_1_body": "Elige al streamer. Twitch es la única fuente disponible hoy, y se planean más fuentes.",
 				"step_1_title": "Elige la fuente",
-				"step_2_body": "",
+				"step_2_body": "Cada suscripción envía la notificación de conexión o desconexión de un streamer a un canal.",
 				"step_2_title": "Dirige la actualización",
 				"step_3_body": "El equipo de un servidor agrega, elimina, muestra, restablece y prueba suscripciones con los comandos de barra diagonal de Staryl. No se necesita ningún panel.",
 				"step_3_title": "Gestiónenlo juntos",
 				"title": "Del código fuente al servidor, en un solo salto."
 			},
 			"seo": {
-				"description": "",
+				"description": "Staryl es una aplicación de Discord de código abierto del Proyecto WolfStar que publica notificaciones de transmisiones en vivo y sin conexión de Twitch en el canal que elijas.",
 				"title": "Staryl"
 			},
 			"setup": {
 				"eyebrow": "Sin necesidad de un panel",
 				"general_body": "",
 				"general_title": "",
-				"index_label": "",
+				"index_label": "El menú /setup",
 				"see_commands": "Ver los comandos",
 				"sources_body": "",
 				"sources_title": "",
 				"status_body": "",
 				"status_title": "",
-				"subtitle": "",
+				"subtitle": "Ejecuta {command} y Staryl abrirá su menú en el canal para el administrador que lo abrió. Cuatro páginas incluyen todo lo necesario para una suscripción.",
 				"title": "Configúralo desde Discord.",
 				"twitch_body": "",
 				"twitch_title": ""
 			},
 			"showcase": {
-				"add_description": "",
+				"add_description": "Agrega una nueva suscripción de Twitch para un streamer.",
 				"add_response": "✅ ¡Éxito! Cuando stella transmita en vivo, publicaré un nuevo mensaje en #staryl-notifications.",
 				"bluesky_add_response": "",
-				"channel_topic": "",
+				"channel_topic": "Configura las notificaciones de streams de Twitch con Staryl.",
 				"composer_placeholder": "Mensaje #{channel}",
-				"remove_description": "",
+				"remove_description": "Elimina una suscripción de Twitch para un streamer.",
 				"remove_response": "✅ ¡Éxito! Ya no publicaré mensajes en #staryl-notifications cuando stella transmita en vivo.",
-				"reset_description": "",
+				"reset_description": "Eliminar todas las suscripciones de Twitch de este servidor.",
 				"reset_response": "✅ ¡Listo! Se eliminaron 3 suscripciones de este servidor.",
 				"rss_add_response": "",
 				"search_placeholder": "Buscar en la sede de WolfStar",
@@ -171,12 +171,12 @@
 				"settings_hint": "",
 				"settings_intro": "",
 				"settings_placeholder": "",
-				"show_description": "",
+				"show_description": "Mostrar todas las suscripciones de Twitch para este servidor.",
 				"show_embed_offline": "lory — #staryl-notifications → Desconectado",
 				"show_embed_online": "stella — #staryl-notifications → En vivo",
 				"show_embed_title": "Suscripciones de Twitch",
 				"social_add_description": "",
-				"test_description": "",
+				"test_description": "Envía una notificación de prueba para comprobar que una suscripción existente funciona.",
 				"test_response": "✅ ¡Enviado! Revisa #staryl-notifications — así es exactamente como se verá la notificación.",
 				"timestamp": "Hoy a las 15:49"
 			}

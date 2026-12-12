@@ -155,6 +155,7 @@
 		"message_placeholder": "Raccontaci cosa ne pensi...",
 		"name": "Nome",
 		"name_placeholder": "Il tuo nome",
+		"not_delivered": "",
 		"remove_image": "",
 		"send": "Invia feedback",
 		"send_failed_description": "Impossibile inviare il feedback. Riprova.",

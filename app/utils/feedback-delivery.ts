@@ -1,5 +1,5 @@
 /** How long to wait for Sentry's answer before the feedback counts as not confirmed. */
-export const FEEDBACK_DELIVERY_TIMEOUT_MS = 10_000;
+const FEEDBACK_DELIVERY_TIMEOUT_MS = 10_000;
 
 /** What happened to a feedback once it left the browser. */
 export type FeedbackDelivery =

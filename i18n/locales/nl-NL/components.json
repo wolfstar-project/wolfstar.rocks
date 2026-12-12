@@ -155,6 +155,7 @@
 		"message_placeholder": "",
 		"name": "",
 		"name_placeholder": "",
+		"not_delivered": "",
 		"remove_image": "",
 		"send": "",
 		"send_failed_description": "",

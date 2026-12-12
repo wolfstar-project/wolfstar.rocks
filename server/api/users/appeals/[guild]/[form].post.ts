@@ -10,7 +10,7 @@ import {
 } from "#server/utils/my-appeals/route";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -88,7 +88,7 @@ export default defineWrappedResponseHandler(
 		});
 
 		auditAppealSent(event, { guildId, sender, caseId: parsed.data.caseId, formId });
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return appeal;
 	},
 	{

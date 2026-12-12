@@ -7,7 +7,6 @@ import {
 } from "#server/utils/join-guard/verify";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 
 defineRouteMeta({
 	openAPI: {
@@ -68,7 +67,7 @@ defineRouteMeta({
 export default defineWrappedResponseHandler(
 	async (event): Promise<JoinGuardVerifyResponse> => {
 		const guildId = readJoinGuardVerifyGuildParam(event);
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 
 		// Signed in or not: the route takes both, so it reads the session itself.
 		const session = await getUserSession(event).catch(() => null);

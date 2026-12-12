@@ -9,7 +9,7 @@ import {
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { JoinGuardModeratorRequestBodySchema } from "#shared/schemas/join-guard";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -93,7 +93,7 @@ export default defineWrappedResponseHandler(
 		}).catch(throwJoinGuardQueueError);
 
 		auditJoinGuardRequest(event, { body, userId: checkpoint?.userId ?? null, requestId });
-		setResponseStatus(event, 202);
+		event.res.status = 202;
 		return { id: requestId };
 	},
 	{

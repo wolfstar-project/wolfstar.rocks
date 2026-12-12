@@ -9,7 +9,7 @@ import { authorizeAppealFormManager } from "#server/utils/appeals/route";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { getRouterParam, readBody, setResponseStatus } from "nuxt/server";
+import { getRouterParam, readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -77,7 +77,7 @@ export default defineWrappedResponseHandler(
 		}).catch((error: unknown) => refuseAppealDecision(event, error));
 
 		auditAppealDecision(event, { caseId, decision, reason });
-		setResponseStatus(event, 202);
+		event.res.status = 202;
 		return { requestId };
 	},
 	{

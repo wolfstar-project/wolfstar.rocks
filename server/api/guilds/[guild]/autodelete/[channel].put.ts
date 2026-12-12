@@ -10,7 +10,7 @@ import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { parseAutoDeleteData } from "#shared/utils/auto-channels";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -118,7 +118,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditAutoChannelChange(event, "autoDelete", channelId, before, after);
-		setResponseStatus(event, before === null ? 201 : 200);
+		event.res.status = before === null ? 201 : 200;
 		return after;
 	},
 	{

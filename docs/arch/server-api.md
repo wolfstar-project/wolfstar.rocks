@@ -16,6 +16,33 @@ Read before adding or changing a route under `server/api/`.
 - `app/plugins/skew-protection.client.ts` is what makes that 409 truthful and actionable, and must not be removed while `skewProtection.updateStrategy` is `"polling"`. `isClientOutdated()` compares the `__nkpv` cookie against the server build id, but that cookie is only written by the module's Nitro middleware on document responses and by `createSkewConnection()` — a plugin that only ships with the `sse`/`ws`/adapter strategies. Marketing routes are prerendered and served statically, so a visitor entering through one keeps whatever build id last rendered an SSR document for them and every `/api/**` call 409s even though the browser runs the current build, unfixable by reloading. The plugin pins the cookie to the running build (via `resolveSkewCookie()`, whose attributes must keep matching the middleware's or the browser stores a second cookie), registers the `app:manifest:update` hook that populates `useSkewProtection().manifest` — otherwise `isAppOutdated` stays false until the lazy, `DeferredMount`-gated prompt mounts — and wraps `globalThis.fetch` to re-check the manifest on a real 409. That wrapper is the only global seam: Nuxt's auto-imported `$fetch` is a const captured from `#build/fetch` before any plugin runs, so replacing `globalThis.$fetch` would miss every existing call site, while `ofetch` resolves `globalThis.fetch` per request
 - `app/plugins/stale-build.client.ts` gets a tab out of an older build instead of leaving it failing: a tab left open across a deployment gets the 409 on every `/api/**` call, and the next dashboard section asks for a chunk the server no longer has (Nuxt's own chunk reload only covers router navigations, and `/app` loads its sections with `defineAsyncComponent`). `recover(reason)` (provided as `$staleBuild`) reloads at once when nothing is unsaved (`hasUnsavedEdits()` reads `guild:settings:changes` and `app:antinuke:dirty-policy-cards`; `hasOpenEditor()` also counts an open dialog or a focused field holding text, since several editors keep a draft until their own Save), after waking the waiting service worker so the reload is not served the old build from its precache; with unsaved edits it asks through a toast whose reload keeps them (`persistState`); a reload less than a minute old (`STALE_RELOAD_COOLDOWN_MS`) turns into the toast instead of a loop. Its triggers are the 409 and the return to a tab hidden for 5 minutes or more on a known-outdated build (both in `skew-protection.client.ts`, the second one quiet), `app:chunkError`, and the section loader of `app/pages/app.vue`. Keep new `defineAsyncComponent` loaders that sit outside the router on the same `isChunkLoadError()` check. The pure decisions are in `shared/utils/stale-build.ts`
 
+## h3 v2 conventions
+
+h3 v2 and Nitro v3 still export the h3 v1 helpers, marked `@deprecated`, so TypeScript accepts them and a later h3 major removes them. Lint refuses them in `server/**` and `test/unit/server/**` (`no-restricted-imports` in `vite.config.ts`, `H3_V1_HELPERS`). The error names the replacement.
+
+| Do not import                                                                                        | Write instead                                                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `setResponseStatus`, `getResponseStatus`, `getResponseStatusText`                                    | `event.res.status = 201`, `event.res.statusText`                    |
+| `setResponseHeader(s)`, `setHeader(s)`, `appendResponseHeader`, `appendHeader`, `defaultContentType` | `event.res.headers.set(name, value)`, `.append(name, value)`        |
+| `getRequestHeader(s)`, `getHeader(s)`                                                                | `event.req.headers.get(name)`                                       |
+| `getMethod`, `getRequestPath`                                                                        | `event.req.method`, `event.url.pathname`                            |
+| `readRawBody`, `readFormData`, `readMultipartFormData`, `getBodyStream`                              | `event.req.text()`, `.formData()`, `.body`                          |
+| `sendRedirect(event, to)`, `sendNoContent(event)`                                                    | `return redirect(to, status)`, `return noContent()` from `nitro/h3` |
+| `sendStream`, `sendIterable`, `sendWebResponse`, `sendProxy`, `createEventStream`                    | Return the stream, iterable or `Response`; `new EventStream(event)` |
+
+```ts
+export default defineWrappedResponseHandler(async (event) => {
+	const body = await readBody(event); // current h3 v2 helper, fine
+	event.res.headers.set("Cache-Control", "private, no-store");
+	event.res.status = 201;
+	return created;
+});
+```
+
+- `readBody`, `readValidatedBody`, `getQuery`, `getRouterParam` and `getRequestURL` are not deprecated. Keep using them.
+- A test builds the event with `res: { status: 200, headers: new Headers() }` (or `new H3Event(new Request(url))`) and asserts on `event.res`. It never mocks a response helper.
+- A new deprecated helper needs one entry in `H3_V1_HELPERS`. `createError` and `isError` are deprecated too but stay: the error catalogs and `server/early-plugins/evlog-expected-errors.ts` depend on them.
+
 ## OpenAPI
 
 Start the dashboard with `pnpm dev`, then export the site API from the same checkout:

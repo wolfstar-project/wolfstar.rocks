@@ -10,7 +10,7 @@ import { addSocialTwitch } from "#server/utils/social/staryl";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { SocialTwitchBodySchema } from "#shared/utils/social";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 import { safeParse } from "valibot";
 
 defineRouteMeta({
@@ -100,7 +100,7 @@ export default defineWrappedResponseHandler(
 				type: body.output.type,
 			},
 		);
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return { twitch };
 	},
 	{

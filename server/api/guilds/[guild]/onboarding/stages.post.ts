@@ -18,7 +18,7 @@ import { createOnboardingStage } from "#server/utils/onboarding/stages";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { OnboardingStageCreateBodySchema } from "#shared/schemas/onboarding";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -152,7 +152,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditOnboardingStageChange(event, null, stage, stage.name);
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return readOnboardingState(onboardingStore, guild, { facts });
 	},
 	{

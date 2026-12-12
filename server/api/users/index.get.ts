@@ -89,9 +89,8 @@ const readServerList = defineCachedFunction(
 		name: "userServerList",
 		getKey: async (event) => (await requireUserSession(event)).user.id,
 		maxAge: 15,
-		// No stale-while-revalidate: the refresh would run after the response, where
-		// the request context is gone and the request-scoped `db` throws.
-		swr: false,
+		swr: true,
+		staleMaxAge: 45,
 	},
 );
 

@@ -9,18 +9,25 @@
  * (the nightly `tolgee-sync`): between the rename and that merge a pull or a push finds no
  * language for the old tags.
  *
- * Usage (after `pnpm exec tolgee login`, no key to copy):
+ * Usage (after `pnpm exec tolgee login <personal access token>`):
  *   pnpm tolgee:rename-languages           # dry run
  *   pnpm tolgee:rename-languages --apply   # write
  *
- * It uses the token `tolgee login` stored in `~/.config/tolgee/authentication.json`, or
- * `TOLGEE_API_KEY` when that is set (a personal access token, or a project API key with the
- * `languages.edit` scope). Running it again after a rename does nothing.
+ * It uses the personal access token `tolgee login <token>` stored in the CLI's config folder
+ * (`%APPDATA%\\tolgee` on Windows, `~/.config/tolgee` on Linux), or `TOLGEE_API_KEY` when that is
+ * set (a personal access token, or a project API key with the `languages.edit` scope). A login
+ * without a token opens the browser and stores an OAuth session that cannot edit languages.
+ * Running it again after a rename does nothing.
  */
 /* oxlint-disable no-console */
 /* oxlint-disable no-underscore-dangle -- Tolgee HAL responses use `_embedded` */
 import { createRequire } from "node:module";
-import { readTolgeeAuthFile, resolveTolgeeApiKey } from "./utils/tolgee-auth.ts";
+import {
+	hasBrowserLoginOnly,
+	readTolgeeAuthFile,
+	resolveTolgeeApiKey,
+	TOLGEE_AUTH_PATH,
+} from "./utils/tolgee-auth.ts";
 import { planLanguageRenames } from "./utils/tolgee-language-renames.ts";
 
 type ProjectLanguage = Parameters<typeof planLanguageRenames>[0][number];
@@ -30,14 +37,23 @@ const config = require("../.tolgeerc.cjs") as { projectId: number };
 
 const API = (process.env.TOLGEE_API_URL || "https://app.tolgee.io").replace(/\/$/, "");
 const apply = process.argv.includes("--apply");
+const authFile = readTolgeeAuthFile();
 const apiKey = resolveTolgeeApiKey({
 	apiUrl: API,
 	projectId: config.projectId,
 	envKey: process.env.TOLGEE_API_KEY,
-	authFile: readTolgeeAuthFile(),
+	authFile,
 });
 if (!apiKey) {
-	console.error("Not logged in to Tolgee: run `pnpm exec tolgee login` (or set TOLGEE_API_KEY).");
+	console.error(
+		hasBrowserLoginOnly(API, authFile)
+			? "The Tolgee login in " +
+					TOLGEE_AUTH_PATH +
+					" is a browser login, and its scopes cannot edit languages. Create a personal access token (Tolgee > account settings > Personal access tokens), then run `pnpm exec tolgee login <token>` or set TOLGEE_API_KEY."
+			: "No Tolgee login found in " +
+					TOLGEE_AUTH_PATH +
+					". Create a personal access token (Tolgee > account settings > Personal access tokens), then run `pnpm exec tolgee login <token>` or set TOLGEE_API_KEY.",
+	);
 	process.exit(1);
 }
 

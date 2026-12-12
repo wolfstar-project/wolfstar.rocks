@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveTolgeeApiKey } from "../../../scripts/utils/tolgee-auth";
+import {
+	hasBrowserLoginOnly,
+	resolveTolgeeApiKey,
+	tolgeeConfigDir,
+} from "../../../scripts/utils/tolgee-auth";
 
 const apiUrl = "https://app.tolgee.io";
 const PROJECT_ID = 33_768;
@@ -52,5 +56,39 @@ describe("resolveTolgeeApiKey", () => {
 		expect(
 			resolveTolgeeApiKey({ apiUrl, projectId: PROJECT_ID, authFile: "not json" }),
 		).toBeUndefined();
+	});
+});
+
+describe("hasBrowserLoginOnly", () => {
+	it("is true for the OAuth session of a browser login", () => {
+		const oauth = JSON.stringify({
+			"app.tolgee.io": { user: { type: "oauth", accessToken: "x" } },
+		});
+
+		expect(hasBrowserLoginOnly(apiUrl, oauth)).toBe(true);
+		expect(
+			resolveTolgeeApiKey({ apiUrl, projectId: PROJECT_ID, authFile: oauth }),
+		).toBeUndefined();
+	});
+
+	it("is false for a personal access token or no login", () => {
+		expect(hasBrowserLoginOnly(apiUrl, authFile)).toBe(false);
+		expect(hasBrowserLoginOnly(apiUrl, undefined)).toBe(false);
+	});
+});
+
+describe("tolgeeConfigDir", () => {
+	it("follows the Tolgee CLI on each platform", () => {
+		expect(tolgeeConfigDir({ APPDATA: "/appdata" }, "win32", "/home/a")).toBe(
+			"/appdata/tolgee",
+		);
+		expect(tolgeeConfigDir({}, "linux", "/home/a")).toBe("/home/a/.config/tolgee");
+		expect(tolgeeConfigDir({ XDG_CONFIG_HOME: "/x" }, "linux", "/home/a")).toBe("/x/tolgee");
+		expect(tolgeeConfigDir({}, "darwin", "/Users/a")).toBe(
+			"/Users/a/Library/Application Support/tolgee",
+		);
+		expect(tolgeeConfigDir({ TOLGEE_CLI_CONFIG_PATH: "/custom" }, "linux", "/home/a")).toBe(
+			"/custom",
+		);
 	});
 });

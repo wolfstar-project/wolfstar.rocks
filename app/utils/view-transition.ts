@@ -40,8 +40,12 @@ export function startViewTransition(update: () => void, options: ViewTransitionO
 		active.skipTransition();
 	}
 
-	document.startViewTransition(async () => {
+	const transition = document.startViewTransition(async () => {
 		update();
 		await nextTick();
 	});
+	// A tab that is hidden when the transition starts makes the browser reject
+	// `ready` with an InvalidStateError. The update still ran, so the rejection
+	// carries nothing to handle; left alone it reaches Sentry as an unhandled one.
+	transition.ready.catch(() => undefined);
 }

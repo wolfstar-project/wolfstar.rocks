@@ -25,10 +25,6 @@ import { STALE_BUILD_ASKING_STATE } from "#shared/utils/stale-build";
 
 const { ts } = useI18n();
 
-interface DocumentWithActiveVT extends Document {
-	readonly activeViewTransition: ViewTransition | null;
-}
-
 const skewProtection = useSkewProtection();
 const isOnline = skewProtection.isOnline;
 const isAppOutdated = skewProtection.isAppOutdated;
@@ -110,17 +106,9 @@ if (import.meta.client) {
 			void getSWRegistration()
 				.then((registration) => registration?.update())
 				.catch(() => undefined);
-		if (!document.startViewTransition || effectiveReduceMotion.value) {
-			visible.value = newVal;
-			return;
-		}
-		if ((document as DocumentWithActiveVT).activeViewTransition) {
-			visible.value = newVal;
-			return;
-		}
-		document.startViewTransition(async () => {
-			visible.value = newVal;
-			await nextTick();
+		startViewTransition(() => (visible.value = newVal), {
+			reduceMotion: effectiveReduceMotion.value,
+			whenActive: "bypass",
 		});
 	});
 }

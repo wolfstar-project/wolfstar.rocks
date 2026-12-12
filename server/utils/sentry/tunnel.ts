@@ -27,7 +27,7 @@ export type TunnelDecision =
 
 /** An envelope header is one short JSON line; a longer one is not Sentry's. */
 const MAX_HEADER_BYTES = 16 * 1024;
-const NEWLINE = 0x0a;
+const NEWLINE = 10;
 const decoder = new TextDecoder();
 
 /** Reads `https://<key>@<host>/<project>`, the form Sentry gives; anything else is `undefined`. */

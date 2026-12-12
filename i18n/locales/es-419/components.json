@@ -155,6 +155,7 @@
 		"message_placeholder": "¿Qué pasó? ¿Qué esperabas que pasara?",
 		"name": "Nombre",
 		"name_placeholder": "Tu nombre",
+		"not_delivered": "",
 		"remove_image": "",
 		"send": "Enviar comentarios",
 		"send_failed_description": "No se pudieron enviar los comentarios. {message}",

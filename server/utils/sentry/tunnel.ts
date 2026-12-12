@@ -27,7 +27,7 @@ export type TunnelDecision =
 
 /** An envelope header is one short JSON line; a longer one is not Sentry's. */
 const MAX_HEADER_BYTES = 16 * 1024;
-const NEWLINE = 0x0a;
+const NEWLINE = 0x0A;
 const decoder = new TextDecoder();
 
 /** Reads `https://<key>@<host>/<project>`, the form Sentry gives; anything else is `undefined`. */
@@ -99,12 +99,6 @@ export function decideTunnel(
 	return { _tag: "Forward", url: `https://${own.host}/api/${own.projectId}/envelope/` };
 }
 
-/** What Sentry answered, for the browser SDK to read: its status and the headers that rate-limit it. */
-export interface TunnelAnswer {
-	status: number;
-	headers: Record<string, string>;
-}
-
 /** The two answers of Sentry the SDK reads: when to retry, and which categories to hold back. */
 const RELAYED_HEADERS = ["retry-after", "x-sentry-rate-limits"] as const;
 const FORWARD_TIMEOUT_MS = 8000;
@@ -112,14 +106,16 @@ const FORWARD_TIMEOUT_MS = 8000;
 /**
  * Posts the envelope, byte for byte (feedback attachments are binary), to the
  * ingest. Sentry's rate limit headers go back, so the SDK holds back as it
- * would when it talks to Sentry itself. Network failure is a 502.
+ * would when it talks to Sentry itself. Network failure is a 502. The answer is a
+ * `Response`, which a Nitro handler can return as it is: status and headers come
+ * with it, with no event helper to set them.
  */
 export async function forwardEnvelope(
 	fetcher: typeof fetch,
 	url: string,
 	body: Uint8Array,
 	clientIp: string | undefined,
-): Promise<TunnelAnswer> {
+): Promise<Response> {
 	const headers = new Headers({ "content-type": "application/x-sentry-envelope" });
 	// Without it every event would carry the address of our own server.
 	if (clientIp) {
@@ -136,16 +132,19 @@ export async function forwardEnvelope(
 		});
 	} catch {
 		// A timeout or a refused connection: the SDK keeps the envelope's outcome as a failed send.
-		return { status: 502, headers: {} };
+		return new Response(null, { status: 502 });
 	}
 
-	const relayed: Record<string, string> = {};
+	const relayed = new Headers();
 	for (const name of RELAYED_HEADERS) {
 		const value = response.headers.get(name);
 		if (value) {
-			relayed[name] = value;
+			relayed.set(name, value);
 		}
 	}
 	// A 5xx of Sentry is ours to report as a bad gateway, not as our own failure.
-	return { status: response.status >= 500 ? 502 : response.status, headers: relayed };
+	return new Response(null, {
+		status: response.status >= 500 ? 502 : response.status,
+		headers: relayed,
+	});
 }

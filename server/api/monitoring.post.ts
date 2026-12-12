@@ -4,8 +4,7 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { SENTRY_TUNNEL_MAX_BYTES } from "#shared/utils/sentry-tunnel";
 import { createError, useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
-import { getRequestIP, setResponseStatus, useRuntimeConfig } from "nuxt/server";
+import { getRequestIP, useRuntimeConfig } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -64,11 +63,8 @@ export default defineWrappedResponseHandler(
 			getRequestIP(event, { xForwardedFor: true }),
 		);
 		useLogger(event).set({ sentryTunnel: { status: answer.status, bytes: body.length } });
-		for (const [name, value] of Object.entries(answer.headers)) {
-			setResponseHeader(event, name, value);
-		}
-		setResponseStatus(event, answer.status);
-		return "";
+		// Sentry's status and rate limit headers, as a Response: h3 v2 sends it as it is.
+		return answer;
 	},
 	{
 		auth: false,

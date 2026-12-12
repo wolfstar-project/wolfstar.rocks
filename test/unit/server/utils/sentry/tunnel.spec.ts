@@ -53,7 +53,7 @@ describe("decideTunnel", () => {
 	});
 
 	it("forwards an envelope that carries binary attachments after the header", () => {
-		const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x00, 0xff]);
+		const png = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0A, 0x00, 0xFF]);
 		expect(decideTunnel(envelope({ dsn: OWN }, png), OWN, MAX)._tag).toBe("Forward");
 	});
 
@@ -112,7 +112,8 @@ describe("forwardEnvelope", () => {
 
 		const answer = await forwardEnvelope(fetcher, url, body, "203.0.113.9");
 
-		expect(answer).toEqual({ status: 200, headers: {} });
+		expect(answer.status).toBe(200);
+		expect(answer.headers.get("retry-after")).toBeNull();
 		const [calledUrl, init] = fetcher.mock.calls[0] ?? [];
 		expect(calledUrl).toBe(url);
 		expect(init?.method).toBe("POST");
@@ -133,12 +134,17 @@ describe("forwardEnvelope", () => {
 				},
 			});
 
-		expect(
-			await forwardEnvelope(fetcher as typeof fetch, url, new Uint8Array(1), undefined),
-		).toEqual({
-			status: 429,
-			headers: { "retry-after": "30", "x-sentry-rate-limits": "30:feedback:key" },
-		});
+		const answer = await forwardEnvelope(
+			fetcher as typeof fetch,
+			url,
+			new Uint8Array(1),
+			undefined,
+		);
+
+		expect(answer.status).toBe(429);
+		expect(answer.headers.get("retry-after")).toBe("30");
+		expect(answer.headers.get("x-sentry-rate-limits")).toBe("30:feedback:key");
+		expect(answer.headers.get("x-other")).toBeNull();
 	});
 
 	it("answers 502 when Sentry fails or cannot be reached", async () => {

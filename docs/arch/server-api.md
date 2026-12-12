@@ -94,3 +94,12 @@ An error with a `code` is a contract: the client reads it from the response (`er
 - Not catalogued: the refusal codes of the domain classes (`AppealQueueError`, `AutoChannelError`, onboarding's `ERROR_RESPONSES` and the like). They are closed unions with an exhaustive `Record<code, [status, message]>` table, so a rename is already a type error, and their `data.code` is part of the composables' result type. Move one into a catalog only together with the client code that reads it.
 - A new error for an existing context is one entry in its catalog; a new context is a new file, a new prefix, and a line in `shared/errors/index.ts`. The forbidden-pattern test `error-codes-from-catalogs` fails on a `code` written as a string in `createError()` under `server/`.
 - A catalog becomes an npm package only when a second repository needs the same codes; nothing here is shared yet, so they stay in the site.
+
+## Sentry tunnel
+
+The browser SDK sends its envelopes to `POST /api/monitoring` (`tunnel` in `sentry.client.config.ts`, `SENTRY_TUNNEL_PATH`), not to `*.ingest.sentry.io`: ad blockers and Brave Shields drop calls to the ingest, and the feedback with them. The route (`server/api/monitoring.post.ts`) posts the envelope, byte for byte, to Sentry; `decideTunnel()` (`server/utils/sentry/tunnel.ts`) is its pure rule.
+
+- It is no open proxy. The envelope header must name exactly this site's own DSN (`public.sentry.dsn`: same key, host and project), or the answer is 403; a body that is no envelope is 400, one over `SENTRY_TUNNEL_MAX_BYTES` (20 MiB, three feedback images and a message) is 413, a site with no DSN is 503. The target URL is built from our DSN, never from the envelope.
+- The route has no rate limit of ours: the limiter writes to KV on every call, and the SDK sends a request for each trace and log. Sentry rate limits the project; `retry-after` and `x-sentry-rate-limits` go back to the SDK.
+- `routeRules["/api/monitoring"]` raises the limits of nuxt-security's request size limiter (2 MB, 8 MB for an upload by default), or the feedback images would be refused before the handler. The CSP needs nothing new: the tunnel is `'self'`. Keep the Sentry hosts in `connect-src` until the tunnel has been on beta.
+- The server-side SDKs (Node, Worker) do not tunnel.

@@ -7,7 +7,7 @@ import { deleteAutoModerationRule } from "#server/utils/automod/rules";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { getRouterParam, setResponseStatus } from "nuxt/server";
+import { getRouterParam } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -35,7 +35,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditAutoModerationRuleChange(event, rule, null, rule.name);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

@@ -8,7 +8,6 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { AntiNukeIncidentQuerySchema } from "#shared/schemas/anti-nuke";
 import { avatarURL } from "#shared/utils/discord";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 import { getQuery } from "nuxt/server";
 
 defineRouteMeta({
@@ -83,7 +82,7 @@ export default defineWrappedResponseHandler(
 			};
 		}
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return { ...page, members };
 	},
 	{

@@ -9,7 +9,7 @@ import { createJoinGuardRule } from "#server/utils/join-guard/rules";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { JoinGuardRuleFieldsSchema } from "#shared/schemas/join-guard";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -108,7 +108,7 @@ export default defineWrappedResponseHandler(
 		const rule = await createJoinGuardRule(guild.id, input).catch(throwJoinGuardRuleError);
 
 		auditJoinGuardRuleChange(event, null, rule, rule.name);
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return rule;
 	},
 	{

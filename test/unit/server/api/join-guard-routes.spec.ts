@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => {
 		authorize: vi.fn(),
 		audit: vi.fn(),
 		body: undefined as unknown,
-		status: undefined as number | undefined,
 		requestJoinGuardModeratorAction: vi.fn(),
 		readJoinGuardRequestState: vi.fn(),
 		readVerifyMemberId: vi.fn(),
@@ -28,10 +27,6 @@ const mocks = vi.hoisted(() => {
 	globals.minutes = (n: number) => n * 60_000;
 	globals.readBody = () => Promise.resolve(mocks.body);
 	globals.getQuery = () => ({});
-	globals.setResponseStatus = (_event: unknown, status: number) => {
-		mocks.status = status;
-	};
-	globals.setResponseHeader = () => undefined;
 	globals.getUserSession = () => Promise.resolve(mocks.session);
 	return mocks;
 });
@@ -85,7 +80,10 @@ async function load(path: string): Promise<Route> {
 }
 
 function eventWith(params: Record<string, string>) {
-	return { context: { params } } as unknown as H3Event;
+	return {
+		context: { params },
+		res: { status: 200, headers: new Headers() },
+	} as unknown as H3Event;
 }
 
 const MANAGER_ROUTES = [
@@ -105,7 +103,6 @@ const MEMBER_ROUTES = [
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	mocks.status = undefined;
 	mocks.session = null;
 });
 
@@ -129,13 +126,15 @@ describe("the join guard routes of the dashboard", () => {
 			checkpoint: { userId: "300000000000000001" },
 		});
 
-		expect(await handler(eventWith({ guild: GUILD }))).toStrictEqual({ id: "55" });
+		const event = eventWith({ guild: GUILD });
+
+		expect(await handler(event)).toStrictEqual({ id: "55" });
 		expect(mocks.requestJoinGuardModeratorAction).toHaveBeenCalledWith({
 			guildId: GUILD,
 			moderatorId: MOD_SNOWFLAKE,
 			body: { kind: "Verify", checkpointId: "9" },
 		});
-		expect(mocks.status).toBe(202);
+		expect(event.res.status).toBe(202);
 		expect(mocks.audit).toHaveBeenCalledOnce();
 	});
 
@@ -258,11 +257,7 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 		(Reflect.get(globalThis, "readBody") as (...args: unknown[]) => unknown)(...args),
 	getQuery: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "getQuery") as (...args: unknown[]) => unknown)(...args),
-	setResponseStatus: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
 }));
 vi.mock("nitro/h3", async (importOriginal) => ({
 	...(await importOriginal<Record<string, unknown>>()),
-	setResponseHeader: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseHeader") as (...args: unknown[]) => unknown)(...args),
 }));

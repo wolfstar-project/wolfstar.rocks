@@ -20,6 +20,7 @@ import {
 } from "./config/runtime-config.ts";
 import { LOCALE_BUNDLES_DIR } from "./modules/i18n-locale-bundles.ts";
 import { DEFAULT_TRACES_SAMPLE_RATE } from "./shared/utils/sentry-sample-rate.ts";
+import { SENTRY_TUNNEL_MAX_BYTES } from "./shared/utils/sentry-tunnel.ts";
 
 applyWorkerEnv();
 
@@ -381,6 +382,17 @@ export default defineNuxtConfig({
 		"/": { appLayout: "default", prerender: true, robots: true },
 		"/_og/d/**": getISRConfig(60 * 60 * 24), // 1 day
 		"/api/auth/**": { isr: false, cache: false },
+		// The Sentry tunnel takes the feedback images too, which the security module's
+		// default limits (2 MB, 8 MB for an upload) refuse. Its handler checks the DSN and the size.
+		"/api/monitoring": {
+			security: {
+				requestSizeLimiter: {
+					maxRequestSizeInBytes: SENTRY_TUNNEL_MAX_BYTES,
+					maxUploadFileRequestInBytes: SENTRY_TUNNEL_MAX_BYTES,
+				},
+				xssValidator: false,
+			},
+		},
 		// No `max-age` rule on an authenticated route (`/api/users` had one): a rule's
 		// headers reach error responses too, and a browser keeps a 409 or a 401 as long
 		// as a success, so a tab that reloaded onto the new build was answered with

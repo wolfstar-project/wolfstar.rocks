@@ -5,7 +5,6 @@ import { readMyAppeals } from "#server/utils/my-appeals/list";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { MyAppealsQuerySchema } from "#shared/schemas/my-appeals";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 import { getValidatedQuery } from "nuxt/server";
 import { parse } from "valibot";
 
@@ -81,7 +80,7 @@ export default defineWrappedResponseHandler(
 			if (guild) known.unshift({ id: guild.id, name: guild.name, icon: guild.icon ?? null });
 		}
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return readMyAppeals({ userId: user.id, guilds: known });
 	},
 	{

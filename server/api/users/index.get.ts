@@ -7,7 +7,6 @@ import { UserServerListQuerySchema } from "#shared/schemas/user-server-list";
 import { createError, useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
 import { defineCachedFunction } from "nitro/cache";
-import { setResponseHeader } from "nitro/h3";
 import { getValidatedQuery } from "nuxt/server";
 import { parse } from "valibot";
 
@@ -102,7 +101,7 @@ export default defineWrappedResponseHandler(
 		if (refresh) {
 			await Promise.all([readServerList.invalidate(event), getCurrentUser.invalidate(event)]);
 		}
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return readServerList(event);
 	},
 	{

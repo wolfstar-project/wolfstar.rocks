@@ -53,7 +53,7 @@ describe("decideTunnel", () => {
 	});
 
 	it("forwards an envelope that carries binary attachments after the header", () => {
-		const png = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0A, 0x00, 0xFF]);
+		const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x00, 0xff]);
 		expect(decideTunnel(envelope({ dsn: OWN }, png), OWN, MAX)._tag).toBe("Forward");
 	});
 

@@ -15,13 +15,11 @@
  * `$schema` key left on the platform from an earlier push is inert but should be
  * deleted once in the Tolgee UI.
  *
- * Free plan key limit is 500; this repo has ~907 string keys across all eight
- * namespaces (up from ~562 across the original six, before `errors` and
- * `marketing` were added — `marketing` alone contributes ~320). The key limit
- * is per-project, not per-language, so scoping a push with `--languages` does
- * NOT reduce the key count pushed. Confirm the plan has been upgraded before
- * pushing for real; until then, keep pushes to a scratch/staging project or
- * push a reduced namespace/pattern subset.
+ * The Tolgee project holds all eight namespaces (3,315 base-language keys on 2026-12-12), so
+ * the free plan's old 500-key cap no longer limits a push. `.github/workflows/tolgee-push.yml`
+ * runs `tolgee push --languages en --force-mode OVERRIDE` on every merge that touches
+ * `i18n/locales/en/`; the key limit was per-project, not per-language, so scoping a push with
+ * `--languages` never reduced the key count.
  *
  * NAMESPACES is derived from i18n/locale-features.json so the two sources
  * can't drift; `.json` suffixes are stripped to get Tolgee namespace names.

@@ -1,4 +1,3 @@
-import type { ProjectLanguage } from "./utils/tolgee-language-renames.ts";
 /**
  * Rename the language tags of the Tolgee project to the app's locale codes, in place.
  *
@@ -10,26 +9,35 @@ import type { ProjectLanguage } from "./utils/tolgee-language-renames.ts";
  * (the nightly `tolgee-sync`): between the rename and that merge a pull or a push finds no
  * language for the old tags.
  *
- * Usage:
- *   TOLGEE_API_KEY=… node scripts/tolgee-rename-languages.ts           # dry run
- *   TOLGEE_API_KEY=… node scripts/tolgee-rename-languages.ts --apply   # write
+ * Usage (after `pnpm exec tolgee login`, no key to copy):
+ *   pnpm tolgee:rename-languages           # dry run
+ *   pnpm tolgee:rename-languages --apply   # write
  *
- * The key is a personal access token, or a project API key with the `languages.edit` scope.
- * Running it again after a rename does nothing.
+ * It uses the token `tolgee login` stored in `~/.config/tolgee/authentication.json`, or
+ * `TOLGEE_API_KEY` when that is set (a personal access token, or a project API key with the
+ * `languages.edit` scope). Running it again after a rename does nothing.
  */
 /* oxlint-disable no-console */
 /* oxlint-disable no-underscore-dangle -- Tolgee HAL responses use `_embedded` */
 import { createRequire } from "node:module";
+import { readTolgeeAuthFile, resolveTolgeeApiKey } from "./utils/tolgee-auth.ts";
 import { planLanguageRenames } from "./utils/tolgee-language-renames.ts";
+
+type ProjectLanguage = Parameters<typeof planLanguageRenames>[0][number];
 
 const require = createRequire(import.meta.url);
 const config = require("../.tolgeerc.cjs") as { projectId: number };
 
 const API = (process.env.TOLGEE_API_URL || "https://app.tolgee.io").replace(/\/$/, "");
 const apply = process.argv.includes("--apply");
-const apiKey = process.env.TOLGEE_API_KEY;
+const apiKey = resolveTolgeeApiKey({
+	apiUrl: API,
+	projectId: config.projectId,
+	envKey: process.env.TOLGEE_API_KEY,
+	authFile: readTolgeeAuthFile(),
+});
 if (!apiKey) {
-	console.error("Set TOLGEE_API_KEY (a personal access token or a project API key).");
+	console.error("Not logged in to Tolgee: run `pnpm exec tolgee login` (or set TOLGEE_API_KEY).");
 	process.exit(1);
 }
 

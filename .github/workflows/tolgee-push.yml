@@ -47,5 +47,5 @@ jobs:
         env:
           TOLGEE_API_KEY: ${{ secrets.TOLGEE_API_KEY }}
         run: |
-          node scripts/tolgee-push-prepare.ts
+          node scripts/tolgee-push-prepare.ts en
           vp exec tolgee push --languages en --force-mode OVERRIDE

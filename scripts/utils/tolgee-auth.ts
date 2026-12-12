@@ -59,7 +59,7 @@ function loginEntry(apiUrl: string, authFile: string | undefined) {
 	}
 	try {
 		const store = JSON.parse(authFile) as TolgeeAuthStore;
-		return store[new URL(apiUrl).host] ?? store["app.tolgee.io"];
+		return store[new URL(apiUrl).host];
 	} catch {
 		return undefined;
 	}

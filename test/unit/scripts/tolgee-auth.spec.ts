@@ -51,6 +51,16 @@ describe("resolveTolgeeApiKey", () => {
 		).toBe("tgpat_self");
 	});
 
+	it("never sends the token of another host", () => {
+		expect(
+			resolveTolgeeApiKey({
+				apiUrl: "https://tolgee.example.com",
+				projectId: PROJECT_ID,
+				authFile,
+			}),
+		).toBeUndefined();
+	});
+
 	it("returns nothing when there is no key and no login", () => {
 		expect(resolveTolgeeApiKey({ apiUrl, projectId: PROJECT_ID })).toBeUndefined();
 		expect(

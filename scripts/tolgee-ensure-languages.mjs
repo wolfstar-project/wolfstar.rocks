@@ -21,36 +21,37 @@ const PROJECT_ID = Number(config.projectId);
 
 /** Display metadata for tags we push (matches Wolfstar / Tolgee defaults). */
 const LANGUAGE_META = {
+	"en-US": { name: "English", originalName: "English", flagEmoji: "🇺🇸" },
 	"en-GB": {
 		name: "English (United Kingdom)",
 		originalName: "English (United Kingdom)",
 		flagEmoji: "🇬🇧",
 	},
-	"es": { name: "Spanish", originalName: "español", flagEmoji: "🇪🇸" },
+	"es-ES": { name: "Spanish", originalName: "español", flagEmoji: "🇪🇸" },
 	"es-419": {
 		name: "Spanish (Latin America)",
 		originalName: "español (Latinoamérica)",
 		flagEmoji: "🇲🇽",
 	},
-	"cs": { name: "Czech", originalName: "čeština", flagEmoji: "🇨🇿" },
-	"da": { name: "Danish", originalName: "dansk", flagEmoji: "🇩🇰" },
-	"de": { name: "German", originalName: "Deutsch", flagEmoji: "🇩🇪" },
-	"el": { name: "Greek", originalName: "Ελληνικά", flagEmoji: "🇬🇷" },
-	"fi": { name: "Finnish", originalName: "suomi", flagEmoji: "🇫🇮" },
-	"fr": { name: "French", originalName: "français", flagEmoji: "🇫🇷" },
-	"hi": { name: "Hindi", originalName: "हिन्दी", flagEmoji: "🇮🇳" },
-	"hr": { name: "Croatian", originalName: "hrvatski", flagEmoji: "🇭🇷" },
-	"hu": { name: "Hungarian", originalName: "magyar", flagEmoji: "🇭🇺" },
-	"id": { name: "Indonesian", originalName: "Indonesia", flagEmoji: "🇮🇩" },
-	"it": { name: "Italian", originalName: "italiano", flagEmoji: "🇮🇹" },
-	"ko": { name: "Korean", originalName: "한국어", flagEmoji: "🇰🇷" },
-	"lt": { name: "Lithuanian", originalName: "lietuvių", flagEmoji: "🇱🇹" },
-	"nl": { name: "Dutch", originalName: "Nederlands", flagEmoji: "🇳🇱" },
-	"pt": { name: "Portuguese", originalName: "português", flagEmoji: "🇵🇹" },
-	"ro": { name: "Romanian", originalName: "română", flagEmoji: "🇷🇴" },
-	"ru": { name: "Russian", originalName: "русский", flagEmoji: "🇷🇺" },
-	"tr": { name: "Turkish", originalName: "Türkçe", flagEmoji: "🇹🇷" },
-	"uk": { name: "Ukrainian", originalName: "українська", flagEmoji: "🇺🇦" },
+	"cs-CZ": { name: "Czech", originalName: "čeština", flagEmoji: "🇨🇿" },
+	"da-DK": { name: "Danish", originalName: "dansk", flagEmoji: "🇩🇰" },
+	"de-DE": { name: "German", originalName: "Deutsch", flagEmoji: "🇩🇪" },
+	"el-GR": { name: "Greek", originalName: "Ελληνικά", flagEmoji: "🇬🇷" },
+	"fi-FI": { name: "Finnish", originalName: "suomi", flagEmoji: "🇫🇮" },
+	"fr-FR": { name: "French", originalName: "français", flagEmoji: "🇫🇷" },
+	"hi-IN": { name: "Hindi", originalName: "हिन्दी", flagEmoji: "🇮🇳" },
+	"hr-HR": { name: "Croatian", originalName: "hrvatski", flagEmoji: "🇭🇷" },
+	"hu-HU": { name: "Hungarian", originalName: "magyar", flagEmoji: "🇭🇺" },
+	"id-ID": { name: "Indonesian", originalName: "Indonesia", flagEmoji: "🇮🇩" },
+	"it-IT": { name: "Italian", originalName: "italiano", flagEmoji: "🇮🇹" },
+	"ko-KR": { name: "Korean", originalName: "한국어", flagEmoji: "🇰🇷" },
+	"lt-LT": { name: "Lithuanian", originalName: "lietuvių", flagEmoji: "🇱🇹" },
+	"nl-NL": { name: "Dutch", originalName: "Nederlands", flagEmoji: "🇳🇱" },
+	"pt-PT": { name: "Portuguese", originalName: "português", flagEmoji: "🇵🇹" },
+	"ro-RO": { name: "Romanian", originalName: "română", flagEmoji: "🇷🇴" },
+	"ru-RU": { name: "Russian", originalName: "русский", flagEmoji: "🇷🇺" },
+	"tr-TR": { name: "Turkish", originalName: "Türkçe", flagEmoji: "🇹🇷" },
+	"uk-UA": { name: "Ukrainian", originalName: "українська", flagEmoji: "🇺🇦" },
 };
 
 function resolveApiKey() {
@@ -115,8 +116,8 @@ for (const tag of neededTags) {
 		originalName: tag,
 		flagEmoji: "🏳️",
 	};
-	if (tag === "en") {
-		console.warn(`Base language "en" missing — create it in the Tolgee UI first.`);
+	if (tag === "en-US") {
+		console.warn(`Base language "en-US" missing — create it in the Tolgee UI first.`);
 		continue;
 	}
 	await api(`/v2/projects/${PROJECT_ID}/languages`, {

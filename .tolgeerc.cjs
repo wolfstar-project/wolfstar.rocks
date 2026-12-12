@@ -2,12 +2,13 @@
  * Tolgee CLI config for WolfStar.rocks (project "Wolfstar Website", id 33768).
  *
  * Local layout: i18n/locales/{nuxtLocale}/{namespace}.json
- * Tolgee tags are shorter (cs-CZ → cs, zh-CN → zh-Hans, …). Base English
- * lives in `en/` (same content as en-US); base Spanish in `es/` (≈ es-ES).
+ * Tolgee tags are the locale codes of the app (en-US, es-ES, it-IT, …). Base English
+ * lives in `en/` (the en-US source); base Spanish in `es/` (the es-ES source).
  *
- * Push maps each file via `push.files[*].language` to those short tags. The
+ * Push maps each file via `push.files[*].language` to those tags. The
  * platform must already have matching languages — run
- * `node scripts/tolgee-ensure-languages.mjs` after creating/cloning a project.
+ * `node scripts/tolgee-ensure-languages.mjs` after creating/cloning a project, or
+ * `node scripts/tolgee-rename-languages.ts` for a project that still has the older short tags.
  *
  * The `$schema` pointer in each locale file is editor tooling metadata and never
  * migrates: push reads a stripped staging mirror (see PUSH_STAGING_DIR below) and
@@ -16,9 +17,9 @@
  * deleted once in the Tolgee UI.
  *
  * The Tolgee project holds all eight namespaces (3,315 base-language keys on 2026-12-12).
- * `.github/workflows/tolgee-push.yml` runs `tolgee push --languages en --force-mode OVERRIDE`
- * on every merge that touches `i18n/locales/en/`, after staging only the `en` files
- * (`node scripts/tolgee-push-prepare.ts en`), so a missing file of another language cannot
+ * `.github/workflows/tolgee-push.yml` runs `tolgee push --languages en-US --force-mode OVERRIDE`
+ * on every merge that touches `i18n/locales/en/`, after staging only the `en-US` files
+ * (`node scripts/tolgee-push-prepare.ts en-US`), so a missing file of another language cannot
  * block the English push.
  *
  * NAMESPACES is derived from i18n/locale-features.json so the two sources
@@ -38,31 +39,36 @@ const NAMESPACES = localeFeatures.features.map((file) => file.replace(/\.json$/,
  */
 const UNPUSHED_NAMESPACES = [];
 
-/** Local directory → Tolgee language tag (canonical sources only). */
+/**
+ * Local directory → Tolgee language tag. A tag is the app's locale code (`config/i18n.ts`):
+ * `en/` holds the `en-US` source and `es/` the `es-ES` one, every other directory is named
+ * after its code. `scripts/tolgee-rename-languages.ts` renamed the platform's older short tags
+ * (`en`, `it`, `cs`…) to these once.
+ */
 const LOCALE_MAP = {
-	"en": "en",
+	"en": "en-US",
 	"en-GB": "en-GB",
-	"es": "es",
+	"es": "es-ES",
 	"es-419": "es-419",
-	"cs-CZ": "cs",
-	"da-DK": "da",
-	"de-DE": "de",
-	"el-GR": "el",
-	"fi-FI": "fi",
-	"fr-FR": "fr",
-	"hi-IN": "hi",
-	"hr-HR": "hr",
-	"hu-HU": "hu",
-	"id-ID": "id",
-	"it-IT": "it",
-	"ko-KR": "ko",
-	"lt-LT": "lt",
-	"nl-NL": "nl",
-	"pt-PT": "pt",
-	"ro-RO": "ro",
-	"ru-RU": "ru",
-	"tr-TR": "tr",
-	"uk-UA": "uk",
+	"cs-CZ": "cs-CZ",
+	"da-DK": "da-DK",
+	"de-DE": "de-DE",
+	"el-GR": "el-GR",
+	"fi-FI": "fi-FI",
+	"fr-FR": "fr-FR",
+	"hi-IN": "hi-IN",
+	"hr-HR": "hr-HR",
+	"hu-HU": "hu-HU",
+	"id-ID": "id-ID",
+	"it-IT": "it-IT",
+	"ko-KR": "ko-KR",
+	"lt-LT": "lt-LT",
+	"nl-NL": "nl-NL",
+	"pt-PT": "pt-PT",
+	"ro-RO": "ro-RO",
+	"ru-RU": "ru-RU",
+	"tr-TR": "tr-TR",
+	"uk-UA": "uk-UA",
 };
 
 /** Tolgee language tag → Nuxt locale directory (for pull remapping). */

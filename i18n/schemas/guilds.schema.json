@@ -3388,9 +3388,6 @@
 						"mod_actions_aria": {
 							"type": "string"
 						},
-						"mod_actions_partial": {
-							"type": "string"
-						},
 						"mod_actions_title": {
 							"type": "string"
 						},
@@ -3410,6 +3407,9 @@
 							"type": "string"
 						},
 						"no_activity_yet_description": {
+							"type": "string"
+						},
+						"open_statistics": {
 							"type": "string"
 						},
 						"overview_subtitle": {
@@ -6215,6 +6215,105 @@
 							"type": "string"
 						},
 						"unavailable_title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"statistics": {
+					"type": "object",
+					"properties": {
+						"cases": {
+							"type": "string"
+						},
+						"cases_by_type": {
+							"type": "string"
+						},
+						"cases_count": {
+							"type": "string"
+						},
+						"cases_per_day": {
+							"type": "string"
+						},
+						"chart_summary": {
+							"type": "string"
+						},
+						"chart_summary_quiet": {
+							"type": "string"
+						},
+						"commands_per_day": {
+							"type": "string"
+						},
+						"day": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"failed_count": {
+							"type": "string"
+						},
+						"incidents": {
+							"type": "string"
+						},
+						"last_days": {
+							"type": "string"
+						},
+						"load_failed": {
+							"type": "string"
+						},
+						"loading_aria": {
+							"type": "string"
+						},
+						"milliseconds": {
+							"type": "string"
+						},
+						"no_cases": {
+							"type": "string"
+						},
+						"no_commands": {
+							"type": "string"
+						},
+						"open_cases": {
+							"type": "string"
+						},
+						"open_command_history": {
+							"type": "string"
+						},
+						"reports": {
+							"type": "string"
+						},
+						"response_time": {
+							"type": "string"
+						},
+						"response_time_p95": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"runs": {
+							"type": "string"
+						},
+						"runs_count": {
+							"type": "string"
+						},
+						"source_note": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"top_commands": {
+							"type": "string"
+						},
+						"totals_aria": {
+							"type": "string"
+						},
+						"window": {
+							"type": "string"
+						},
+						"window_aria": {
 							"type": "string"
 						}
 					},

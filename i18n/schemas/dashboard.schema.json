@@ -120,6 +120,18 @@
 						},
 						"wolfstar_intro": {
 							"type": "string"
+						},
+						"zoom_close": {
+							"type": "string"
+						},
+						"zoom_image": {
+							"type": "string"
+						},
+						"zoom_named": {
+							"type": "string"
+						},
+						"zoom_title": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false
@@ -569,6 +581,9 @@
 							"type": "string"
 						},
 						"social": {
+							"type": "string"
+						},
+						"statistics": {
 							"type": "string"
 						},
 						"support_server": {

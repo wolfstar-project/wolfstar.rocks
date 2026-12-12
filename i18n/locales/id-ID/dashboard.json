@@ -38,7 +38,11 @@
 			"staryl_intro": "",
 			"title": "",
 			"unread": "",
-			"wolfstar_intro": ""
+			"wolfstar_intro": "",
+			"zoom_close": "",
+			"zoom_image": "",
+			"zoom_named": "",
+			"zoom_title": ""
 		},
 		"error_aria": "",
 		"error_fallback": "",
@@ -189,6 +193,7 @@
 			"overview": "",
 			"roles": "",
 			"social": "",
+			"statistics": "",
 			"support_server": ""
 		},
 		"build_commit": "",

@@ -52,4 +52,31 @@ describe("native Nitro cached responses", () => {
 		expect(authorize).toHaveBeenCalledTimes(3);
 		expect(resolve).toHaveBeenCalledTimes(1);
 	});
+
+	it("hands the resolver the query of the request", async () => {
+		const store = new Map<string, unknown>();
+		const app = new H3();
+		app.get(
+			"/statistics",
+			defineWrappedCachedResponseHandler(
+				(event) => Object.fromEntries(event.url.searchParams),
+				{
+					rateLimit: { enabled: false },
+					maxAge: 60,
+					swr: false,
+					getKey: (event) => `query-test${event.url.search}`,
+					storage: {
+						get: <T>(key: string) => (store.get(key) as T | undefined) ?? null,
+						set: (key: string, value: unknown) => {
+							store.set(key, value);
+						},
+					},
+				},
+			),
+		);
+		const response = await app.fetch(
+			new Request("http://localhost/statistics?days=30&timeZone=Europe%2FRome"),
+		);
+		expect(await response.json()).toEqual({ days: "30", timeZone: "Europe/Rome" });
+	});
 });

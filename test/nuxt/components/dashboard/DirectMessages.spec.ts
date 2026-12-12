@@ -175,6 +175,59 @@ describe("dashboard direct messages", () => {
 		thread.unmount();
 	});
 
+	// A picture of a post is a button that opens it at full size, over the thread.
+	it("opens a post's picture at full size and closes it again", async () => {
+		const full = "https://cdn.discordapp.com/attachments/1/2/duration.png";
+		posts = [
+			{
+				...MOCK_ANNOUNCEMENTS[1]!,
+				components: [
+					{
+						components: [
+							{
+								images: [
+									{ alt: "Duration field", height: 900, url: full, width: 1500 },
+								],
+								kind: "gallery",
+							},
+						],
+						kind: "container",
+					},
+				],
+				embeds: [],
+				images: [
+					{
+						height: 600,
+						url: "https://cdn.discordapp.com/attachments/1/2/a.png",
+						width: 800,
+					},
+				],
+			},
+		];
+		const thread = await mountSuspended(DashboardDirectMessageThread, {
+			attachTo: document.body,
+		});
+
+		const open = await vi.waitFor(() => {
+			const button = thread.find('button[aria-label="View Duration field at full size"]');
+			expect(button.exists()).toBe(true);
+			return button;
+		});
+		// The attached picture has no description: it still says what the button does.
+		expect(thread.find('button[aria-label="View the image at full size"]').exists()).toBe(true);
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+		await open.trigger("click");
+		await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+		const dialog = document.querySelector('[role="dialog"]')!;
+		expect(dialog.querySelector("img")?.getAttribute("src")).toBe(full);
+		expect(dialog.textContent).toContain("Duration field");
+
+		dialog.querySelector<HTMLButtonElement>('button[aria-label="Close the image"]')!.click();
+		await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+		thread.unmount();
+	});
+
 	it("previews a newest post of images alone as one, not as no messages", async () => {
 		posts = [
 			...MOCK_ANNOUNCEMENTS,

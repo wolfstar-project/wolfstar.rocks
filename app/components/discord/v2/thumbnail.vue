@@ -1,13 +1,15 @@
 <template>
-	<SectionThumbnail
-		:as="NuxtImg"
-		:src
-		:alt
-		width="85"
-		height="85"
-		loading="lazy"
-		class="@max-[18rem]:size-16"
-	/>
+	<DashboardZoomableImage :image="{ src, alt }" class="shrink-0">
+		<SectionThumbnail
+			:as="NuxtImg"
+			:src
+			:alt
+			width="85"
+			height="85"
+			loading="lazy"
+			class="@max-[18rem]:size-16"
+		/>
+	</DashboardZoomableImage>
 </template>
 
 <script setup lang="ts">

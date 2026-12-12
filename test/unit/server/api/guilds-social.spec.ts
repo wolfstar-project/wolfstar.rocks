@@ -10,7 +10,6 @@ const { mocks } = vi.hoisted(() => {
 	const mocks = {
 		audit: vi.fn(),
 		logSet: vi.fn(),
-		status: vi.fn(),
 		readSocialState: vi.fn(),
 		setSocialEnabled: vi.fn(),
 		addSocialSubscription: vi.fn(),
@@ -30,7 +29,6 @@ const { mocks } = vi.hoisted(() => {
 	globals.readBody = () => Promise.resolve(mocks.body);
 	globals.getQuery = () => mocks.query;
 	globals.getRouterParam = (_event: unknown, name: string) => mocks.params[name];
-	globals.setResponseStatus = (_event: unknown, status: number) => mocks.status(status);
 	globals.seconds = (n: number) => n;
 
 	return { mocks };
@@ -62,7 +60,6 @@ vi.mock("evlog", async (importOriginal) => ({
 	withAuditMethods: (log: object) => ({ ...log, audit: mocks.audit }),
 }));
 
-import type { H3Event } from "h3";
 import getHandler from "#server/api/guilds/[guild]/social/index.get";
 import patchHandler from "#server/api/guilds/[guild]/social/index.patch";
 import deleteHandler from "#server/api/guilds/[guild]/social/subscriptions/[channel]/[source].delete";
@@ -72,9 +69,15 @@ import targetsHandler from "#server/api/guilds/[guild]/social/targets.get";
 import twitchDeleteHandler from "#server/api/guilds/[guild]/social/twitch/[channel]/[subscription].delete";
 import twitchEditHandler from "#server/api/guilds/[guild]/social/twitch/[channel]/[subscription].patch";
 import twitchPostHandler from "#server/api/guilds/[guild]/social/twitch/index.post";
+import { H3Event } from "h3";
 
 type Handler = (event: H3Event) => Promise<unknown>;
-const call = (handler: unknown) => (handler as Handler)({} as H3Event);
+/** The event the last call gave its handler; h3 v2 handlers fill `event.res`. */
+let lastEvent: H3Event;
+const call = (handler: unknown) => {
+	lastEvent = new H3Event(new Request("http://localhost/"));
+	return (handler as Handler)(lastEvent);
+};
 
 const subscription: SocialSubscription = {
 	channelId: CHANNEL,
@@ -187,7 +190,7 @@ describe("the Social module's routes", () => {
 				subscriptions: [subscription],
 			});
 
-			expect(mocks.status).toHaveBeenCalledWith(201);
+			expect(lastEvent.res.status).toBe(201);
 			expect(mocks.addSocialSubscription).toHaveBeenCalledWith(GUILD, MEMBER, {
 				channelId: CHANNEL,
 				message: "New post",
@@ -217,7 +220,7 @@ describe("the Social module's routes", () => {
 
 			await expect(call(postHandler)).resolves.toStrictEqual({ subscriptions: null });
 
-			expect(mocks.status).toHaveBeenCalledWith(201);
+			expect(lastEvent.res.status).toBe(201);
 			// The add went through, so it is recorded, from what was asked for.
 			expect(auditedPatch()).toStrictEqual([
 				{
@@ -520,7 +523,7 @@ describe("the Social module's routes", () => {
 
 			await expect(call(twitchPostHandler)).resolves.toStrictEqual({ twitch: [live] });
 
-			expect(mocks.status).toHaveBeenCalledWith(201);
+			expect(lastEvent.res.status).toBe(201);
 			expect(mocks.addSocialTwitch).toHaveBeenCalledWith(GUILD, MEMBER, {
 				channelId: CHANNEL,
 				message: null,
@@ -674,6 +677,4 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 		(Reflect.get(globalThis, "getQuery") as (...args: unknown[]) => unknown)(...args),
 	getRouterParam: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "getRouterParam") as (...args: unknown[]) => unknown)(...args),
-	setResponseStatus: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
 }));

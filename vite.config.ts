@@ -6,6 +6,73 @@ import baseline from "./oxlint-baseline.ts";
 
 const rootDir = import.meta.dirname;
 
+/** Every package that re-exports h3's helpers to server code. */
+const H3_MODULES = ["h3", "nitro/h3", "nuxt/server", "nitropack/runtime"];
+
+/** h3 v1 helpers that h3 v2 marks `@deprecated`, grouped by their replacement. */
+const H3_V1_HELPERS: ReadonlyArray<{ names: Array<string>; use: string }> = [
+	{
+		names: ["setResponseStatus", "getResponseStatus", "getResponseStatusText"],
+		use: "Set `event.res.status` / `event.res.statusText`, or return `new Response(body, { status })`.",
+	},
+	{
+		names: [
+			"setResponseHeader",
+			"setResponseHeaders",
+			"setHeader",
+			"setHeaders",
+			"appendResponseHeader",
+			"appendHeader",
+			"defaultContentType",
+		],
+		use: "Call `event.res.headers.set(name, value)` / `.append(name, value)`, or return `new Response(body, { headers })`.",
+	},
+	{
+		names: ["getRequestHeader", "getRequestHeaders", "getHeader", "getHeaders"],
+		use: "Read `event.req.headers.get(name)`.",
+	},
+	{
+		names: ["getMethod", "getRequestPath"],
+		use: "Read `event.req.method` / `event.url.pathname`.",
+	},
+	{
+		names: [
+			"readRawBody",
+			"readFormData",
+			"readFormDataBody",
+			"readMultipartFormData",
+			"getBodyStream",
+			"getRequestWebStream",
+		],
+		use: "Read the body from `event.req` (`.text()`, `.arrayBuffer()`, `.formData()`, `.body`).",
+	},
+	{
+		names: ["sendRedirect"],
+		use: "Return `redirect(location, status)`.",
+	},
+	{
+		names: ["sendNoContent"],
+		use: "Return `noContent(status)`.",
+	},
+	{
+		names: [
+			"sendStream",
+			"sendIterable",
+			"sendWebResponse",
+			"sendProxy",
+			"createEventStream",
+			"toWebHandler",
+		],
+		use: "Return the stream, iterable or `Response` itself (`iterable()`, `proxy()`, `new EventStream(event)`).",
+	},
+];
+
+const H3_V1_HELPER_PATTERNS = H3_V1_HELPERS.map(({ names, use }) => ({
+	group: H3_MODULES,
+	importNames: names,
+	message: `h3 v1 helper, deprecated in h3 v2 and Nitro v3. ${use}`,
+}));
+
 const AGENT_TOOLING_DIRS = [".claude/", ".agents/", ".agent/", ".skills/", ".skilld/"];
 
 function isAgentToolingPath(file: string) {
@@ -323,6 +390,14 @@ export default defineConfig({
 				files: ["scripts/**/*.ts"],
 				rules: {
 					"no-console": "off",
+				},
+			},
+			{
+				// h3 v2 and Nitro v3 still export the h3 v1 helpers, marked `@deprecated`.
+				// Server code uses the web-standard API instead (docs/arch/server-api.md#h3-v2-conventions).
+				files: ["server/**/*.ts", "test/unit/server/**/*.ts"],
+				rules: {
+					"no-restricted-imports": ["error", { patterns: H3_V1_HELPER_PATTERNS }],
 				},
 			},
 			{

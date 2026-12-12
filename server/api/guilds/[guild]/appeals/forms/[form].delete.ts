@@ -7,7 +7,7 @@ import {
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { getRouterParam, setResponseStatus } from "nuxt/server";
+import { getRouterParam } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -33,7 +33,7 @@ export default defineWrappedResponseHandler(
 		const form = await deleteAppealForm(guild.id, formId).catch(throwAppealFormError);
 
 		auditAppealFormChange(event, form, null, form.name);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

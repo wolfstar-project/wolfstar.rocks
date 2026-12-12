@@ -1,6 +1,5 @@
 import type { H3Event } from "nitro/h3";
 import { Feed } from "feed";
-import { setResponseHeader } from "nitro/h3";
 import { useRuntimeConfig } from "nuxt/server";
 import { joinURL } from "ufo";
 
@@ -41,6 +40,6 @@ export function createSiteFeed(event: H3Event, { description, path, title }: Sit
 }
 
 export function sendFeed(event: H3Event, feed: Feed): string {
-	setResponseHeader(event, "Content-Type", "application/rss+xml; charset=utf-8");
+	event.res.headers.set("Content-Type", "application/rss+xml; charset=utf-8");
 	return feed.rss2();
 }

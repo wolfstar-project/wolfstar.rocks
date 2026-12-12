@@ -29,7 +29,6 @@ const mocks = vi.hoisted(() => {
 		},
 		facts: undefined as unknown,
 		query: {} as Record<string, unknown>,
-		status: undefined as number | undefined,
 		store: undefined as unknown,
 	};
 
@@ -90,9 +89,6 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 	...(await importOriginal<Record<string, unknown>>()),
 	getQuery: () => mocks.query,
 	readBody: () => Promise.resolve(mocks.body),
-	setResponseStatus: (_event: unknown, status: number) => {
-		mocks.status = status;
-	},
 }));
 
 interface Route {
@@ -109,7 +105,10 @@ async function load(path: string): Promise<Route> {
 }
 
 function eventWith(params: Record<string, string> = {}) {
-	return { context: { params: { guild: GUILD, ...params } } } as unknown as H3Event;
+	return {
+		context: { params: { guild: GUILD, ...params } },
+		res: { status: 200, headers: new Headers() },
+	} as unknown as H3Event;
 }
 
 const ROUTES = {
@@ -188,7 +187,6 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.body = undefined;
 	mocks.query = {};
-	mocks.status = undefined;
 	mocks.facts = facts();
 	mocks.channels.createMessage.mockResolvedValue({ id: "500000000000000002" });
 	open();
@@ -238,9 +236,10 @@ describe("POST …/onboarding/stages", () => {
 		const { handler } = await load(ROUTES.create);
 		mocks.body = { revision: 2, stage: { name: "Quick check", roleId: MEMBER_ROLE } };
 
-		const state = await handler(eventWith());
+		const event = eventWith();
+		const state = await handler(event);
 
-		expect(mocks.status).toBe(201);
+		expect(event.res.status).toBe(201);
 		expect(state.revision).toBe(3);
 		expect(state.stages).toMatchObject([
 			{ challenge: "Button", maxAttempts: 3, name: "Quick check", roleId: MEMBER_ROLE },

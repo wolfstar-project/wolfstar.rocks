@@ -5,7 +5,6 @@ import { authorizeJoinGuardManager, parseJoinGuardInput } from "#server/utils/jo
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { JoinGuardQueueQuerySchema } from "#shared/schemas/join-guard";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 import { getQuery } from "nuxt/server";
 
 defineRouteMeta({
@@ -74,7 +73,7 @@ export default defineWrappedResponseHandler(
 			"query",
 		);
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return readJoinGuardQueue({ guildId: guild.id, status, cursor });
 	},
 	{

@@ -3,7 +3,10 @@ import { nextTick } from "vue";
 import { startViewTransition } from "~/utils/view-transition";
 
 interface TestDocument {
-	startViewTransition?: (callback: () => unknown) => { skipTransition: () => void };
+	startViewTransition?: (callback: () => unknown) => {
+		skipTransition: () => void;
+		ready?: Promise<void>;
+	};
 	activeViewTransition?: { skipTransition: () => void } | null;
 }
 
@@ -29,13 +32,37 @@ afterEach(() => {
 });
 
 describe("startViewTransition", () => {
+	it("does not leave an unhandled rejection when the tab is hidden", async () => {
+		const unhandled: Array<unknown> = [];
+		const onUnhandled = (reason: unknown) => {
+			unhandled.push(reason);
+		};
+		process.on("unhandledRejection", onUnhandled);
+		// A hidden document makes the browser reject `ready` with an InvalidStateError.
+		stubDocument({
+			startViewTransition: () => ({
+				skipTransition: vi.fn(),
+				ready: Promise.reject(new Error("InvalidStateError: Document hidden")),
+			}),
+			activeViewTransition: null,
+		});
+
+		startViewTransition(vi.fn());
+		await new Promise<void>((resolve) => {
+			setTimeout(resolve, 10);
+		});
+		process.off("unhandledRejection", onUnhandled);
+
+		expect(unhandled).toEqual([]);
+	});
+
 	it("starts a transition and applies the update inside it", async () => {
 		const update = vi.fn();
 		const callbacks: Array<() => unknown> = [];
 		stubDocument({
 			startViewTransition: (callback) => {
 				callbacks.push(callback);
-				return { skipTransition: vi.fn() };
+				return { skipTransition: vi.fn(), ready: Promise.resolve() };
 			},
 			activeViewTransition: null,
 		});
@@ -51,7 +78,7 @@ describe("startViewTransition", () => {
 
 	it("applies the update directly under reduced motion", () => {
 		const update = vi.fn();
-		const start = vi.fn(() => ({ skipTransition: vi.fn() }));
+		const start = vi.fn(() => ({ skipTransition: vi.fn(), ready: Promise.resolve() }));
 		stubDocument({ startViewTransition: start, activeViewTransition: null });
 
 		startViewTransition(update, { reduceMotion: true });
@@ -72,7 +99,7 @@ describe("startViewTransition", () => {
 	it("skips a running transition before starting its own", () => {
 		const update = vi.fn();
 		const skipTransition = vi.fn();
-		const start = vi.fn(() => ({ skipTransition: vi.fn() }));
+		const start = vi.fn(() => ({ skipTransition: vi.fn(), ready: Promise.resolve() }));
 		stubDocument({ startViewTransition: start, activeViewTransition: { skipTransition } });
 
 		startViewTransition(update);
@@ -84,7 +111,7 @@ describe("startViewTransition", () => {
 	it("rides along with a running transition when asked to bypass", () => {
 		const update = vi.fn();
 		const skipTransition = vi.fn();
-		const start = vi.fn(() => ({ skipTransition: vi.fn() }));
+		const start = vi.fn(() => ({ skipTransition: vi.fn(), ready: Promise.resolve() }));
 		stubDocument({ startViewTransition: start, activeViewTransition: { skipTransition } });
 
 		startViewTransition(update, { whenActive: "bypass" });

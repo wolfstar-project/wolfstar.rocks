@@ -38,10 +38,6 @@ const {
 	variant?: "solid" | "outline" | "soft" | "subtle" | "ghost" | "link";
 }>();
 
-interface DocumentWithActiveVT extends Document {
-	readonly activeViewTransition: ViewTransition | null;
-}
-
 const { ts } = useI18n();
 const { preference, setColorMode } = useAppColorMode();
 const { effectiveReduceMotion } = useReduceMotion();
@@ -93,23 +89,10 @@ const themeItems = computed<DropdownMenuItem[]>(() =>
 
 function selectTheme(value: ColorModePreference) {
 	if (preference.value === value) return;
-	startViewTransition(() => {
-		setColorMode(value);
+	startViewTransition(() => setColorMode(value), {
+		reduceMotion: effectiveReduceMotion.value,
+		whenActive: "bypass",
 	});
-}
-
-function startViewTransition(apply: () => void) {
-	if (!import.meta.client || !document.startViewTransition || effectiveReduceMotion.value) {
-		apply();
-		return;
-	}
-
-	if ((document as DocumentWithActiveVT).activeViewTransition) {
-		apply();
-		return;
-	}
-
-	document.startViewTransition(apply);
 }
 </script>
 

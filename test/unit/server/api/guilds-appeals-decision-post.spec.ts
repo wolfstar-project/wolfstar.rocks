@@ -7,7 +7,6 @@ const { mocks } = vi.hoisted(() => {
 	const mocks = {
 		audit: vi.fn(),
 		requestAppealDecision: vi.fn(),
-		setResponseStatus: vi.fn(),
 		body: {} as unknown,
 	};
 
@@ -15,7 +14,6 @@ const { mocks } = vi.hoisted(() => {
 	globals.defineWrappedResponseHandler = (fn: unknown) => fn;
 	globals.getRouterParam = () => "appeal-1";
 	globals.readBody = () => Promise.resolve(mocks.body);
-	globals.setResponseStatus = mocks.setResponseStatus;
 	globals.seconds = (n: number) => n;
 
 	return { mocks };
@@ -46,6 +44,9 @@ import postHandler from "#server/api/guilds/[guild]/appeals/[appeal]/decision.po
 import { AppealQueueError } from "#server/utils/appeals/queue-error";
 import { guildAudit } from "#shared/audit/actions";
 
+/** An event with the response h3 v2 gives a handler to fill. */
+const eventWithResponse = () =>
+	({ res: { status: 200, headers: new Headers() } }) as unknown as H3Event;
 const callHandler = postHandler as unknown as (event: H3Event) => Promise<unknown>;
 
 async function refusal(): Promise<{ statusCode: number; data: { code: string } }> {
@@ -65,9 +66,10 @@ describe("POST /api/guilds/:guild/appeals/:appeal/decision", () => {
 	});
 
 	it("asks the bot, answers 202 with the request, and audits that it was asked", async () => {
-		expect(await callHandler({} as H3Event)).toStrictEqual({ requestId: "9" });
+		const event = eventWithResponse();
+		expect(await callHandler(event)).toStrictEqual({ requestId: "9" });
 
-		expect(mocks.setResponseStatus).toHaveBeenCalledWith(expect.anything(), 202);
+		expect(event.res.status).toBe(202);
 		expect(mocks.audit).toHaveBeenCalledOnce();
 		expect(mocks.audit).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -123,6 +125,4 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 		(Reflect.get(globalThis, "getRouterParam") as (...args: unknown[]) => unknown)(...args),
 	readBody: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "readBody") as (...args: unknown[]) => unknown)(...args),
-	setResponseStatus: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
 }));

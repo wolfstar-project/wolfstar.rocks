@@ -9,7 +9,7 @@ import { parseAppealFormPatch } from "#server/utils/appeals/validation";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -96,7 +96,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditAppealFormChange(event, null, form, form.name);
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return form;
 	},
 	{

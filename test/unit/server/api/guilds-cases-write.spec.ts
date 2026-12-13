@@ -12,7 +12,6 @@ const { state, mocks } = vi.hoisted(() => {
 			botApiFetch: vi.fn(),
 			guildManager: vi.fn(),
 			isCaseModerator: vi.fn(),
-			setResponseStatus: vi.fn(),
 		},
 	};
 });
@@ -45,7 +44,6 @@ vi.mock("nuxt/server", () => ({
 	getRouterParam: () => state.caseParam,
 	readBody: () =>
 		state.body instanceof Error ? Promise.reject(state.body) : Promise.resolve(state.body),
-	setResponseStatus: mocks.setResponseStatus,
 }));
 vi.mock("evlog", async (importOriginal) => ({
 	...(await importOriginal<typeof import("evlog")>()),
@@ -70,6 +68,7 @@ const deleteCase = remove as unknown as Handler;
 function requestWith(length: number): H3Event {
 	return {
 		req: { headers: new Headers({ "content-length": String(length) }) },
+		res: { status: 200, headers: new Headers() },
 	} as unknown as H3Event;
 }
 const event = requestWith(20);
@@ -259,22 +258,26 @@ describe("DELETE /api/guilds/:guild/cases/:case", () => {
 	it("deletes through the bot, audits it and answers 204", async () => {
 		mocks.botApiFetch.mockResolvedValue(undefined);
 
-		await expect(deleteCase(event)).resolves.toBeNull();
+		const answered = requestWith(20);
+
+		await expect(deleteCase(answered)).resolves.toBeNull();
 		expect(mocks.botApiFetch).toHaveBeenCalledWith(
 			"333333333333333333",
 			"/guilds/123456789012345678/cases/a1b2c3d4",
 			{ method: "DELETE" },
 		);
-		expect(mocks.setResponseStatus).toHaveBeenCalledWith(event, 204);
+		expect(answered.res.status).toBe(204);
 		expect(mocks.audit).toHaveBeenCalledOnce();
 	});
 
 	it("audits nothing when the bot refuses", async () => {
 		mocks.botApiFetch.mockRejectedValue(botRefusal(403));
 
-		await expect(deleteCase(event)).rejects.toMatchObject({ data: { code: "forbidden" } });
+		const refused = requestWith(20);
+
+		await expect(deleteCase(refused)).rejects.toMatchObject({ data: { code: "forbidden" } });
 		expect(mocks.audit).not.toHaveBeenCalled();
-		expect(mocks.setResponseStatus).not.toHaveBeenCalled();
+		expect(refused.res.status).toBe(200);
 	});
 });
 

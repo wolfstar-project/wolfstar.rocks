@@ -41,6 +41,7 @@ import {
 	fetchGuildMemberWithRetry,
 	isDiscordUnauthorized,
 } from "#server/utils/discord/oauth";
+import { RateLimitError } from "@discordjs/rest";
 
 const fakeEvent = {} as H3Event;
 
@@ -125,6 +126,30 @@ describe("fetchGuildMemberWithRetry", () => {
 
 		expect(mockRefreshSessionTokens).toHaveBeenCalledWith(fakeEvent, { force: true });
 		expect(result).toEqual(mockMember);
+	});
+
+	it("answers 429 when Discord asks to wait longer than the client may", async () => {
+		mockGetGuildMember.mockRejectedValue(
+			new RateLimitError({
+				timeToReset: 20_000,
+				limit: 5,
+				method: "GET",
+				hash: "hash",
+				url: "https://discord.com/api/v10/users/@me/guilds/guild-1/member",
+				route: "/users/@me/guilds/:id/member",
+				majorParameter: "guild-1",
+				global: false,
+				retryAfter: 20_000,
+				sublimitTimeout: 0,
+				scope: "user",
+			}),
+		);
+
+		await expect(fetchGuildMemberWithRetry(fakeEvent, tokens, "guild-1")).rejects.toMatchObject(
+			{
+				status: 429,
+			},
+		);
 	});
 });
 

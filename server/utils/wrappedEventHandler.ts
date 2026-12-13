@@ -9,7 +9,7 @@ import { cast, isObject } from "@sapphire/utilities";
 import * as Sentry from "@sentry/nuxt";
 import { useLogger, createError } from "evlog";
 import { defineCachedHandler as cachedEventHandler } from "nitro/cache";
-import { setResponseHeader, defineEventHandler } from "nitro/h3";
+import { defineEventHandler } from "nitro/h3";
 import { type H3Error, type H3Event, type HTTPEvent, isEvent } from "nitro/h3";
 import { useKV as useStorage } from "nitro/kv";
 import { isClientOutdated } from "nuxt-skew-protection/server";
@@ -316,10 +316,10 @@ function throwRateLimited(
 		windowType: meta.windowType,
 		resetIn: details.msUntilReset,
 	});
-	setResponseHeader(event, "x-ratelimit-limit", String(meta.limit));
-	setResponseHeader(event, "x-ratelimit-remaining", "0");
-	setResponseHeader(event, "x-ratelimit-reset", String(Math.floor(details.resetAt / 1000)));
-	setResponseHeader(event, "retry-after", String(Math.ceil(details.msUntilReset / 1000)));
+	event.res.headers.set("x-ratelimit-limit", String(meta.limit));
+	event.res.headers.set("x-ratelimit-remaining", "0");
+	event.res.headers.set("x-ratelimit-reset", String(Math.floor(details.resetAt / 1000)));
+	event.res.headers.set("retry-after", String(Math.ceil(details.msUntilReset / 1000)));
 
 	Sentry.metrics.count("rate_limit.hit", 1, {
 		attributes: { route: meta.scopeKey, window_type: meta.windowType },
@@ -423,10 +423,10 @@ async function applyWrappedHandlerLogic<D>(
 		throwRateLimited(event, reservation, { id, limit, windowType, scopeKey }, log);
 	}
 
-	setResponseHeader(event, "x-ratelimit-limit", String(limit));
-	setResponseHeader(event, "x-ratelimit-remaining", String(reservation.remaining));
-	setResponseHeader(event, "x-ratelimit-reset", String(Math.floor(reservation.resetAt / 1000)));
-	setResponseHeader(event, "date", new Date().toUTCString());
+	event.res.headers.set("x-ratelimit-limit", String(limit));
+	event.res.headers.set("x-ratelimit-remaining", String(reservation.remaining));
+	event.res.headers.set("x-ratelimit-reset", String(Math.floor(reservation.resetAt / 1000)));
+	event.res.headers.set("date", new Date().toUTCString());
 
 	try {
 		return await invoke();

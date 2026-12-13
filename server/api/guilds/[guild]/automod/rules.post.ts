@@ -12,7 +12,7 @@ import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { isAutoModerationRuleType } from "#shared/utils/automod-rules";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -149,7 +149,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditAutoModerationRuleChange(event, null, rule, rule.name);
-		setResponseStatus(event, 201);
+		event.res.status = 201;
 		return rule;
 	},
 	{

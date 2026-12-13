@@ -8,7 +8,6 @@ import {
 } from "#server/utils/join-guard/route";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 
 defineRouteMeta({
 	openAPI: {
@@ -54,7 +53,7 @@ export default defineWrappedResponseHandler(
 		const state = await readJoinGuardRequestState(guild.id, requestId);
 		if (state === null) throwJoinGuardQueueError(new JoinGuardQueueError("unknown"));
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return state;
 	},
 	{

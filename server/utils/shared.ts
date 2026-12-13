@@ -1,3 +1,4 @@
+import { boundedRestOptions, observeRateLimits } from "#server/utils/discord/rest-limits";
 import { canWaitOnOtherRequests } from "#server/utils/keyed-lock";
 import { API } from "@discordjs/core/http-only";
 import { REST } from "@discordjs/rest";
@@ -30,7 +31,7 @@ function useRest() {
 		throw new Error("'NUXT_DISCORD_BOT_TOKEN' env is not defined");
 	}
 	if (canWaitOnOtherRequests()) {
-		sharedRest ??= new REST().setToken(token);
+		sharedRest ??= observeRateLimits(new REST(boundedRestOptions).setToken(token));
 		return sharedRest;
 	}
 
@@ -39,10 +40,13 @@ function useRest() {
 	// them (see `canWaitOnOtherRequests()`): there each request gets its own,
 	// without the timers that sweep its buckets.
 	const context = new H3Event(useRequest()).context;
-	context.discordRest ??= new REST({
-		handlerSweepInterval: 0,
-		hashSweepInterval: 0,
-	}).setToken(token);
+	context.discordRest ??= observeRateLimits(
+		new REST({
+			...boundedRestOptions,
+			handlerSweepInterval: 0,
+			hashSweepInterval: 0,
+		}).setToken(token),
+	);
 	return context.discordRest;
 }
 

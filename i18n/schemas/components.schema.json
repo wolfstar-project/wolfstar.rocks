@@ -469,6 +469,9 @@
 				"name_placeholder": {
 					"type": "string"
 				},
+				"not_delivered": {
+					"type": "string"
+				},
 				"remove_image": {
 					"type": "string"
 				},

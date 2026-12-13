@@ -8,7 +8,6 @@ import {
 import { deleteJoinGuardRule } from "#server/utils/join-guard/rules";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseStatus } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -38,7 +37,7 @@ export default defineWrappedResponseHandler(
 		const rule = await deleteJoinGuardRule(guild.id, ruleId).catch(throwJoinGuardRuleError);
 
 		auditJoinGuardRuleChange(event, rule, null, rule.name);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

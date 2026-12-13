@@ -29,7 +29,6 @@ const { storageState, mockIsClientOutdated, stdEnv, mockRequireUserSession, mock
 		g.requireUserSession = mockRequireUserSession;
 		g.getRequestIP = () => "203.0.113.10";
 		g.getRequestURL = () => new URL("http://localhost/api/test");
-		g.setResponseHeader = vi.fn();
 		g.defineEventHandler = (fn: unknown) => fn;
 		g.cachedEventHandler = (fn: unknown) => fn;
 		g.omit = <T extends object>(keys: (keyof T)[], obj: T) => {
@@ -175,8 +174,6 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 }));
 vi.mock("nitro/h3", async (importOriginal) => ({
 	...(await importOriginal<Record<string, unknown>>()),
-	setResponseHeader: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseHeader") as (...args: unknown[]) => unknown)(...args),
 	defineEventHandler: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "defineEventHandler") as (...args: unknown[]) => unknown)(...args),
 }));

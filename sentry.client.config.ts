@@ -1,4 +1,5 @@
 import { parseTracesSampleRate } from "#shared/utils/sentry-sample-rate";
+import { SENTRY_TUNNEL_PATH } from "#shared/utils/sentry-tunnel";
 import * as Sentry from "@sentry/nuxt";
 import { isDevelopment } from "std-env";
 import { CONSENT_COOKIE_IDS, readConsentedIds, readDocumentCookie } from "~/utils/consent";
@@ -17,6 +18,9 @@ if (sentry.dsn) {
 		// Dsn: useRuntimeConfig().public.sentry.dsn
 		// Modify depending on your custom runtime config
 		dsn: sentry.dsn,
+		// Through our own domain: ad blockers and Brave Shields drop the calls to
+		// *.ingest.sentry.io, feedback included (server/api/monitoring.post.ts).
+		tunnel: SENTRY_TUNNEL_PATH,
 		// Specify a set of allowed URLs to reduce noise from third-party services
 		// https://docs.sentry.io/platforms/javascript/guides/nuxt/configuration/options/#allowurls
 		allowUrls: [/https?:\/\/((cdn|www|beta|alpha)\.)?wolfstar\.rocks/],

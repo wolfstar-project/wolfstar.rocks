@@ -6,7 +6,7 @@ import { log } from "evlog";
 export const MAX_RATE_LIMIT_WAIT_MS = 4000;
 
 /** The longest one Discord request may take before it is aborted, in milliseconds. */
-export const DISCORD_REQUEST_TIMEOUT_MS = 8000;
+const DISCORD_REQUEST_TIMEOUT_MS = 8000;
 
 /**
  * The limits of every Discord REST client of the server. A cached resolver gives

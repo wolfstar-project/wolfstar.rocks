@@ -23,16 +23,16 @@ allowBuilds:
 
 catalogs:
     msw:
-        msw: ^3.0.8
+        msw: ^3.0.10
 
     storybook:
         "@storybook-vue/nuxt": 11.0.0
-        "@storybook/addon-a11y": ^11.0.2
-        "@storybook/addon-docs": ^11.0.2
-        "@storybook/addon-mcp": ^11.0.2
-        "@storybook/addon-themes": ^11.0.2
+        "@storybook/addon-a11y": ^11.0.3
+        "@storybook/addon-docs": ^11.0.3
+        "@storybook/addon-mcp": ^11.0.3
+        "@storybook/addon-themes": ^11.0.3
         msw-storybook-addon: ^3.0.3
-        storybook: ^11.0.2
+        storybook: ^11.0.3
 
     vite-plus:
         vite: npm:@voidzero-dev/vite-plus-core@8.4.2000

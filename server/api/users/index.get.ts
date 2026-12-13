@@ -1,4 +1,5 @@
 import type { H3Event } from "nitro/h3";
+import { withPinnedDatabase } from "#server/database/prisma";
 import { readBotGuildIds } from "#server/utils/discord/bot-guilds";
 import { invalidateGuildCache, shouldRefreshCurrentUserCache } from "#server/utils/discord/cache";
 import { getCurrentUser, transformOauthGuildsAndUser } from "#server/utils/discord/index";
@@ -70,9 +71,13 @@ const readServerList = defineCachedFunction(
 		log.set({ user: { id: user.id } });
 		log.set({ result: { guildCount: guilds.length } });
 
-		const transformedData = await transformOauthGuildsAndUser(
-			{ guilds, user },
-			{ fresh, prefetchedBotGuildIds, waitUntil: (promise) => event.waitUntil(promise) },
+		// A stale list is rebuilt after the response, where Nitro may have let go of the
+		// request context. The request's own client is held for the rebuild instead.
+		const transformedData = await withPinnedDatabase(event.context.database, () =>
+			transformOauthGuildsAndUser(
+				{ guilds, user },
+				{ fresh, prefetchedBotGuildIds, waitUntil: (promise) => event.waitUntil(promise) },
+			),
 		).catch((error) => {
 			throw createError({
 				why: "Failed to transform guilds and user data",

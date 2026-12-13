@@ -156,7 +156,7 @@
 		"eslint-plugin-regexp": "3.3.3",
 		"happy-dom": "21.0.4",
 		"jsdom": "31.0.1",
-		"knip": "6.50.0",
+		"knip": "6.55.0",
 		"msw": "catalog:msw",
 		"msw-storybook-addon": "catalog:storybook",
 		"oxlint-tsgolint": "7.0.2009",

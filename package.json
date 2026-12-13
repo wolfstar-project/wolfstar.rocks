@@ -148,7 +148,7 @@
 		"@valibot/to-json-schema": "^1.8.1",
 		"@vitest/ui": "catalog:vite-plus",
 		"changelogen": "0.6.2",
-		"cz-conventional-changelog": "4.0.1",
+		"cz-conventional-changelog": "6.1.2",
 		"daisyui": "5.8.3",
 		"discord-api-types": "0.38.58",
 		"emojibase-data": "18.0.0",

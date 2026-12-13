@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card" :aria-labelledby="headingId">
+	<section class="console-card" data-sentry-mask :aria-labelledby="headingId">
 		<div class="jg-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.joinguard.queue.title") }}</h2>
 			<span class="jg-heading-rule" aria-hidden="true"></span>

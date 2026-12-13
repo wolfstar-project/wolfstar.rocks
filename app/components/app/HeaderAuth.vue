@@ -29,6 +29,7 @@
 							style="view-transition-name: user-avatar"
 						/>
 						<span
+							data-sentry-mask
 							class="font-semibold"
 							:class="mobile ? 'inline' : 'hidden sm:inline'"
 							>{{ user.name }}</span

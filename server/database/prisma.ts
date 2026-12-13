@@ -1,4 +1,5 @@
 import type { Contract, Models } from "#server/database/generated/prisma/contract";
+import { AsyncLocalStorage } from "node:async_hooks";
 import contractJson from "#server/database/generated/prisma/contract.json" with { type: "json" };
 import { lints } from "@prisma/orm-postgres/family-runtime";
 import postgres from "@prisma/orm-postgres/runtime";
@@ -53,7 +54,24 @@ declare module "h3" {
  * binding and keeps on the event, and which `useRequest()` finds here through
  * Nitro's async context.
  */
+/**
+ * The client of a request whose work runs on after its response, such as a
+ * stale cache entry rebuilt behind it. Nitro holds its request context behind a
+ * weak reference, so once the response is out the context can be collected and
+ * `useRequest()` throws. This store holds the client itself, for as long as the
+ * work it wraps runs.
+ */
+const pinnedDatabase = new AsyncLocalStorage<Database>();
+
+export function withPinnedDatabase<T>(database: Database | undefined, run: () => T): T {
+	return database === undefined ? run() : pinnedDatabase.run(database, run);
+}
+
 function requestDatabase(): Database {
+	const pinned = pinnedDatabase.getStore();
+	if (pinned) {
+		return pinned;
+	}
 	const { database } = new H3Event(useRequest()).context;
 	if (!database) {
 		throw new Error(
@@ -63,7 +81,7 @@ function requestDatabase(): Database {
 	return database;
 }
 
-function requestScopedDatabase(): Database {
+export function requestScopedDatabase(): Database {
 	return new Proxy({} as Database, {
 		get(_target, property) {
 			const database = requestDatabase();

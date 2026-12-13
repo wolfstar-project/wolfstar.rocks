@@ -1,6 +1,21 @@
 import * as Sentry from "@sentry/nuxt";
 import { isMarketingPath } from "~/utils/marketing-routes";
 
+/**
+ * What a replay hides. Text and images show, so a recording reads as the page
+ * did. Every input stays masked, and so does what carries a person's data: an
+ * element marked `data-sentry-mask` (the signed-in name, the case and log
+ * tables, which hold member names and moderation reasons).
+ */
+const REPLAY_PRIVACY = {
+	blockAllMedia: false,
+	maskAllInputs: true,
+	maskAllText: false,
+	mask: ["[data-sentry-mask]"],
+	// `mask` hides text only, so the images inside a marked element (member avatars) are blocked.
+	block: ["[data-sentry-mask] img"],
+};
+
 /** Whether the visitor currently allows session replay; a pending load checks it again. */
 let allowed = false;
 /** Whether a withdrawal stopped the replay, as opposed to a session the sample left out. */
@@ -34,7 +49,7 @@ export function startSessionReplay(pathname: string): void {
 	pending ??= Sentry.lazyLoadIntegration("replayIntegration")
 		.then((replayIntegration) => {
 			// The visitor may have withdrawn consent while the bundle loaded.
-			if (allowed) Sentry.addIntegration(replayIntegration());
+			if (allowed) Sentry.addIntegration(replayIntegration(REPLAY_PRIVACY));
 		})
 		.catch(() => {
 			// A blocked CDN request leaves the page without a replay; a later choice retries.

@@ -1,5 +1,5 @@
 <template>
-	<div class="flex flex-col gap-5">
+	<div class="flex flex-col gap-5" data-sentry-mask>
 		<template v-if="view === 'history'">
 			<GuildCasesHistory :edits="detail?.edits ?? []" :status="status" />
 		</template>

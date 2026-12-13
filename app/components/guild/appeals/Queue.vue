@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card" :aria-labelledby="headingId">
+	<section class="console-card" data-sentry-mask :aria-labelledby="headingId">
 		<div class="queue-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.appeals.queue.title") }}</h2>
 			<span aria-hidden="true"></span>

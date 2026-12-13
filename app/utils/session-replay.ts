@@ -12,6 +12,8 @@ const REPLAY_PRIVACY = {
 	maskAllInputs: true,
 	maskAllText: false,
 	mask: ["[data-sentry-mask]"],
+	// `mask` hides text only, so the images inside a marked element (member avatars) are blocked.
+	block: ["[data-sentry-mask] img"],
 };
 
 /** Whether the visitor currently allows session replay; a pending load checks it again. */

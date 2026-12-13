@@ -85,7 +85,11 @@
 			@click="openFromRow"
 		/>
 
-		<ul class="logs-table md:hidden" :aria-label="ts('guild_cases.table_aria')">
+		<ul
+			data-sentry-mask
+			class="logs-table md:hidden"
+			:aria-label="ts('guild_cases.table_aria')"
+		>
 			<li
 				v-for="row in rows"
 				:key="row.id"

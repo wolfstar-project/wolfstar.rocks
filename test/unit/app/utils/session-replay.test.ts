@@ -99,6 +99,7 @@ describe("session replay", () => {
 			maskAllInputs: true,
 			maskAllText: false,
 			mask: ["[data-sentry-mask]"],
+			block: ["[data-sentry-mask] img"],
 		});
 	});
 

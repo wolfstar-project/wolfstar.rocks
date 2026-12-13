@@ -1,5 +1,6 @@
 <template>
 	<SelectChips
+		data-sentry-mask
 		v-model="picked"
 		v-model:query="query"
 		v-model:open="open"

@@ -23,6 +23,7 @@
 		</template>
 
 		<UTable
+			data-sentry-mask
 			:data="rows"
 			:columns="columns"
 			:aria-label="ts('guild_logs.tab_commands')"

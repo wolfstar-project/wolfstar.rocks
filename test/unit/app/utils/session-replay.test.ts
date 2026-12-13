@@ -87,6 +87,21 @@ describe("session replay", () => {
 		await vi.waitFor(() => expect(sentry.addIntegration).toHaveBeenCalledOnce());
 	});
 
+	it("shows text but masks inputs and marked personal data", async () => {
+		const factory = vi.fn(() => ({ name: "Replay" }));
+		sentry.lazyLoadIntegration.mockResolvedValue(factory);
+
+		startSessionReplay(DASHBOARD);
+
+		await vi.waitFor(() => expect(factory).toHaveBeenCalledOnce());
+		expect(factory).toHaveBeenCalledWith({
+			blockAllMedia: false,
+			maskAllInputs: true,
+			maskAllText: false,
+			mask: ["[data-sentry-mask]"],
+		});
+	});
+
 	it("never loads on marketing pages", () => {
 		startSessionReplay("/");
 		expect(sentry.lazyLoadIntegration).not.toHaveBeenCalled();

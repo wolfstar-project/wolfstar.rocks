@@ -154,8 +154,9 @@
 									>
 									Only with your consent. Sentry keeps a session identifier in
 									your browser's session storage to tie a replay together. It is
-									used only for debugging, never for advertising, and text and
-									inputs in the replay are masked.
+									used only for debugging, never for advertising, and inputs and
+									personal data in the replay, such as names, cases and logs, are
+									masked.
 								</span>
 							</li>
 							<li class="flex items-start gap-3 leading-relaxed">

@@ -183,6 +183,7 @@
 			"autopurge": "Auto-Purge",
 			"channels": "Events",
 			"commands": "Commands",
+			"errors": "Error log",
 			"home": "Home",
 			"honeypot": "Honeypot",
 			"joinguard": "Join Guard",

@@ -3355,6 +3355,174 @@
 					},
 					"additionalProperties": false
 				},
+				"errors": {
+					"type": "object",
+					"properties": {
+						"cause": {
+							"type": "object",
+							"properties": {
+								"channel_deleted": {
+									"type": "string"
+								},
+								"permissions_channel": {
+									"type": "string"
+								},
+								"permissions_server": {
+									"type": "string"
+								},
+								"refused": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"clear": {
+							"type": "string"
+						},
+						"clear_failed": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"deleted_channel": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"empty_title": {
+							"type": "string"
+						},
+						"fix": {
+							"type": "object",
+							"properties": {
+								"channel_deleted": {
+									"type": "string"
+								},
+								"permissions_channel": {
+									"type": "string"
+								},
+								"permissions_server": {
+									"type": "string"
+								},
+								"refused_access": {
+									"type": "string"
+								},
+								"refused_access_server": {
+									"type": "string"
+								},
+								"refused_member": {
+									"type": "string"
+								},
+								"refused_other": {
+									"type": "string"
+								},
+								"refused_permissions": {
+									"type": "string"
+								},
+								"refused_role": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"list_aria": {
+							"type": "string"
+						},
+						"load_failed": {
+							"type": "string"
+						},
+						"loading_aria": {
+							"type": "string"
+						},
+						"open_section": {
+							"type": "string"
+						},
+						"refresh": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						},
+						"remove_aria": {
+							"type": "string"
+						},
+						"remove_failed": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"source": {
+							"type": "object",
+							"properties": {
+								"log": {
+									"type": "string"
+								},
+								"rule_log": {
+									"type": "string"
+								},
+								"undo": {
+									"type": "object",
+									"properties": {
+										"moderationEndAddRole": {
+											"type": "string"
+										},
+										"moderationEndBan": {
+											"type": "string"
+										},
+										"moderationEndMute": {
+											"type": "string"
+										},
+										"moderationEndRemoveRole": {
+											"type": "string"
+										},
+										"moderationEndRestrictionAttachment": {
+											"type": "string"
+										},
+										"moderationEndRestrictionEmbed": {
+											"type": "string"
+										},
+										"moderationEndRestrictionEmoji": {
+											"type": "string"
+										},
+										"moderationEndRestrictionReaction": {
+											"type": "string"
+										},
+										"moderationEndRestrictionVoice": {
+											"type": "string"
+										},
+										"moderationEndSetNickname": {
+											"type": "string"
+										},
+										"moderationEndTimeout": {
+											"type": "string"
+										},
+										"moderationEndVoiceMute": {
+											"type": "string"
+										},
+										"moderationEndWarning": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"undo_other": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"general": {
 					"type": "object",
 					"properties": {

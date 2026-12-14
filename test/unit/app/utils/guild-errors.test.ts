@@ -77,6 +77,17 @@ describe("describeGuildError", () => {
 		expect(words.title).toBe('source.undo_other {"case":3}');
 	});
 
+	it("names the rule whose log failed and opens the auto-moderation", () => {
+		const words = describeGuildError(
+			entry({
+				source: { _tag: "AutoModerationRuleLog", ruleId: "rule-1", ruleName: "No invites" },
+			}),
+			text,
+		);
+		expect(words.title).toBe('source.rule_log {"rule":"No invites"}');
+		expect(words.section).toBe("automod");
+	});
+
 	it("gives the fix of the code Discord refused with", () => {
 		const refused = (code: number) =>
 			describeGuildError(entry({ cause: { _tag: "DiscordRefused", code } }), text);

@@ -51,6 +51,9 @@ function errorTitle(entry: GuildError, text: GuildErrorText): string {
 	if (entry.source._tag === "Log") {
 		return text.ts(`${KEY}.source.log`, { setting: text.setting(entry.source.key) });
 	}
+	if (entry.source._tag === "AutoModerationRuleLog") {
+		return text.ts(`${KEY}.source.rule_log`, { rule: entry.source.ruleName });
+	}
 	const taskKey = `${KEY}.source.undo.${entry.source.task}`;
 	const params = { case: entry.source.caseId };
 	return text.has(taskKey)
@@ -77,11 +80,23 @@ function refusedFix(code: number, channel: string | null, text: GuildErrorText):
 	}
 }
 
+/** The section that holds what a failed log was sent by: its setting, or the auto-moderation rule. */
+function settingSection(entry: GuildError): string | null {
+	switch (entry.source._tag) {
+		case "Log":
+			return logSettingSection(entry.source.key);
+		case "AutoModerationRuleLog":
+			return "automod";
+		case "ModerationUndo":
+			return null;
+	}
+}
+
 /** What failed, why, and how to fix it. */
 export function describeGuildError(entry: GuildError, text: GuildErrorText): GuildErrorWords {
 	const title = errorTitle(entry, text);
 	const channel = channelLabel(entry.channelId, text);
-	const section = entry.source._tag === "Log" ? logSettingSection(entry.source.key) : null;
+	const section = settingSection(entry);
 	const { cause } = entry;
 
 	switch (cause._tag) {

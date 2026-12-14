@@ -1153,6 +1153,7 @@
 			"retry": "Try again",
 			"source": {
 				"log": "Couldn't send {setting}",
+				"rule_log": "Couldn't send the log of the auto-moderation rule {rule}",
 				"undo": {
 					"moderationEndAddRole": "Couldn't take back the role of case #{case}",
 					"moderationEndBan": "Couldn't lift the ban of case #{case}",

@@ -1153,6 +1153,7 @@
 			"retry": "",
 			"source": {
 				"log": "",
+				"rule_log": "",
 				"undo": {
 					"moderationEndAddRole": "",
 					"moderationEndBan": "",

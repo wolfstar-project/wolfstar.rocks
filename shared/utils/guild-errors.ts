@@ -39,6 +39,8 @@ const SourceSchema = variant("_tag", [
 		task: string(),
 		caseId: pipe(number(), integer(), minValue(1)),
 	}),
+	/** Sending the log of an auto-moderation rule to the log channel of the rule. */
+	object({ _tag: literal("AutoModerationRuleLog"), ruleId: string(), ruleName: string() }),
 ]);
 
 const CauseSchema = variant("_tag", [

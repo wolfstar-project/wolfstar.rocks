@@ -3463,6 +3463,9 @@
 								"log": {
 									"type": "string"
 								},
+								"rule_log": {
+									"type": "string"
+								},
 								"undo": {
 									"type": "object",
 									"properties": {

@@ -553,6 +553,9 @@
 						"commands": {
 							"type": "string"
 						},
+						"errors": {
+							"type": "string"
+						},
 						"home": {
 							"type": "string"
 						},

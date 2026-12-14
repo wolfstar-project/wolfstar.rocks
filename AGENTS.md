@@ -107,6 +107,7 @@ pnpm vp run build:lunaria        # Build Lunaria status.json
 pnpm tolgee:push                 # Push extracted strings to Tolgee (project 33768)
 pnpm tolgee:pull                 # Pull translations from Tolgee and remap into i18n/locales/
 pnpm tolgee:ensure-languages     # Create any Tolgee project languages missing from .tolgeerc.cjs
+pnpm tolgee:rename-languages     # Rename Tolgee languages to the app's locale codes (dry run; --apply writes, docs/arch/i18n.md)
 pnpm test                        # Run all Vitest projects
 pnpm test:unit                   # Run unit tests
 pnpm test:nuxt                   # Nuxt component/API tests

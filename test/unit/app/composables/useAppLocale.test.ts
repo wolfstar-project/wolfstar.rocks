@@ -48,6 +48,7 @@ describe("createLocaleSelector", () => {
 		const switchLocale = vi.fn().mockImplementation((code: string) =>
 			promise.then(() => {
 				currentLocale = code;
+				return code;
 			}),
 		);
 		const setPreferredLocale = vi.fn();

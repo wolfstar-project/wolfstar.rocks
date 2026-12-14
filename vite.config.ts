@@ -149,7 +149,7 @@ export default defineConfig({
 					setWithoutGet: true,
 				},
 			],
-			"eqeqeq": "warn",
+			"eqeqeq": ["warn", "always", { null: "ignore" }],
 			"new-cap": [
 				"error",
 				{
@@ -166,6 +166,49 @@ export default defineConfig({
 			"e18e/prefer-array-some": "error",
 			"no-cond-assign": ["error", "always"],
 			"no-console": "warn",
+			// Framework, library and tagged-union names that start with an underscore.
+			"no-underscore-dangle": [
+				"warn",
+				{
+					allow: [
+						"__h3_error__",
+						"__vtCallCount",
+						"__wolfstarMswServer",
+						"__WB_MANIFEST",
+						"_asyncData",
+						"_asyncDataPromises",
+						"_codes",
+						"_counter",
+						"_data",
+						"_prefix",
+						"_prepare",
+						"_raw",
+						"_tag",
+						"_useDashboard",
+						"_useGuildData",
+					],
+				},
+			],
+			// Vue composables are not React hooks, and Nuxt calls some of them behind a condition.
+			"react/hooks": "off",
+			"react/capitalized-calls": "off",
+			// A stylesheet is imported for its side effect.
+			"import/no-unassigned-import": [
+				"warn",
+				{
+					allow: [
+						"**/*.css",
+						"dotenv/config",
+						"axe-core",
+						"./setup-common",
+						"#server/plugins/**",
+					],
+				},
+			],
+			// The last `then` of a chain has nothing to hand on.
+			"promise/always-return": ["warn", { ignoreLastCallback: true }],
+			// Worker `postMessage` has no target origin.
+			"unicorn/require-post-message-target-origin": "off",
 			"no-debugger": "warn",
 			"no-empty": [
 				"error",
@@ -635,6 +678,8 @@ export default defineConfig({
 		},
 	},
 	test: {
+		// Logs from tests that pass are expected noise; a failing test still prints its own.
+		silent: "passed-only",
 		projects: [
 			{
 				resolve: {

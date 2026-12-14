@@ -27,6 +27,7 @@ mockNuxtImport("useGuildSettingsChanges", () => () => ({
 	setGuildSettingsChanges: mockSetGuildSettingsChanges,
 	removeChange: vi.fn(),
 	resetGuildSettingsChanges: vi.fn(),
+	resetCounter: ref(0),
 }));
 
 mockNuxtImport("useGuildData", () => () => ({

@@ -19,6 +19,7 @@ export default defineNuxtPlugin({
 
 		nuxtApp.$setMissingHandler((locale, key, routeName) => {
 			if (OPTIONAL_PAGE_TITLE_KEY.test(key)) return;
+			// oxlint-disable-next-line no-console -- a development aid, printed to the console on purpose
 			console.warn(`[i18n] Missing key '${key}' in '${locale}' for route '${routeName}'`);
 		});
 	},

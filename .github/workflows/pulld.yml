@@ -20,12 +20,12 @@ concurrency:
 
 # Pulld needs these to post reviews, push fixes, and read checks.
 permissions:
-  id-token: write
-  contents: write
-  pull-requests: write
-  issues: write
-  checks: read
-  statuses: read
+  id-token: write # Prove the run identity to the Pulld relay (OIDC).
+  contents: write # Push fixes to the pull request branch.
+  pull-requests: write # Post reviews and replies.
+  issues: write # Answer issue comments and labels.
+  checks: read # Read check results for the review.
+  statuses: read # Read commit statuses for the review.
 
 jobs:
   pulld:

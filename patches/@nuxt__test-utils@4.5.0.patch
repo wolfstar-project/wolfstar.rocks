@@ -1,0 +1,12 @@
+diff --git a/dist/utils-39b2554f.mjs b/dist/utils-39b2554f.mjs
+index 16f938f1923b46fd12874e8e310c8818c929e44d..10de776ae695c7b0cea039eb699faf8dc9e72ae2 100644
+--- a/dist/utils-39b2554f.mjs
++++ b/dist/utils-39b2554f.mjs
+@@ -193,6 +193,7 @@ function resolveH3Package(rootDir, appDir, modulesDir, nuxt) {
+ 	if (!h3Info) {
+ 		let nitroMajor = !isNonNitroBuilder && engine?.name === "nitro" && typeof engine.major === "number" ? engine.major : !isNonNitroBuilder && serverBuilderPkg === "@nuxt/nitropack-server" ? 2 : void 0;
+ 		const nuxtServerIntegration = getPackageInfo(!isNonNitroBuilder && serverBuilderPkg || "@nuxt/nitro-server", [appDir, rootDir]);
++		if (nitroMajor === void 0 && getPackageInfo("nitro", rootDir)) nitroMajor = 3;
+ 		if (nitroMajor === void 0) {
+ 			const pkg = nuxtServerIntegration?.packageJson;
+ 			nitroMajor = Boolean(pkg?.dependencies?.nitro || pkg?.dependencies?.["nitro-nightly"] || pkg?.peerDependencies?.nitro || pkg?.peerDependencies?.["nitro-nightly"]) ? 3 : 2;

@@ -240,7 +240,7 @@ overrides:
 
 patchedDependencies:
   '@i18n-micro/path-strategy@2.1.0': 55e3f259a3c3963862856707a3f1be9a6322036d103a205130eef9c19ff23bb1
-  '@nuxt/test-utils@4.4.0': 5c6e9381cfd89a37ff12c6ba5ac9e1c765a744791492fba99fe52730e86b06cc
+  '@nuxt/test-utils@4.5.0': 877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755
   nuxt-i18n-micro@4.1.4: 3e15676c6a5a72d9dcdbb492f5a00fd2a3549c41dff8f1e74132e02d871be251
   nuxt-studio@1.8.2: 4277d31bab9ebc1bb1543793883aeffd5673c7595f2a33ecd30329e55dac11c9
   ocache@0.3.2: 912bde292109b09b0200244d7b1823ddd950e5215c69eec5f22c214692def278
@@ -294,7 +294,7 @@ importers:
         version: 4.13.2(98c0fcbe38201b4ccc5fd96dca3d70a0)
       '@nuxtjs/better-auth':
         specifier: ^0.3.19
-        version: 0.3.19(0f41e160f69d17e3e22c3a0dab1614bc)
+        version: 0.3.19(3d21501f6a738866145389cc67e6f226)
       '@nuxtjs/html-validator':
         specifier: 2.1.0
         version: 2.1.0(magicast@0.5.5)(vitest@5.1.2)
@@ -462,8 +462,8 @@ importers:
         specifier: 1.1.7
         version: 1.1.7(@electric-sql/pglite@0.3.15)(@nuxt/schema@4.7.1)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(acorn@8.19.2)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@electric-sql/pglite@0.3.15))(dotenv@18.0.10)(encoding@0.1.14)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(mlly@1.8.2)(rolldown@1.4.0)(rollup@4.71.0)(srvx@1.0.10)(supports-color@10.2.2)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vitest@5.1.2)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0))
       '@nuxt/test-utils':
-        specifier: 4.4.0
-        version: 4.4.0(patch_hash=5c6e9381cfd89a37ff12c6ba5ac9e1c765a744791492fba99fe52730e86b06cc)(621615ea2964978fdc9f7bdea787f8c0)
+        specifier: 4.5.0
+        version: 4.5.0(patch_hash=877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755)(7db2e851e9cbadc42d1b6fbee4159365)
       '@redstardev/nuxt-msw':
         specifier: 2.2.0
         version: 2.2.0(ea6cda06a9e6dcb9da1705e1155e99eb)
@@ -1018,20 +1018,12 @@ packages:
     resolution: {integrity: sha512-7Wctjq6f7c1CPz8sPpkwUnz8yRgVANkpNupb81q432FjcJg4l+Sw7XANdNSdWfAKq0IHI0JTcUeK5dxs/HrGPw==}
     engines: {node: '>= 20.12.0'}
 
-  '@clack/core@1.5.1':
-    resolution: {integrity: sha512-iHTrHA8MtVuLl2TfZySmcKv1qO2PoyC9Z7pfSDozEuV5vtY3/wcOPKJXlqJ5Oq2Cx5DDGQGAMVx6HZfRRoVEbQ==}
-    engines: {node: '>= 20.12.0'}
-
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
     engines: {node: '>= 20.12.0'}
 
   '@clack/prompts@1.5.0':
     resolution: {integrity: sha512-wKh+wTjmrUoUdkZg8KpJO5X+p9PWV+KE9mePseq9UYWkukgTKsGS47RRL2HstwVcvDQH+PenrPJWII8+MfiiyA==}
-    engines: {node: '>= 20.12.0'}
-
-  '@clack/prompts@1.8.1':
-    resolution: {integrity: sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==}
     engines: {node: '>= 20.12.0'}
 
   '@clack/prompts@1.9.0':
@@ -2837,12 +2829,13 @@ packages:
     peerDependencies:
       '@nuxt/kit': '>=3.0.0'
 
-  '@nuxt/test-utils@4.4.0':
-    resolution: {integrity: sha512-ptXsLEdlh676GVNDwFiFjAbttuTRUq3MBlJFGYqQQK4+IKS2Qo9dhxjqkckxFIuIoy5VjquZVARq+q+yKQR/6w==}
+  '@nuxt/test-utils@4.5.0':
+    resolution: {integrity: sha512-f+dZAoMuf8MIT6HQyzFlgACrIyskt27P+2BHoX3HT4dYWCLla8XL1yPpV76/uA0Ep3ky+SRnW/iD1rSQ8cwW9A==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
     peerDependencies:
       '@cucumber/cucumber': '>=11.0.0'
       '@jest/globals': '>=30.0.0'
+      '@nuxt/schema': ^3.21.0 || ^4.0.0 || ^5.0.0-0
       '@playwright/test': ^1.43.1
       '@testing-library/vue': ^8.0.1
       '@vitest/ui': '*'
@@ -2852,12 +2845,16 @@ packages:
       jsdom: '>=27.4.0'
       nuxt: ^3.21.0 || ^4.0.0 || ^5.0.0-0
       playwright-core: ^1.43.1
+      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
       vitest: 5.1.2
       vue: ^3.5.0
+      vue-router: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@cucumber/cucumber':
         optional: true
       '@jest/globals':
+        optional: true
+      '@nuxt/schema':
         optional: true
       '@playwright/test':
         optional: true
@@ -2877,7 +2874,11 @@ packages:
         optional: true
       playwright-core:
         optional: true
+      vite:
+        optional: true
       vitest:
+        optional: true
+      vue-router:
         optional: true
 
   '@nuxt/ui@4.13.2':
@@ -13063,11 +13064,6 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 1.0.5
 
-  '@clack/core@1.5.1':
-    dependencies:
-      fast-wrap-ansi: 0.2.4
-      sisteransi: 1.0.5
-
   '@clack/core@1.6.0':
     dependencies:
       fast-string-width: 3.0.2
@@ -13077,13 +13073,6 @@ snapshots:
   '@clack/prompts@1.5.0':
     dependencies:
       '@clack/core': 1.4.0
-      fast-string-width: 3.0.2
-      fast-wrap-ansi: 0.2.4
-      sisteransi: 1.0.5
-
-  '@clack/prompts@1.8.1':
-    dependencies:
-      '@clack/core': 1.5.1
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.4
       sisteransi: 1.0.5
@@ -15334,9 +15323,9 @@ snapshots:
       rc9: 3.1.0
       std-env: 4.3.0
 
-  '@nuxt/test-utils@4.4.0(patch_hash=5c6e9381cfd89a37ff12c6ba5ac9e1c765a744791492fba99fe52730e86b06cc)(621615ea2964978fdc9f7bdea787f8c0)':
+  '@nuxt/test-utils@4.5.0(patch_hash=877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755)(7db2e851e9cbadc42d1b6fbee4159365)':
     dependencies:
-      '@clack/prompts': 1.8.1
+      '@clack/prompts': 1.9.0
       '@nuxt/devtools-kit': 3.4.4(00f7bd7cd9b12e869eb80fa496b992ba)
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.4.0)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.0)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
       consola: 3.4.2
@@ -15358,6 +15347,7 @@ snapshots:
       vitest-environment-nuxt: 2.0.0
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)
     optionalDependencies:
+      '@nuxt/schema': 4.7.1
       '@playwright/test': 1.66.0
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vue/test-utils': 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))
@@ -15366,10 +15356,11 @@ snapshots:
       jsdom: 31.0.1(@noble/hashes@2.5.0)
       nuxt: 4.7.1(948a7ba43dada35640e304457e58689b)
       playwright-core: 1.66.0
+      vite: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1)'
       vitest: 5.1.2(095e0f5993b216d0287c79707d4e6c17)
+      vue-router: 5.7.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.0)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0))
     transitivePeerDependencies:
       - '@farmfe/core'
-      - '@nuxt/schema'
       - '@oxc-project/types'
       - '@rsbuild/core'
       - '@rspack/core'
@@ -15384,7 +15375,6 @@ snapshots:
       - rolldown
       - rollup
       - unloader
-      - vite
       - webpack
 
   '@nuxt/ui@4.13.2(98c0fcbe38201b4ccc5fd96dca3d70a0)':
@@ -15638,7 +15628,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxtjs/better-auth@0.3.19(0f41e160f69d17e3e22c3a0dab1614bc)':
+  '@nuxtjs/better-auth@0.3.19(3d21501f6a738866145389cc67e6f226)':
     dependencies:
       '@nuxt/devtools-kit': 4.3.0(927bf99671d5c6b4187b5be461f8e007)
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.4.0)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.0)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
@@ -15657,7 +15647,7 @@ snapshots:
       ufo: 1.6.4
       zod: 4.6.7
     optionalDependencies:
-      '@nuxt/test-utils': 4.4.0(patch_hash=5c6e9381cfd89a37ff12c6ba5ac9e1c765a744791492fba99fe52730e86b06cc)(621615ea2964978fdc9f7bdea787f8c0)
+      '@nuxt/test-utils': 4.5.0(patch_hash=877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755)(7db2e851e9cbadc42d1b6fbee4159365)
     transitivePeerDependencies:
       - '@nuxt/schema'
       - confbox
@@ -26195,7 +26185,7 @@ snapshots:
 
   vitest-environment-nuxt@2.0.0:
     dependencies:
-      '@nuxt/test-utils': 4.4.0(patch_hash=5c6e9381cfd89a37ff12c6ba5ac9e1c765a744791492fba99fe52730e86b06cc)(621615ea2964978fdc9f7bdea787f8c0)
+      '@nuxt/test-utils': 4.5.0(patch_hash=877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755)(7db2e851e9cbadc42d1b6fbee4159365)
 
   vitest@5.1.2(095e0f5993b216d0287c79707d4e6c17):
     dependencies:

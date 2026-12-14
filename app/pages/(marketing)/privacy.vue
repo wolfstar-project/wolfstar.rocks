@@ -154,9 +154,9 @@
 									>
 									Only with your consent. Sentry keeps a session identifier in
 									your browser's session storage to tie a replay together. It is
-									used only for debugging, never for advertising, and inputs and
-									personal data in the replay, such as names, cases and logs, are
-									masked.
+									used only for debugging, never for advertising, and the replay
+									masks all text and inputs, such as names, cases and logs, and
+									blocks images.
 								</span>
 							</li>
 							<li class="flex items-start gap-3 leading-relaxed">
@@ -337,9 +337,10 @@
 							Session replays capture user interactions (clicks, scrolls, navigation)
 							to help us understand how errors occur, and are recorded only on the
 							dashboard and only if you turned session replay on in Cookie settings.
-							Text and form inputs are masked. Turning it off in Cookie settings stops
-							the replay at once. Error reports themselves do not depend on that
-							choice. Questions about this processing go to
+							All text and form inputs are masked and images are blocked. Turning it
+							off in Cookie settings stops the replay at once. Error reports
+							themselves do not depend on that choice. Questions about this processing
+							go to
 							<NuxtLink to="mailto:contact@wolfstar.rocks"
 								>contact@wolfstar.rocks</NuxtLink
 							>.

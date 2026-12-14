@@ -13,6 +13,25 @@ const { startSessionReplay, stopSessionReplay } = await import("~/utils/session-
 
 const DASHBOARD = "/app";
 
+interface ReplayOptions {
+	blockAllMedia?: boolean;
+	maskAllInputs?: boolean;
+	maskAllText?: boolean;
+	mask?: Array<string>;
+	block?: Array<string>;
+}
+
+/** Starts the replay and returns the options its integration was created with. */
+async function startAndReadOptions(): Promise<ReplayOptions | undefined> {
+	const factory = vi.fn<(options: ReplayOptions) => object>(() => ({ name: "Replay" }));
+	sentry.lazyLoadIntegration.mockResolvedValue(factory);
+
+	startSessionReplay(DASHBOARD);
+
+	await vi.waitFor(() => expect(factory).toHaveBeenCalledOnce());
+	return factory.mock.calls[0]?.[0];
+}
+
 function createReplay(recording: boolean) {
 	const replay = {
 		getReplayId: vi.fn(() => (replay.recording ? "replay-id" : undefined)),
@@ -87,17 +106,20 @@ describe("session replay", () => {
 		await vi.waitFor(() => expect(sentry.addIntegration).toHaveBeenCalledOnce());
 	});
 
-	it("shows text but masks inputs and marked personal data", async () => {
-		const factory = vi.fn(() => ({ name: "Replay" }));
-		sentry.lazyLoadIntegration.mockResolvedValue(factory);
+	it("masks all text and inputs and blocks all media, with no unmasked region", async () => {
+		const options = await startAndReadOptions();
 
-		startSessionReplay(DASHBOARD);
-
-		await vi.waitFor(() => expect(factory).toHaveBeenCalledOnce());
-		expect(factory).toHaveBeenCalledWith({
-			blockAllMedia: false,
+		expect(options).toMatchObject({
+			blockAllMedia: true,
 			maskAllInputs: true,
-			maskAllText: false,
+			maskAllText: true,
+		});
+		expect(options).not.toHaveProperty("unmask");
+		expect(options).not.toHaveProperty("unblock");
+	});
+
+	it("keeps the data-sentry-mask selectors for marked surfaces", async () => {
+		expect(await startAndReadOptions()).toMatchObject({
 			mask: ["[data-sentry-mask]"],
 			block: ["[data-sentry-mask] img"],
 		});

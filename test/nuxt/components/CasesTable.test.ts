@@ -55,9 +55,7 @@ describe("CasesTable", () => {
 		mockTotal.value = 0;
 		mockStatus.value = "success";
 
-		const component = await mountSuspended(CasesTable, {
-			props: { guildId: "123456" },
-		});
+		const component = await mountSuspended(CasesTable);
 
 		expect(component.html()).toContain("No cases found");
 	});
@@ -121,9 +119,7 @@ describe("CasesTable", () => {
 		mockTotal.value = 1;
 		mockStatus.value = "success";
 
-		const component = await mountSuspended(CasesTable, {
-			props: { guildId: "123456" },
-		});
+		const component = await mountSuspended(CasesTable);
 
 		expect(component.html()).toContain("100");
 		expect(component.html()).toContain("TargetUser");

@@ -152,15 +152,15 @@ describe("GuildSettingsAccess", () => {
 		input.value = "REMOVE";
 		input.dispatchEvent(new Event("input"));
 		await vi.waitFor(() => {
-			const submit = [...document.querySelectorAll("button")]
-				.filter((button) => button.textContent?.trim() === "Remove legacy nodes")
-				.at(-1) as HTMLButtonElement;
+			const submit = [...document.querySelectorAll("button")].findLast(
+				(button) => button.textContent?.trim() === "Remove legacy nodes",
+			) as HTMLButtonElement;
 			expect(submit.disabled).toBe(false);
 		});
 		(
-			[...document.querySelectorAll("button")]
-				.filter((button) => button.textContent?.trim() === "Remove legacy nodes")
-				.at(-1) as HTMLButtonElement
+			[...document.querySelectorAll("button")].findLast(
+				(button) => button.textContent?.trim() === "Remove legacy nodes",
+			) as HTMLButtonElement
 		).click();
 
 		await vi.waitFor(() => expect(mockSetGuildSettings).toHaveBeenCalled());

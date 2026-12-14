@@ -106,16 +106,15 @@ shellEmulator: true
 # level above its own file, but Nitro v3 bundles it deeper below `server/`, so
 # server-rendered pages showed raw keys. The patch walks up to the `public/`
 # that holds them.
-# @nuxt/test-utils: it looks for the h3 of `registerEndpoint` next to
-# `@nuxt/nitro-server`. The patch resolves `nitro` from the app instead, so the
-# stubbed endpoints get the same h3 v2 event as the server code.
+# @nuxt/test-utils: detect the app's Nitro v3 dependency before the builder
+# exposes its engine so registerEndpoint receives h3 v2 events.
 patchedDependencies:
-    "@nuxt/test-utils@4.4.0": patches/@nuxt__test-utils@4.4.0.patch
     nuxt-studio@1.8.2: patches/nuxt-studio@1.8.2.patch
     "@i18n-micro/path-strategy@2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
     nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
     ocache@0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
+    "@nuxt/test-utils@4.5.0": patches/@nuxt__test-utils@4.5.0.patch
 permissions:
     "@cloudflare/oxlint-config":
         skills: true

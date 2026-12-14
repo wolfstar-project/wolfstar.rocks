@@ -981,7 +981,8 @@ export default defineNuxtConfig({
 			// Without a token nothing is uploaded, yet the plugins still regenerate
 			// every chunk's source map to inject debug ids: that was most of the
 			// server bundling time, enough to time out a Workers build.
-			disable: !sentryBuild.authToken,
+			upload: Boolean(sentryBuild.authToken),
+			injectDebugIds: Boolean(sentryBuild.authToken),
 			filesToDeleteAfterUpload: [".*/**/public/**/*.map", ".output/**/public/**/*.map"],
 		},
 	},

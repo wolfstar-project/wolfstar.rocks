@@ -281,10 +281,10 @@ describe("modules guild settings", () => {
 
 		await nextTick();
 
-		const configureButtons = wrapper
+		const configureButton = wrapper
 			.findAll("button")
-			.filter((button) => button.text().includes("Configure"));
-		await configureButtons[0]!.trigger("click");
+			.find((button) => button.text().includes("Configure"));
+		await configureButton!.trigger("click");
 		await nextTick();
 
 		expect(useActiveGuild().section.value).toBe("moderation");

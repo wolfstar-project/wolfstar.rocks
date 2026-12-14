@@ -47,6 +47,7 @@ export function startSessionReplay(pathname: string): void {
 	}
 
 	pending ??= Sentry.lazyLoadIntegration("replayIntegration")
+		// oxlint-disable-next-line promise/always-return -- the chain only performs the side effect
 		.then((replayIntegration) => {
 			// The visitor may have withdrawn consent while the bundle loaded.
 			if (allowed) Sentry.addIntegration(replayIntegration(REPLAY_PRIVACY));

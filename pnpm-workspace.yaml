@@ -42,8 +42,6 @@ catalogs:
         "@vitest/coverage-v8": 5.1.2
         "@vitest/ui": 5.1.2
 
-dedupePeers: true
-
 # Prisma client resolution + Sentry OpenTelemetry instrumentation loaders
 hoistPattern:
     - "*prisma*"

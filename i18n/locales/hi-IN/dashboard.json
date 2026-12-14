@@ -183,6 +183,7 @@
 			"autopurge": "",
 			"channels": "",
 			"commands": "",
+			"errors": "",
 			"home": "",
 			"honeypot": "",
 			"joinguard": "",

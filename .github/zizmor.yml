@@ -1,4 +1,12 @@
 rules:
+  # Pulld answers comments and issues by design; its relay gates the actor, and
+  # the job only runs for users the workflow condition allows.
+  dangerous-triggers:
+    ignore:
+      - pulld.yml
+  excessive-permissions:
+    ignore:
+      - pulld.yml
   stale-action-refs:
     ignore:
       # lunariajs/action has no tag refs; keep the branch commit hash-pinned.

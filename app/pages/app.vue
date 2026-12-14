@@ -154,6 +154,7 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 	autopurge: sectionComponent(() => import("~/components/guild/settings/AutoPurge.vue"), "table"),
 	channels: sectionComponent(() => import("~/components/guild/settings/Channels.vue"), "form"),
 	commands: sectionComponent(() => import("~/components/guild/settings/Commands.vue"), "form"),
+	errors: sectionComponent(() => import("~/components/guild/settings/Errors.vue"), "table"),
 	moderation: sectionComponent(
 		() => import("~/components/guild/settings/Moderation.vue"),
 		"form",

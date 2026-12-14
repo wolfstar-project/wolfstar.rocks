@@ -183,6 +183,7 @@
 			"autopurge": "Auto-pulizia",
 			"channels": "Eventi",
 			"commands": "Comandi",
+			"errors": "",
 			"home": "Home",
 			"honeypot": "",
 			"joinguard": "",

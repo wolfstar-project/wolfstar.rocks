@@ -183,6 +183,7 @@
 			"autopurge": "Purga automática",
 			"channels": "",
 			"commands": "Comandos",
+			"errors": "",
 			"home": "Inicio",
 			"honeypot": "Señuelo",
 			"joinguard": "Unirse a Guard",

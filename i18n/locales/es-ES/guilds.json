@@ -1117,6 +1117,62 @@
 			"subtitle": "Elige qué comandos activar o desactivar en tu servidor",
 			"title": "Comandos"
 		},
+		"errors": {
+			"cause": {
+				"channel_deleted": "",
+				"permissions_channel": "",
+				"permissions_server": "",
+				"refused": ""
+			},
+			"clear": "",
+			"clear_failed": "",
+			"count": "",
+			"deleted_channel": "",
+			"description": "",
+			"empty": "",
+			"empty_title": "",
+			"fix": {
+				"channel_deleted": "",
+				"permissions_channel": "",
+				"permissions_server": "",
+				"refused_access": "",
+				"refused_access_server": "",
+				"refused_member": "",
+				"refused_other": "",
+				"refused_permissions": "",
+				"refused_role": ""
+			},
+			"list_aria": "",
+			"load_failed": "",
+			"loading_aria": "",
+			"open_section": "",
+			"refresh": "",
+			"remove": "",
+			"remove_aria": "",
+			"remove_failed": "",
+			"retry": "",
+			"source": {
+				"log": "",
+				"rule_log": "",
+				"undo": {
+					"moderationEndAddRole": "",
+					"moderationEndBan": "",
+					"moderationEndMute": "",
+					"moderationEndRemoveRole": "",
+					"moderationEndRestrictionAttachment": "",
+					"moderationEndRestrictionEmbed": "",
+					"moderationEndRestrictionEmoji": "",
+					"moderationEndRestrictionReaction": "",
+					"moderationEndRestrictionVoice": "",
+					"moderationEndSetNickname": "",
+					"moderationEndTimeout": "",
+					"moderationEndVoiceMute": "",
+					"moderationEndWarning": ""
+				},
+				"undo_other": ""
+			},
+			"title": ""
+		},
 		"general": {
 			"copy_server_id": "Copiar ID del servidor",
 			"ephemeral_responses": "",

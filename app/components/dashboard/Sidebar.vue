@@ -117,6 +117,9 @@ const { ts } = useI18n();
 const { guildData } = useGuildData();
 const { guildSettings } = useGuildSettings();
 const { goToSection, section } = useDashboardNavigation();
+const { activeGuildId } = useActiveGuild();
+// The count of the error log, so a failure is seen without opening the page.
+const { total: errorCount } = useGuildErrors(activeGuildId);
 const { isGroupOpen, isPinned, recent, recordVisit, toggleGroup, togglePin } =
 	useDashboardNavPrefs();
 
@@ -152,14 +155,19 @@ function toBadge(badge: DashboardNavBadge | undefined) {
 	};
 }
 
+function rowCount(slug: string): number | null {
+	if (slug === "modules")
+		return guildSettings.value ? countEnabledModules(guildSettings.value) : null;
+	// No count while nothing failed: a 0 beside the entry would read as something to look at.
+	if (slug === "errors") return errorCount.value ? errorCount.value : null;
+	return null;
+}
+
 function toRow(item: DashboardNavItem) {
 	return {
 		badge: toBadge(item.badge),
 		comingSoon: item.comingSoon === true,
-		count:
-			item.slug === "modules" && guildSettings.value
-				? countEnabledModules(guildSettings.value)
-				: null,
+		count: rowCount(item.slug),
 		group: item.group,
 		icon: item.icon,
 		id: item.slug,

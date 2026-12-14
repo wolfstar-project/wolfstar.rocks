@@ -40,7 +40,7 @@ describe("DASHBOARD_NAV", () => {
 		expect(missing).toStrictEqual([]);
 	});
 
-	it("sorts the modules into the categories, the events among them, and keeps Commands and Logs out", () => {
+	it("sorts the modules into the categories, the events among them, and keeps Commands, Logs and the Error log out", () => {
 		const slugsOf = (group: DashboardNavGroup) =>
 			DASHBOARD_NAV.filter((item) => item.group === group).map((item) => item.slug);
 
@@ -57,7 +57,7 @@ describe("DASHBOARD_NAV", () => {
 		]);
 		expect(slugsOf("utility")).toStrictEqual(["roles", "automessage"]);
 		expect(slugsOf("engagement")).toStrictEqual(["onboarding", "social"]);
-		expect(slugsOf("tools")).toStrictEqual(["commands", "access", "logs"]);
+		expect(slugsOf("tools")).toStrictEqual(["commands", "access", "logs", "errors"]);
 		expect(findDashboardNavItem("commands")?.moduleKey).toBeUndefined();
 	});
 

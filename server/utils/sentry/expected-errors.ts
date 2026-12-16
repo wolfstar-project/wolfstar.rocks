@@ -4,7 +4,7 @@ import { isError } from "nitro/h3";
 import { isNuxtError } from "nuxt/server";
 
 /** The HTTP errors the app raises on purpose. */
-export const EXPECTED_HTTP_STATUSES: ReadonlySet<number> = new Set([400, 401, 403, 404, 409, 429]);
+const EXPECTED_HTTP_STATUSES: ReadonlySet<number> = new Set([400, 401, 403, 404, 409, 429]);
 
 /**
  * Whether the app answered with this error on purpose: a refusal made with

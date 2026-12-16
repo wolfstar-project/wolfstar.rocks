@@ -171,7 +171,6 @@ export default defineConfig({
 				"warn",
 				{
 					allow: [
-						"__h3_error__",
 						"__vtCallCount",
 						"__wolfstarMswServer",
 						"__WB_MANIFEST",

@@ -8,3 +8,6 @@
   color: "ededed"
 - name: bug
   color: "EB5757"
+- name: wolfstar-agent-auto-merge
+  color: "0E8A16"
+  description: The agent merges this PR after a READY review. Only for changes with no judgement

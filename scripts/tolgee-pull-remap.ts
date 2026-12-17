@@ -71,9 +71,9 @@ if (absentTags.length > 0) {
 	);
 }
 
-// Namespaces listed in `unpushedNamespaces` (e.g. `errors`/`marketing` while the
-// Tolgee plan's key cap blocks the push) are skipped when no language carries
-// them, keeping their local files. Any other absence still fails the pull.
+// Namespaces listed in `unpushedNamespaces` (a new namespace between adding its file and
+// its first push) are skipped when no language carries them, keeping their local files.
+// Any other absence still fails the pull.
 const {
 	active: namespaces,
 	skipped,

@@ -131,6 +131,7 @@ import {
 	type FeedbackAttachmentProblem,
 } from "#shared/utils/feedback-attachments";
 import * as v from "valibot";
+import { sendFeedback } from "~/utils/feedback-delivery";
 // The feedback dialog opens on marketing pages too, where no Mana styles load.
 import "~/assets/css/mana.css";
 
@@ -295,7 +296,8 @@ async function onSubmit() {
 		// Loaded on submit: the SDK is not needed to render the form, and the
 		// component test runner cannot import it at module load.
 		const Sentry = await import("@sentry/nuxt");
-		if (!Sentry.getClient()) throw new Error(ts("feedback.unavailable"));
+		const client = Sentry.getClient();
+		if (!client) throw new Error(ts("feedback.unavailable"));
 
 		const sentFiles = await Promise.all(
 			attachments.value.map(async ({ file }) => ({
@@ -305,14 +307,19 @@ async function onSubmit() {
 			})),
 		);
 
-		Sentry.captureFeedback(
-			{
-				name: state.name,
-				email: state.email,
-				message: state.message,
-			},
-			{ attachments: sentFiles },
+		// The ingest can refuse the feedback (a domain Sentry does not allow answers 403)
+		// with no sign in the page: only say it was sent once Sentry took it.
+		const delivery = await sendFeedback(client, () =>
+			Sentry.captureFeedback(
+				{
+					name: state.name,
+					email: state.email,
+					message: state.message,
+				},
+				{ attachments: sentFiles },
+			),
 		);
+		if (delivery._tag !== "Delivered") throw new Error(ts("feedback.not_delivered"));
 
 		state.message = "";
 		clearAttachments();

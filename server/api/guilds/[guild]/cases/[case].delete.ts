@@ -8,7 +8,6 @@ import {
 } from "#server/utils/moderation/case-write";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseStatus } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -47,7 +46,7 @@ export default defineWrappedResponseHandler(
 		}).catch(throwCaseBotRefusal);
 
 		auditCaseDeleted(event, target.number);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

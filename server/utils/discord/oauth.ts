@@ -1,11 +1,12 @@
 import type { DiscordAPIError } from "@discordjs/rest";
 import type { APIUser, RESTAPIPartialCurrentUserGuild } from "discord-api-types/v10";
 import type { H3Event } from "nitro/h3";
+import { boundedRestOptions, observeRateLimits } from "#server/utils/discord/rest-limits";
 import { errors } from "#server/utils/errors";
 import { type DiscordAccessToken, refreshSessionTokens } from "#server/utils/oauth-tokens";
 import { instrumentDiscordApiCall } from "#server/utils/sentry/metrics";
 import { useApi } from "#server/utils/shared";
-import { REST } from "@discordjs/rest";
+import { RateLimitError, REST } from "@discordjs/rest";
 import { createError } from "evlog";
 
 export function isDiscordUnauthorized(error: unknown): boolean {
@@ -14,9 +15,12 @@ export function isDiscordUnauthorized(error: unknown): boolean {
 }
 
 function createApiWithToken(accessToken: string) {
-	const rest = new REST({
-		authPrefix: "Bearer",
-	}).setToken(accessToken);
+	const rest = observeRateLimits(
+		new REST({
+			...boundedRestOptions,
+			authPrefix: "Bearer",
+		}).setToken(accessToken),
+	);
 
 	return useApi(rest);
 }
@@ -121,6 +125,16 @@ export async function fetchGuildMemberWithRetry(
 function toDiscordFetchError(error: unknown, resource: "user" | "guilds" | "guild-member"): never {
 	if (isDiscordUnauthorized(error)) {
 		throw errors.unauthorized();
+	}
+
+	if (error instanceof RateLimitError) {
+		throw createError({
+			cause: error,
+			message: "Discord is rate limiting this request",
+			status: 429,
+			why: `Discord asked to wait ${Math.ceil(error.retryAfter / 1000)} seconds before ${error.method} ${error.route}`,
+			fix: "Try again in a moment",
+		});
 	}
 
 	const messages = {

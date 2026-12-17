@@ -2,12 +2,13 @@
  * Tolgee CLI config for WolfStar.rocks (project "Wolfstar Website", id 33768).
  *
  * Local layout: i18n/locales/{nuxtLocale}/{namespace}.json
- * Tolgee tags are shorter (cs-CZ → cs, zh-CN → zh-Hans, …). Base English
- * lives in `en/` (same content as en-US); base Spanish in `es/` (≈ es-ES).
+ * Tolgee tags are the locale codes of the app (en-US, es-ES, it-IT, …). Base English
+ * lives in `en/` (the en-US source); base Spanish in `es/` (the es-ES source).
  *
- * Push maps each file via `push.files[*].language` to those short tags. The
+ * Push maps each file via `push.files[*].language` to those tags. The
  * platform must already have matching languages — run
- * `node scripts/tolgee-ensure-languages.mjs` after creating/cloning a project.
+ * `node scripts/tolgee-ensure-languages.mjs` after creating/cloning a project, or
+ * `node scripts/tolgee-rename-languages.ts` for a project that still has the older short tags.
  *
  * The `$schema` pointer in each locale file is editor tooling metadata and never
  * migrates: push reads a stripped staging mirror (see PUSH_STAGING_DIR below) and
@@ -15,13 +16,11 @@
  * `$schema` key left on the platform from an earlier push is inert but should be
  * deleted once in the Tolgee UI.
  *
- * Free plan key limit is 500; this repo has ~907 string keys across all eight
- * namespaces (up from ~562 across the original six, before `errors` and
- * `marketing` were added — `marketing` alone contributes ~320). The key limit
- * is per-project, not per-language, so scoping a push with `--languages` does
- * NOT reduce the key count pushed. Confirm the plan has been upgraded before
- * pushing for real; until then, keep pushes to a scratch/staging project or
- * push a reduced namespace/pattern subset.
+ * The Tolgee project holds all eight namespaces (3,315 base-language keys on 2026-12-12).
+ * `.github/workflows/tolgee-push.yml` runs `tolgee push --languages en-US --force-mode OVERRIDE`
+ * on every merge that touches `i18n/locales/en/`, after staging only the `en-US` files
+ * (`node scripts/tolgee-push-prepare.ts en-US`), so a missing file of another language cannot
+ * block the English push.
  *
  * NAMESPACES is derived from i18n/locale-features.json so the two sources
  * can't drift; `.json` suffixes are stripped to get Tolgee namespace names.
@@ -33,38 +32,43 @@ const localeFeatures = require("./i18n/locale-features.json");
 const NAMESPACES = localeFeatures.features.map((file) => file.replace(/\.json$/, ""));
 
 /**
- * Namespaces that exist locally but were never pushed to Tolgee (the ~907 keys
- * exceed the free plan's 500-key cap). `scripts/tolgee-pull-remap.ts` skips them
- * only while the platform has no copy; remove an entry once it has been pushed
- * so a missing export fails the sync again.
+ * Namespaces that exist locally but are not on Tolgee yet. `scripts/tolgee-pull-remap.ts`
+ * skips them only while the platform has no copy. Empty since `errors` and `marketing`
+ * reached the platform: a namespace missing from an export fails the sync. List a new
+ * namespace here only for the time between adding its file and its first push.
  */
-const UNPUSHED_NAMESPACES = ["errors", "marketing"];
+const UNPUSHED_NAMESPACES = [];
 
-/** Local directory → Tolgee language tag (canonical sources only). */
+/**
+ * Local directory → Tolgee language tag. A tag is the app's locale code (`config/i18n.ts`):
+ * `en/` holds the `en-US` source and `es/` the `es-ES` one, every other directory is named
+ * after its code. `scripts/tolgee-rename-languages.ts` renamed the platform's older short tags
+ * (`en`, `it`, `cs`…) to these once.
+ */
 const LOCALE_MAP = {
-	"en": "en",
+	"en": "en-US",
 	"en-GB": "en-GB",
-	"es": "es",
+	"es": "es-ES",
 	"es-419": "es-419",
-	"cs-CZ": "cs",
-	"da-DK": "da",
-	"de-DE": "de",
-	"el-GR": "el",
-	"fi-FI": "fi",
-	"fr-FR": "fr",
-	"hi-IN": "hi",
-	"hr-HR": "hr",
-	"hu-HU": "hu",
-	"id-ID": "id",
-	"it-IT": "it",
-	"ko-KR": "ko",
-	"lt-LT": "lt",
-	"nl-NL": "nl",
-	"pt-PT": "pt",
-	"ro-RO": "ro",
-	"ru-RU": "ru",
-	"tr-TR": "tr",
-	"uk-UA": "uk",
+	"cs-CZ": "cs-CZ",
+	"da-DK": "da-DK",
+	"de-DE": "de-DE",
+	"el-GR": "el-GR",
+	"fi-FI": "fi-FI",
+	"fr-FR": "fr-FR",
+	"hi-IN": "hi-IN",
+	"hr-HR": "hr-HR",
+	"hu-HU": "hu-HU",
+	"id-ID": "id-ID",
+	"it-IT": "it-IT",
+	"ko-KR": "ko-KR",
+	"lt-LT": "lt-LT",
+	"nl-NL": "nl-NL",
+	"pt-PT": "pt-PT",
+	"ro-RO": "ro-RO",
+	"ru-RU": "ru-RU",
+	"tr-TR": "tr-TR",
+	"uk-UA": "uk-UA",
 };
 
 /** Tolgee language tag → Nuxt locale directory (for pull remapping). */
@@ -104,7 +108,6 @@ module.exports = {
 	],
 	push: {
 		forceMode: "KEEP",
-		tagNewKeys: ["migrated"],
 		files: pushEntries.map(({ source: _source, ...file }) => file),
 	},
 	pull: {
@@ -127,6 +130,6 @@ module.exports = {
 	// Exported for scripts/tolgee-push-prepare.ts
 	pushStaging: {
 		path: PUSH_STAGING_DIR,
-		files: pushEntries.map(({ source, path }) => ({ source, path })),
+		files: pushEntries.map(({ source, path, language }) => ({ source, path, language })),
 	},
 };

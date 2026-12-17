@@ -5,6 +5,7 @@ Read before adding or changing a route under `server/api/`.
 - Routes go under `server/api/` with HTTP suffix (`.get.ts`, `.post.ts`)
 - Always wrap handlers with `defineWrappedResponseHandler` for auth + rate limiting
 - Use `defineWrappedCachedResponseHandler` for cached responses
+- The cache under Nitro v3 (ocache) rebuilds the request the resolver reads, keeping only the query names in `allowQuery` and only the headers it keys on, so cookies never reach it. `defineWrappedCachedResponseHandler` passes `allowQuery: true` unless a route sets its own, since the routes key on the whole query with `getKey`. A route that narrows `allowQuery` must key on the same names. A resolver must not read cookies; read the session in the outer handler (`auth`, `authorize`)
 - Rate limiting (`server/utils/wrappedEventHandler.ts`) reserves a fixed- or sliding-window quota in storage before the handler runs and rolls the reservation back if the handler throws; it fails open (lets the request through) if the rate-limit storage read/write itself errors
 - Use the `authorize` option (not an inline check in the handler body) for per-request permission checks — e.g. `canManage()` — that must run on every request, including warm cache hits on `defineWrappedCachedResponseHandler` routes
 - Use `createError` for error responses with proper status codes. An error the dashboard branches on has a `code`, and that code comes from a typed catalog (see [Error catalogs](#error-catalogs)), never from a string written at the call site
@@ -14,6 +15,33 @@ Read before adding or changing a route under `server/api/`.
 - `defineWrappedResponseHandler`/`defineWrappedCachedResponseHandler` reject outdated browser sessions before auth, rate limiting, or cache resolution: `isClientOutdated(event)` imported from `nuxt-skew-protection/server` (the module's own helper, as in its [`isClientOutdated()` example](https://nuxtseo.com/docs/skew-protection/nitro-api/is-client-outdated), which reads the cookie straight off the h3 event) throws a 409 so stale clients never consume quota or read data shaped for a newer server build. The client tells it from any other 409 by its message (`CLIENT_OUTDATED_MESSAGE` in `shared/utils/skew-protection.ts`, read from a clone of the body by `isClientOutdatedResponse()`): a header set before the throw never reaches the browser, since evlog's Nitro error handler builds the response from the error alone and drops `event.res.headers` and `errHeaders`. For the same reason a route rule's `headers` do reach error responses, so no `/api/**` rule may give a route a `max-age`: a browser keeps the 409 (or a 401) for as long as a success, and a tab that reloads onto the new build is answered from its own cache and stays broken. The module comes in through `@nuxtjs/seo`, which hands it `cookie: false` as a default; with that the version cookie is never written and `isClientOutdated()` is always false, so `nuxt.config.ts` sets `skewProtection.cookie` to the module's own cookie options. The cookie is listed in the privacy policy (`app/pages/(marketing)/privacy.vue`)
 - `app/plugins/skew-protection.client.ts` is what makes that 409 truthful and actionable, and must not be removed while `skewProtection.updateStrategy` is `"polling"`. `isClientOutdated()` compares the `__nkpv` cookie against the server build id, but that cookie is only written by the module's Nitro middleware on document responses and by `createSkewConnection()` — a plugin that only ships with the `sse`/`ws`/adapter strategies. Marketing routes are prerendered and served statically, so a visitor entering through one keeps whatever build id last rendered an SSR document for them and every `/api/**` call 409s even though the browser runs the current build, unfixable by reloading. The plugin pins the cookie to the running build (via `resolveSkewCookie()`, whose attributes must keep matching the middleware's or the browser stores a second cookie), registers the `app:manifest:update` hook that populates `useSkewProtection().manifest` — otherwise `isAppOutdated` stays false until the lazy, `DeferredMount`-gated prompt mounts — and wraps `globalThis.fetch` to re-check the manifest on a real 409. That wrapper is the only global seam: Nuxt's auto-imported `$fetch` is a const captured from `#build/fetch` before any plugin runs, so replacing `globalThis.$fetch` would miss every existing call site, while `ofetch` resolves `globalThis.fetch` per request
 - `app/plugins/stale-build.client.ts` gets a tab out of an older build instead of leaving it failing: a tab left open across a deployment gets the 409 on every `/api/**` call, and the next dashboard section asks for a chunk the server no longer has (Nuxt's own chunk reload only covers router navigations, and `/app` loads its sections with `defineAsyncComponent`). `recover(reason)` (provided as `$staleBuild`) reloads at once when nothing is unsaved (`hasUnsavedEdits()` reads `guild:settings:changes` and `app:antinuke:dirty-policy-cards`; `hasOpenEditor()` also counts an open dialog or a focused field holding text, since several editors keep a draft until their own Save), after waking the waiting service worker so the reload is not served the old build from its precache; with unsaved edits it asks through a toast whose reload keeps them (`persistState`); a reload less than a minute old (`STALE_RELOAD_COOLDOWN_MS`) turns into the toast instead of a loop. Its triggers are the 409 and the return to a tab hidden for 5 minutes or more on a known-outdated build (both in `skew-protection.client.ts`, the second one quiet), `app:chunkError`, and the section loader of `app/pages/app.vue`. Keep new `defineAsyncComponent` loaders that sit outside the router on the same `isChunkLoadError()` check. The pure decisions are in `shared/utils/stale-build.ts`
+
+## h3 v2 conventions
+
+h3 v2 and Nitro v3 still export the h3 v1 helpers, marked `@deprecated`, so TypeScript accepts them and a later h3 major removes them. Lint refuses them in `server/**` and `test/unit/server/**` (`no-restricted-imports` in `vite.config.ts`, `H3_V1_HELPERS`). The error names the replacement.
+
+| Do not import                                                                                        | Write instead                                                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `setResponseStatus`, `getResponseStatus`, `getResponseStatusText`                                    | `event.res.status = 201`, `event.res.statusText`                    |
+| `setResponseHeader(s)`, `setHeader(s)`, `appendResponseHeader`, `appendHeader`, `defaultContentType` | `event.res.headers.set(name, value)`, `.append(name, value)`        |
+| `getRequestHeader(s)`, `getHeader(s)`                                                                | `event.req.headers.get(name)`                                       |
+| `getMethod`, `getRequestPath`                                                                        | `event.req.method`, `event.url.pathname`                            |
+| `readRawBody`, `readFormData`, `readMultipartFormData`, `getBodyStream`                              | `event.req.text()`, `.formData()`, `.body`                          |
+| `sendRedirect(event, to)`, `sendNoContent(event)`                                                    | `return redirect(to, status)`, `return noContent()` from `nitro/h3` |
+| `sendStream`, `sendIterable`, `sendWebResponse`, `sendProxy`, `createEventStream`                    | Return the stream, iterable or `Response`; `new EventStream(event)` |
+
+```ts
+export default defineWrappedResponseHandler(async (event) => {
+	const body = await readBody(event); // current h3 v2 helper, fine
+	event.res.headers.set("Cache-Control", "private, no-store");
+	event.res.status = 201;
+	return created;
+});
+```
+
+- `readBody`, `readValidatedBody`, `getQuery`, `getRouterParam` and `getRequestURL` are not deprecated. Keep using them.
+- A test builds the event with `res: { status: 200, headers: new Headers() }` (or `new H3Event(new Request(url))`) and asserts on `event.res`. It never mocks a response helper.
+- A new deprecated helper needs one entry in `H3_V1_HELPERS`. `createError` and `isError` are deprecated too but stay: the error catalogs and `server/early-plugins/evlog-expected-errors.ts` depend on them.
 
 ## OpenAPI
 
@@ -66,3 +94,12 @@ An error with a `code` is a contract: the client reads it from the response (`er
 - Not catalogued: the refusal codes of the domain classes (`AppealQueueError`, `AutoChannelError`, onboarding's `ERROR_RESPONSES` and the like). They are closed unions with an exhaustive `Record<code, [status, message]>` table, so a rename is already a type error, and their `data.code` is part of the composables' result type. Move one into a catalog only together with the client code that reads it.
 - A new error for an existing context is one entry in its catalog; a new context is a new file, a new prefix, and a line in `shared/errors/index.ts`. The forbidden-pattern test `error-codes-from-catalogs` fails on a `code` written as a string in `createError()` under `server/`.
 - A catalog becomes an npm package only when a second repository needs the same codes; nothing here is shared yet, so they stay in the site.
+
+## Sentry tunnel
+
+The browser SDK sends its envelopes to `POST /api/monitoring` (`tunnel` in `sentry.client.config.ts`, `SENTRY_TUNNEL_PATH`), not to `*.ingest.sentry.io`: ad blockers and Brave Shields drop calls to the ingest, and the feedback with them. The route (`server/api/monitoring.post.ts`) posts the envelope, byte for byte, to Sentry; `decideTunnel()` (`server/utils/sentry/tunnel.ts`) is its pure rule.
+
+- It is no open proxy. The envelope header must name exactly this site's own DSN (`public.sentry.dsn`: same key, host and project), or the answer is 403; a body that is no envelope is 400, one over `SENTRY_TUNNEL_MAX_BYTES` (20 MiB, three feedback images and a message) is 413, a site with no DSN is 503. The target URL is built from our DSN, never from the envelope.
+- The route has no rate limit of ours: the limiter writes to KV on every call, and the SDK sends a request for each trace and log. Sentry rate limits the project; `retry-after` and `x-sentry-rate-limits` go back to the SDK.
+- `routeRules["/api/monitoring"]` raises the limits of nuxt-security's request size limiter (2 MB, 8 MB for an upload by default), or the feedback images would be refused before the handler. The CSP needs nothing new: the tunnel is `'self'`. Keep the Sentry hosts in `connect-src` until the tunnel has been on beta.
+- The server-side SDKs (Node, Worker) do not tunnel.

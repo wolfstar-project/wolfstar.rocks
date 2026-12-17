@@ -1,5 +1,5 @@
 <template>
-	<section class="console-card" :aria-labelledby="headingId">
+	<section class="console-card" data-sentry-mask :aria-labelledby="headingId">
 		<div class="an-heading">
 			<h2 :id="headingId">{{ ts("guild_settings.antinuke.incidents.title") }}</h2>
 			<span class="an-heading-rule" aria-hidden="true"></span>

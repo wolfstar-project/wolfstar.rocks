@@ -4,7 +4,6 @@ import { getCurrentUser } from "#server/utils/discord/index";
 import { readAppealGuildParam, throwBotRefusal } from "#server/utils/my-appeals/route";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 
 defineRouteMeta({
 	openAPI: {
@@ -56,7 +55,7 @@ export default defineWrappedResponseHandler(
 		const guildId = readAppealGuildParam(event);
 		const { user } = await getCurrentUser(event);
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return botApiFetch<AppealPage>(user.id, `/appeals/${guildId}`).catch(throwBotRefusal);
 	},
 	{

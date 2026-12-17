@@ -30,7 +30,7 @@
 					link: 'h-9 gap-1 rounded-full pr-3 pl-4 text-sm font-medium text-muted hover:text-base-content data-[state=open]:bg-base-300 data-[state=open]:text-base-content',
 					linkTrailingIcon: 'size-3.5',
 					content: 'w-auto bg-transparent backdrop-blur-none',
-					viewport: 'app-navbar-viewport',
+					viewport: 'app-navbar-viewport shrink-0',
 					list: 'gap-0.5',
 					root: 'gap-0',
 				}"

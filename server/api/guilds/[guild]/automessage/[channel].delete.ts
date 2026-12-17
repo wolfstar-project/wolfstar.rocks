@@ -8,7 +8,6 @@ import { clearAutoChannel } from "#server/utils/auto-channels/write";
 import { useManagedGuild } from "#server/utils/guilds/manager";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseStatus } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -37,7 +36,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditAutoChannelChange(event, "autoMessage", channelId, before, null);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

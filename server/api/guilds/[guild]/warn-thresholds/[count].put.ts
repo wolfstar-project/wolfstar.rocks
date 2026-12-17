@@ -10,7 +10,7 @@ import {
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { parseWarnThresholdData } from "#shared/utils/warn-thresholds";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -103,7 +103,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		auditWarnThresholdChange(event, change, count);
-		setResponseStatus(event, change.before === null ? 201 : 200);
+		event.res.status = change.before === null ? 201 : 200;
 		return change.after;
 	},
 	{

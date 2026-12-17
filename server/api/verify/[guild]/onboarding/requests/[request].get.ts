@@ -7,7 +7,6 @@ import { readVerifyMemberId } from "#server/utils/join-guard/verify";
 import { readOnboardingRequestState } from "#server/utils/onboarding/verify";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseHeader } from "nitro/h3";
 import { createError } from "nuxt/server";
 
 defineRouteMeta({
@@ -62,7 +61,7 @@ export default defineWrappedResponseHandler(
 			});
 		}
 
-		setResponseHeader(event, "Cache-Control", "private, no-store");
+		event.res.headers.set("Cache-Control", "private, no-store");
 		return state;
 	},
 	{

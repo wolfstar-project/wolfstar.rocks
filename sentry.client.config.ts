@@ -1,6 +1,8 @@
 import { parseTracesSampleRate } from "#shared/utils/sentry-sample-rate";
+import { SENTRY_TUNNEL_PATH } from "#shared/utils/sentry-tunnel";
 import * as Sentry from "@sentry/nuxt";
 import { isDevelopment } from "std-env";
+import { isHeadlessBrowser } from "~/utils/automated-browser";
 import { CONSENT_COOKIE_IDS, readConsentedIds, readDocumentCookie } from "~/utils/consent";
 import { isMarketingPath } from "~/utils/marketing-routes";
 import { startSessionReplay } from "~/utils/session-replay";
@@ -11,12 +13,17 @@ const {
 
 const marketingPage = isMarketingPath(location.pathname);
 
-if (sentry.dsn) {
+// A headless crawler only meets the refusals of Cloudflare, which blocks it,
+// so nothing it reports is a fault of the app.
+if (sentry.dsn && !isHeadlessBrowser(navigator.userAgent)) {
 	Sentry.init({
 		// If set up, you can use the Nuxt runtime config here
 		// Dsn: useRuntimeConfig().public.sentry.dsn
 		// Modify depending on your custom runtime config
 		dsn: sentry.dsn,
+		// Through our own domain: ad blockers and Brave Shields drop the calls to
+		// *.ingest.sentry.io, feedback included (server/api/monitoring.post.ts).
+		tunnel: SENTRY_TUNNEL_PATH,
 		// Specify a set of allowed URLs to reduce noise from third-party services
 		// https://docs.sentry.io/platforms/javascript/guides/nuxt/configuration/options/#allowurls
 		allowUrls: [/https?:\/\/((cdn|www|beta|alpha)\.)?wolfstar\.rocks/],

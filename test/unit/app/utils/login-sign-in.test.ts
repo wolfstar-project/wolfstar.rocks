@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loginSignInOptions } from "~/utils/login-sign-in";
 
 describe("loginSignInOptions", () => {
-	it("starts silent, so a returning member skips Discord's authorization screen", () => {
+	it("starts silent for a redirect from a protected page", () => {
 		expect(loginSignInOptions("/app")).toEqual({
 			provider: "discord",
 			callbackURL: "/oauth/callback?next=%2Fapp",
@@ -26,6 +26,17 @@ describe("loginSignInOptions", () => {
 		expect(options.additionalParams).toBeUndefined();
 		expect(options.errorCallbackURL).toBe("/oauth/callback");
 		expect(options.callbackURL).toBe("/oauth/callback?next=%2Fapp");
+	});
+
+	it("asks for consent from the start when the login has no destination", () => {
+		const options = loginSignInOptions(null);
+
+		expect(options).toEqual({
+			provider: "discord",
+			callbackURL: "/oauth/callback?next=%2Fapp",
+			errorCallbackURL: "/oauth/callback",
+		});
+		expect(loginSignInOptions(null, "none").additionalParams).toBeUndefined();
 	});
 
 	it("treats any other prompt as the silent attempt", () => {

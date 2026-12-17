@@ -7,14 +7,12 @@ const { mocks } = vi.hoisted(() => {
 	const mocks = {
 		audit: vi.fn(),
 		botApiFetch: vi.fn(),
-		setResponseStatus: vi.fn(),
 		body: {} as unknown,
 	};
 
 	const globals = globalThis as Record<string, unknown>;
 	globals.defineWrappedResponseHandler = (fn: unknown) => fn;
 	globals.readBody = () => Promise.resolve(mocks.body);
-	globals.setResponseStatus = mocks.setResponseStatus;
 	globals.getCurrentUser = () =>
 		Promise.resolve({ user: { id: "300000000000000003", username: "member" } });
 	globals.minutes = (n: number) => n;
@@ -34,6 +32,9 @@ import type { H3Event } from "h3";
 import postHandler from "#server/api/users/appeals/[guild]/[form].post";
 import { guildAudit } from "#shared/audit/actions";
 
+/** An event with the response h3 v2 gives a handler to fill. */
+const eventWithResponse = () =>
+	({ res: { status: 200, headers: new Headers() } }) as unknown as H3Event;
 const callHandler = postHandler as unknown as (event: H3Event) => Promise<unknown>;
 
 function botRefusal(status: number, error: string) {
@@ -57,9 +58,10 @@ describe("POST /api/users/appeals/:guild/:form", () => {
 	});
 
 	it("sends the appeal through the bot, answers 201, and audits it on the server", async () => {
-		expect(await callHandler({} as H3Event)).toStrictEqual({ id: "a1" });
+		const event = eventWithResponse();
+		expect(await callHandler(event)).toStrictEqual({ id: "a1" });
 
-		expect(mocks.setResponseStatus).toHaveBeenCalledWith(expect.anything(), 201);
+		expect(event.res.status).toBe(201);
 		expect(mocks.audit).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
 				action: guildAudit.SETTINGS_UPDATE.action,
@@ -111,8 +113,6 @@ vi.mock("nuxt/server", async (importOriginal) => ({
 		name === "guild" ? "100000000000000009" : "builtin",
 	readBody: (...args: unknown[]) =>
 		(Reflect.get(globalThis, "readBody") as (...args: unknown[]) => unknown)(...args),
-	setResponseStatus: (...args: unknown[]) =>
-		(Reflect.get(globalThis, "setResponseStatus") as (...args: unknown[]) => unknown)(...args),
 }));
 vi.mock("#server/utils/discord/index", () => ({
 	getCurrentUser: (...args: unknown[]) =>

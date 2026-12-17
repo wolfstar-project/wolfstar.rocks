@@ -38,6 +38,8 @@ identifiers" at the end.
 | immune              | the bot's `GuildAntiNuke` lists    | server 1—N immune member or role      | "immune"              |
 | moderation history  | `/app`, section Logs, tab Cases    | server 1—N case                       | "Cases"               |
 | command history     | `CommandLog`                       | server 1—N command run                | "Command history"     |
+| statistics          | `/app`, section Statistics         | server 1—1 statistics                 | "Statistics"          |
+| error log           | the bot's API, Redis (7 days)      | server 1—N failure (max 50)           | "Error log"           |
 | settings activity   | `AuditEvent`                       | server 1—N audit event                | "Settings activity"   |
 | logging channel     | server settings                    | log event N—1 channel                 | "logging channel"     |
 | subscription        | Staryl                             | server 1—N subscription               | "subscription"        |
@@ -318,6 +320,23 @@ with its details and the history of its edits.
 **Is:** the dashboard view that lists command runs with their name, outcome, member, and date.
 
 **Never:** command log (in UI), usage log.
+
+### statistics
+
+**Is:** the section of `/app` named "Statistics" that counts, for one server over the last 7, 30 or 90
+days, the cases, command runs, reports and incidents the bot recorded, on the calendar days of the
+viewer's time zone. Every number on it is a count of rows the bot stored; nothing is estimated.
+
+**Never:** analytics, insights, metrics, stats (in UI).
+
+### error log
+
+**Is:** the section of `/app` named "Error log" that lists what WolfStar failed to do in one server in the last
+7 days: a log it could not send, a temporary case it could not end. Each failure says what failed, why, and how
+to fix it, with how many times it happened. The sidebar shows how many there are. A failure that is fixed is
+marked as fixed, and the bot records it again if it happens again.
+
+**Never:** incidents (the Anti-Nuke's), alerts, issues, bot errors, error feed.
 
 ### settings activity
 

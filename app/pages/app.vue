@@ -154,6 +154,7 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 	autopurge: sectionComponent(() => import("~/components/guild/settings/AutoPurge.vue"), "table"),
 	channels: sectionComponent(() => import("~/components/guild/settings/Channels.vue"), "form"),
 	commands: sectionComponent(() => import("~/components/guild/settings/Commands.vue"), "form"),
+	errors: sectionComponent(() => import("~/components/guild/settings/Errors.vue"), "table"),
 	moderation: sectionComponent(
 		() => import("~/components/guild/settings/Moderation.vue"),
 		"form",
@@ -167,6 +168,10 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 	),
 	roles: sectionComponent(() => import("~/components/guild/settings/Roles.vue"), "form"),
 	social: sectionComponent(() => import("~/components/guild/settings/Social.vue"), "table"),
+	statistics: sectionComponent(
+		() => import("~/components/guild/settings/Statistics.vue"),
+		"overview",
+	),
 };
 const comingSoonComponent = defineAsyncComponent(
 	() => import("~/components/dashboard/ComingSoon.vue"),

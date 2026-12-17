@@ -2,8 +2,8 @@ import {
 	OAUTH_PROVIDER_CALLBACK_PATH,
 	resolveOAuthProviderCallbackRedirect,
 } from "#server/utils/oauth-callback";
-import { defineEventHandler } from "nitro/h3";
-import { getRequestURL, sendRedirect } from "nuxt/server";
+import { defineEventHandler, redirect } from "nitro/h3";
+import { getRequestURL } from "nuxt/server";
 
 /**
  * Hands Discord's OAuth response over to Better Auth.
@@ -23,6 +23,6 @@ export default defineEventHandler((event) => {
 
 	const redirectURL = resolveOAuthProviderCallbackRedirect(requestURL.searchParams);
 	if (redirectURL) {
-		return sendRedirect(event, redirectURL);
+		return redirect(redirectURL);
 	}
 });

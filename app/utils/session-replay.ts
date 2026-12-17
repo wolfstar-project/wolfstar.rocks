@@ -1,6 +1,25 @@
 import * as Sentry from "@sentry/nuxt";
 import { isMarketingPath } from "~/utils/marketing-routes";
 
+/**
+ * What a replay hides: everything. All text and all inputs are masked and all
+ * media is blocked, so a surface that shows a name, username, avatar, ID or
+ * moderation reason is hidden without anyone having to mark it, and a new
+ * surface cannot leak until somebody remembers to. A recording still shows the
+ * layout, the clicks, the scrolling and the navigation.
+ *
+ * There is no unmask list: nothing is known safe to record as text. The
+ * `data-sentry-mask` selectors stay so a marked surface remains hidden if the
+ * defaults above are ever relaxed.
+ */
+const REPLAY_PRIVACY = {
+	blockAllMedia: true,
+	maskAllInputs: true,
+	maskAllText: true,
+	mask: ["[data-sentry-mask]"],
+	block: ["[data-sentry-mask] img"],
+};
+
 /** Whether the visitor currently allows session replay; a pending load checks it again. */
 let allowed = false;
 /** Whether a withdrawal stopped the replay, as opposed to a session the sample left out. */
@@ -32,9 +51,10 @@ export function startSessionReplay(pathname: string): void {
 	}
 
 	pending ??= Sentry.lazyLoadIntegration("replayIntegration")
+		// oxlint-disable-next-line promise/always-return -- the chain only performs the side effect
 		.then((replayIntegration) => {
 			// The visitor may have withdrawn consent while the bundle loaded.
-			if (allowed) Sentry.addIntegration(replayIntegration());
+			if (allowed) Sentry.addIntegration(replayIntegration(REPLAY_PRIVACY));
 		})
 		.catch(() => {
 			// A blocked CDN request leaves the page without a replay; a later choice retries.

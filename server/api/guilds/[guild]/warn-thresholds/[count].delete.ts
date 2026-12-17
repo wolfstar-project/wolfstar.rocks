@@ -8,7 +8,6 @@ import {
 } from "#server/utils/warn-thresholds";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { defineRouteMeta } from "nitro";
-import { setResponseStatus } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -35,7 +34,7 @@ export default defineWrappedResponseHandler(
 		const before = await clearWarnThreshold(guild.id, count).catch(throwWarnThresholdError);
 
 		auditWarnThresholdChange(event, { after: null, before }, count);
-		setResponseStatus(event, 204);
+		event.res.status = 204;
 		return null;
 	},
 	{

@@ -6,7 +6,6 @@ import { createConfigurationFile } from "#server/utils/settings-transfer/format"
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ConfigurationFileName } from "#shared/utils/settings-transfer";
 import { defineRouteMeta } from "nitro";
-import { setHeader } from "nitro/h3";
 
 defineRouteMeta({
 	openAPI: {
@@ -60,7 +59,10 @@ export default defineWrappedResponseHandler(
 			readAutoModerationRules(guild.id),
 		]);
 
-		setHeader(event, "content-disposition", `attachment; filename="${ConfigurationFileName}"`);
+		event.res.headers.set(
+			"content-disposition",
+			`attachment; filename="${ConfigurationFileName}"`,
+		);
 		return createConfigurationFile(settings, rules);
 	},
 	{

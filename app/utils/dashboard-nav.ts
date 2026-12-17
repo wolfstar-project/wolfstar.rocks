@@ -68,6 +68,12 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		slug: "modules",
 	},
 	{
+		group: "overview",
+		icon: "ic:round-insights",
+		labelKey: "dashboard.nav.statistics",
+		slug: "statistics",
+	},
+	{
 		group: "moderation",
 		icon: "ic:round-shield",
 		labelKey: "dashboard.nav.automod",
@@ -178,6 +184,12 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		labelKey: "dashboard.nav.logs",
 		slug: "logs",
 	},
+	{
+		group: "tools",
+		icon: "ic:round-error-outline",
+		labelKey: "dashboard.nav.errors",
+		slug: "errors",
+	},
 ];
 
 export function findDashboardNavItem(slug: string): DashboardNavItem | undefined {
@@ -192,6 +204,7 @@ const TABLE_SECTIONS: ReadonlySet<string> = new Set([
 	"automod",
 	"autodelete",
 	"autopurge",
+	"errors",
 	"logs",
 	"social",
 ]);

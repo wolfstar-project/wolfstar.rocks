@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const captureFeedback = vi.hoisted(() => vi.fn());
 const getClient = vi.hoisted(() => vi.fn());
+/** What the ingest answers to the next feedback. */
+const ingest = vi.hoisted(() => ({ status: 200 }));
 
 vi.mock("@sentry/nuxt", () => ({ captureFeedback, getClient }));
 
@@ -40,8 +42,21 @@ async function fill(wrapper: Awaited<ReturnType<typeof mountForm>>) {
 
 describe("FeedbackForm", () => {
 	beforeEach(() => {
-		captureFeedback.mockReset();
-		getClient.mockReset().mockReturnValue({});
+		ingest.status = 200;
+		let hook:
+			| ((event: { event_id?: string }, response: { statusCode: number }) => void)
+			| undefined;
+		// Like the SDK: a feedback is sent after `captureFeedback` returned its id.
+		captureFeedback.mockReset().mockImplementation(() => {
+			queueMicrotask(() => hook?.({ event_id: "evt1" }, { statusCode: ingest.status }));
+			return "evt1";
+		});
+		getClient.mockReset().mockReturnValue({
+			on: (_name: string, callback: typeof hook) => {
+				hook = callback;
+				return () => {};
+			},
+		});
 		vi.stubGlobal(
 			"URL",
 			Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL() {} }),
@@ -160,6 +175,21 @@ describe("FeedbackForm", () => {
 		expect(hint.attachments[0].data).toHaveLength(16);
 		expect(wrapper.emitted("sent")).toHaveLength(1);
 		expect(wrapper.find(".feedback-file").exists()).toBe(false);
+	});
+
+	it("keeps the message and does not say it was sent when the ingest refuses it", async () => {
+		ingest.status = 403;
+		const wrapper = await mountForm();
+		await fill(wrapper);
+		await wrapper.find("form").trigger("submit");
+
+		await vi.waitFor(() => expect(captureFeedback).toHaveBeenCalledTimes(1));
+		// The form is free again once the answer came.
+		await vi.waitFor(() =>
+			expect(wrapper.emitted("update:submitting")?.at(-1)).toEqual([false]),
+		);
+		expect(wrapper.emitted("sent")).toBeUndefined();
+		expect(wrapper.find("textarea").element.value).toBe("The button does nothing on Safari.");
 	});
 
 	it("does not say it sent anything when Sentry is not set up", async () => {

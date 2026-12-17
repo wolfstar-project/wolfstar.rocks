@@ -23,6 +23,7 @@
 		</template>
 
 		<UTable
+			data-sentry-mask
 			:data="rows"
 			:columns="columns"
 			:aria-label="ts('guild_logs.tab_commands')"
@@ -30,7 +31,11 @@
 			:ui="LOGS_TABLE_UI"
 		/>
 
-		<ul class="logs-table md:hidden" :aria-label="ts('guild_logs.tab_commands')">
+		<ul
+			data-sentry-mask
+			class="logs-table md:hidden"
+			:aria-label="ts('guild_logs.tab_commands')"
+		>
 			<li v-for="row in rows" :key="row.id" class="logs-card">
 				<div class="logs-line">
 					<span

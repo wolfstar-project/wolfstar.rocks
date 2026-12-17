@@ -26,7 +26,7 @@
 				class="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-(--field-border)"
 				aria-hidden="true"
 			></div>
-			<header class="audit-changes-header">
+			<header class="audit-changes-header" data-sentry-mask>
 				<UAvatar v-bind="avatar" size="md" class="shrink-0" />
 				<div class="min-w-0 grow">
 					<p class="truncate text-[0.9375rem] font-bold">{{ title }}</p>
@@ -40,7 +40,7 @@
 					icon="ic:round-close"
 				/>
 			</header>
-			<ul class="min-h-0 flex-auto overflow-auto px-4 pt-1 pb-4">
+			<ul class="min-h-0 flex-auto overflow-auto px-4 pt-1 pb-4" data-sentry-mask>
 				<li
 					v-for="line in lines"
 					:key="`${line.kind}:${line.key}`"

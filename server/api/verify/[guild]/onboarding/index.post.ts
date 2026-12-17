@@ -8,7 +8,7 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { OnboardingCaptchaBodySchema } from "#shared/schemas/onboarding";
 import { useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
-import { readBody, setResponseStatus } from "nuxt/server";
+import { readBody } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {
@@ -70,7 +70,7 @@ export default defineWrappedResponseHandler(
 		);
 
 		useLogger(event).set({ onboarding: { guildId, requestId } });
-		setResponseStatus(event, 202);
+		event.res.status = 202;
 		return { id: requestId };
 	},
 	{

@@ -1,9 +1,11 @@
 import type { FlattenedMember, FlattenedRole, FlattenedTextChannel } from "#shared/types/discord";
+import type { GuildStatistics } from "#shared/utils/statistics";
 import {
 	parseAutoDeleteData,
 	parseAutoMessageData,
 	parseAutoPurgeData,
 } from "#shared/utils/auto-channels";
+import { dayKeyInTimeZone, statisticsDayKeys } from "#shared/utils/statistics";
 import {
 	getDefaultWarnThresholds,
 	parseWarnThresholdCount,
@@ -11,6 +13,47 @@ import {
 } from "#shared/utils/warn-thresholds";
 import { http, HttpResponse } from "msw/http";
 import { mockUser } from "./fixtures";
+
+/** A preview's counts: the same made-up pattern for any window, so a story always looks alike. */
+function previewStatistics(length: number, timeZone: string): GuildStatistics {
+	const days = statisticsDayKeys(dayKeyInTimeZone(new Date(), timeZone), length);
+	const cases = days.map((_, index) => [2, 0, 1, 4, 0, 3, 1][index % 7] ?? 0);
+	const commands = days.map((_, index) => [12, 8, 15, 22, 9, 18, 30][index % 7] ?? 0);
+	const failed = days.map((_, index) => (index % 5 === 0 ? 1 : 0));
+	const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+	const caseTotal = sum(cases);
+	return {
+		cases: {
+			daily: cases,
+			total: caseTotal,
+			types: [
+				{ count: Math.ceil(caseTotal / 2), type: "Warning", undo: false },
+				{ count: Math.floor(caseTotal / 4), type: "Timeout", undo: false },
+				{
+					count: caseTotal - Math.ceil(caseTotal / 2) - Math.floor(caseTotal / 4),
+					type: "Ban",
+					undo: false,
+				},
+			],
+		},
+		commands: {
+			daily: commands,
+			dailyFailed: failed,
+			failed: sum(failed),
+			latency: { median: 140, p95: 620 },
+			top: [
+				{ failed: 0, name: "warn", total: Math.round(sum(commands) * 0.4) },
+				{ failed: sum(failed), name: "timeout", total: Math.round(sum(commands) * 0.25) },
+				{ failed: 0, name: "case", total: Math.round(sum(commands) * 0.2) },
+			],
+			total: sum(commands),
+		},
+		days,
+		incidents: { total: 0 },
+		reports: { total: Math.round(length / 10) },
+		timeZone,
+	};
+}
 
 export const dashboardNotFound = () => new HttpResponse(null, { status: 404 });
 export const dashboardInvalid = () =>
@@ -115,6 +158,12 @@ export function createDashboardDirectoryHandlers(
 		http.get("*/api/guilds/:guildId/experiments", ({ params }) =>
 			find(params.guildId) ? HttpResponse.json({ settings: [] }) : dashboardNotFound(),
 		),
+		http.get("*/api/guilds/:guildId/statistics", ({ params, request }) => {
+			if (!find(params.guildId)) return dashboardNotFound();
+			const query = new URL(request.url).searchParams;
+			const timeZone = query.get("timeZone") ?? "UTC";
+			return HttpResponse.json(previewStatistics(Number(query.get("days")) || 30, timeZone));
+		}),
 		http.get("*/api/guilds/:guildId/logs/commands", ({ params }) =>
 			find(params.guildId)
 				? HttpResponse.json({ entries: [], total: 0 })

@@ -13,6 +13,7 @@
 		@refresh="refresh()"
 	>
 		<UTable
+			data-sentry-mask
 			:data="rows"
 			:columns="columns"
 			:aria-label="ts('guild_logs.tab_activity')"
@@ -20,7 +21,11 @@
 			:ui="LOGS_TABLE_UI"
 		/>
 
-		<ul class="logs-table md:hidden" :aria-label="ts('guild_logs.tab_activity')">
+		<ul
+			data-sentry-mask
+			class="logs-table md:hidden"
+			:aria-label="ts('guild_logs.tab_activity')"
+		>
 			<li v-for="row in rows" :key="row.id" class="logs-card">
 				<div class="logs-line">
 					<div class="logs-member">

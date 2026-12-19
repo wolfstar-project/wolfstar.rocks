@@ -628,6 +628,165 @@
 					},
 					"additionalProperties": false
 				},
+				"antiraid": {
+					"type": "object",
+					"properties": {
+						"alerts": {
+							"type": "object",
+							"properties": {
+								"log": {
+									"type": "string"
+								},
+								"log_help": {
+									"type": "string"
+								},
+								"no_role": {
+									"type": "string"
+								},
+								"not_logged": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"role_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"detection": {
+							"type": "object",
+							"properties": {
+								"duration": {
+									"type": "string"
+								},
+								"duration_help": {
+									"type": "string"
+								},
+								"threshold": {
+									"type": "string"
+								},
+								"threshold_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"window": {
+									"type": "string"
+								},
+								"window_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"form_aria": {
+							"type": "string"
+						},
+						"manual_help": {
+							"type": "string"
+						},
+						"notices": {
+							"type": "object",
+							"properties": {
+								"channels_action": {
+									"type": "string"
+								},
+								"channels_description": {
+									"type": "string"
+								},
+								"channels_title": {
+									"type": "string"
+								},
+								"checkpoint_action": {
+									"type": "string"
+								},
+								"checkpoint_description": {
+									"type": "string"
+								},
+								"checkpoint_title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"off_summary": {
+							"type": "string"
+						},
+						"on_summary": {
+							"type": "string"
+						},
+						"response": {
+							"type": "object",
+							"properties": {
+								"help": {
+									"type": "string"
+								},
+								"kick": {
+									"type": "string"
+								},
+								"kick_help": {
+									"type": "string"
+								},
+								"lockdown": {
+									"type": "string"
+								},
+								"lockdown_help": {
+									"type": "string"
+								},
+								"native_block": {
+									"type": "string"
+								},
+								"native_block_help": {
+									"type": "string"
+								},
+								"raise_verification": {
+									"type": "string"
+								},
+								"raise_verification_help": {
+									"type": "string"
+								},
+								"slowmode": {
+									"type": "string"
+								},
+								"slowmode_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"switch_aria": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"units": {
+							"type": "object",
+							"properties": {
+								"members": {
+									"type": "string"
+								},
+								"seconds": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
 				"appeals": {
 					"type": "object",
 					"properties": {
@@ -4820,6 +4979,9 @@
 							"type": "object",
 							"properties": {
 								"antinuke": {
+									"type": "string"
+								},
+								"antiraid": {
 									"type": "string"
 								},
 								"appeals": {

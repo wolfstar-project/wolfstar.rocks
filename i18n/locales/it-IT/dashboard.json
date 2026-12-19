@@ -347,7 +347,8 @@
 			"action": "Apri le impostazioni di moderazione",
 			"description": "I ban, i timeout e le espulsioni effettuati dai moderatori su Discord non vengono registrati come casi. Attiva il monitoraggio nelle impostazioni di moderazione per visualizzarli qui.",
 			"title": "Le punizioni assegnate manualmente non vengono tracciate"
-		}
+		},
+		"open_failed": ""
 	},
 	"guild_logs": {
 		"all_actions": "Tutte le azioni",

@@ -215,6 +215,28 @@
 											<dd>{{ report.outcome }}</dd>
 										</div>
 									</dl>
+									<div v-if="report.isOpen" class="review-actions">
+										<ManaButton
+											size="sm"
+											variant="critical-primary"
+											icon="ic:round-gavel"
+											@click="openReview(report.id, 'action')"
+										>
+											{{
+												ts(
+													"guild_settings.reports.queue.review.take_action",
+												)
+											}}
+										</ManaButton>
+										<ManaButton
+											size="sm"
+											variant="secondary"
+											icon="ic:round-check"
+											@click="openReview(report.id, 'dismiss')"
+										>
+											{{ ts("guild_settings.reports.queue.review.dismiss") }}
+										</ManaButton>
+									</div>
 								</td>
 							</tr>
 						</template>
@@ -240,17 +262,25 @@
 				/>
 			</div>
 		</div>
+
+		<GuildReportsReviewDialog
+			v-model:open="reviewOpen"
+			:report="reviewReport"
+			:mode="reviewMode"
+			@closed="onReportClosed"
+		/>
 	</section>
 </template>
 
 <script setup lang="ts">
-import type { ReportEntry, ReportStatus } from "#shared/types/report";
+import type { ReportEntry, ReportReviewOutcome, ReportStatus } from "#shared/types/report";
+import type { ReportAction } from "#shared/utils/report-review";
 import type { LogsPillTone } from "./logs/Pill.vue";
 import { REPORT_STATUSES } from "#shared/schemas";
 
 /**
  * The member reports of the open server, newest first, with a filter for each
- * status. It only reads: a report is actioned or dismissed from Discord.
+ * status. An open report is actioned or dismissed here or from Discord.
  */
 const { ts, tc } = useI18n();
 const { timeLocale } = useAppLocale();
@@ -286,7 +316,7 @@ watch(debouncedQuery, () => {
 	page.value = 1;
 });
 
-const { entries, total, status, refresh } = useReports({
+const { entries, total, status, refresh, patchEntries } = useReports({
 	guildId: () => guildData.value?.id,
 	limit: QUEUE_LIMIT,
 	offset: () => (page.value - 1) * QUEUE_LIMIT,
@@ -301,6 +331,60 @@ function toggle(id: string) {
 	const next = new Set(openIds.value);
 	if (!next.delete(id)) next.add(id);
 	openIds.value = next;
+}
+
+// The report the review dialog is about. It stays set while the dialog
+// closes, so its content does not empty out during the transition.
+const reviewReport = ref<ReportEntry | null>(null);
+const reviewMode = ref<"action" | "dismiss">("action");
+const reviewOpen = ref(false);
+function openReview(id: string, mode: "action" | "dismiss") {
+	const report = entries.value.find((entry) => entry.id === id);
+	if (!report) return;
+	reviewReport.value = report;
+	reviewMode.value = mode;
+	reviewOpen.value = true;
+}
+
+const toast = useToast();
+// A closed report shows its new state at once, and leaves a filter on open reports.
+function onReportClosed(
+	report: ReportEntry,
+	outcome: ReportReviewOutcome,
+	action: ReportAction | null,
+) {
+	const closed: ReportEntry = {
+		...report,
+		action,
+		caseId: outcome.caseId,
+		closedAt: new Date().toISOString(),
+		status: action === null ? "Dismissed" : "Actioned",
+	};
+	patchEntries((current) =>
+		selected.value === "Open"
+			? current.filter((entry) => entry.id !== report.id)
+			: current.map((entry) => (entry.id === report.id ? closed : entry)),
+	);
+	const done =
+		action === null
+			? ts("guild_settings.reports.queue.review.done_dismiss", { id: report.id })
+			: outcome.caseId === null
+				? ts("guild_settings.reports.queue.review.done_action_no_case", { id: report.id })
+				: ts("guild_settings.reports.queue.review.done_action", {
+						case: outcome.caseId,
+						id: report.id,
+					});
+	toast.add({
+		color: outcome.warnings.length > 0 ? "warning" : "success",
+		description:
+			outcome.warnings.length > 0
+				? [ts("guild_settings.reports.queue.review.warnings"), ...outcome.warnings].join(
+						"\n",
+					)
+				: undefined,
+		icon: outcome.warnings.length > 0 ? "heroicons:exclamation-triangle" : "heroicons:check",
+		title: done,
+	});
 }
 
 // Reports closed in Discord meanwhile can leave fewer pages than the one
@@ -358,6 +442,7 @@ const rows = computed(() =>
 			datetime: filed.toISOString(),
 			fullDate: filed.toLocaleString(timeLocale.value),
 			id: report.id,
+			isOpen: report.status === "Open",
 			reason: report.reason,
 			targetId: report.targetId,
 			content: report.content,
@@ -445,6 +530,10 @@ const emptyDescription = computed(() =>
 
 .review-detail dd {
 	@apply break-words whitespace-pre-wrap text-toned;
+}
+
+.review-actions {
+	@apply mt-3 flex flex-wrap gap-2;
 }
 
 .review-link {

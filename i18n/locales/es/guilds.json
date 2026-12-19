@@ -1939,7 +1939,53 @@
 					"open": ""
 				},
 				"table_aria": "",
-				"title": ""
+				"title": "",
+				"review": {
+					"take_action": "",
+					"dismiss": "",
+					"take_action_title": "",
+					"dismiss_title": "",
+					"take_action_description": "",
+					"dismiss_description": "",
+					"action_legend": "",
+					"actions": {
+						"warn": "",
+						"timeout": "",
+						"mute": "",
+						"kick": "",
+						"softban": "",
+						"ban": "",
+						"note": ""
+					},
+					"duration": "",
+					"duration_hint": "",
+					"duration_placeholder": "",
+					"reason": "",
+					"reason_hint": "",
+					"staff_note": "",
+					"staff_note_hint": "",
+					"notify": "",
+					"notify_hint": "",
+					"delete_message": "",
+					"block_reporter": "",
+					"block_reporter_hint": "",
+					"cancel": "",
+					"confirm_action": "",
+					"confirm_dismiss": "",
+					"done_action": "",
+					"done_action_no_case": "",
+					"done_dismiss": "",
+					"warnings": "",
+					"errors": {
+						"closed": "",
+						"forbidden": "",
+						"generic": "",
+						"invalid": "",
+						"not_found": "",
+						"refused": "",
+						"unavailable": ""
+					}
+				}
 			},
 			"subtitle": "",
 			"title": ""

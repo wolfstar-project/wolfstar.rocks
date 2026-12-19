@@ -14,37 +14,37 @@
 			"allow_note": "",
 			"default_permissions": "",
 			"default_roles": "",
-			"default_title": "",
+			"default_title": "Chi apre la dashboard",
 			"deny_note": "",
-			"form_aria": "",
-			"legacy_allow": "",
+			"form_aria": "Regole di accesso alla dashboard",
+			"legacy_allow": "Consenti:",
 			"legacy_becomes_allow": "",
 			"legacy_becomes_deny": "",
 			"legacy_deny": "",
-			"legacy_download": "",
+			"legacy_download": "Scarica i nodi legacy come JSON",
 			"legacy_drops": "",
-			"legacy_import": "",
+			"legacy_import": "Importa regola",
 			"legacy_import_all": "",
 			"legacy_member": "",
 			"legacy_not_convertible": "",
 			"legacy_remove": "",
-			"legacy_remove_cancel": "",
+			"legacy_remove_cancel": "Mantieni nodi legacy",
 			"legacy_remove_confirm_label": "",
 			"legacy_remove_description": "",
 			"legacy_remove_failed": "",
-			"legacy_remove_submit": "",
+			"legacy_remove_submit": "Rimuovi nodi legacy",
 			"legacy_remove_title": "",
 			"legacy_removed": "",
 			"legacy_subtitle": "",
 			"legacy_title": "",
 			"members_allowed": "",
-			"members_denied": "",
-			"members_order": "",
+			"members_denied": "Membri esclusi",
+			"members_order": "La regola personale di un membro prevale sulle regole dei suoi ruoli.",
 			"members_title": "",
 			"roles_allowed": "",
 			"roles_denied": "",
 			"roles_order": "",
-			"roles_title": "",
+			"roles_title": "Ruoli",
 			"subtitle": "",
 			"title": ""
 		},
@@ -56,50 +56,50 @@
 				"title": ""
 			},
 			"actions": {
-				"bot_add": "",
+				"bot_add": "App aggiunta",
 				"channel_create": "",
-				"channel_delete": "",
+				"channel_delete": "Canale eliminato",
 				"channel_update": "",
 				"emoji_delete": "",
 				"guild_update": "",
-				"member_ban": "",
+				"member_ban": "Membro bannato",
 				"member_kick": "",
 				"member_prune": "",
 				"overwrite_create": "",
-				"overwrite_delete": "",
-				"overwrite_update": "",
-				"role_create": "",
-				"role_delete": "",
+				"overwrite_delete": "Permesso del canale eliminato",
+				"overwrite_update": "Permesso del canale aggiornato",
+				"role_create": "Ruolo creato",
+				"role_delete": "Ruolo eliminato",
 				"role_update": "",
-				"sound_delete": "",
-				"sticker_delete": "",
+				"sound_delete": "Suono eliminato",
+				"sticker_delete": "Sticker eliminato",
 				"unknown": "",
 				"webhook_create": "",
 				"webhook_delete": "",
-				"webhook_update": ""
+				"webhook_update": "Webhook aggiornato"
 			},
 			"alerts": {
-				"form_aria": "",
+				"form_aria": "Modulo degli avvisi Anti-Nuke",
 				"log": "",
-				"log_help": "",
+				"log_help": "Il canale in cui Anti-Nuke segnala ogni incidente.",
 				"no_role": "",
 				"not_logged": "",
-				"notify_owner": "",
+				"notify_owner": "Invia un messaggio al proprietario",
 				"notify_owner_help": "",
 				"role": "",
 				"role_help": "",
-				"title": "",
-				"watch_bots": "",
-				"watch_bots_help": ""
+				"title": "Avvisi",
+				"watch_bots": "Agisci sulle app",
+				"watch_bots_help": "Quando questa opzione è disattivata, l'Anti-Nuke si limita a segnalare le azioni delle app e non prende provvedimenti contro di esse. Attivala per punire le app come i membri."
 			},
 			"categories": {
 				"bots": {
-					"help": "",
-					"label": ""
+					"help": "Aggiunta di app al server.",
+					"label": "App"
 				},
 				"channels": {
 					"help": "",
-					"label": ""
+					"label": "Canali"
 				},
 				"expressions": {
 					"help": "",
@@ -107,14 +107,14 @@
 				},
 				"members": {
 					"help": "",
-					"label": ""
+					"label": "Membri"
 				},
 				"roles": {
 					"help": "",
 					"label": ""
 				},
 				"server": {
-					"help": "",
+					"help": "Modifica delle impostazioni del server.",
 					"label": ""
 				},
 				"webhooks": {
@@ -123,84 +123,84 @@
 				}
 			},
 			"errors": {
-				"not_trusted": "",
+				"not_trusted": "Solo il proprietario e gli utenti immuni possono modificare l'Anti-Nuke.",
 				"owner_only": ""
 			},
 			"form_aria": "",
 			"immune": {
 				"form_aria": "",
 				"help": "",
-				"members": "",
-				"nobody": "",
+				"members": "Membri immuni",
+				"nobody": "Nessuno è ancora immune.",
 				"roles": "",
-				"title": "",
+				"title": "Membri e ruoli immuni",
 				"trusted_help": ""
 			},
 			"incidents": {
 				"actions": "",
-				"discord_note": "",
+				"discord_note": "Il ripristino dei ruoli e l'archiviazione di un incidente avvengono in Discord, tramite i pulsanti dell'avviso.",
 				"dismissed": "",
 				"dismissed_by": "",
 				"empty": "",
-				"help": "",
+				"help": "Incidenti degli ultimi {days} giorni, dal più recente.",
 				"list_aria": "",
-				"load_failed": "",
-				"load_more": "",
-				"load_more_failed": "",
+				"load_failed": "Impossibile caricare gli incidenti. Controlla la connessione e riprova.",
+				"load_more": "Mostra altri incidenti",
+				"load_more_failed": "Impossibile caricare gli incidenti precedenti. Quelli sopra sono ancora qui.",
 				"load_more_retry": "",
 				"more_actions": "",
 				"open": "",
 				"outcomes": {
-					"failed": "",
+					"failed": "Non riuscito",
 					"punished": "",
-					"reported": ""
+					"reported": "Segnalato"
 				},
-				"refresh": "",
-				"roles_returned": "",
+				"refresh": "Aggiorna incidenti",
+				"roles_returned": "Ruoli restituiti",
 				"roles_returned_by": "",
 				"show_entries": "",
 				"summary": "",
-				"summary_punished": "",
-				"title": "",
-				"unknown_member": ""
+				"summary_punished": "{count} conteggiati. Punizione: {punishment}.",
+				"title": "Incidenti",
+				"unknown_member": "Membro sconosciuto {id}"
 			},
-			"off_summary": "",
-			"on_summary": "",
+			"off_summary": "Disattivato. L'Anti-Nuke non conta alcuna azione e non interviene su nessuna.",
+			"on_summary": "Attivo. Ogni categoria sottostante conta le azioni di un singolo membro e interviene al raggiungimento della relativa soglia.",
 			"policies": {
-				"custom_badge": "",
+				"custom_badge": "Personalizzato",
 				"default_badge": "",
 				"duration": "",
 				"duration_help": "",
 				"enabled_aria": "",
 				"errors": {
 					"duration": "",
-					"generic": "",
-					"invalid": "",
+					"generic": "Impossibile salvare la policy. Controlla la connessione e riprova.",
+					"invalid": "Un valore non rientra nell'intervallo consentito. Controlla i campi e riprova.",
 					"not_trusted": "",
 					"threshold": "",
-					"unknown": "",
+					"unknown": "Questa categoria usa già l'impostazione predefinita.",
 					"window": ""
 				},
 				"help": "",
-				"load_failed": "",
-				"punishment": "",
+				"load_failed": "Impossibile caricare le policy. Controlla la connessione e riprova.",
+				"punishment": "Punizione",
 				"restore": "",
 				"restore_aria": "",
-				"restored_title": "",
+				"restored_title": "Policy {category} ripristinata",
 				"save": "",
-				"save_aria": "",
+				"save_aria": "Salva policy per {category}",
 				"saved_description": "",
-				"saved_title": "",
+				"saved_title": "Policy {category} salvata",
 				"threshold": "",
 				"threshold_help": "",
 				"title": "",
 				"window": "",
-				"window_help": ""
+				"window_help": "L'intervallo di tempo in cui vengono conteggiate le azioni, da 10 secondi a 1 ora."
 			},
 			"punishments": {
 				"ban": "",
 				"kick": "",
-				"strip_roles": "",
+				"strip_roles": "Rimuovi ruoli",
 				"timeout": ""
 			},
 			"retry": "",
@@ -209,152 +209,152 @@
 			"title": ""
 		},
 		"appeals": {
-			"appealable_title": "",
+			"appealable_title": "Cosa può essere impugnato",
 			"case_types": {
-				"ban": "",
-				"mute": "",
+				"ban": "Ban",
+				"mute": "Silenziamenti",
 				"warning": ""
 			},
-			"days": "",
+			"days": "giorni",
 			"editor": {
 				"access": "",
 				"add_option": "",
 				"add_question": "",
-				"cancel": "",
+				"cancel": "Annulla",
 				"case_types": "",
-				"case_types_help": "",
-				"content": "",
+				"case_types_help": "Nessuna selezione indica tutti i tipi consentiti dalle impostazioni.",
+				"content": "Testo",
 				"create": "",
-				"create_title": "",
+				"create_title": "Nuovo modulo",
 				"description": "",
 				"edit_title": "",
 				"enabled": "",
-				"enabled_help": "",
+				"enabled_help": "Un modulo disabilitato risulta bloccato e non accetta ricorsi.",
 				"form": "",
 				"form_description": "",
 				"form_description_placeholder": "",
 				"help": "",
-				"help_help": "",
+				"help_help": "Mostrato sotto il campo.",
 				"icon": "",
 				"icon_help": "",
 				"images_only": "",
 				"label": "",
-				"lock_reason": "",
-				"lock_reason_help": "",
+				"lock_reason": "Motivo del blocco",
+				"lock_reason_help": "Cosa dice la pagina accanto al modulo bloccato.",
 				"long": "",
-				"long_help": "",
+				"long_help": "Un'area di testo invece di una singola riga.",
 				"max_choices": "",
 				"max_files": "",
 				"max_length": "",
-				"max_length_help": "",
-				"min_choices": "",
+				"max_length_help": "In caratteri, da 10 a 1000.",
+				"min_choices": "Numero minimo di scelte",
 				"min_files": "",
 				"min_files_help": "",
-				"move_down_aria": "",
-				"move_up_aria": "",
+				"move_down_aria": "Sposta la domanda {index} in basso",
+				"move_up_aria": "Sposta la domanda {index} in alto",
 				"name": "",
 				"name_placeholder": "",
-				"no_role": "",
+				"no_role": "Nessun ruolo",
 				"option_aria": "",
 				"options": "",
-				"options_help": "",
-				"placeholder": "",
+				"options_help": "Da 2 a 10 opzioni. Il membro sceglie tra queste.",
+				"placeholder": "Segnaposto",
 				"question_title": "",
-				"questions": "",
+				"questions": "Domande",
 				"questions_help": "",
-				"remove_aria": "",
+				"remove_aria": "Rimuovi la domanda {index}",
 				"remove_option_aria": "",
 				"required": "",
 				"required_roles": "",
 				"required_roles_help": "",
 				"restricted_roles": "",
-				"restricted_roles_help": "",
+				"restricted_roles_help": "Un membro che ha uno di questi ruoli non può usare il modulo.",
 				"save": ""
 			},
 			"emoji": {
 				"categories": {
-					"activities": "",
-					"food": "",
+					"activities": "Attività",
+					"food": "Cibo e bevande",
 					"nature": "",
 					"objects": "",
 					"people": "",
-					"recent": "",
-					"server": "",
-					"smileys": "",
-					"symbols": "",
+					"recent": "Usati spesso",
+					"server": "Questo server",
+					"smileys": "Faccine ed emozioni",
+					"symbols": "Simboli",
 					"travel": ""
 				},
-				"categories_aria": "",
+				"categories_aria": "Categorie di emoji",
 				"dialog_aria": "",
 				"from_server": "",
-				"hint": "",
+				"hint": "Scegli un'emoji",
 				"load_failed": "",
 				"loading": "",
-				"none": "",
+				"none": "Nessuna emoji trovata",
 				"none_help": "",
-				"remove": "",
+				"remove": "Rimuovi l'icona",
 				"results": "",
 				"retry": "",
-				"search_aria": "",
+				"search_aria": "Cerca emoji",
 				"search_clear": "",
 				"search_placeholder": "",
-				"skin_tone": "",
+				"skin_tone": "Tonalità della pelle",
 				"tones": {
 					"dark": "",
-					"default": "",
+					"default": "Predefinito",
 					"light": "",
 					"medium": "",
 					"medium_dark": "",
-					"medium_light": ""
+					"medium_light": "Medio-chiaro"
 				},
-				"trigger_aria": ""
+				"trigger_aria": "Scegli un'icona"
 			},
 			"form_aria": "",
-			"form_notice": "",
+			"form_notice": "Il messaggio diretto relativo a una punizione rimanda a una pagina per i ricorsi su WolfStar.rocks che non contiene ancora un modulo. Ciò che imposti qui verrà applicato quando il modulo sarà disponibile.",
 			"form_notice_title": "",
 			"forms": {
-				"count": "",
+				"count": "{count} moduli su {max}",
 				"delete": "",
 				"delete_aria": "",
-				"delete_description": "",
+				"delete_description": "Il modulo {name} viene eliminato. I ricorsi inviati tramite questo modulo mantengono le relative risposte. Questa azione non può essere annullata.",
 				"delete_title": "",
-				"edit": "",
-				"edit_aria": "",
-				"empty_description": "",
+				"edit": "Modifica",
+				"edit_aria": "Modifica il modulo {name}",
+				"empty_description": "Senza un modulo, la pagina pone una sola domanda: perché il provvedimento dovrebbe essere annullato. Crea un modulo per porre le tue domande.",
 				"empty_title": "",
 				"enable_aria": "",
 				"errors": {
 					"generic": "",
-					"icon": "",
-					"invalid": "",
-					"limit": "",
-					"nameInvalid": "",
+					"icon": "Scegli un'emoji dall'elenco.",
+					"invalid": "Il server ha rifiutato uno dei valori. Controlla i campi e riprova.",
+					"limit": "Questo server ha già il numero massimo di moduli.",
+					"nameInvalid": "Usa un nome da 1 a 100 caratteri che non sia solo un numero.",
 					"nameRequired": "",
-					"nameTaken": "",
-					"noQuestion": "",
+					"nameTaken": "Esiste già un modulo con questo nome.",
+					"noQuestion": "Aggiungi una domanda a cui il membro deve rispondere: un blocco di testo da solo non chiede nulla.",
 					"options": "",
-					"range": "",
+					"range": "Controlla i numeri: il più piccolo non può essere maggiore del più grande ed entrambi devono rientrare nei limiti.",
 					"required": "",
 					"roles": "",
 					"tooLong": "",
 					"tooMany": "",
 					"tooManyRoles": "",
-					"unknown": ""
+					"unknown": "Questo modulo non esiste più. Ricarica la pagina."
 				},
 				"every_kind": "",
 				"help": "",
 				"load_failed": "",
 				"loading_aria": "",
-				"locked": "",
+				"locked": "Bloccato",
 				"move_down_aria": "",
 				"move_up_aria": "",
 				"new": "",
-				"questions_count": "",
+				"questions_count": "Nessuna domanda | 1 domanda | {count} domande",
 				"retry": "",
-				"takes": "",
+				"takes": "Cosa richiede il modulo",
 				"title": "",
 				"toasts": {
-					"created": "",
+					"created": "Modulo \"{name}\" creato",
 					"deleted": "",
 					"saved": ""
 				}
@@ -362,100 +362,100 @@
 			"kinds": {
 				"attachment": "",
 				"attachment_help": "",
-				"choice": "",
+				"choice": "Scelta",
 				"choice_help": "",
-				"display": "",
-				"display_help": "",
+				"display": "Blocco di testo",
+				"display_help": "Mostrato al membro e senza risposta.",
 				"text": "",
-				"text_help": ""
+				"text_help": "Una riga o un paragrafo scritto dal membro."
 			},
-			"limits_title": "",
+			"limits_title": "Limiti",
 			"off_summary": "",
-			"on_summary": "",
-			"per_member": "",
+			"on_summary": "I membri possono presentare ricorso per i casi selezionati di seguito.",
+			"per_member": "per membro",
 			"queue": {
 				"accept": "",
 				"accept_aria": "",
-				"case_number": "",
+				"case_number": "Caso n. {id}",
 				"decision": {
-					"by": "",
+					"by": "da {name}",
 					"reason": ""
 				},
 				"deny": "",
-				"deny_aria": "",
-				"description": "",
+				"deny_aria": "Rifiuta il ricorso di {name}",
+				"description": "Accettare annulla il provvedimento e informa il membro; rifiutare si limita a informarlo.",
 				"dialog": {
 					"accept_description": "",
 					"accept_title": "",
-					"cancel": "",
-					"deny_description": "",
-					"deny_title": "",
+					"cancel": "Annulla",
+					"deny_description": "{name} ha presentato ricorso per il caso n. {caseId}. Il rifiuto comunica solo che il caso resta invariato.",
+					"deny_title": "Rifiutare questo ricorso?",
 					"reason_help": "",
 					"reason_label": "",
-					"reason_placeholder": ""
+					"reason_placeholder": "es. Grazie per la spiegazione."
 				},
 				"empty": {
 					"accepted_description": "",
 					"accepted_title": "",
 					"all_description": "",
-					"all_title": "",
+					"all_title": "Nessun ricorso per ora",
 					"denied_description": "",
 					"denied_title": "",
 					"pending_description": "",
-					"pending_title": ""
+					"pending_title": "Nessun ricorso in attesa"
 				},
 				"errors": {
-					"caseGone": "",
+					"caseGone": "Il caso relativo a questo ricorso non esiste più.",
 					"decided": "",
-					"failed": "",
+					"failed": "Qualcosa è andato storto da parte di WolfStar. Riprova.",
 					"generic": "",
 					"invalid": "",
-					"noAccess": "",
+					"noAccess": "Non esamini i ricorsi di questo server.",
 					"undoFailed": "",
 					"unknown": ""
 				},
 				"filter_aria": "",
 				"filters": {
-					"all": ""
+					"all": "Tutti"
 				},
 				"load_failed": "",
 				"more_failed": "",
 				"no_review": "",
-				"retry": "",
-				"show_more": "",
+				"retry": "Riprova",
+				"show_more": "Mostra altro",
 				"showing": "",
 				"status": {
 					"accepted": "",
 					"denied": "",
-					"pending": ""
+					"pending": "In attesa"
 				},
-				"title": "",
+				"title": "Coda di revisione",
 				"toasts": {
 					"accepted": "",
 					"denied": "",
 					"failed": "",
-					"waiting": ""
+					"waiting": "WolfStar non ha ancora risposto. La decisione verrà mostrata qui non appena lo farà."
 				}
 			},
-			"review_title": "",
+			"review_title": "Revisione",
 			"settings_title": "",
-			"subtitle": "",
+			"subtitle": "I membri contestano i ban, i mute e gli avvertimenti su WolfStar.rocks tramite il link nel messaggio diretto della sanzione.",
 			"switch_aria": "",
 			"thread": {
-				"none": "",
+				"none": "Nessuno",
 				"none_help": "",
-				"private": "",
+				"private": "Privato",
 				"private_help": "",
 				"public": "",
-				"public_help": ""
+				"public_help": "Aperto sul messaggio del ricorso, per chiunque veda il canale."
 			},
 			"title": ""
 		},
 		"auto": {
 			"allow": {
 				"embeds": "",
-				"embeds_help": "",
-				"images": "",
+				"embeds_help": "Mantieni i messaggi che contengono un incorporamento.",
+				"images": "Immagini",
 				"images_help": "",
 				"invites": "",
 				"invites_help": "",
@@ -463,8 +463,8 @@
 				"links_help": "",
 				"mentions": "",
 				"mentions_help": "",
-				"text": "",
-				"text_help": ""
+				"text": "Solo testo",
+				"text_help": "Mantieni i messaggi di solo testo, senza allegati."
 			},
 			"columns": {
 				"actions": "",
@@ -472,111 +472,111 @@
 			},
 			"count": "",
 			"editor": {
-				"autodelete_subtitle": "",
+				"autodelete_subtitle": "Elimina i messaggi inviati in un canale, subito o dopo un certo intervallo.",
 				"automessage_interval_help": "",
 				"automessage_subtitle": "",
 				"autopurge_interval_help": "",
-				"autopurge_subtitle": "",
+				"autopurge_subtitle": "Elimina periodicamente da un canale tutti i messaggi o quelli corrispondenti.",
 				"bots": "",
-				"bots_help": "",
+				"bots_help": "Elimina anche i loro messaggi, altrimenti vengono conservati. Quelli di WolfStar non vengono mai eliminati.",
 				"cancel": "",
 				"channel": "",
-				"channel_locked": "",
-				"channel_placeholder": "",
+				"channel_locked": "Un canale può averne al massimo uno: per spostarlo, interrompi questo e aggiungi l'altro canale.",
+				"channel_placeholder": "Scegli un canale",
 				"delete_after": "",
-				"delete_after_help": "",
+				"delete_after_help": "Un messaggio rimane per {duration}. 0 lo elimina subito, 24 ore al massimo.",
 				"delete_at_once": "",
 				"edit_title": "",
-				"enable": "",
-				"filter": "",
-				"filter_help": "",
+				"enable": "Attiva",
+				"filter": "Messaggi da eliminare",
+				"filter_help": "Fino a 1.000 messaggi alla volta, ma non quelli fissati né quelli più vecchi di 14 giorni.",
 				"keep": "",
 				"keep_help": "",
 				"mentions": "",
 				"mentions_help": "",
 				"message": "",
-				"message_placeholder": "",
-				"new_title": "",
-				"preview": "",
+				"message_placeholder": "Cosa invia WolfStar",
+				"new_title": "Nuovo {name}",
+				"preview": "Anteprima",
 				"preview_empty": "",
 				"purge_every": "",
 				"save": "",
 				"send_every": "",
-				"value_help": "",
+				"value_help": "Al massimo {maximum} caratteri.",
 				"value_text": "",
 				"value_text_placeholder": "",
 				"value_user": "",
-				"value_user_placeholder": ""
+				"value_user_placeholder": "@membro o ID utente"
 			},
 			"errors": {
 				"channel": "",
 				"channel_taken": "",
 				"content": "",
 				"content_length": "",
-				"delay": "",
+				"delay": "Un messaggio rimane per un massimo di 24 ore.",
 				"message_interval": "",
-				"needs_text": "",
-				"needs_user": "",
+				"needs_text": "Questo filtro necessita di un testo.",
+				"needs_user": "Questo filtro necessita di un utente.",
 				"purge_interval": "",
-				"value_length": ""
+				"value_length": "Il testo può contenere al massimo {maximum} caratteri."
 			},
 			"filters": {
 				"any": "",
-				"bots": "",
-				"contains": "",
+				"bots": "Messaggi dei bot",
+				"contains": "Messaggi che contengono un testo",
 				"embeds": "",
 				"endsWith": "",
-				"humans": "",
-				"images": "",
-				"invites": "",
+				"humans": "Messaggi degli umani",
+				"images": "Messaggi con immagini",
+				"invites": "Messaggi con inviti",
 				"links": "",
 				"mentions": "",
 				"notContains": "",
-				"startsWith": "",
+				"startsWith": "Messaggi che iniziano con un testo",
 				"text": "",
-				"user": ""
+				"user": "Messaggi di un utente"
 			},
 			"load_failed": "",
 			"module_hint": "Disattivandolo i canali qui sotto restano, ma smettono tutti di agire.",
-			"removed_title": "",
+			"removed_title": "Interrotto",
 			"retry": "",
-			"saved_title": "",
+			"saved_title": "Salvato",
 			"server_errors": {
 				"channel": "",
 				"generic": "",
 				"invalid": "",
 				"limit": "",
-				"unknown": ""
+				"unknown": "Questo canale non ne ha più. Chiudi l'editor e riprova."
 			}
 		},
 		"autodelete": {
 			"add": "",
 			"at_once": "",
-			"bots_deleted": "",
+			"bots_deleted": "Eliminati",
 			"bots_kept": "",
-			"channels_title": "",
+			"channels_title": "Canali",
 			"columns": {
-				"bots": "",
+				"bots": "Bot",
 				"delay": "",
-				"kept": ""
+				"kept": "Conservati"
 			},
-			"edit_aria": "",
+			"edit_aria": "Modifica l'eliminazione in {channel}",
 			"empty_body": "",
-			"empty_title": "",
+			"empty_title": "Nessun canale ancora",
 			"footnote": "",
-			"nothing_kept": "",
+			"nothing_kept": "Nessun messaggio",
 			"remove": "",
 			"remove_aria": "",
-			"remove_description": "",
+			"remove_description": "WolfStar smette di eliminare i messaggi di {channel}. I messaggi già eliminati rimangono eliminati.",
 			"remove_title": "",
-			"removed_description": "",
-			"saved_description": "",
+			"removed_description": "I messaggi di {channel} non vengono più eliminati.",
+			"saved_description": "WolfStar elimina i messaggi di {channel}.",
 			"subtitle": "",
-			"table_aria": ""
+			"table_aria": "Canali i cui messaggi vengono eliminati"
 		},
 		"automessage": {
-			"add": "",
-			"edit_aria": "",
+			"add": "Aggiungi messaggio",
+			"edit_aria": "Modifica il messaggio di {channel}",
 			"empty_body": "",
 			"empty_title": "",
 			"every": "",
@@ -585,15 +585,15 @@
 			"mentions_off": "",
 			"mentions_on": "",
 			"mentions_saved_off": "",
-			"mentions_saved_on": "",
+			"mentions_saved_on": "Le menzioni del messaggio in {channel} notificano chi viene menzionato.",
 			"messages_title": "",
-			"next": "",
-			"remove": "",
+			"next": "prossimo {when}",
+			"remove": "Interrompi l'invio",
 			"remove_aria": "",
-			"remove_description": "",
+			"remove_description": "WolfStar smette di inviare il suo messaggio in {channel}. I messaggi già inviati rimangono.",
 			"remove_title": "",
 			"removed_description": "",
-			"saved_description": "",
+			"saved_description": "WolfStar invia il messaggio in {channel} secondo la sua programmazione.",
 			"subtitle": ""
 		},
 		"automod": {
@@ -602,24 +602,24 @@
 				"Ban": "Ban",
 				"Kick": "Espulsione",
 				"Mute": "Silenziamento",
-				"None": "",
+				"None": "Nessuna azione",
 				"Softban": "Softban",
-				"VoiceKick": "Espulsione dal vocale",
+				"VoiceKick": "Kick vocale",
 				"Warning": "Avvertimento"
 			},
 			"module_hint": "Disattivandolo le regole qui sotto restano, ma smettono tutte di agire.",
 			"module_settings": "Impostazioni del modulo",
 			"options": {
 				"allowed": "Domini consentiti",
-				"allowedCodes": "Codici d'invito consentiti",
+				"allowedCodes": "Codici di invito consentiti",
 				"allowedGuilds": "ID dei server consentiti",
 				"characters": "Caratteri ripetuti",
 				"maximum": "Massimo",
 				"minimum": "Lunghezza minima",
 				"perChannel": "",
-				"queueSize": "",
-				"timePeriod": "Intervallo di tempo (secondi)",
-				"weighted": "Conta una menzione di ruolo come due e @everyone come cinque",
+				"queueSize": "Ultimi messaggi confrontati",
+				"timePeriod": "Periodo di tempo (secondi)",
+				"weighted": "Conta la menzione di un ruolo come due e @everyone come cinque",
 				"words": "Parole"
 			},
 			"rules": {
@@ -630,12 +630,12 @@
 					"escalation_title": "Inasprimento predefinito",
 					"rule_title": "Regola predefinita",
 					"save": "Salva i valori predefiniti",
-					"saved": "Valori predefiniti salvati. Le nuove regole partiranno da questi."
+					"saved": "Impostazioni predefinite salvate. Le nuove regole partiranno da queste."
 				},
 				"delete": "Elimina",
 				"delete_aria": "Elimina la regola {name}",
-				"delete_description": "La regola \"{name}\" smetterà di agire sui messaggi. L'operazione non si può annullare.",
-				"delete_title": "Elimina la regola",
+				"delete_description": "La regola \"{name}\" smetterà di agire sui messaggi. Questa azione non può essere annullata.",
+				"delete_title": "Eliminare la regola",
 				"edit": "Modifica",
 				"edit_aria": "Modifica la regola {name}",
 				"editor": {
@@ -646,9 +646,9 @@
 					"create": "Crea la regola",
 					"create_title": "Nuova regola",
 					"duration": "Durata",
-					"duration_add": "",
-					"duration_add_group": "",
-					"duration_hint": "",
+					"duration_add": "Aggiungi {duration}",
+					"duration_add_group": "Aggiungi a {label}",
+					"duration_hint": "Scrivi d, h, m e s, ad esempio 1h 20m.",
 					"duration_unreadable": "",
 					"edit_title": "Modifica {name}",
 					"enabled": "Attiva",
@@ -657,7 +657,7 @@
 					"escalation_duration": "Le punizioni contano per",
 					"escalation_duration_help": "Per quanto tempo una punizione conta per il passaggio successivo.",
 					"escalation_help": "Cosa sostituisce la punizione per i membri che continuano a raggiungere la soglia. L'ultimo passaggio si ripete.",
-					"escalation_no_action": "",
+					"escalation_no_action": "Questa regola non intraprende alcuna azione severa, quindi la sua escalation non si applica.",
 					"escalation_remove_aria": "Rimuovi il passaggio {index}",
 					"escalation_step": "Passaggio {index}",
 					"exemptions": "Esenzioni",
@@ -665,17 +665,17 @@
 					"hard_action_help": "Si applica quando un membro raggiunge la soglia. Con una soglia di 0 punisce alla prima infrazione.",
 					"ignored_channels": "Canali ignorati",
 					"ignored_roles": "Ruoli ignorati",
-					"list_placeholder": "Scrivi e premi Invio",
+					"list_placeholder": "Digita e premi Invio",
 					"log_channel": "",
-					"log_channel_default": "",
+					"log_channel_default": "Il canale dei log di moderazione",
 					"log_channel_help": "",
 					"name": "Nome",
 					"name_placeholder": "es. Niente link d'invito",
 					"options": "Cosa cerca",
 					"permanent_hint": "Lascia 0 per un'azione permanente.",
-					"response": "",
+					"response": "Avviso personalizzato",
 					"response_help": "",
-					"response_placeholder": "",
+					"response_placeholder": "Vuoto per la riga del tipo di regola",
 					"save": "Salva la regola",
 					"soft_actions": "A ogni infrazione",
 					"soft_actions_help": "Si applica ogni volta che un messaggio viola la regola.",
@@ -683,41 +683,41 @@
 					"soft_delete": "Elimina il messaggio",
 					"soft_log": "Registralo",
 					"threshold_duration": "Contate nell'arco di",
-					"threshold_maximum": "Infrazioni prima della punizione",
+					"threshold_maximum": "Violazioni prima della sanzione",
 					"type": "Tipo",
 					"type_locked": "Il tipo di una regola non si può cambiare.",
 					"discard_prompt": "Hai modifiche non salvate. Vuoi chiudere comunque?",
 					"keep_editing": "Continua a modificare",
-					"discard": "Scarta le modifiche"
+					"discard": "Elimina modifiche"
 				},
 				"empty_description": "Crea una regola per iniziare a filtrare i messaggi su questo server.",
 				"empty_title": "Ancora nessuna regola",
 				"enabled_count": "{enabled} di {total} attive",
 				"errors": {
-					"escalationDuration": "",
+					"escalationDuration": "Reimposta i passaggi dopo almeno un minuto.",
 					"generic": "Qualcosa è andato storto. Riprova.",
 					"invalid": "Il server ha rifiutato uno dei valori. Controlla i campi e riprova.",
 					"limit": "Questo server ha già il numero massimo di regole.",
-					"logChannel": "",
+					"logChannel": "WolfStar non può pubblicare i registri in quel canale. Concedigli Visualizzare il canale, Inviare messaggi e Incorporare link oppure scegline un altro.",
 					"nameInvalid": "Usa un nome da 1 a 50 caratteri che non sia solo un numero.",
-					"nameRequired": "Dai un nome alla regola.",
+					"nameRequired": "Assegna un nome alla regola.",
 					"nameTaken": "Esiste già una regola con questo nome.",
-					"pendingWord": "",
+					"pendingWord": "Aggiungi o elimina la parola che stai digitando prima di salvare.",
 					"unknown": "Questa regola non esiste più. Ricarica la pagina."
 				},
 				"first_infraction": "Prima infrazione",
 				"load_failed": "Non è stato possibile caricare le regole.",
-				"loading_aria": "Caricamento delle regole della moderazione automatica",
+				"loading_aria": "Caricamento delle regole di auto-moderazione",
 				"new": "Crea una regola",
 				"no_match": "Nessuna regola corrisponde alla ricerca.",
-				"nothing": "Niente",
+				"nothing": "Nessuna",
 				"on_hit": "Quando scatta",
 				"retry": "Riprova",
 				"search_placeholder": "Cerca regole per nome o tipo…",
 				"soft_alert_short": "Avviso",
 				"soft_delete_short": "Elimina",
 				"soft_log_short": "Log",
-				"subtitle": "Ogni regola controlla un tipo di messaggio e decide cosa succede. Le regole vengono salvate appena le confermi.",
+				"subtitle": "Ogni regola rileva un tipo di messaggio e decide cosa farne. Le regole vengono salvate non appena le confermi.",
 				"threshold": "Soglia",
 				"title": "Regole",
 				"toasts": {
@@ -727,10 +727,10 @@
 				},
 				"toggle_aria": "Attiva o disattiva la regola {name}",
 				"type_picker": {
-					"content_filters": "Filtri sui contenuti",
+					"content_filters": "Filtri dei contenuti",
 					"description": "Una regola mantiene il tipo con cui è stata creata.",
 					"rate_limits": "Limiti di frequenza",
-					"title": "Scegli il tipo di regola"
+					"title": "Scegli un tipo di regola"
 				}
 			},
 			"subtitle": "Scegli dove la moderazione automatica riporta ciò che fa e se segue anche l'AutoMod di Discord.",
@@ -749,7 +749,7 @@
 					"name": "Lunghezza del messaggio"
 				},
 				"Duplicates": {
-					"description": "Messaggi che ripetono un carattere o una parola di seguito più volte del consentito.",
+					"description": "Messaggi che ripetono un carattere o una parola consecutivamente più volte di quanto consentito.",
 					"name": "Testo ripetuto"
 				},
 				"Emojis": {
@@ -762,7 +762,7 @@
 				},
 				"Invites": {
 					"description": "Link d'invito di Discord, tranne i codici e i server consentiti.",
-					"name": "Link d'invito"
+					"name": "Link di invito"
 				},
 				"Links": {
 					"description": "Link, tranne quelli ai domini consentiti.",
@@ -770,10 +770,10 @@
 				},
 				"LinksCooldown": {
 					"description": "Più link di un membro del massimo nell'intervallo di tempo.",
-					"name": "Frequenza dei link"
+					"name": "Tempo di attesa per i link"
 				},
 				"MaskedLinks": {
-					"description": "Messaggi con un link mostrato come un testo diverso.",
+					"description": "Messaggi con un link visualizzato come testo diverso.",
 					"name": "Link mascherati"
 				},
 				"MassMentions": {
@@ -794,18 +794,18 @@
 				},
 				"Newlines": {
 					"description": "Messaggi con più righe del massimo.",
-					"name": "A capo"
+					"name": "Interruzioni di riga"
 				},
 				"Phishing": {
 					"description": "Link a domini di phishing noti, tranne quelli consentiti.",
 					"name": "Link di phishing"
 				},
 				"Polls": {
-					"description": "",
-					"name": ""
+					"description": "Ogni messaggio con un sondaggio nativo di Discord viola la regola.",
+					"name": "Sondaggi"
 				},
 				"Spoilers": {
-					"description": "Messaggi con uno spoiler, nel testo o come allegato.",
+					"description": "Messaggi con spoiler, nel testo o come allegato.",
 					"name": "Spoiler"
 				},
 				"Stickers": {
@@ -817,7 +817,7 @@
 					"name": "Frequenza degli sticker"
 				},
 				"Words": {
-					"description": "Messaggi che contengono una delle parole in elenco.",
+					"description": "Messaggi che contengono una delle parole elencate.",
 					"name": "Parole filtrate"
 				},
 				"Zalgo": {
@@ -826,24 +826,24 @@
 				}
 			},
 			"words_editor": {
-				"title": "Parole vietate",
-				"help": "Il filtro agisce sui messaggi che contengono una di queste parole. Maiuscole e minuscole non contano.",
+				"title": "Parole bloccate",
+				"help": "Il filtro interviene su un messaggio che contiene una di queste parole. Le lettere maiuscole non fanno differenza.",
 				"add_heading": "Aggiungi una parola",
 				"edit_heading": "Modifica «{word}»",
 				"letters": "Parola",
 				"letters_placeholder": "per esempio: idiota",
-				"letters_help": "Da {minimum} a {maximum} caratteri. Viene salvata in minuscolo.",
+				"letters_help": "Da {minimum} a {maximum} caratteri. Viene salvato in minuscolo.",
 				"add": "Aggiungi la parola",
 				"save_edit": "Salva la parola",
-				"cancel_edit": "Annulla la modifica",
+				"cancel_edit": "Annulla modifica",
 				"mode": {
 					"legend": "Come deve comparire",
 					"whole": "Solo la parola intera",
-					"whole_example": "«brutto» prende «che brutto!» ma non «bruttone»",
+					"whole_example": "“cattivo” rileva “così cattivo!” ma non “cattivone”",
 					"continues": "Anche se continua",
 					"continues_example": "«parola» prende anche «parolaccia»",
 					"prefixed": "Anche se ha lettere prima",
-					"prefixed_example": "«brutto» prende anche «abbrutto»",
+					"prefixed_example": "«parola» prende anche «imparolabile»",
 					"anywhere": "Ovunque nel testo",
 					"anywhere_example": "«brutto» prende anche «imbruttolito», dentro un'altra parola"
 				},
@@ -861,13 +861,13 @@
 					"example": "Per la «a» di «cane», «@4» prende anche «c@ne» e «c4ne».",
 					"empty": "Scrivi prima la parola per sceglierne una lettera.",
 					"summary": "«{letter}» anche come {characters}",
-					"remove": "Togli le alternative per «{letter}»"
+					"remove": "Rimuovi le alternative per “{letter}”"
 				},
 				"advanced": {
 					"toggle": "Avanzate: modifica il testo salvato",
-					"help": "Il testo che WolfStar salva. Un * all'inizio o alla fine lascia continuare la parola; [abc] accetta uno dei caratteri, [a-z] uno di un intervallo.",
+					"help": "Il testo salvato da WolfStar. Un * all'inizio o alla fine permette alla parola di continuare; [abc] accetta uno dei caratteri, [a-z] qualsiasi carattere nell'intervallo.",
 					"field": "Testo salvato",
-					"not_simple": "Il modulo semplice non può mostrare questa parola: modificala qui."
+					"not_simple": "Il modulo semplice non può mostrare questa parola, quindi modificala qui."
 				},
 				"preview": {
 					"title": "Prova un messaggio",
@@ -875,11 +875,11 @@
 					"placeholder": "Scrivi un messaggio per vedere cosa prende il filtro",
 					"limit": "Vengono controllati solo i primi {count} caratteri.",
 					"caught": "Preso: {parts}",
-					"caught_none": "In questo messaggio non verrebbe preso niente.",
+					"caught_none": "Niente in questo messaggio verrebbe rilevato.",
 					"running": "Controllo in corso…",
-					"timeout": "Il controllo di questo messaggio ha richiesto troppo tempo. Anche WolfStar ci rinuncia, quindi il messaggio non verrebbe filtrato. Prova una parola più corta.",
-					"error": "Il controllo non è partito. Ricarica la pagina per riprovare.",
-					"empty": "Aggiungi una parola o scrivine una sopra per provare un messaggio.",
+					"timeout": "Il controllo di questo messaggio ha richiesto troppo tempo. Anche WolfStar rinuncia, quindi il messaggio non verrebbe filtrato. Prova con una parola più corta.",
+					"error": "Impossibile eseguire il controllo. Ricarica la pagina per riprovare.",
+					"empty": "Aggiungi una parola o digitane una qui sopra per provare un messaggio.",
 					"examples": "Esempi",
 					"example_caught": "Preso",
 					"example_passes": "Passa",
@@ -889,7 +889,7 @@
 						"separated": "punti in mezzo",
 						"continues": "seguita da altre lettere",
 						"prefixed": "con lettere prima",
-						"inside": "dentro un'altra parola"
+						"inside": "all'interno di un'altra parola"
 					}
 				},
 				"list": {
@@ -917,19 +917,19 @@
 					"file": "Scegli un file .txt",
 					"confirm": "Importa queste parole",
 					"cancel": "Annulla l'importazione",
-					"result": "Aggiunte {added}. Saltate {skipped}.",
+					"result": "Aggiunte {added}. Ignorate {skipped}.",
 					"skipped_line": "«{line}»: {reason}",
 					"file_error": "Il file non si può leggere."
 				},
 				"problems": {
-					"empty": "Scrivi almeno una lettera: due * da soli prenderebbero ogni messaggio.",
+					"empty": "Digita almeno una lettera: due * da soli intercetterebbero ogni messaggio.",
 					"tooShort": "Usa almeno {minimum} caratteri.",
 					"tooLong": "Usa al massimo {maximum} caratteri.",
 					"duplicate": "Questa parola è già nell'elenco.",
-					"brackets": "Una [ ha bisogno della sua ], con almeno un carattere in mezzo.",
-					"listFull": "L'elenco è pieno: contiene già {maximum} parole.",
-					"edgeWildcard": "Togli il * da qui e scegli invece «Come deve comparire» qui sotto.",
-					"letterBrackets": "Le parentesi quadre qui hanno un significato loro. Usa invece «Alternative per una lettera»."
+					"brackets": "Una [ ha bisogno della sua ], con almeno un carattere tra le due.",
+					"listFull": "L'elenco è pieno: contiene {maximum} parole.",
+					"edgeWildcard": "Ometti qui l'* e seleziona invece “Come deve apparire” qui sotto.",
+					"letterBrackets": "Le parentesi hanno un significato specifico qui. Usa invece «Alternative per una lettera»."
 				},
 				"notes": {
 					"innerWildcard": "Il * in mezzo qui conta come un asterisco, non come «lettere qualsiasi». Per prendere la parola ovunque, scegli «Ovunque nel testo».",
@@ -942,29 +942,29 @@
 			"columns": {
 				"every": "",
 				"filter": "",
-				"next": ""
+				"next": "Prossima esecuzione"
 			},
 			"edit_aria": "",
 			"empty_body": "",
 			"empty_title": "",
-			"footnote": "",
+			"footnote": "Il filtro decide cosa eliminare: tutti i messaggi o solo quelli che cerca. Fino a 1.000 messaggi alla volta; i messaggi fissati e quelli più vecchi di 14 giorni rimangono.",
 			"remove": "",
 			"remove_aria": "",
 			"remove_description": "",
-			"remove_title": "",
+			"remove_title": "Interrompere l'eliminazione automatica da questo canale?",
 			"removed_description": "",
 			"saved_description": "",
 			"schedules_title": "",
-			"subtitle": "",
-			"table_aria": ""
+			"subtitle": "Questi canali vengono svuotati periodicamente.",
+			"table_aria": "Canali che vengono eliminati"
 		},
 		"channels": {
 			"bulk": {
 				"all_help": "Imposta il canale di tutti i log in una volta.",
-				"all_label": "Ogni log",
+				"all_label": "Tutti i log",
 				"cancel_selection": "Annulla selezione",
 				"group_help": "Imposta il canale di tutti i log di questo gruppo.",
-				"group_label": "Tutti i log: {group}",
+				"group_label": "Tutti i log di {group}",
 				"mixed": "canali diversi",
 				"no_logs_selected": "nessun log selezionato",
 				"remove_channel": "Rimuovi canale",
@@ -974,14 +974,14 @@
 				"selected_count": "Nessun log selezionato | 1 log selezionato | {count} log selezionati",
 				"selection_help": "Imposta il canale di tutti i log selezionati.",
 				"selection_label": "Log selezionati",
-				"selection_region": "Azioni sui log selezionati"
+				"selection_region": "Azioni per i log selezionati"
 			},
 			"delivery": {
 				"edit_style": {
 					"difference": "",
-					"difference_help": "",
+					"difference_help": "Un unico testo: ciò che è stato rimosso barrato, ciò che è stato aggiunto in grassetto.",
 					"separate": "",
-					"separate_help": ""
+					"separate_help": "Il contenuto precedente e quello successivo, ciascuno in un blocco separato."
 				},
 				"title": ""
 			},
@@ -990,7 +990,7 @@
 			"form_aria": "Modulo impostazioni canali",
 			"groups": {
 				"channels": "Canali",
-				"emojis": "Emoji",
+				"emojis": "Emoji e sticker",
 				"members": "Membri",
 				"messages": "Messaggi",
 				"reactions": "Reazioni",
@@ -999,13 +999,13 @@
 			},
 			"ignore_dialog_title": "Ignora canali",
 			"ignored_count": "Nessun canale ignorato | 1 canale ignorato | {count} canali ignorati",
-			"logging_channels": "Canali di registro",
+			"logging_channels": "Canali di registrazione",
 			"logging_channels_help": "Scegli dove WolfStar pubblica ogni tipo di registro.",
 			"module_hint": "",
 			"not_logged": "non registrato",
 			"nothing_ignored": "Nessun canale ignorato.",
 			"routed_count": "{routed} di {total} instradati",
-			"search_text_channels": "Cerca canali testuali…",
+			"search_text_channels": "Cerca canali di testo…",
 			"subtitle": "Scegli dove WolfStar pubblica i log e quali canali ignorare.",
 			"title": "Log degli eventi"
 		},
@@ -1016,32 +1016,32 @@
 			"discord": {
 				"authorize": "",
 				"badge": "",
-				"badge_different": "",
-				"badge_matching": "",
+				"badge_different": "Diverso su Discord",
+				"badge_matching": "Anche su Discord",
 				"count": "",
-				"description": "",
+				"description": "Scrive queste regole come autorizzazioni proprie di Discord per {name} (Impostazioni del server → Integrazioni → WolfStar), in modo che i membri lo vedano solo dove è disponibile per loro. I membri con il ruolo Amministratore vedono sempre tutti i comandi.",
 				"different": "",
 				"error_channel": "",
 				"error_command": "",
 				"error_conflict": "",
-				"error_permissions": "",
+				"error_permissions": "La modifica delle autorizzazioni Discord di un comando richiede Gestisci server e Gestisci ruoli.",
 				"error_rate_limited": "",
 				"error_refused": "",
 				"error_role_above": "",
 				"error_scope": "",
-				"error_unknown_channel": "",
-				"error_unknown_command": "",
+				"error_unknown_channel": "Un canale con questo nome non esiste più sul server. Rimuovilo e salva di nuovo.",
+				"error_unknown_command": "Discord non ha più questo comando qui. Ricarica la pagina.",
 				"error_unknown_role": "",
 				"every_note": "",
 				"failed_title": "",
-				"load_failed": "",
+				"load_failed": "Impossibile leggere i permessi dei comandi da Discord.",
 				"missing": "",
-				"not_registered": "",
+				"not_registered": "Non registrato qui con Discord, quindi solo WolfStar applica queste regole.",
 				"over": "",
-				"over_toast": "",
+				"over_toast": "Discord consente al massimo {max} autorizzazioni per comando. Rimuovine alcune o disattiva Anche su Discord.",
 				"refused_title": "",
-				"role_order": "",
-				"scope_needed": "",
+				"role_order": "Discord consente a un membro di eseguirlo quando uno qualsiasi dei suoi ruoli è autorizzato, anche se si trova sotto un ruolo ignorato.",
+				"scope_needed": "La modifica di queste autorizzazioni utilizza il tuo account Discord e il tuo accesso attuale non la consente. Autorizzala una volta con Discord; in seguito tornerai qui.",
 				"scope_toast": "",
 				"title": "",
 				"wolfstar_only": ""
@@ -1050,28 +1050,28 @@
 				"allowed_channels": "Canali consentiti",
 				"allowed_channels_hint": "Solo questi canali. Se vuoto, tutti i canali.",
 				"allowed_roles": "Ruoli consentiti",
-				"allowed_roles_hint": "Lo usano anche con un ruolo ignorato più in basso; con solo i consentiti, nessun altro lo usa.",
-				"allowed_users": "",
-				"allowed_users_hint": "",
-				"also_applies": "Vale anche",
+				"allowed_roles_hint": "Possono eseguirlo tramite un ruolo ignorato sotto di loro; con solo quelli consentiti, nessun altro può farlo",
+				"allowed_users": "Membri consentiti",
+				"allowed_users_hint": "La regola personale di un membro prevale sulle regole dei suoi ruoli.",
+				"also_applies": "Si applica anche",
 				"cancel": "Annulla",
-				"conflict_description": "Qualcuno l'ha salvato dopo che l'hai aperto. L'editor ora mostra ciò che è salvato: rifai la modifica.",
+				"conflict_description": "Qualcuno ha salvato dopo che l'hai aperto. L'editor ora mostra ciò che è stato salvato; apporta di nuovo la modifica.",
 				"conflict_title": "{name} è cambiato",
 				"count": "Nessuna regola | 1 regola | {count} regole",
-				"disabled_by": "{target} è disattivato con /commands. Riattivare qui questo comando non lo annulla.",
+				"disabled_by": "{target} è disattivato tramite /commands. Attivare questo comando qui non annulla tale impostazione.",
 				"enabled": "Attivo",
-				"enabled_hint": "I membri possono usare {name} dove lo permettono le regole qui sotto.",
-				"enabled_hint_off": "Nessuno può usare {name} su questo server.",
-				"every_name": "",
+				"enabled_hint": "I membri possono eseguire {name} dove consentito dalle regole sottostanti.",
+				"enabled_hint_off": "Nessuno può eseguire {name} su questo server.",
+				"every_name": "tutti i comandi",
 				"every_subtitle": "",
-				"every_title": "",
+				"every_title": "Tutti i comandi",
 				"form_aria": "Modulo impostazioni di {name}",
 				"ignored_channels": "Canali ignorati",
 				"ignored_channels_hint": "Qui non funziona mai.",
 				"ignored_roles": "Ruoli ignorati",
-				"ignored_roles_hint": "Non possono usarlo, a meno che un ruolo più alto o una loro regola lo permetta.",
+				"ignored_roles_hint": "Non possono eseguirlo, a meno che un ruolo superiore o una regola specifica per loro non lo consenta.",
 				"ignored_users": "",
-				"ignored_users_hint": "",
+				"ignored_users_hint": "Non possono eseguirlo, indipendentemente dai loro ruoli.",
 				"load_failed": "Impossibile caricare le regole di {name}.",
 				"note_allowed": "consentito",
 				"note_ignored": "ignorato",
@@ -1079,42 +1079,42 @@
 				"only_allowed": "Solo i ruoli e i membri consentiti",
 				"only_allowed_hint": "Tutti gli altri non possono usarlo.",
 				"retry": "Riprova",
-				"save": "Salva regole",
+				"save": "Salva le regole",
 				"save_failed_description": "Impossibile salvare le regole di {name}. {message}",
 				"save_failed_title": "Salvataggio non riuscito",
-				"saved_description": "Da ora WolfStar applica le nuove regole di {name}.",
-				"saved_description_discord": "",
-				"saved_every_description": "",
+				"saved_description": "Da ora in poi WolfStar applica le nuove regole di {name}.",
+				"saved_description_discord": "WolfStar applica le regole di {name} e Discord lo mostra solo dove gli è consentito eseguirlo.",
+				"saved_every_description": "Ogni comando segue le nuove regole.",
 				"saved_every_description_discord": "",
 				"saved_title": "Regole del comando salvate",
-				"summary_discord": "",
+				"summary_discord": "{summary} · anche su Discord",
 				"summary_off": "Disattivato su questo server",
 				"title": "Regole del comando"
 			},
 			"every_command": "Tutti i comandi",
-			"groups_subtitle": "Valgono per tutti i comandi che indicano. Si cambiano con /commands su Discord.",
+			"groups_subtitle": "Si applicano a tutti i comandi specificati. Modificali con /commands su Discord.",
 			"groups_title": "Regole di un gruppo di comandi",
 			"ignored_channels": "Non in",
 			"ignored_roles": "Non per i ruoli",
 			"ignored_users": "Non per i membri",
-			"order": "Decide la regola del membro, poi il suo ruolo più alto tra quelli elencati e, tra due regole, la più specifica. Un canale ignorato da una regola vale sempre; i canali consentiti della regola più specifica sostituiscono gli altri."
+			"order": "Decide la regola personale del membro, poi il suo ruolo più alto tra quelli elencati e, tra due regole, quella più specifica. Un canale ignorato da una qualsiasi regola si applica; i canali consentiti dalla regola più specifica sostituiscono gli altri."
 		},
 		"commands": {
-			"category_reset": "Reimposta categoria",
+			"category_reset": "Reimpostazione categoria",
 			"category_reset_description": "Reimposta tutti i comandi di questa categoria al valore predefinito.",
-			"channels_form_aria": "Modulo impostazioni dei canali disattivati",
+			"channels_form_aria": "Modulo impostazioni canali disattivati",
 			"disable_all": "Disattiva tutto",
 			"disabled_channels": "Canali in cui nessun comando funziona",
 			"enable_all": "Attiva tutto",
 			"enabled_count": "{enabled} / {total} attivi",
-			"every": "",
+			"every": "Tutti i comandi",
 			"every_hint": "",
-			"form_aria": "Modulo impostazioni comandi disabilitati",
+			"form_aria": "Modulo impostazioni comandi disattivati",
 			"off": "Disattivato",
 			"on": "Attivo",
 			"reset": "Reimposta",
 			"save_failed": "Impossibile salvare le impostazioni dei comandi. {message}",
-			"subtitle": "Scegli quali comandi abilitare o disabilitare sul tuo server. Fai clic su un comando per le sue regole, in WolfStar e su Discord.",
+			"subtitle": "Scegli quali comandi abilitare o disabilitare sul tuo server. Fai clic su un comando per visualizzarne le regole, su WolfStar e su Discord.",
 			"title": "Comandi"
 		},
 		"errors": {
@@ -1180,16 +1180,16 @@
 			"form_aria": "Modulo impostazioni generali del server",
 			"language": "Lingua",
 			"language_aria": "Lingua del bot",
-			"language_description": "Lingua delle risposte del bot in questo server.",
-			"language_placeholder": "Seleziona lingua",
+			"language_description": "Lingua usata da WolfStar per le risposte in questo server.",
+			"language_placeholder": "Seleziona una lingua...",
 			"last_change": "Ultima modifica {when} · {name}",
 			"mod_actions_aria": "Azioni di moderazione al giorno: {days}",
 			"mod_actions_title": "Azioni di moderazione · ultimi 7 giorni",
 			"mod_actions_total": "{count} in totale",
 			"need_help": "Hai bisogno di aiuto?",
 			"no_activity": "Nessuna attività recente",
-			"no_activity_description": "Su questo server non è cambiato niente negli ultimi {count} giorni. Le modifiche fatte dalla dashboard compariranno qui.",
-			"no_activity_yet": "Ancora nessuna attività",
+			"no_activity_description": "Su questo server non è stato modificato niente negli ultimi {count} giorni. Le modifiche fatte dalla dashboard compariranno qui.",
+			"no_activity_yet": "Nessuna attività ancora",
 			"no_activity_yet_description": "Su questo server non è ancora stato modificato niente. Attiva un modulo e ogni modifica fatta dalla dashboard comparirà qui.",
 			"open_statistics": "",
 			"overview_subtitle": "WolfStar su {name}, direttamente dal database condiviso.",
@@ -1198,8 +1198,8 @@
 			"save_failed_message": "Impossibile salvare le impostazioni generali. {message}",
 			"server_id_copied_description": "L'ID del server è stato copiato negli appunti.",
 			"server_id_copied_title": "ID server copiato",
-			"server_info": "Informazioni server",
-			"server_info_description": "Informazioni di base su questo server Discord.",
+			"server_info": "Info server",
+			"server_info_description": "Il tuo server a colpo d'occhio. Modifica le impostazioni qui sotto o esplora le sezioni nella barra laterale.",
 			"server_stats_aria": "Statistiche del server",
 			"stat_cases": "Casi",
 			"stat_categories_note": "Nessuna categoria | 1 categoria | {count} categorie",
@@ -1209,28 +1209,28 @@
 			"stat_members": "Membri",
 			"stat_online": "{count} online",
 			"stat_open_reports": "",
-			"stat_open_reports_note": "",
+			"stat_open_reports_note": "in attesa di revisione",
 			"stat_roles": "Ruoli",
 			"subtitle": "Configura le impostazioni di base del server per WolfStar.",
 			"time_format": "",
 			"time_format_description": "",
 			"time_format_options": {
-				"long_date": "",
+				"long_date": "Data estesa",
 				"long_date_time": "",
 				"long_time": "",
-				"short_date": "",
+				"short_date": "Data breve",
 				"short_date_time": "",
-				"short_time": ""
+				"short_time": "Ora breve"
 			},
-			"time_zone": "",
-			"time_zone_description": "",
-			"time_zone_now": "",
+			"time_zone": "Fuso orario",
+			"time_zone_description": "Il fuso orario del tuo server, UTC finché non ne imposti uno.",
+			"time_zone_now": "Lì sono le {time} adesso.",
 			"title": "Impostazioni generali",
 			"transfer": {
 				"becomes": "diventa",
 				"cancel": "Annulla",
 				"confirm": "Importa",
-				"description": "Copia le impostazioni e le regole di auto-moderazione di questo server in un file, o ripristinale da uno. È il file di /settings server export, quindi lo legge anche il bot. Ruoli, canali e utenti non ci sono.",
+				"description": "Copia le impostazioni e le regole della moderazione automatica di questo server in un file oppure ripristinale da un file. È il file generato da /settings server export, quindi può essere letto anche dal bot. Non contiene ruoli, canali e utenti.",
 				"export": "Esporta",
 				"export_failed": "Impossibile esportare le impostazioni",
 				"exported": "Impostazioni esportate",
@@ -1240,71 +1240,71 @@
 				"issues_aria": "Problemi nel file",
 				"nothing": "Questo server è già come dice il file. Non c'è nulla da importare.",
 				"notice_no_equivalent": "",
-				"notice_reaction_filter": "",
+				"notice_reaction_filter": "Il filtro delle reazioni ({name}) non dispone di una regola di moderazione automatica in questa versione di WolfStar, quindi non c'è nulla da impostare manualmente.",
 				"notice_rule_adjusted": "",
 				"notice_rule_failed": "",
-				"notice_setting_failed": "",
+				"notice_setting_failed": "Impossibile importare {name}: {reason} Imposta {target} manualmente dalla dashboard.",
 				"notice_setting_failed_bot": "",
-				"notices_description": "",
+				"notices_description": "Dal file del bot precedente alla V7. Il resto viene importato senza di essi.",
 				"notices_heading": "",
 				"refused_description": "{file} ha i problemi qui sotto. Non è stato cambiato nulla.",
 				"refused_title": "Questo file non si può importare",
-				"review_description": "{file}: ecco cosa cambia l'importazione. Non viene scritto nulla finché non confermi.",
+				"review_description": "{file}: ecco cosa cambia con l'importazione. Non verrà scritto nulla finché non confermi.",
 				"review_title": "Importa le impostazioni",
-				"rules_added": "",
+				"rules_added": "I filtri del vecchio bot vengono aggiunti alle regole di questo server come regole. Una regola di questo server con lo stesso nome viene sostituita, mentre le altre rimangono invariate.",
 				"rules_created": "Create ({count}):",
 				"rules_heading": "Regole di auto-moderazione",
 				"rules_moved": "Rifatte per mantenere l'ordine del file ({count}):",
-				"rules_removed": "Eliminate ({count}):",
+				"rules_removed": "Eliminati ({count}):",
 				"rules_updated": "Modificate ({count}):",
-				"rules_warning": "Le regole di questo server che non sono nel file vengono eliminate.",
+				"rules_warning": "Le regole di questo server che non sono presenti nel file vengono eliminate.",
 				"settings_heading": "Impostazioni ({count})",
 				"stale": "Il server è cambiato mentre il file veniva letto. Scegli di nuovo il file.",
-				"title": "Esporta e importa",
-				"too_big": "Il file è troppo grande: al massimo 1 MB.",
+				"title": "Esportazione e importazione",
+				"too_big": "Il file è troppo grande: massimo 1 MB.",
 				"unsaved": "Salva o annulla le modifiche prima di importare.",
-				"unsupported": "Lasciate fuori, perché questa dashboard non le gestisce: {names}"
+				"unsupported": "Esclusi, poiché questa dashboard non li gestisce: {names}"
 			}
 		},
 		"honeypot": {
 			"action_help": "",
-			"action_title": "",
+			"action_title": "Azione",
 			"actions": {
 				"ban": "",
-				"ban_help": "",
-				"kick": "",
+				"ban_help": "Non possono tornare finché non vengono sbannati.",
+				"kick": "Espelli",
 				"kick_help": "",
 				"softban": "",
-				"softban_help": ""
+				"softban_help": "Un ban e un unban: elimina anche ciò che hanno inviato negli altri canali nell'ultima ora."
 			},
 			"behaviour_title": "",
 			"catching": "",
 			"channel_help": "",
 			"channels_title": "",
-			"copied_description": "",
+			"copied_description": "Incollalo in qualsiasi canale del server.",
 			"copied_title": "",
 			"copy_setup": "",
 			"errors": {
 				"log_permissions": "",
-				"same_channel": "",
+				"same_channel": "Le catture non possono essere segnalate nel canale honeypot stesso. Scegli un altro canale per segnalarle, oppure nessuno.",
 				"trap_permissions": "",
 				"unknown_channel": ""
 			},
-			"form_aria": "",
+			"form_aria": "Modulo impostazioni Honeypot",
 			"module_off_summary": "",
 			"not_reported": "",
-			"off_summary": "",
-			"pick_channel": "",
-			"setup_hint": "",
+			"off_summary": "Nessuno viene catturato finché non ha un canale.",
+			"pick_channel": "Scegli il canale honeypot",
+			"setup_hint": "Non c'è ancora un canale? Scegline uno in cui nessun membro abbia motivo di scrivere, oppure esegui /honeypot setup su Discord: WolfStar ne crea uno in cima all'elenco, dove i bot guardano per primi.",
 			"subtitle": "",
 			"title": "",
 			"warning_help": ""
 		},
 		"joinguard": {
 			"allow": {
-				"form_aria": "",
-				"help": "",
-				"members": "",
+				"form_aria": "Modulo delle impostazioni dell'elenco degli utenti consentiti",
+				"help": "Membri e ruoli che il sistema di protezione non blocca mai: il tuo staff, i partner e i membri che hai invitato personalmente.",
+				"members": "Membri",
 				"nobody": "",
 				"roles": "",
 				"title": ""
@@ -1315,7 +1315,7 @@
 				"channel": "",
 				"channel_help": "",
 				"checks_title": "",
-				"connections": "",
+				"connections": "Account collegati",
 				"connections_help": "",
 				"copied_description": "",
 				"copied_title": "",
@@ -1326,120 +1326,120 @@
 				"no_channel": "",
 				"no_pending_role": "",
 				"no_verified_role": "",
-				"note": "",
+				"note": "Un moderatore può sempre effettuare la verifica manualmente con {command}, e nessuna funzione qui controlla gli IP o i cookie: il sito non li memorizza.",
 				"pending_role": "",
 				"pending_role_help": "",
-				"post_button": "",
+				"post_button": "Pubblica il pulsante",
 				"post_failed_title": "",
 				"post_needs_channel": "",
 				"posted_description": "",
 				"posted_title": "",
-				"shared_bans": "",
+				"shared_bans": "Elenco ban condiviso",
 				"shared_bans_help": "",
 				"switch": "",
 				"switch_help": "",
 				"the_channel": "",
 				"timeout": "",
-				"timeout_aria": "",
-				"timeout_help": "",
+				"timeout_aria": "Ore prima dell'espulsione",
+				"timeout_help": "Espulsi dopo {count} ore al checkpoint. L'espulsione viene annullata se completano la verifica o abbandonano prima. | Espulsi dopo 1 ora al checkpoint. L'espulsione viene annullata se completano la verifica o abbandonano prima. | Espulsi dopo {count} ore al checkpoint. L'espulsione viene annullata se completano la verifica o abbandonano prima.",
 				"timeout_never": "",
 				"title": "",
 				"trust_help": {
-					"1": "",
+					"1": "Un account più vecchio dell'età minima che non è presente nell'elenco dei ban condiviso.",
 					"2": "",
 					"3": ""
 				},
-				"trust_scale": "",
-				"verified_role": "",
+				"trust_scale": "La stessa scala che il membro vede nella pagina: 0 Non attendibile · 1 Scarsa attendibilità · 2 Attendibile · 3 Molto attendibile. Sotto il minimo, la pagina indica cosa correggere.",
+				"verified_role": "Ruolo verificato",
 				"verified_role_help": ""
 			},
 			"chips": {
-				"account_age": "",
+				"account_age": "< {count} giorni | < 1 giorno | < {count} giorni",
 				"alert": "",
 				"ban": "",
 				"checkpoint": "",
 				"default_avatar": "",
-				"direct_message": "",
+				"direct_message": "MD",
 				"generated_name": "",
 				"kick": "",
-				"name_contains": "",
+				"name_contains": "Il nome contiene “{text}”",
 				"unverified_bot": ""
 			},
 			"editor": {
 				"account_age": "",
-				"account_age_help": "",
+				"account_age_help": "Da quanto tempo è stato creato l'account.",
 				"actions": "",
 				"alert": "",
 				"alert_aria": "",
-				"alert_help": "",
+				"alert_help": "Un messaggio ai moderatori con ciò che il sistema di protezione ha rilevato.",
 				"ban": "",
 				"ban_help": "",
 				"cancel": "",
-				"checkpoint": "",
-				"checkpoint_help": "",
-				"checkpoint_off": "",
+				"checkpoint": "Invia al checkpoint",
+				"checkpoint_help": "Il ruolo in sospeso, il canale di verifica e la pagina su WolfStar.rocks.",
+				"checkpoint_off": "Il checkpoint è disattivato: attivalo nella scheda Checkpoint di verifica per indirizzarvi i membri.",
 				"conditions": "",
 				"create": "",
 				"days": "",
-				"days_aria": "",
+				"days_aria": "Giorni",
 				"default_avatar": "",
 				"default_avatar_help": "",
 				"delete": "",
 				"description": "",
-				"direct_message": "",
+				"direct_message": "Diglielo in un DM",
 				"direct_message_help": "",
 				"edit_title": "",
 				"enabled": "",
 				"generated_name": "",
 				"generated_name_help": "",
-				"kick": "",
+				"kick": "Espelli",
 				"kick_help": "",
 				"name": "",
 				"name_contains": "",
-				"name_contains_aria": "",
+				"name_contains_aria": "Testo contenuto nel nome",
 				"name_contains_help": "",
-				"name_contains_placeholder": "",
-				"name_placeholder": "",
+				"name_contains_placeholder": "es. nitro",
+				"name_placeholder": "es. Account recenti",
 				"new_title": "",
 				"pick_channel": "",
-				"pick_role": "",
+				"pick_role": "Scegli un ruolo",
 				"role": "",
-				"role_aria": "",
-				"role_help": "",
+				"role_aria": "Ruolo da assegnare",
+				"role_help": "Un ruolo tutto tuo, ad esempio uno per la quarantena.",
 				"save": "",
-				"unverified_bot": "",
+				"unverified_bot": "Account app non verificato",
 				"unverified_bot_help": ""
 			},
 			"errors": {
 				"same_roles": "",
-				"unmanageable_role": ""
+				"unmanageable_role": "WolfStar non può assegnare uno di questi ruoli. Scegli un ruolo inferiore al ruolo più alto di WolfStar che non sia gestito da alcuna integrazione."
 			},
 			"failures": {
 				"Failed": "",
 				"InvalidRequest": "",
 				"MissingPermissions": "",
-				"NoChannel": "",
+				"NoChannel": "il checkpoint non ha un canale di verifica.",
 				"NotAllowed": "",
-				"NotMember": "",
+				"NotMember": "il membro non è più nel server.",
 				"NotWaiting": "",
-				"Refused": "",
+				"Refused": "Discord lo ha rifiutato.",
 				"RoleNotManageable": "",
 				"UnknownChannel": "",
 				"UnknownGuild": "",
-				"unknown": ""
+				"unknown": "WolfStar ha risposto con un motivo sconosciuto a questa pagina."
 			},
-			"form_aria": "",
-			"members_stopped": "",
+			"form_aria": "Modulo dell'interruttore Protezione accesso",
+			"members_stopped": "Nessun membro bloccato | 1 membro bloccato | {count} membri bloccati",
 			"notices": {
 				"count": "",
-				"direct_message": "",
+				"direct_message": "Avvisa il membro in un DM",
 				"direct_message_help": "",
 				"form_aria": "",
 				"log": "",
 				"log_help": "",
-				"message": "",
-				"message_help": "",
-				"message_placeholder": "",
+				"message": "Messaggio del DM",
+				"message_help": "Fino a 500 caratteri. Scrivi {placeholder} al posto del nome del server.",
+				"message_placeholder": "Vuoto, WolfStar scrive il proprio messaggio.",
 				"not_logged": "",
 				"title": ""
 			},
@@ -1447,11 +1447,11 @@
 			"on_summary": "",
 			"problems": {
 				"account_age": "",
-				"actions": "",
+				"actions": "Scegli almeno un'azione che WolfStar deve eseguire.",
 				"checkpoint_off": "",
 				"conditions": "",
-				"hard_action_conflict": "",
-				"name": "",
+				"hard_action_conflict": "Un'espulsione o un ban termina l'ingresso: non può essere associato al checkpoint o a un ruolo.",
+				"name": "Assegna un nome alla regola.",
 				"name_contains": ""
 			},
 			"queue": {
@@ -1460,7 +1460,7 @@
 					"checkpoint": "",
 					"moderator": "",
 					"rule": "",
-					"timeout": ""
+					"timeout": "{status} dopo il timeout"
 				},
 				"empty": "",
 				"filter_aria": "",
@@ -1474,37 +1474,37 @@
 				"help": "",
 				"kick": "",
 				"kick_aria": "",
-				"kick_confirm": "",
+				"kick_confirm": "Espelli membro",
 				"kick_description": "",
-				"kick_title": "",
-				"kicked_description": "",
+				"kick_title": "Espellere {name}?",
+				"kicked_description": "Il caso è nella cronologia di moderazione.",
 				"kicked_title": "",
 				"list_aria": "",
 				"load_failed": "",
 				"load_more": "",
 				"load_more_failed": "",
-				"reason": "",
-				"reason_placeholder": "",
+				"reason": "Motivo",
+				"reason_placeholder": "Facoltativo. Viene inserito nel caso.",
 				"refresh": "",
 				"sending": "",
 				"signals": {
 					"default_avatar": "",
 					"generated_name": "",
-					"linked_accounts": ""
+					"linked_accounts": "nessun account collegato | 1 account collegato | {count} account collegati"
 				},
 				"status": {
 					"banned": "",
-					"kicked": "",
-					"left": "",
+					"kicked": "Espulso",
+					"left": "Uscito",
 					"verified": "",
 					"waiting": ""
 				},
-				"stopped_by": "",
-				"title": "",
+				"stopped_by": "Interrotto da",
+				"title": "Coda del checkpoint",
 				"verified_description": "",
 				"verified_title": "",
 				"verify": "",
-				"verify_aria": ""
+				"verify_aria": "Verifica {name}"
 			},
 			"requests": {
 				"failed": "",
@@ -1512,7 +1512,7 @@
 				"invalid": "",
 				"not_waiting": "",
 				"timeout": "",
-				"title": "",
+				"title": "La richiesta per {name} non è andata a buon fine",
 				"unknown": "",
 				"unreachable": ""
 			},
@@ -1520,66 +1520,66 @@
 				"count": "",
 				"delete": "",
 				"delete_aria": "",
-				"delete_confirm": "",
+				"delete_confirm": "Eliminare la regola",
 				"delete_description": "",
-				"delete_title": "",
-				"edit": "",
-				"edit_aria": "",
+				"delete_title": "Eliminare questa regola?",
+				"edit": "Modifica",
+				"edit_aria": "Modifica la regola {name}",
 				"empty_description": "",
-				"empty_title": "",
+				"empty_title": "Ancora nessuna regola",
 				"errors": {
 					"generic": "",
 					"invalid": "",
-					"limit": "",
+					"limit": "Un server può avere al massimo 10 regole. Eliminane una per aggiungerne un'altra.",
 					"nameTaken": "",
 					"unknown": ""
 				},
 				"help": "",
 				"load_failed": "",
-				"loading_aria": "",
+				"loading_aria": "Caricamento delle regole di protezione",
 				"new": "",
-				"retry": "",
+				"retry": "Riprova",
 				"then": "",
-				"title": "",
+				"title": "Regole di protezione",
 				"toasts": {
 					"applies": "",
-					"created": "",
-					"deleted": "",
+					"created": "Regola {name} creata",
+					"deleted": "Regola {name} eliminata",
 					"saved": ""
 				},
 				"toggle_aria": "",
-				"unknown_channel": "",
+				"unknown_channel": "canale-eliminato",
 				"unknown_role": "",
 				"when": ""
 			},
 			"stopped_badge": "",
-			"subtitle": "",
+			"subtitle": "I raid e i bot di spam arrivano con account molto simili tra loro: appena creati, con avatar predefinito, nome generato e un'app non verificata. La protezione li controlla quando entrano, così nessuno deve individuarli manualmente.",
 			"summary": {
 				"account_age": "",
 				"ban": "",
 				"checkpoint": "",
 				"default_avatar": "",
-				"direct_message": "",
-				"generated_name": "",
-				"kick": "",
-				"name_contains": "",
+				"direct_message": "riceve la spiegazione in un DM",
+				"generated_name": "un nome dall'aspetto generato",
+				"kick": "viene espulso e viene aperto un caso",
+				"name_contains": "un nome contenente “{text}”",
 				"role": "",
 				"sentence": "",
 				"sentence_alert": "",
 				"unverified_bot": ""
 			},
-			"switch_aria": "",
+			"switch_aria": "Attiva o disattiva Join Guard",
 			"tabs": {
-				"aria": "",
+				"aria": "Sezioni di Protezione accessi",
 				"checkpoint": "",
 				"queue": "",
-				"rules": ""
+				"rules": "Regole"
 			},
-			"title": "",
+			"title": "Protezione accessi",
 			"trust": {
 				"0": "",
-				"1": "",
-				"2": "",
+				"1": "Affidabilità bassa",
+				"2": "Affidabile",
 				"3": ""
 			},
 			"waiting_badge": ""
@@ -1587,16 +1587,16 @@
 		"moderation": {
 			"cases_title": "Casi",
 			"form_aria": "Modulo impostazioni moderazione",
-			"lockdown_count": "",
+			"lockdown_count": "{count} di {maximum} canali",
 			"lockdown_dialog_title": "",
 			"lockdown_empty": "",
-			"lockdown_help": "",
+			"lockdown_help": "Canali di testo, di annunci, vocali, palco, forum e multimediali, e categorie.",
 			"lockdown_search": "",
-			"lockdown_title": "",
+			"lockdown_title": "Blocco totale",
 			"lockdown_too_many": "",
 			"minutes": "",
 			"module_hint": "Disattivandolo WolfStar rifiuta i comandi di moderazione, come /ban e /warn. Le impostazioni qui sotto si possono comunque cambiare.",
-			"responses_help": "",
+			"responses_help": "Ciò che WolfStar risponde nel canale al posto della propria battuta. Scrivi {placeholders} nelle rispettive posizioni. Lascia vuota una risposta per usare la battuta di WolfStar.",
 			"responses_title": "",
 			"subtitle": "Dove vengono registrati i casi, quali azioni manuali ne aprono uno e come vengono esaminate le segnalazioni dei membri.",
 			"title": "Moderazione"
@@ -1606,67 +1606,67 @@
 			"configure": "Configura",
 			"descriptions": {
 				"antinuke": "",
-				"appeals": "",
+				"appeals": "I membri contestano i ban, i mute e gli avvertimenti su WolfStar.rocks.",
 				"autodelete": "",
-				"automessage": "",
-				"automod": "Filtri dei messaggi e le loro regole di inasprimento.",
+				"automessage": "Invia ripetutamente un messaggio in un canale.",
+				"automod": "Filtri dei messaggi e relative regole di inasprimento.",
 				"autopurge": "",
-				"channels": "",
+				"channels": "Scegli il canale in cui WolfStar registra ogni evento del server.",
 				"honeypot": "",
 				"joinguard": "",
 				"moderation": "Azioni di moderazione manuali e la cronologia dei loro casi.",
 				"onboarding": "",
 				"roles": "Automazione dei ruoli: ruoli iniziali e ruoli persistenti.",
-				"social": ""
+				"social": "Staryl pubblica una notifica in un canale quando un account o un feed ha qualcosa di nuovo."
 			},
 			"disable_all": "Disattiva tutti",
 			"enable_all": "Attiva tutti",
-			"enable_first": "Prima attivalo",
+			"enable_first": "Attiva prima",
 			"enabled_count": "{enabled} / {total} attivi",
 			"form_aria": "Modulo impostazioni dei moduli",
 			"hint": "Attiva un modulo, poi configuralo.",
 			"inactive_hint": "Attivalo per configurarlo.",
-			"invite": "",
+			"invite": "Invita {service}",
 			"manage": "Gestisci i moduli",
 			"not_in_server": "",
 			"not_set_up": "",
 			"off": "Disattivato",
 			"on": "Attivo",
-			"retry": "",
+			"retry": "Riprova {title}",
 			"staryl_subtitle": "",
 			"staryl_title": "",
-			"subscription_count": "",
-			"subtitle": "Attiva o disattiva i moduli di WolfStar per questo server, uno alla volta o tutti insieme.",
+			"subscription_count": "Nessun abbonamento | 1 abbonamento | {count} abbonamenti",
+			"subtitle": "Attiva o disattiva i moduli funzionali di WolfStar per questo server, uno alla volta o tutti insieme.",
 			"summary_aria": "Panoramica dei moduli",
 			"title": "Moduli",
 			"toggle_aria": "Attiva o disattiva {title}",
 			"unavailable": ""
 		},
 		"mute": {
-			"as_role": "",
-			"as_timeout": ""
+			"as_role": "Con questa durata, il silenziamento assegna il ruolo silenziato.",
+			"as_timeout": "Con questa durata, il silenziamento è un timeout di Discord."
 		},
 		"onboarding": {
 			"blockers": {
-				"captcha_fix": "",
+				"captcha_fix": "Scegli un'altra verifica, oppure disattivala.",
 				"captcha_title": "",
 				"community_fix": "",
 				"community_title": "",
-				"log_missing_fix": "",
+				"log_missing_fix": "Scegli un altro canale per i log, oppure nessuno.",
 				"log_missing_title": "",
-				"log_permissions_fix": "",
-				"log_permissions_title": "",
+				"log_permissions_fix": "Concedi a WolfStar queste autorizzazioni in quel canale oppure scegline un altro.",
+				"log_permissions_title": "WolfStar non può pubblicare in {channel}: non dispone di {permissions}.",
 				"message_fix": "",
-				"message_title": "",
+				"message_title": "WolfStar non ha alcun messaggio di verifica in questo server.",
 				"native_fix": "",
 				"native_title": "",
-				"permission_fix": "",
+				"permission_fix": "In Discord, apri Impostazioni del server, poi Ruoli e assegna al ruolo di WolfStar l'autorizzazione {permission}.",
 				"permission_title": "",
 				"role_missing_fix": "",
-				"role_missing_title": "",
+				"role_missing_title": "{stage} assegna un ruolo che non esiste più.",
 				"role_unmanageable_fix": "",
-				"role_unmanageable_title": "",
-				"stage": "",
+				"role_unmanageable_title": "WolfStar non può assegnare {role} in {stage}: il ruolo è superiore al proprio oppure è gestito da un'altra app.",
+				"stage": "Fase {number} “{name}”",
 				"title": ""
 			},
 			"chips": {
@@ -1676,18 +1676,18 @@
 					"Emoji": "",
 					"Question": ""
 				},
-				"failure_kick": "",
+				"failure_kick": "Espelli in caso di fallimento",
 				"failure_none": "",
 				"failure_timeout": "",
 				"role": "",
 				"trigger": {
 					"Join": "",
-					"NativeOnboarding": ""
+					"NativeOnboarding": "Dopo l'onboarding di Discord"
 				}
 			},
 			"conflict": {
-				"body": "",
-				"reload": "",
+				"body": "La modifica non è stata salvata. Ricarica per visualizzare le impostazioni più recenti, quindi apporta nuovamente la modifica.",
+				"reload": "Ricarica l'onboarding",
 				"title": ""
 			},
 			"duration": {
@@ -1696,80 +1696,80 @@
 				"minutes": ""
 			},
 			"editor": {
-				"add_answer": "",
-				"answer_aria": "",
-				"answer_placeholder": "",
+				"add_answer": "Aggiungi risposta",
+				"answer_aria": "Risposta accettata {number}",
+				"answer_placeholder": "sì",
 				"answers": "",
 				"answers_help": "",
 				"attempts": "",
-				"attempts_help": "",
+				"attempts_help": "Quante risposte errate fanno fallire la fase.",
 				"cancel": "",
 				"challenge": "",
 				"challenge_button_help": "",
-				"challenge_captcha_help": "",
+				"challenge_captcha_help": "Il membro accede al sito web di WolfStar e risolve un captcha lì.",
 				"challenge_emoji_help": "",
-				"challenge_question_help": "",
+				"challenge_question_help": "Il membro risponde a una domanda scritta da te.",
 				"create": "",
-				"delete": "",
+				"delete": "Elimina fase",
 				"description": "",
-				"edit_title": "",
+				"edit_title": "Modifica fase {name}",
 				"enabled": "",
 				"failure": "",
 				"failure_kick": "",
-				"failure_kick_help": "",
-				"failure_none": "",
+				"failure_kick_help": "WolfStar espelle il membro e apre un caso.",
+				"failure_none": "Nessuno",
 				"failure_none_help": "",
 				"failure_timeout": "",
 				"failure_timeout_help": "",
-				"failure_timeout_length": "",
+				"failure_timeout_length": "Durata del timeout",
 				"name": "",
-				"name_placeholder": "",
-				"new_title": "",
-				"pick_role": "",
+				"name_placeholder": "Sei umano?",
+				"new_title": "Nuova fase",
+				"pick_role": "Nessun ruolo",
 				"question": "",
 				"question_placeholder": "",
-				"remove_answer_aria": "",
+				"remove_answer_aria": "Rimuovi risposta {number}",
 				"role": "",
 				"role_help": "",
 				"save": "",
-				"time_limit": "",
-				"time_limit_help": "",
+				"time_limit": "Limite di tempo",
+				"time_limit_help": "Tempo a disposizione del membro per superare la prova. 0 indica nessun limite.",
 				"trigger": "",
 				"trigger_join_help": "",
-				"trigger_native_help": ""
+				"trigger_native_help": "Quando il membro completa l'onboarding di Discord. Richiede che Community e Onboarding siano attivi nelle Impostazioni server."
 			},
 			"errors": {
 				"conflict": "",
 				"generic": "",
 				"invalid": "",
-				"limit": "",
+				"limit": "Un server può avere al massimo 5 fasi. Eliminane una per aggiungerne un'altra.",
 				"logChannel": "",
 				"logPermissions": "",
-				"messageChannel": "",
-				"messagePermissions": "",
+				"messageChannel": "Quel canale non è un canale testuale di questo server. Scegline un altro.",
+				"messagePermissions": "WolfStar non può pubblicare in {channel}: non dispone di {permissions}. Il messaggio di verifica non è stato pubblicato.",
 				"nameTaken": "",
-				"role": "",
+				"role": "WolfStar non può assegnare quel ruolo: è superiore al proprio oppure è gestito da un'altra app. Scegli un altro ruolo.",
 				"unknown": ""
 			},
-			"form_aria": "",
-			"load_failed": "",
-			"loading_aria": "",
+			"form_aria": "Modulo per attivare l'onboarding",
+			"load_failed": "Non è stato possibile caricare l'onboarding. Controlla la connessione e riprova.",
+			"loading_aria": "Caricamento dell'onboarding",
 			"log": {
 				"channel": "",
-				"help": "",
+				"help": "Ogni successo, fallimento e azione di WolfStar.",
 				"none": "",
 				"removed_description": "",
 				"save": "",
 				"saved_description": "",
 				"saved_title": "",
-				"title": ""
+				"title": "Canale di registrazione"
 			},
 			"message": {
 				"channel": "",
 				"missing": "",
 				"move": "",
-				"moved_title": "",
-				"pick": "",
+				"moved_title": "Messaggio di verifica spostato",
+				"pick": "Scegli un canale",
 				"post": "",
 				"posted": "",
 				"posted_description": "",
@@ -1778,12 +1778,12 @@
 			},
 			"passed_badge": "",
 			"permissions": {
-				"EmbedLinks": "",
-				"KickMembers": "",
-				"ManageRoles": "",
-				"ModerateMembers": "",
+				"EmbedLinks": "Incorporare link",
+				"KickMembers": "Espelli membri",
+				"ManageRoles": "Gestisci ruoli",
+				"ModerateMembers": "Metti membri in timeout",
 				"SendMessages": "",
-				"ViewChannel": ""
+				"ViewChannel": "Visualizza canale"
 			},
 			"problems": {
 				"answers": "",
@@ -1796,20 +1796,20 @@
 			},
 			"retry": "",
 			"stages": {
-				"cancel": "",
+				"cancel": "Annulla",
 				"count": "",
-				"delete_confirm": "",
+				"delete_confirm": "Elimina fase",
 				"delete_description": "",
 				"delete_title": "",
 				"edit": "",
 				"edit_aria": "",
 				"empty_description": "",
-				"empty_title": "",
+				"empty_title": "Nessuna fase per ora",
 				"help": "",
 				"move_down_aria": "",
-				"move_up_aria": "",
-				"new": "",
-				"stats": "",
+				"move_up_aria": "Sposta la fase {name} verso l'alto",
+				"new": "Nuova fase",
+				"stats": "{passed} superati · {failed} non superati questa settimana",
 				"stats_waiting": "",
 				"status": {
 					"blocked": "",
@@ -1819,56 +1819,56 @@
 				"title": "",
 				"toasts": {
 					"applies": "",
-					"created": "",
+					"created": "Fase {name} creata",
 					"deleted": "",
-					"moved": "",
-					"saved": ""
+					"moved": "Fase {name} spostata",
+					"saved": "Fase {name} salvata"
 				},
 				"toggle_aria": ""
 			},
-			"stages_badge": "",
-			"subtitle": "",
-			"switch_aria": "",
+			"stages_badge": "Nessuna fase | {on} di 1 fase attiva | {on} di {count} fasi attive",
+			"subtitle": "Ciò che un nuovo membro deve superare prima di entrare: una sequenza di fasi, ciascuna con una sfida. WolfStar le gestisce su Discord quando i membri si uniscono.",
+			"switch_aria": "Attiva o disattiva l'onboarding",
 			"title": "",
 			"unknown_channel": "",
 			"unknown_role": "",
 			"verdict": {
-				"blocked": "",
-				"empty": "",
-				"off": "",
+				"blocked": "Nessuna fase è bloccata. | 1 fase è bloccata. I membri si fermano lì finché non viene risolta. | {count} fasi sono bloccate. I membri si fermano lì finché non vengono risolte.",
+				"empty": "Nessuna fase è attiva. I nuovi membri entrano senza alcuna verifica.",
+				"off": "L'onboarding è disattivato. I nuovi membri entrano senza alcuna verifica.",
 				"ready": ""
 			}
 		},
 		"please_try_again": "Riprova.",
 		"reports": {
-			"blocked_help": "",
+			"blocked_help": "I membri elencati qui non possono inviare segnalazioni. Un moderatore può anche bloccare un segnalatore tramite i pulsanti di una segnalazione su Discord.",
 			"blocked_title": "",
 			"blocked_too_many": "",
 			"module_description": "",
-			"module_title": "",
+			"module_title": "Segnalazioni",
 			"queue": {
 				"columns": {
 					"details": "",
-					"filed": "Inviata",
+					"filed": "Presentata",
 					"reason": "Motivo",
 					"status": "Stato",
-					"target": "Segnalato"
+					"target": "Obiettivo"
 				},
 				"detail": {
-					"actioned": "",
+					"actioned": "Intervento {action} eseguito il {date}.",
 					"actioned_case": "",
-					"attachments": "",
-					"dismissed": "",
+					"attachments": "Nessun allegato | 1 allegato | {count} allegati",
+					"dismissed": "Archiviata il {date}.",
 					"member": "",
 					"message": "",
 					"open_message": "",
 					"outcome": "",
 					"reason": ""
 				},
-				"details_toggle": "",
-				"empty_description": "Quando un membro segnala qualcuno, la segnalazione resta qui finché un moderatore non interviene o la archivia.",
+				"details_toggle": "Mostra i dettagli della segnalazione {id}",
+				"empty_description": "Quando un membro segnala qualcuno, la segnalazione rimane qui finché un moderatore non interviene o la archivia.",
 				"empty_search_description": "",
-				"empty_search_title": "",
+				"empty_search_title": "Nessuna segnalazione trovata",
 				"empty_status_description": "Al momento nessuna segnalazione ha questo stato.",
 				"empty_status_title": "Niente in questa categoria",
 				"empty_title": "Ancora nessuna segnalazione",
@@ -1887,16 +1887,16 @@
 				"table_aria": "Segnalazioni",
 				"title": "Coda di revisione"
 			},
-			"subtitle": "I membri segnalano un messaggio o un utente; i tuoi moderatori lo esaminano.",
+			"subtitle": "I membri segnalano un messaggio o un utente; i tuoi moderatori esaminano la segnalazione.",
 			"title": "Segnalazioni"
 		},
 		"roles": {
 			"configurable": "Ruoli configurabili",
-			"configurable_help": "Assegna ruoli per le funzioni principali del bot, come moderazione e assegnazione automatica.",
-			"form_aria": "Modulo impostazioni ruoli",
+			"configurable_help": "Assegna i ruoli per le funzioni principali del bot, come la moderazione e l'assegnazione automatica.",
+			"form_aria": "Modulo impostazioni dei ruoli",
 			"general_options": "Opzioni generali",
 			"groups": {
-				"join": "Assegnati all'ingresso",
+				"join": "Assegna automaticamente all'ingresso",
 				"moderation": "Moderazione",
 				"restrictions": "Restrizioni",
 				"staff": "Staff"
@@ -1911,25 +1911,25 @@
 		"setup": {
 			"back": "Torna a {step}",
 			"channels": {
-				"automod_help": "Qui compare ogni messaggio che un filtro elimina o segnala.",
+				"automod_help": "Ogni messaggio eliminato o segnalato da un filtro viene visualizzato qui.",
 				"automod_label": "Log dell'auto-moderazione",
-				"description": "Scegli i canali dei moduli che hai attivato. Lascia vuoto un campo e quel log resta spento.",
-				"events_help": "Ingressi, uscite, messaggi eliminati e modificati, cambiamenti di ruoli e canali. Ogni evento potrà avere un canale tutto suo, più tardi, in Eventi.",
+				"description": "Scegli i canali per i moduli che hai attivato. Lasciane uno vuoto e quel registro rimarrà disattivato.",
+				"events_help": "Ingressi, uscite, messaggi eliminati e modificati, cambiamenti di ruoli e canali. In seguito, in Eventi, ogni evento potrà avere un proprio canale.",
 				"events_label": "Log degli eventi",
 				"moderation_help": "Ban, kick, timeout e avvisi vengono pubblicati qui come casi.",
 				"moderation_label": "Log della moderazione",
 				"none": "Nessuno dei moduli che hai scelto pubblica in un canale. Torna indietro per attivarne uno, oppure continua.",
-				"note": "Tieni questi canali per lo staff. WolfStar ha bisogno di Visualizzare il canale e Inviare messaggi in ognuno.",
+				"note": "Mantieni questi canali per lo staff. WolfStar necessita delle autorizzazioni Visualizzare canale e Inviare messaggi in ciascuno di essi.",
 				"title": "Dove deve pubblicare WolfStar?"
 			},
 			"close_aria": "Salta la configurazione per ora",
 			"description": "Scegli i moduli, i canali, i ruoli e la lingua con cui WolfStar parte in questo server.",
-			"done_description": "Le tue scelte sono salvate. Tutto resta modificabile nella dashboard.",
+			"done_description": "Le tue scelte sono state salvate. Puoi modificare tutto dalla dashboard.",
 			"done_title": "WolfStar è configurato su {name}",
 			"finish": "Termina la configurazione",
 			"language": {
-				"description": "La lingua in cui WolfStar risponde su questo server.",
-				"help": "È la lingua del server, valida per tutto il server. Non è la lingua della dashboard.",
+				"description": "Lingua delle risposte del bot in questo server.",
+				"help": "Questa è la lingua del server, impostata per l'intero server. Non è la lingua della dashboard.",
 				"label": "Lingua del server",
 				"title": "Scegli una lingua"
 			},
@@ -1940,17 +1940,17 @@
 				"turn_on": "Attiva {name}"
 			},
 			"next": "Continua con {step}",
-			"rail_note": "Salta qualsiasi passaggio. Ogni impostazione resta poi nella dashboard.",
+			"rail_note": "Salta qualsiasi passaggio. Ogni impostazione resterà disponibile nella dashboard anche in seguito.",
 			"rail_title": "Configurazione di WolfStar",
 			"resume_action": "Riprendi la configurazione",
-			"resume_description": "Hai saltato la configurazione. Riparti da dove eri, ci vuole un minuto.",
-			"resume_title": "Termina la configurazione di {name}",
+			"resume_description": "Hai saltato la configurazione. Riprendi da dove avevi interrotto, ci vuole un minuto.",
+			"resume_title": "Completa la configurazione di {name}",
 			"review": {
 				"description": "Ecco cosa WolfStar configurerà su {name}. Viene salvato come un'unica voce nell'attività delle impostazioni.",
 				"edit": "Modifica",
 				"edit_aria": "Modifica {label}",
 				"none": "Nessuno",
-				"none_on": "Nessuno attivo",
+				"none_on": "Nessuno su",
 				"not_set": "Non impostato",
 				"rows": {
 					"admin": "Ruoli amministratore",
@@ -1965,87 +1965,87 @@
 				"title": "Quando vuoi, è tutto pronto"
 			},
 			"roles": {
-				"admin_help": "Gli amministratori possono usare ogni comando di moderazione e gestione. Se non ne imposti, lo è chiunque abbia Gestire il server.",
+				"admin_help": "Gli amministratori possono usare ogni comando di moderazione e gestione. Se non ne imposti, lo è chiunque abbia Gestisci server.",
 				"admin_label": "Ruoli amministratore",
 				"description": "WolfStar usa questi ruoli per decidere chi può eseguire i suoi comandi per lo staff.",
 				"moderator_help": "I moderatori possono usare quasi ogni comando di moderazione. Se non ne imposti, lo è chiunque possa bannare i membri.",
 				"moderator_label": "Ruoli moderatore",
-				"muted_help": "Assegnato ai membri silenziati. Se non ne imposti uno, WolfStar propone di crearlo la prima volta che silenzi qualcuno.",
+				"muted_help": "Assegnato ai membri silenziati. Se non ne è impostato nessuno, WolfStar propone di crearne uno la prima volta che silenzi qualcuno.",
 				"muted_label": "Ruolo di silenziamento",
 				"none": "Nessun ruolo",
 				"title": "Chi gestisce questo server?"
 			},
 			"skip": "Salta per ora",
-			"skipped_description": "Potrai riprenderla dalla panoramica.",
+			"skipped_description": "Puoi riprendere la configurazione dalla panoramica.",
 			"skipped_title": "Configurazione saltata",
 			"step_names": {
 				"channels": "Canali",
 				"language": "Lingua",
 				"modules": "Moduli",
-				"review": "Riepilogo",
+				"review": "Revisione",
 				"roles": "Ruoli"
 			},
 			"step_of": "Passaggio {step} di {total}",
-			"steps_aria": "Passaggi della configurazione",
+			"steps_aria": "Passaggi di configurazione",
 			"title": "Configura WolfStar su {name}"
 		},
 		"social": {
 			"add": "",
-			"added_description": "",
+			"added_description": "{channel} riceve una notifica per ogni nuovo elemento.",
 			"added_title": "",
 			"columns": {
 				"actions": "",
-				"channel": "",
+				"channel": "Canale",
 				"name": "",
-				"provider": "",
+				"provider": "Fonte",
 				"status": ""
 			},
 			"delivery_errors": {
-				"ChannelNotFound": "",
+				"ChannelNotFound": "Staryl non può vedere il canale",
 				"GuildUnavailable": "",
-				"MissingPermissions": "",
+				"MissingPermissions": "Staryl non può pubblicare nel canale",
 				"SendFailed": ""
 			},
 			"edit": {
 				"aria": "",
 				"save": "",
 				"saved_description": "",
-				"saved_title": "",
+				"saved_title": "Abbonamento salvato",
 				"subtitle": "",
-				"title": ""
+				"title": "Modifica abbonamento"
 			},
 			"editor": {
-				"cancel": "",
-				"channel": "",
+				"cancel": "Annulla",
+				"channel": "Canale",
 				"channel_help": "",
-				"channel_placeholder": "",
-				"disabled_help": "",
-				"message": "",
+				"channel_placeholder": "Scegli un canale",
+				"disabled_help": "Al momento non è possibile aggiungere una fonte disattivata.",
+				"message": "Messaggio",
 				"message_help": "",
-				"message_required_help": "",
-				"not_available": "",
-				"provider": "",
+				"message_required_help": "Obbligatorio al termine dello streaming: Staryl lo pubblica come notifica.",
+				"not_available": "{name} (non disponibile)",
+				"provider": "Fonte",
 				"provider_placeholder": "",
 				"source_full": "",
 				"source_usage": "",
-				"subtitle": "",
+				"subtitle": "Staryl pubblica una notifica nel canale quando l'account o il feed ha qualcosa di nuovo.",
 				"target": "",
 				"target_help": {
 					"Bluesky": "",
 					"Mastodon": "",
 					"Reddit": "",
-					"Rss": "",
-					"TwitchClips": "",
-					"TwitchLive": "",
+					"Rss": "L'indirizzo di un feed RSS o Atom, oppure di una pagina che ne contiene il link.",
+					"TwitchClips": "Il nome di un canale Twitch.",
+					"TwitchLive": "Il nome di un canale Twitch, ad esempio shroud.",
 					"TwitchVideos": "",
 					"X": "",
 					"YouTube": "",
 					"none": ""
 				},
-				"title": ""
+				"title": "Aggiungi un abbonamento"
 			},
 			"empty_body": "",
-			"empty_title": "",
+			"empty_title": "Ancora nessun abbonamento",
 			"errors": {
 				"channel_not_found": "",
 				"channel_not_supported": "",
@@ -2053,36 +2053,36 @@
 				"generic": "",
 				"guild_unavailable": "",
 				"invalid": "",
-				"limit_reached": "",
-				"limit_reached_unknown": "",
+				"limit_reached": "Questo server ha raggiunto il limite massimo di {maximum} abbonamenti a {name}. Rimuovine uno per aggiungerne un altro.",
+				"limit_reached_unknown": "Questo server ha raggiunto il limite massimo di abbonamenti a {name}. Rimuovine uno per aggiungerne un altro.",
 				"message_required": "",
 				"missing_permissions": "",
 				"provider_not_configured": "",
-				"provider_not_manageable": "",
-				"send_failed": "",
+				"provider_not_manageable": "Gestisci questa fonte con /subscriptions su Discord.",
+				"send_failed": "Discord ha rifiutato un messaggio per quel canale. Controlla le autorizzazioni di Staryl in quel canale.",
 				"streamer_not_found": "",
-				"subscription_not_found": "",
+				"subscription_not_found": "Quell'abbonamento non esiste più.",
 				"target_blocked": "",
-				"target_invalid": "",
+				"target_invalid": "Non sembra corretto per questa fonte. Controlla il formato sotto il campo.",
 				"target_not_found": "",
-				"target_unreachable": "",
-				"target_unsupported": "",
+				"target_unreachable": "Staryl non è riuscito a raggiungerlo in questo momento. Riprova tra qualche minuto.",
+				"target_unsupported": "Staryl non ha trovato alcun feed RSS o Atom a quell'indirizzo.",
 				"twitch_failed": "",
-				"unavailable": "",
+				"unavailable": "La dashboard non è riuscita a raggiungere Staryl. Riprova tra qualche minuto.",
 				"x_limit_reached": ""
 			},
 			"footnote": "",
 			"health": {
 				"active": "",
 				"authFailed": "",
-				"failing": "",
+				"failing": "Non riuscito, Staryl riprova",
 				"rateLimited": "",
-				"targetUnavailable": "",
+				"targetUnavailable": "Non trovato o non più pubblico",
 				"unavailable": ""
 			},
 			"invite": "",
 			"managed_in_discord": "",
-			"module_hint": "",
+			"module_hint": "Disattivato, Staryl non pubblica nulla in questo server. I suoi abbonamenti rimangono.",
 			"not_installed_body": "",
 			"not_installed_title": "",
 			"providers": {
@@ -2092,8 +2092,8 @@
 				"Reddit": "",
 				"Rss": "",
 				"TikTok": "",
-				"TwitchClips": "",
-				"TwitchLive": "",
+				"TwitchClips": "Clip di Twitch",
+				"TwitchLive": "Live su Twitch",
 				"TwitchVideos": "",
 				"X": "",
 				"YouTube": ""
@@ -2102,56 +2102,56 @@
 			"remove_aria": "",
 			"remove_description": "",
 			"remove_title": "",
-			"removed_description": "",
-			"removed_title": "",
-			"retry": "",
-			"subscriptions_title": "",
-			"subtitle": "",
-			"switched_off_description": "",
+			"removed_description": "{channel} non riceve più notifiche per {name}.",
+			"removed_title": "Abbonamento rimosso",
+			"retry": "Riprova",
+			"subscriptions_title": "Abbonamenti",
+			"subtitle": "Gli account e i feed per cui Staryl pubblica notifiche in questo server.",
+			"switched_off_description": "Staryl non pubblica nulla in questo server. I suoi abbonamenti rimangono.",
 			"switched_off_title": "",
-			"switched_on_description": "",
+			"switched_on_description": "Staryl pubblica di nuovo notifiche in questo server.",
 			"switched_on_title": "",
-			"table_aria": "",
+			"table_aria": "Abbonamenti di questo server",
 			"twitch": {
 				"event": "",
 				"events": {
-					"StreamOffline": "",
+					"StreamOffline": "La diretta termina",
 					"StreamOnline": ""
 				},
 				"footnote": "",
 				"revoked": "",
 				"streamer": "",
 				"table_aria": "",
-				"title": "",
-				"unknown_streamer": ""
+				"title": "Live su Twitch",
+				"unknown_streamer": "Streamer sconosciuto"
 			},
-			"unavailable_body": "",
+			"unavailable_body": "La dashboard non è riuscita a raggiungere Staryl. Riprova tra qualche minuto.",
 			"unavailable_title": ""
 		},
 		"statistics": {
 			"cases": "",
 			"cases_by_type": "",
-			"cases_count": "",
+			"cases_count": "Nessun caso | 1 caso | {count} casi",
 			"cases_per_day": "",
 			"chart_summary": "",
 			"chart_summary_quiet": "",
-			"commands_per_day": "",
-			"day": "",
+			"commands_per_day": "Esecuzioni di comandi al giorno",
+			"day": "Giorno",
 			"description": "",
-			"failed_count": "",
+			"failed_count": "nessun errore | 1 errore | {count} errori",
 			"incidents": "",
 			"last_days": "",
 			"load_failed": "",
 			"loading_aria": "",
 			"milliseconds": "",
-			"no_cases": "",
-			"no_commands": "",
+			"no_cases": "Nessun caso negli ultimi {count} giorni. | Nessun caso nell'ultimo giorno. | Nessun caso negli ultimi {count} giorni.",
+			"no_commands": "Nessuna esecuzione di comandi negli ultimi {count} giorni. | Nessuna esecuzione di comandi nell'ultimo giorno. | Nessuna esecuzione di comandi negli ultimi {count} giorni.",
 			"open_cases": "",
 			"open_command_history": "",
 			"reports": "",
 			"response_time": "",
 			"response_time_p95": "",
-			"retry": "",
+			"retry": "Carica di nuovo le statistiche",
 			"runs": "",
 			"runs_count": "",
 			"source_note": "",
@@ -2163,32 +2163,32 @@
 		},
 		"toggle_aria": "Attiva o disattiva {title}",
 		"warn_thresholds": {
-			"add": "",
+			"add": "Aggiungi soglia",
 			"any_time": "",
 			"columns": {
-				"action": "",
+				"action": "Azione",
 				"count": "",
 				"duration": "",
 				"period": ""
 			},
 			"count": "",
-			"defaults_note": "",
+			"defaults_note": "Questo server non ha soglie proprie, quindi WolfStar usa i valori predefiniti riportati di seguito. Aggiungendone una, vengono sostituite tutte. Disattiva Soglie di avviso predefinite qui sopra per non usarne nessuna.",
 			"edit_aria": "",
 			"empty": "",
 			"errors": {
-				"count": "",
+				"count": "Scegli un numero di avvertimenti da {minimum} a {maximum}.",
 				"duration": "",
 				"invalid": "",
 				"period": ""
 			},
 			"fields": {
-				"action": "",
+				"action": "Azione",
 				"count": "",
 				"duration": "",
 				"period": ""
 			},
-			"form_aria": "",
-			"help": "",
+			"form_aria": "Aggiungi una soglia di avviso",
+			"help": "Cosa fa WolfStar a un membro che raggiunge un certo numero di avvertimenti attivi, assegnati con /warn. Impostare nuovamente un numero sostituisce il valore precedente.",
 			"limit": "",
 			"load_failed": "",
 			"no_muted_role": "",
@@ -2197,13 +2197,13 @@
 			"permanent_hint": "",
 			"remove": "",
 			"remove_aria": "",
-			"remove_description": "",
+			"remove_description": "WolfStar smette di intervenire sui membri che raggiungono questo numero di avvertimenti. Gli avvertimenti già dati rimangono.",
 			"remove_last_description": "",
 			"remove_title": "",
 			"removed_description": "",
 			"replace": "",
-			"saved_description": "",
-			"table_aria": "",
+			"saved_description": "La soglia di {count} avvertimenti è stata salvata.",
+			"table_aria": "Soglie per numero di avvertimenti",
 			"title": ""
 		}
 	},
@@ -2219,19 +2219,19 @@
 			},
 			"appealsBlockOnDenial": {
 				"description": "",
-				"name": ""
+				"name": "Blocca in caso di rifiuto"
 			},
 			"appealsChannel": {
 				"description": "",
-				"name": ""
+				"name": "Canale dei ricorsi"
 			},
 			"appealsCooldownDays": {
-				"description": "",
+				"description": "Quanti giorni un membro deve attendere prima di presentare nuovamente ricorso dopo un rifiuto. 0 significa nessuna attesa.",
 				"name": ""
 			},
 			"appealsEnabled": {
 				"description": "",
-				"name": ""
+				"name": "Ricorsi"
 			},
 			"appealsManagerRoles": {
 				"description": "",
@@ -2239,7 +2239,7 @@
 			},
 			"appealsMaxActive": {
 				"description": "",
-				"name": ""
+				"name": "Ricorsi in sospeso per membro"
 			},
 			"appealsMutes": {
 				"description": "",
@@ -2250,8 +2250,8 @@
 				"name": ""
 			},
 			"appealsThread": {
-				"description": "",
-				"name": ""
+				"description": "Se ogni ricorso debba avere una discussione per lo staff e di quale tipo.",
+				"name": "Thread di ricorso"
 			},
 			"appealsWarnings": {
 				"description": "",
@@ -2259,7 +2259,7 @@
 			},
 			"automodChannel": {
 				"description": "Riceve un messaggio di log quando una regola della moderazione automatica agisce su un messaggio.",
-				"name": "Log dell'automoderazione"
+				"name": "Log di automoderazione"
 			},
 			"automodTrackNative": {
 				"description": "Registra anche le azioni delle regole dell'AutoMod di Discord.",
@@ -2270,11 +2270,11 @@
 				"name": "Canali disattivati"
 			},
 			"honeypotAction": {
-				"description": "",
-				"name": ""
+				"description": "Cosa fa WolfStar a chi scrive nel canale honeypot.",
+				"name": "Azione Honeypot"
 			},
 			"honeypotChannel": {
-				"description": "",
+				"description": "Nessuno viene catturato finché non è impostato.",
 				"name": ""
 			},
 			"honeypotChaosName": {
@@ -2282,12 +2282,12 @@
 				"name": ""
 			},
 			"honeypotDirectMessage": {
-				"description": "",
+				"description": "Spiega al membro coinvolto il motivo in un messaggio diretto. Un account compromesso che ha ricevuto un softban può tornare una volta che il proprietario ne ha ripreso il controllo.",
 				"name": ""
 			},
 			"honeypotEnsureDeletion": {
 				"description": "",
-				"name": ""
+				"name": "Garanzia di eliminazione"
 			},
 			"honeypotForwardMessage": {
 				"description": "",
@@ -2298,28 +2298,28 @@
 				"name": ""
 			},
 			"honeypotLogChannel": {
-				"description": "",
+				"description": "Ogni membro che ha individuato, con ciò che ha inviato. Il caso viene comunque registrato nei log di moderazione.",
 				"name": ""
 			},
 			"honeypotRandomName": {
-				"description": "",
-				"name": ""
+				"description": "I bot non possono evitare il canale in base al suo nome.",
+				"name": "Rinomina l'honeypot giornalmente"
 			},
 			"honeypotRecentDelete": {
 				"description": "",
 				"name": ""
 			},
 			"honeypotTimeoutFirst": {
-				"description": "",
+				"description": "Mette il membro in timeout per un'ora prima del softban o del ban, così un account compromesso che rientra subito non può comunque scrivere. Un'espulsione non comporta alcun timeout.",
 				"name": ""
 			},
 			"honeypotWarning": {
-				"description": "",
-				"name": ""
+				"description": "Senza di esso il canale non dice nulla, il che rende più difficile imparare a evitarlo, sia per un bot che per un membro.",
+				"name": "Avviso Honeypot"
 			},
 			"logsBoosts": {
-				"description": "",
-				"name": ""
+				"description": "Riceve un messaggio di registro quando un membro inizia a potenziare il server e quando smette, indicando per quanto tempo lo ha potenziato.",
+				"name": "Potenziamento dei log"
 			},
 			"logsChannelCreate": {
 				"description": "Riceve un messaggio di log quando viene creato un nuovo canale.",
@@ -2350,8 +2350,8 @@
 				"name": "Log aggiornamento emoji"
 			},
 			"logsEvents": {
-				"description": "",
-				"name": ""
+				"description": "Riceve un messaggio di log quando un evento programmato viene creato, modificato, avviato, terminato o eliminato.",
+				"name": "Log degli eventi"
 			},
 			"logsExpressions": {
 				"description": "",
@@ -2374,12 +2374,12 @@
 				"name": "Log immagini"
 			},
 			"logsIntegrations": {
-				"description": "",
-				"name": ""
+				"description": "Riceve un messaggio di log quando un'app viene aggiunta o rimossa e quando cambiano i webhook di un canale.",
+				"name": "Log di app e webhook"
 			},
 			"logsInvites": {
 				"description": "",
-				"name": ""
+				"name": "Registri degli inviti"
 			},
 			"logsMemberAdd": {
 				"description": "Riceve un messaggio di log quando un membro si unisce al server.",
@@ -2418,7 +2418,7 @@
 				"name": ""
 			},
 			"logsPrune": {
-				"description": "Riceve un messaggio di log quando i messaggi vengono eliminati in blocco.",
+				"description": "Riceve un messaggio di log quando molti messaggi vengono eliminati contemporaneamente, ad esempio con una pulizia.",
 				"name": "Log eliminazione in blocco"
 			},
 			"logsReactionEmojiAdd": {
@@ -2426,7 +2426,7 @@
 				"name": "Log reazioni aggiunte"
 			},
 			"logsReactionEmojiIncludeTwemoji": {
-				"description": "Quando un membro reagisce con una Twemoji, la reazione viene inviata ai canali di log delle reazioni.",
+				"description": "Quando un membro reagisce con un Twemoji, la reazione viene inviata ai canali dei log delle reazioni.",
 				"name": "Reazioni Twemoji"
 			},
 			"logsReactionEmojiRemove": {
@@ -2450,7 +2450,7 @@
 				"name": "Log aggiornamento server"
 			},
 			"logsThreads": {
-				"description": "",
+				"description": "Riceve un messaggio di log quando un thread viene creato, eliminato, rinominato, archiviato o bloccato.",
 				"name": ""
 			},
 			"logsWebhooks": {
@@ -2463,18 +2463,18 @@
 			},
 			"messagesResponseKick": {
 				"description": "",
-				"name": ""
+				"name": "Risposta all'espulsione"
 			},
 			"messagesResponseMute": {
 				"description": "",
 				"name": ""
 			},
 			"messagesResponseSoftban": {
-				"description": "",
-				"name": ""
+				"description": "Dopo /softban. Il numero del caso e il motivo restano sotto di esso.",
+				"name": "Risposta al softban"
 			},
 			"messagesResponseUnban": {
-				"description": "",
+				"description": "Dopo la rimozione di /ban. Il numero del caso e il motivo restano sotto di esso.",
 				"name": ""
 			},
 			"messagesResponseUnmute": {
@@ -2490,7 +2490,7 @@
 				"name": ""
 			},
 			"moderationDefaultWarnThresholds": {
-				"description": "",
+				"description": "Se il server non ha soglie di avvertimento proprie, 3 avvertimenti silenziano per 30 minuti, 5 espellono e 7 bandiscono. Quelle aggiunte qui sotto in Soglie di avvertimento, o con /warn-thresholds add, le sostituiscono.",
 				"name": ""
 			},
 			"moderationDehoist": {
@@ -2498,12 +2498,12 @@
 				"name": ""
 			},
 			"moderationLockdownChannels": {
-				"description": "",
-				"name": ""
+				"description": "I canali che /lockdown channels:configured blocca e sblocca insieme, fino a 25: quelli in cui scrive chi partecipa a un raid, non quelli in cui lavorano lo staff e i bot. Un canale eliminato viene rimosso dall'elenco.",
+				"name": "Canali di blocco totale"
 			},
 			"moderationMuteTimeout": {
 				"description": "",
-				"name": ""
+				"name": "Usa un timeout di Discord quando la durata lo consente"
 			},
 			"moderationTrackBans": {
 				"description": "Apre un caso di moderazione quando un membro viene bannato o sbannato manualmente.",
@@ -2542,16 +2542,16 @@
 				"name": "Amministratore"
 			},
 			"rolesInitial": {
-				"description": "I ruoli iniziali vengono assegnati a ogni membro appena entra.",
+				"description": "I ruoli iniziali vengono assegnati a ogni membro non appena si unisce.",
 				"name": "Iniziale"
 			},
 			"rolesInitialHumans": {
 				"description": "Assegnati ai membri umani appena entrano.",
-				"name": "Iniziali (umani)"
+				"name": "Iniziale (Umani)"
 			},
 			"rolesInitialRobots": {
 				"description": "Assegnati ai bot appena vengono aggiunti al server.",
-				"name": "Iniziali (bot)"
+				"name": "Iniziale (bot)"
 			},
 			"rolesModerator": {
 				"description": "I ruoli moderatore. I moderatori hanno accesso a quasi tutti i comandi di moderazione. Per impostazione predefinita, chiunque possa bannare i membri.",
@@ -2567,7 +2567,7 @@
 			},
 			"rolesRemoveInitial": {
 				"description": "Se attivo, richiedere un ruolo pubblico rimuove automaticamente i ruoli iniziali.",
-				"name": "Rimuovi ruolo iniziale"
+				"name": "Rimuovi Iniziale"
 			},
 			"rolesRestrictedAttachment": {
 				"description": "Assegnato ai membri a cui è vietato caricare allegati.",
@@ -2579,7 +2579,7 @@
 			},
 			"rolesRestrictedEmoji": {
 				"description": "Assegnato ai membri a cui è vietato usare emoji esterni.",
-				"name": "Emoji ristretto"
+				"name": "Emoji ristrette"
 			},
 			"rolesRestrictedReaction": {
 				"description": "Assegnato ai membri le cui reazioni sono limitate.",
@@ -2592,39 +2592,39 @@
 		}
 	},
 	"verify": {
-		"a_server": "",
+		"a_server": "Un server Discord",
 		"captcha_failed": "",
 		"done_body": "",
 		"done_title": "",
 		"gaps": {
-			"account_age": "",
+			"account_age": "Il tuo account è troppo recente per questo server. Torna quando sarà più vecchio.",
 			"avatar": "",
 			"badges": "",
 			"linked_account": "",
-			"shared_ban": ""
+			"shared_ban": "Il tuo account è nella lista dei ban condivisa dei server che eseguono WolfStar."
 		},
 		"guest": {
-			"body": "",
-			"sign_in": "",
+			"body": "{server} controlla gli account che vi accedono. Accedi con Discord affinché WolfStar possa controllare il tuo; ci vuole un minuto.",
+			"sign_in": "Accedi con Discord",
 			"title": ""
 		},
 		"load_failed_body": "",
 		"load_failed_title": "",
 		"loading": "",
 		"onboarding": {
-			"body": "",
+			"body": "{server} chiede ai nuovi membri di risolvere un CAPTCHA. Risolvilo, poi completa la verifica.",
 			"deadline": "",
 			"done_body": "",
 			"done_title": "",
 			"failures": {
-				"expired": "",
-				"failed": "",
-				"not_member": "",
+				"expired": "Il tempo a disposizione per questa fase è scaduto.",
+				"failed": "Qualcosa è andato storto. Riprova tra un minuto.",
+				"not_member": "Non sei membro di questo server.",
 				"off": "",
 				"role_refused": "",
-				"stale": ""
+				"stale": "Questa fase è cambiata. Su Discord, premi di nuovo il pulsante del messaggio di verifica."
 			},
-			"not_waiting": "",
+			"not_waiting": "Non sei più in attesa in questa fase. Su Discord, premi di nuovo il pulsante del messaggio di verifica.",
 			"timeout": "",
 			"title": ""
 		},
@@ -2633,53 +2633,53 @@
 		"result": {
 			"captcha": "",
 			"captcha_unavailable": "",
-			"failed": "",
+			"failed": "WolfStar non ha potuto farti entrare: {reason}",
 			"not_waiting": "",
-			"rate_limited": "",
-			"refused": "",
-			"shared_ban": "",
+			"rate_limited": "Troppi tentativi in un minuto. Attendi un momento, quindi riprova la verifica.",
+			"refused": "Impossibile verificarti. Controlla la connessione e riprova.",
+			"shared_ban": "Il tuo account è nella lista dei ban condivisa dei server che eseguono WolfStar, quindi non può superare la verifica.",
 			"timeout": "",
-			"trust": "",
-			"unavailable": "",
+			"trust": "Il tuo livello di attendibilità è inferiore a quello richiesto dal server. Correggi quanto indicato nell'elenco, quindi riprova.",
+			"unavailable": "Il checkpoint di questo server è disattivato, quindi non c'è nulla da verificare.",
 			"unreachable": ""
 		},
 		"retry": "",
-		"seo_description": "",
+		"seo_description": "Verifica il tuo account Discord per unirti a un server che controlla i nuovi account con WolfStar.",
 		"states": {
 			"banned_body": "",
 			"banned_title": "",
 			"kicked_body": "",
 			"kicked_title": "",
 			"left_body": "",
-			"left_title": "",
-			"not_stopped_body": "",
-			"not_stopped_title": "",
+			"left_title": "Hai lasciato il server",
+			"not_stopped_body": "La protezione di {server} ha lasciato entrare il tuo account, quindi non c'è nulla da verificare.",
+			"not_stopped_title": "Non sei stato fermato",
 			"unavailable_body": "",
 			"unavailable_title": "",
-			"verified_body": "",
-			"verified_title": ""
+			"verified_body": "Hai superato il checkpoint di {server}.",
+			"verified_title": "Hai già effettuato la verifica"
 		},
 		"this_server": "",
 		"title": "",
 		"trust": {
-			"minimum": "",
-			"minimum_mark": "",
+			"minimum": "Il server richiede {level}.",
+			"minimum_mark": "Minimo",
 			"scale_aria": "",
 			"yours": ""
 		},
-		"unknown_body": "",
-		"unknown_title": "",
+		"unknown_body": "Controlla il link: dovrebbe provenire dal canale di verifica del server o dal messaggio di WolfStar.",
+		"unknown_title": "WolfStar non è in questo server",
 		"waiting": {
 			"below_minimum": "",
-			"check_again": "",
+			"check_again": "Controlla di nuovo",
 			"body": "",
 			"captcha_first": "",
 			"connections": "",
 			"link_accounts": "",
-			"sending": "",
-			"title": "",
-			"to_reach": "",
-			"verify": ""
+			"sending": "Verifica con WolfStar…",
+			"title": "Mostra il tuo account alla guardia",
+			"to_reach": "Per raggiungere {level}:",
+			"verify": "Verifica"
 		}
 	}
 }

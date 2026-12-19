@@ -231,7 +231,8 @@ Commit messages must follow Conventional Commits: `<type>(<scope>): <subject>`
 - Client source maps are hidden via `sourcemap.client: "hidden"` and uploaded to Sentry through `@sentry/nuxt`.
 - Keep `sentry.sourcemaps.filesToDeleteAfterUpload` in `nuxt.config.ts` whenever changing source-map or build-output behavior so uploaded `.map` files are removed from `.output/**/public` and hidden deploy output directories.
 - Sentry runtime configuration lives in `sentry.client.config.ts`, `sentry.server.config.ts`, and `server/cloudflare/sentry.ts`; keep DSNs and sampling in runtime config (`public.sentry`), not hardcoded values, and read the sample rate through `parseTracesSampleRate()`.
-- `sentry.server.config.ts`'s `Sentry.init` `beforeSend` drops events for expected `createError()` HTTP statuses (400/401/403/404/409/429). It distinguishes deliberate application errors from h3-normalized upstream failures (e.g. an ofetch `FetchError` from the bot API) via h3's `unhandled` flag on the `__h3_error__`-marked exception — only `unhandled: false` (deliberate) errors are filtered, so unexpected upstream failures still reach Sentry.
+- The server's `beforeSend` (`dropExpectedHttpErrors()` in `server/utils/sentry/expected-errors.ts`, used by `sentry.server.config.ts` and `server/cloudflare/sentry.ts`) drops the refusals the app makes on purpose (400/401/403/404/409/429). `isRefusal()` decides, and the evlog early plugin reads it too: an h3 `HTTPError` that is not `unhandled`, or an `unhandled` wrapper whose cause is an evlog or Nuxt error. h3 v2 wraps every other error, so an upstream failure (e.g. an ofetch `FetchError` from the bot API) still reaches Sentry.
+- The client does not start Sentry in headless Chrome (`isHeadlessBrowser()`): Cloudflare refuses the chunks and the session of a crawler, so its errors are not faults of the app.
 
 <!-- nuxt-skill-hub:start -->
 

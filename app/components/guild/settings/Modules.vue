@@ -242,6 +242,14 @@ const moduleCards: AnyModuleCard[] = [
 		section: "antinuke",
 	},
 	{
+		descriptionKey: "guild_settings.modules.descriptions.antiraid",
+		icon: "lucide:users-round",
+		key: "antiRaidEnabled",
+		kind: "switch",
+		labelKey: "dashboard.nav.antiraid",
+		section: "antiraid",
+	},
+	{
 		descriptionKey: "guild_settings.modules.descriptions.onboarding",
 		icon: "lucide:list-checks",
 		key: "onboardingEnabled",

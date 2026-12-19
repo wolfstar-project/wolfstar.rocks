@@ -58,6 +58,7 @@ describe("guild modules registry", () => {
 			"appealsEnabled",
 			"joinGuardEnabled",
 			"antiNukeEnabled",
+			"antiRaidEnabled",
 			"onboardingEnabled",
 			"modulesAutodelete",
 			"modulesAutopurge",

@@ -208,6 +208,59 @@
 			"switch_aria": "Enable the Anti-Nuke",
 			"title": "Anti-Nuke"
 		},
+		"antiraid": {
+			"alerts": {
+				"log": "Log channel",
+				"log_help": "The channel where WolfStar reports when raid mode starts and ends.",
+				"no_role": "No role",
+				"not_logged": "No log channel",
+				"role": "Alert role",
+				"role_help": "The role WolfStar mentions when raid mode starts.",
+				"title": "Alerts"
+			},
+			"detection": {
+				"duration": "Duration",
+				"duration_help": "How long raid mode lasts. More joins do not make it longer.",
+				"threshold": "Joins to start",
+				"threshold_help": "How many members must join within the window to start raid mode.",
+				"title": "Detection",
+				"window": "Window",
+				"window_help": "The time the joins are counted in."
+			},
+			"form_aria": "Anti-Raid settings form",
+			"manual_help": "To start or end raid mode by hand, use /antiraid start and /antiraid end in Discord.",
+			"notices": {
+				"channels_action": "Open Moderation",
+				"channels_description": "The lockdown and the slowmode act on the lockdown channels of the Moderation section. None is set.",
+				"channels_title": "No lockdown channels",
+				"checkpoint_action": "Open Join Guard",
+				"checkpoint_description": "Members who join in raid mode cannot wait at the checkpoint. Turn on the checkpoint, or kick new members.",
+				"checkpoint_title": "The Join Guard checkpoint is off"
+			},
+			"off_summary": "Off. The Anti-Raid counts no joins and never starts raid mode.",
+			"on_summary": "On. Raid mode starts when {threshold} members join within {window} seconds.",
+			"response": {
+				"help": "What WolfStar does while raid mode lasts. It undoes each change when raid mode ends.",
+				"kick": "Kick new members",
+				"kick_help": "Kicks the members who join in raid mode. While this is off, they wait at the Join Guard checkpoint.",
+				"lockdown": "Lock down channels",
+				"lockdown_help": "Locks the lockdown channels of the Moderation section.",
+				"native_block": "Pause invites and DMs",
+				"native_block_help": "Asks Discord to pause the invites and direct messages of the server. WolfStar needs Manage Server.",
+				"raise_verification": "Raise the verification level",
+				"raise_verification_help": "Sets the verification level of the server to the highest one. WolfStar needs Manage Server.",
+				"slowmode": "Slowmode",
+				"slowmode_help": "The slowmode set on the lockdown channels. 0 sets no slowmode.",
+				"title": "Raid mode"
+			},
+			"subtitle": "Start raid mode when too many members join in a short time.",
+			"switch_aria": "Enable the Anti-Raid",
+			"title": "Anti-Raid",
+			"units": {
+				"members": "members",
+				"seconds": "seconds"
+			}
+		},
 		"appeals": {
 			"appealable_title": "What can be appealed",
 			"case_types": {
@@ -1606,6 +1659,7 @@
 			"configure": "Configure",
 			"descriptions": {
 				"antinuke": "Stop a member or an app that bans, deletes or changes things in bulk.",
+				"antiraid": "Start raid mode when too many members join in a short time.",
 				"appeals": "Members appeal their bans, mutes and warnings on WolfStar.rocks.",
 				"autodelete": "Delete the messages of a channel as they are sent, or a delay after.",
 				"automessage": "Send a message in a channel again and again.",

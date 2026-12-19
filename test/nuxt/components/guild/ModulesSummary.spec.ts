@@ -77,20 +77,21 @@ describe("ModulesSummary", () => {
 		const wrapper = await mountSuspended(ModulesSummary);
 		const shown = wrapper.findAll(".module-row .bg-success").length;
 
-		expect(wrapper.text()).toContain(`${shown} / 13 enabled`);
+		expect(wrapper.text()).toContain(`${shown} / 14 enabled`);
 	});
 
-	// The Anti-Nuke is the one module still being tried out.
-	it("tags the Anti-Nuke as beta and no other row", async () => {
+	// The Anti-Nuke and the Anti-Raid are the modules still being tried out.
+	it("tags the Anti-Nuke and the Anti-Raid as beta and no other row", async () => {
 		useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, {}));
 		const wrapper = await mountSuspended(ModulesSummary);
 		const tagged = wrapper
 			.findAll(".module-row")
 			.filter((row) => row.find(".mana-badge").exists());
 
-		expect(tagged).toHaveLength(1);
+		expect(tagged).toHaveLength(2);
 		expect(tagged[0]?.text()).toContain("Anti-Nuke");
-		expect(tagged[0]?.find(".mana-badge").text()).toBe("Beta");
+		expect(tagged[1]?.text()).toContain("Anti-Raid");
+		expect(tagged.map((row) => row.find(".mana-badge").text())).toStrictEqual(["Beta", "Beta"]);
 	});
 
 	it("lists the modules in the order of the sidebar's categories", async () => {
@@ -106,6 +107,7 @@ describe("ModulesSummary", () => {
 			"Moderation",
 			"Join Guard",
 			"Anti-Nuke",
+			"Anti-Raid",
 			"Honeypot",
 			"Appeals",
 			"Auto-Delete",

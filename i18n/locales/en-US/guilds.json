@@ -208,6 +208,59 @@
 			"switch_aria": "",
 			"title": ""
 		},
+		"antiraid": {
+			"alerts": {
+				"log": "",
+				"log_help": "",
+				"no_role": "",
+				"not_logged": "",
+				"role": "",
+				"role_help": "",
+				"title": ""
+			},
+			"detection": {
+				"duration": "",
+				"duration_help": "",
+				"threshold": "",
+				"threshold_help": "",
+				"title": "",
+				"window": "",
+				"window_help": ""
+			},
+			"form_aria": "",
+			"manual_help": "",
+			"notices": {
+				"channels_action": "",
+				"channels_description": "",
+				"channels_title": "",
+				"checkpoint_action": "",
+				"checkpoint_description": "",
+				"checkpoint_title": ""
+			},
+			"off_summary": "",
+			"on_summary": "",
+			"response": {
+				"help": "",
+				"kick": "",
+				"kick_help": "",
+				"lockdown": "",
+				"lockdown_help": "",
+				"native_block": "",
+				"native_block_help": "",
+				"raise_verification": "",
+				"raise_verification_help": "",
+				"slowmode": "",
+				"slowmode_help": "",
+				"title": ""
+			},
+			"subtitle": "",
+			"switch_aria": "",
+			"title": "",
+			"units": {
+				"members": "",
+				"seconds": ""
+			}
+		},
 		"appeals": {
 			"appealable_title": "",
 			"case_types": {
@@ -1606,6 +1659,7 @@
 			"configure": "",
 			"descriptions": {
 				"antinuke": "",
+				"antiraid": "",
 				"appeals": "",
 				"autodelete": "",
 				"automessage": "",

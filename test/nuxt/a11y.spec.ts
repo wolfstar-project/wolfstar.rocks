@@ -93,6 +93,7 @@ import {
 	GuildServerRail,
 	GuildSettingsAccess,
 	GuildSettingsAntiNuke,
+	GuildSettingsAntiRaid,
 	GuildSettingsAppeals,
 	GuildSettingsAutoDelete,
 	GuildSettingsAutoMessage,
@@ -1684,6 +1685,30 @@ describe("component accessibility audits", () => {
 			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
 			useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, settings));
 			const component = await mountSuspended(GuildSettingsHoneypot);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("GuildSettingsAntiRaid", () => {
+		const GUILD_ID = "123456789012345678";
+
+		it.each([
+			["switched off", {}],
+			["on with both notices", { antiRaidEnabled: true, antiRaidLockdown: true }],
+			[
+				"on and ready",
+				{
+					antiRaidEnabled: true,
+					joinGuardCheckpoint: true,
+					moderationLockdownChannels: ["234567890123456789"],
+				},
+			],
+		])("should have no accessibility violations while %s", async (_state, settings) => {
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, settings));
+			const component = await mountSuspended(GuildSettingsAntiRaid);
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});

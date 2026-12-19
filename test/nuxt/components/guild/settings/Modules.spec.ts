@@ -116,13 +116,13 @@ describe("modules guild settings", () => {
 		// Moderation, Roles and the Events are on; the honeypot is set up in
 		// Discord and the three lists of channels have no switch, so they always
 		// open; a module that is off has to be enabled first, and the appeals, the
-		// join guard, the Anti-Nuke and the onboarding are off until their switch is on. Staryl's
+		// join guard, the Anti-Nuke, the Anti-Raid and the onboarding are off until their switch is on. Staryl's
 		// Social opens too.
 		expect(buttonsLabelled("Configure")).toHaveLength(8);
-		expect(buttonsLabelled("Enable first")).toHaveLength(GUILD_MODULES.length - 3 + 4);
+		expect(buttonsLabelled("Enable first")).toHaveLength(GUILD_MODULES.length - 3 + 5);
 		// The flags of `Modules`, the honeypot, the appeals, the join guard, the
-		// Anti-Nuke, the onboarding, the three Auto-* modules and Staryl's Social.
-		expect(wrapper.findAll('[aria-label^="Toggle "]')).toHaveLength(GUILD_MODULES.length + 9);
+		// Anti-Nuke, the Anti-Raid, the onboarding, the three Auto-* modules and Staryl's Social.
+		expect(wrapper.findAll('[aria-label^="Toggle "]')).toHaveLength(GUILD_MODULES.length + 10);
 	});
 
 	describe("Staryl's Social", () => {
@@ -303,7 +303,7 @@ describe("modules guild settings", () => {
 		expect(state.modulesLogs).toBe(true);
 		expect(enabledCount).toBe(7);
 		// The flags of `Modules`, and the switches of the modules with a table of their own.
-		expect(wrapper.text()).toContain("7 / 12 enabled");
+		expect(wrapper.text()).toContain("7 / 13 enabled");
 	});
 
 	it("enables and disables every module at once", async () => {
@@ -321,7 +321,7 @@ describe("modules guild settings", () => {
 		await enableAll!.trigger("click");
 		await nextTick();
 		// Every module but the Anti-Nuke, which this user cannot change.
-		expect(getSetupState(wrapper).enabledCount).toBe(GUILD_MODULES.length + 7);
+		expect(getSetupState(wrapper).enabledCount).toBe(GUILD_MODULES.length + 8);
 		expect(getSetupState(wrapper).state.antiNukeEnabled).toBe(false);
 
 		await disableAll!.trigger("click");

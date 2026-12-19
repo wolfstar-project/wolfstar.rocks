@@ -176,6 +176,7 @@
 		"nav": {
 			"access": "Accesso alla dashboard",
 			"antinuke": "",
+			"antiraid": "",
 			"appeals": "Ricorsi",
 			"autodelete": "Eliminazione automatica",
 			"automessage": "Messaggio automatico",

@@ -532,6 +532,9 @@
 						"antinuke": {
 							"type": "string"
 						},
+						"antiraid": {
+							"type": "string"
+						},
 						"appeals": {
 							"type": "string"
 						},

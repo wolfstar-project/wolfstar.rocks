@@ -103,6 +103,14 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		slug: "antinuke",
 	},
 	{
+		badge: "beta",
+		group: "moderation",
+		icon: "ic:round-group-off",
+		labelKey: "dashboard.nav.antiraid",
+		moduleKey: "antiRaidEnabled",
+		slug: "antiraid",
+	},
+	{
 		group: "moderation",
 		icon: "ic:round-hive",
 		labelKey: "dashboard.nav.honeypot",

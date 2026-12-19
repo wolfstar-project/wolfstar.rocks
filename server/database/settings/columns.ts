@@ -19,6 +19,7 @@ export const Tables = [
 	"GuildHoneypot",
 	"GuildJoinGuard",
 	"GuildAntiNuke",
+	"GuildAntiRaid",
 	"GuildLogs",
 	"GuildLogsOptions",
 	"GuildModeration",
@@ -173,6 +174,20 @@ export const Columns = {
 		antiNukeWatchBots: ["watchBots", "value"],
 		antiNukeImmuneUsers: ["immuneUsers", "snowflakes"],
 		antiNukeImmuneRoles: ["immuneRoles", "snowflakes"],
+	}),
+	// Raid mode itself is in the bot's Redis, started and ended with `/antiraid`.
+	...columns("GuildAntiRaid", {
+		antiRaidEnabled: ["enabled", "value"],
+		antiRaidLogChannel: ["logChannelId", "snowflake"],
+		antiRaidAlertRole: ["alertRoleId", "snowflake"],
+		antiRaidThreshold: ["threshold", "value"],
+		antiRaidWindow: ["window", "value"],
+		antiRaidDuration: ["duration", "value"],
+		antiRaidKickMembers: ["kickMembers", "value"],
+		antiRaidNativeBlock: ["nativeBlock", "value"],
+		antiRaidLockdown: ["lockdown", "value"],
+		antiRaidRaiseVerification: ["raiseVerification", "value"],
+		antiRaidSlowmode: ["slowmode", "value"],
 	}),
 	// The stages and the log channel of the onboarding are written at once by
 	// routes of their own, against a revision: only its switch is a setting.

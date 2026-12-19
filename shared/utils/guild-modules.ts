@@ -70,6 +70,7 @@ const OWN_TABLE_MODULE_SWITCHES = [
 	"appealsEnabled",
 	"joinGuardEnabled",
 	"antiNukeEnabled",
+	"antiRaidEnabled",
 	"onboardingEnabled",
 	"modulesAutodelete",
 	"modulesAutopurge",

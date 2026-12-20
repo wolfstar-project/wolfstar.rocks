@@ -1047,6 +1047,9 @@
 						}
 					},
 					"additionalProperties": false
+				},
+				"open_failed": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

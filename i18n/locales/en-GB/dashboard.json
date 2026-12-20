@@ -347,7 +347,8 @@
 			"action": "",
 			"description": "",
 			"title": ""
-		}
+		},
+		"open_failed": ""
 	},
 	"guild_logs": {
 		"all_actions": "All actions",

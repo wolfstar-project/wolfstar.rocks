@@ -347,7 +347,8 @@
 			"action": "Open moderation settings",
 			"description": "Bans, timeouts and kicks that moderators give in Discord are not recorded as cases. Turn on tracking for them in the moderation settings to see them here.",
 			"title": "Punishments given by hand are not tracked"
-		}
+		},
+		"open_failed": "This case could not be opened. It may have been deleted."
 	},
 	"guild_logs": {
 		"all_actions": "All actions",

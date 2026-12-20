@@ -1939,7 +1939,53 @@
 					"open": "Open"
 				},
 				"table_aria": "Reports",
-				"title": "Review queue"
+				"title": "Review queue",
+				"review": {
+					"take_action": "Take action",
+					"dismiss": "Dismiss",
+					"take_action_title": "Take action on report {id}",
+					"dismiss_title": "Dismiss report {id}",
+					"take_action_description": "Pick what happens to {member}. The report closes, and its message in Discord shows who acted.",
+					"dismiss_description": "The report closes with no action on {member}.",
+					"action_legend": "Action",
+					"actions": {
+						"warn": "Warn",
+						"timeout": "Timeout",
+						"mute": "Mute",
+						"kick": "Kick",
+						"softban": "Softban",
+						"ban": "Ban",
+						"note": "Note"
+					},
+					"duration": "Duration",
+					"duration_hint": "For example 1h or 7d. Leave it empty for a permanent action. A timeout lasts 1 hour when it is empty.",
+					"duration_placeholder": "1h",
+					"reason": "Reason",
+					"reason_hint": "Starts as the reason of the report. For a note, this is the note.",
+					"staff_note": "Moderator note",
+					"staff_note_hint": "Only moderators see it.",
+					"notify": "Send the member a direct message",
+					"notify_hint": "A member who turned these off in WolfStar gets none.",
+					"delete_message": "Delete the reported message",
+					"block_reporter": "Block the reporter from reporting",
+					"block_reporter_hint": "Use it for a member who keeps sending false reports.",
+					"cancel": "Cancel",
+					"confirm_action": "Take action",
+					"confirm_dismiss": "Dismiss report",
+					"done_action": "Report {id} is closed with case #{case}.",
+					"done_action_no_case": "Report {id} is closed.",
+					"done_dismiss": "Report {id} is dismissed.",
+					"warnings": "The bot could not do everything:",
+					"errors": {
+						"closed": "Another moderator already closed this report.",
+						"forbidden": "Only moderators can act on a report.",
+						"generic": "The report could not be closed. Try again in a moment.",
+						"invalid": "The bot refused the request:",
+						"not_found": "This report no longer exists.",
+						"refused": "The bot could not take the action:",
+						"unavailable": "WolfStar could not be reached. Try again in a moment."
+					}
+				}
 			},
 			"subtitle": "Members report a message or a user; your moderators review it.",
 			"title": "Reports"

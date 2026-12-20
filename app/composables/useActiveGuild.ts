@@ -29,6 +29,9 @@ export function useActiveGuild() {
 		"app:pending-navigation",
 		() => null,
 	);
+	// A case a link asked to open, by its ID or its number: the Cases tab opens
+	// it once it shows, and clears it.
+	const pendingCase = useState<string | null>("app:pending-case", () => null);
 
 	function selectGuild(guildId: string | null) {
 		const next = isValidGuildId(guildId) ? guildId : null;
@@ -43,5 +46,13 @@ export function useActiveGuild() {
 		section.value = slug;
 	}
 
-	return { activeGuildId, logsTab, pendingNavigation, section, selectGuild, setSection };
+	return {
+		activeGuildId,
+		logsTab,
+		pendingCase,
+		pendingNavigation,
+		section,
+		selectGuild,
+		setSection,
+	};
 }

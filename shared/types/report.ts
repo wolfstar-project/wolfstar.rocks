@@ -30,3 +30,11 @@ export interface ReportListResponse {
 	entries: ReportEntry[];
 	total: number;
 }
+
+/** What the bot answers an action on a report or its dismissal with. */
+export interface ReportReviewOutcome {
+	/** The number of the case the action opened, `null` for a dismissal. */
+	caseId: number | null;
+	/** What the bot could not carry out, such as a direct message that was not delivered. */
+	warnings: string[];
+}

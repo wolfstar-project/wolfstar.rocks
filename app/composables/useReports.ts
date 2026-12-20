@@ -43,5 +43,20 @@ export function useReports({
 	const entries = computed(() => asyncData.data.value?.entries ?? []);
 	const total = computed(() => asyncData.data.value?.total ?? 0);
 
-	return { ...asyncData, entries, total };
+	/**
+	 * Changes the reports held, as a moderator who closed one sees it at once:
+	 * the list is cached by the server for a moment, so reading it again could
+	 * still show the report open.
+	 */
+	function patchEntries(patch: (current: Array<ReportEntry>) => Array<ReportEntry>) {
+		const current = asyncData.data.value;
+		if (!current) return;
+		const next = patch(current.entries);
+		asyncData.data.value = {
+			entries: next,
+			total: Math.max(0, current.total - (current.entries.length - next.length)),
+		};
+	}
+
+	return { ...asyncData, entries, patchEntries, total };
 }

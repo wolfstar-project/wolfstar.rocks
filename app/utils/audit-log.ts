@@ -179,6 +179,7 @@ function formatTypedValue(
 	if (!array) return formatScalar(value, type, resolver);
 
 	const items: unknown[] = Array.isArray(value) ? value : [value];
+	if (items.length === 0) return [words("None")];
 	const formatted = items.map((item) => formatScalar(item, type, resolver));
 
 	const MAX_LEN = 80;

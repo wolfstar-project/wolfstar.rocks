@@ -34,6 +34,26 @@
 					</dd>
 				</div>
 				<div class="report-detail-wide">
+					<dt>{{ ts("guild_settings.reports.queue.detail.reporter") }}</dt>
+					<dd>
+						<div v-if="report.reporterMember" class="report-member">
+							<UAvatar
+								v-bind="auditLogMemberAvatar(report.reporterMember)"
+								size="sm"
+							/>
+							<div class="min-w-0">
+								<p class="truncate font-semibold text-highlighted">
+									{{ auditLogMemberName(report.reporterMember) }}
+								</p>
+								<p class="font-mono text-xs text-muted">{{ report.reporterId }}</p>
+							</div>
+						</div>
+						<p v-else class="text-muted">
+							{{ ts("guild_settings.reports.queue.detail.reporter_anonymous") }}
+						</p>
+					</dd>
+				</div>
+				<div class="report-detail-wide">
 					<dt>{{ ts("guild_settings.reports.queue.detail.reason") }}</dt>
 					<dd>{{ report.reason }}</dd>
 				</div>
@@ -161,6 +181,10 @@ const outcome = computed(() => {
 
 .report-detail dd {
 	@apply break-words whitespace-pre-wrap text-toned;
+}
+
+.report-member {
+	@apply flex items-center gap-2 whitespace-normal;
 }
 
 .report-link {

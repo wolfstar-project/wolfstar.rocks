@@ -279,6 +279,25 @@ describe("GuildReportsQueue", () => {
 		wrapper.unmount();
 	});
 
+	// The panel is opened by code, so it gives focus back to the number that opened it.
+	it("gives focus back to the report number when a panel opened from its row closes", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+		const open = wrapper.get<HTMLButtonElement>('button[aria-label="Open report 412"]');
+		// A click on the reason, not on the number: the row clicks the number for it.
+		await wrapper.findAll("tbody tr")[0]!.findAll("td")[2]!.trigger("click");
+		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("Report #412"));
+
+		document.activeElement?.dispatchEvent(
+			new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }),
+		);
+
+		await vi.waitFor(() => expect(sidePanel()).toBeNull());
+		await vi.waitFor(() => expect(document.activeElement).toBe(open.element));
+
+		wrapper.unmount();
+	});
+
 	// One layer at a time: the review dialog takes the place of the panel.
 	it("opens the review dialog from the side panel", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });

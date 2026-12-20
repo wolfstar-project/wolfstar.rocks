@@ -314,6 +314,64 @@ describe("audit changes that hold a whole record", () => {
 		);
 	});
 
+	it("tells a field set to nothing from a field that is gone", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Spam": {
+					from: { name: "Spam", logChannelId: null, threshold: 3 },
+					to: { name: "Spam", threshold: 3, ignoredRoles: null },
+				},
+			},
+		});
+		const lines = auditLogChangeLines(entry, records).map(({ key, kind }) => ({ key, kind }));
+		expect(lines).toEqual([
+			{ key: "automodRule.Spam.logChannelId", kind: "removed" },
+			{ key: "automodRule.Spam.ignoredRoles", kind: "added" },
+		]);
+	});
+
+	it("gives a field that changed inside a record its old and new value", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Spam": {
+					from: { name: "Spam", threshold: 3 },
+					to: { name: "Spam", threshold: 5 },
+				},
+			},
+		});
+		const lines = auditLogChangeLines(entry, records).map(
+			({ key, kind, fromText, toText }) => ({
+				key,
+				kind,
+				fromText,
+				toText,
+			}),
+		);
+		expect(lines).toEqual([
+			{ key: "automodRule.Spam.threshold", kind: "changed", fromText: "3", toText: "5" },
+		]);
+	});
+
+	it("keeps an empty part of a record as one field", () => {
+		const entry = makeEntry({ added: { "automodRule.Spam": { name: "Spam", options: {} } } });
+		const texts = Object.fromEntries(
+			auditLogChangeLines(entry, records).map((line) => [line.key, line.toText]),
+		);
+		expect(texts).toEqual({
+			"automodRule.Spam.name": "Spam",
+			"automodRule.Spam.options": "{}",
+		});
+	});
+
+	it("cuts a long object and says Default for an empty slot of a list", () => {
+		const entry = makeEntry({
+			changed: { "foo.actions": { from: [null], to: [{ reason: "x".repeat(80) }] } },
+		});
+		const [line] = auditLogChangeLines(entry, records);
+		expect(line?.fromText).toBe("Default");
+		expect(line?.toText).toBe(`${'{"reason":"'}${"x".repeat(49)}...`);
+	});
+
 	it("never prints an object inside a list", () => {
 		const entry = makeEntry({
 			changed: { "foo.actions": { from: [], to: [{ type: "ban" }] } },

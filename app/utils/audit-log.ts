@@ -244,20 +244,21 @@ export function auditLogChangeLines(
 		};
 	};
 
-	for (const key of Object.keys(changed)) {
-		const change = changed[key];
-		if (!change) continue;
+	for (const [key, change] of Object.entries(changed)) {
 		if (!isRecord(change.from) && !isRecord(change.to)) {
 			lines.push(line(key, "changed", change.from, change.to));
 			continue;
 		}
 		const before = new Map(leaves(key, change.from));
 		const after = new Map(leaves(key, change.to));
+		// A field set to null and a field that is gone read alike as values, so
+		// presence decides: a field on one side only was added or removed.
 		for (const field of new Set([...before.keys(), ...after.keys()])) {
 			const from = before.get(field);
 			const to = after.get(field);
-			if (isDeepEqual(from ?? null, to ?? null)) continue;
-			lines.push(line(field, "changed", from, to));
+			if (!before.has(field)) lines.push(line(field, "added", null, to));
+			else if (!after.has(field)) lines.push(line(field, "removed", from, null));
+			else if (!isDeepEqual(from, to)) lines.push(line(field, "changed", from, to));
 		}
 	}
 

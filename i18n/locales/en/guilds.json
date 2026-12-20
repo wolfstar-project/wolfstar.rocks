@@ -1904,7 +1904,6 @@
 			"module_form_aria": "Reports module form",
 			"queue": {
 				"columns": {
-					"details": "Details",
 					"filed": "Filed",
 					"reason": "Reason",
 					"status": "Status",
@@ -1989,8 +1988,7 @@
 					"dismissed": "Dismissed",
 					"open": "Open"
 				},
-				"table_aria": "Reports",
-				"title": "Review queue"
+				"table_aria": "Reports"
 			},
 			"settings_title": "Where reports go",
 			"subtitle": "Members report a message or a user; your moderators review it.",

@@ -1,5 +1,5 @@
 import type { ReportEntry } from "#shared/types/report";
-import { GuildReportsQueue } from "#components";
+import { GuildReportsQueue, ManaSelect } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
 import { http } from "msw";
@@ -83,6 +83,11 @@ server.use(
 	),
 );
 
+/** Picks a status in the toolbar's select, as the person at the keyboard would. */
+function pickStatus(wrapper: Awaited<ReturnType<typeof mountSuspended>>, value: string) {
+	wrapper.findComponent(ManaSelect).vm.$emit("update:modelValue", value);
+}
+
 // A queue left mounted would answer the next test's reads from its own.
 enableAutoUnmount(afterEach);
 
@@ -106,7 +111,7 @@ describe("GuildReportsQueue", () => {
 		const wrapper = await mountSuspended(GuildReportsQueue);
 
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Could not load the reports."));
-		expect(wrapper.find(".review-empty").exists()).toBe(false);
+		expect(wrapper.find(".logs-empty").exists()).toBe(false);
 
 		failReads = false;
 		const retry = wrapper.findAll("button").find((button) => button.text() === "Try again");
@@ -123,7 +128,7 @@ describe("GuildReportsQueue", () => {
 		await vi.waitFor(() => expect(next().exists()).toBe(true));
 		await next().trigger("click");
 
-		await vi.waitFor(() => expect(requestedOffsets).toContain(25));
+		await vi.waitFor(() => expect(requestedOffsets).toContain(10));
 	});
 
 	// Reports closed in Discord meanwhile: the page shown no longer exists.
@@ -133,7 +138,7 @@ describe("GuildReportsQueue", () => {
 		const next = () => wrapper.find('nav button[data-slot="next"]');
 		await vi.waitFor(() => expect(next().exists()).toBe(true));
 		await next().trigger("click");
-		await vi.waitFor(() => expect(requestedOffsets).toContain(25));
+		await vi.waitFor(() => expect(requestedOffsets).toContain(10));
 
 		serverTotal = 10;
 		requestedOffsets.length = 0;
@@ -151,17 +156,14 @@ describe("GuildReportsQueue", () => {
 		expect(rows[0]).toContain("412");
 		expect(rows[0]).toContain("@loud-user");
 		expect(rows[1]).toContain("@adbot_x");
-		expect(wrapper.get('button[aria-pressed="true"]').text()).toBe("Open");
+		expect(wrapper.findComponent(ManaSelect).vm.$props).toMatchObject({ modelValue: "Open" });
 		expect(requestedStatuses).toContain("Open");
 	});
 
 	it("shows every report under All and asks for no status", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue);
 
-		const all = wrapper
-			.findAll("button[aria-pressed]")
-			.find((button) => button.text() === "All");
-		await all!.trigger("click");
+		pickStatus(wrapper, "all");
 
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
 		expect(wrapper.text()).toContain("Actioned");
@@ -171,10 +173,7 @@ describe("GuildReportsQueue", () => {
 	it("says when no report has the status picked", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue);
 
-		const dismissed = wrapper
-			.findAll("button[aria-pressed]")
-			.find((button) => button.text() === "Dismissed");
-		await dismissed!.trigger("click");
+		pickStatus(wrapper, "Dismissed");
 
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Nothing in this bucket"));
 		expect(wrapper.find("table").exists()).toBe(false);
@@ -251,12 +250,18 @@ describe("GuildReportsQueue", () => {
 		wrapper.unmount();
 	});
 
+	// The bot files the tag with its "@"; an older report has a "#1234" tag.
+	it("shows one @ before a name, however the bot filed the tag", async () => {
+		REPORTS.push(report("408", "Open", "@already-tagged"));
+		const wrapper = await mountSuspended(GuildReportsQueue);
+		await vi.waitFor(() => expect(wrapper.text()).toContain("@already-tagged"));
+		expect(wrapper.text()).not.toContain("@@");
+		REPORTS.pop();
+	});
+
 	it("tells the case an actioned report opened, and links it", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
-		const all = wrapper
-			.findAll("button[aria-pressed]")
-			.find((button) => button.text() === "All");
-		await all!.trigger("click");
+		pickStatus(wrapper, "all");
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
 
 		await wrapper.get('button[aria-label="Open report 411"]').trigger("click");

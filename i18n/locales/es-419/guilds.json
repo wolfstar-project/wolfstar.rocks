@@ -1904,7 +1904,6 @@
 			"module_form_aria": "",
 			"queue": {
 				"columns": {
-					"details": "",
 					"filed": "Presentado",
 					"reason": "Motivo",
 					"status": "Estado",
@@ -1989,8 +1988,7 @@
 					"dismissed": "Descartado",
 					"open": "Abierto"
 				},
-				"table_aria": "Reportes",
-				"title": "Cola de revisión"
+				"table_aria": "Reportes"
 			},
 			"settings_title": "",
 			"subtitle": "Los miembros denuncian un mensaje o a un usuario; tus moderadores revisan la denuncia.",

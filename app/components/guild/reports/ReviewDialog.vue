@@ -17,9 +17,11 @@
 			<template v-if="mode === 'action'">
 				<ManaRadioGroup
 					v-model="action"
+					variant="card"
 					orientation="horizontal"
 					:legend="ts('guild_settings.reports.queue.review.action_legend')"
 					:items="actionItems"
+					items-class="review-actions"
 				/>
 
 				<ManaTextInput
@@ -171,7 +173,7 @@ const actionItems = computed(() =>
 );
 const takesDuration = computed(() => REPORT_ACTIONS_WITH_DURATION.has(action.value));
 const hasMessage = computed(() => report?.messageId != null);
-const member = computed(() => (report ? `@${report.targetTag}` : ""));
+const member = computed(() => (report ? reportTargetName(report.targetTag) : ""));
 
 const title = computed(() => {
 	if (!report) {
@@ -245,5 +247,10 @@ function onAfterLeave() {
 
 .review-error {
 	@apply rounded-[6px] border border-error/40 bg-error/10 px-3 py-2 text-sm text-error;
+}
+
+:deep(.review-actions) {
+	@apply grid gap-2;
+	grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
 }
 </style>

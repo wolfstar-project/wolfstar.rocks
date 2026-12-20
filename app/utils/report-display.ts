@@ -24,3 +24,12 @@ export function reportMessageUrl(
 		? `https://discord.com/channels/${guildId}/${report.channelId}/${report.messageId}`
 		: null;
 }
+
+/**
+ * The reported member's name as a handle. The bot files the tag with its `@`
+ * already, and older reports carry a `#1234` discriminator, so the prefix is
+ * stripped before it is added once.
+ */
+export function reportTargetName(tag: string): string {
+	return `@${tag.replace(/^@+/, "")}`;
+}

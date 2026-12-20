@@ -83,7 +83,22 @@
 }
 
 @plugin "@tailwindcss/typography";
-@plugin "daisyui";
+/*
+ * DaisyUI writes a component's CSS whenever its class name shows up in a
+ * scanned file, and words such as "card", "menu" or "table" show up in copy.
+ * The app draws only avatar, badge, button, link, mask, skeleton, tab and
+ * toast with DaisyUI (app/themes), and tooltip through `@apply`, so every
+ * other component stays out. Before you add a DaisyUI class, take its
+ * component off this list: an `@apply` of an excluded class fails the build.
+ */
+@plugin "daisyui" {
+	exclude:
+		alert, aura, breadcrumbs, calendar, card, carousel, chat, checkbox, collapse, countdown,
+		diff, divider, dock, drawer, dropdown, fab, fieldset, fileinput, filter, footer, hero,
+		hover3d, hovergallery, indicator, input, kbd, label, list, loading, megamenu, menu, mockup,
+		modal, navbar, otp, progress, radialprogress, radio, range, rating, select, stack, stat,
+		status, steps, swap, table, textarea, textrotate, timeline, toggle, validator, glass, join;
+}
 
 @plugin "daisyui/theme" {
 	name: "light";

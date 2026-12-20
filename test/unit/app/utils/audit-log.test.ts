@@ -261,3 +261,63 @@ describe("auditLogActionParts for access and command permissions", () => {
 		expect(auditLogActionDescription(entry)).toBe("Command permissions change refused");
 	});
 });
+
+describe("audit changes that hold a whole record", () => {
+	const rule = {
+		name: "Link Blacklist",
+		enabled: true,
+		logChannelId: "156316533815194837",
+		ignoredRoles: ["254360814063058944"],
+		options: { domains: ["example.com"] },
+	};
+	const records: AuditChangeResolver = {
+		roles: new Map([["254360814063058944", { name: "Mods" }]]),
+		channels: new Map([["156316533815194837", { name: "moderator-only" }]]),
+	};
+
+	it("says a created record was added without printing it", () => {
+		const entry = makeEntry({ added: { "automodRule.Link Blacklist": rule } });
+		const description = auditLogActionDescription(entry, records);
+		expect(description).toBe("Automod Rule Link Blacklist added");
+		expect(description).not.toContain("[object Object]");
+	});
+
+	it("says a deleted record was removed", () => {
+		const entry = makeEntry({ removed: { "automodRule.Link Blacklist": rule } });
+		expect(auditLogActionDescription(entry, records)).toBe(
+			"Automod Rule Link Blacklist removed",
+		);
+	});
+
+	it("lists each field of a created record with its value", () => {
+		const entry = makeEntry({ added: { "automodRule.Link Blacklist": rule } });
+		const lines = auditLogChangeLines(entry, records);
+		const texts = Object.fromEntries(lines.map((line) => [line.key, line.toText]));
+		expect(texts).toEqual({
+			"automodRule.Link Blacklist.name": "Link Blacklist",
+			"automodRule.Link Blacklist.enabled": "true",
+			"automodRule.Link Blacklist.logChannelId": "#moderator-only",
+			"automodRule.Link Blacklist.ignoredRoles": "@Mods",
+			"automodRule.Link Blacklist.options.domains": "example.com",
+		});
+	});
+
+	it("names a channel id of a field it has no metadata for", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Link Blacklist.logChannelId": { from: null, to: "156316533815194837" },
+			},
+		});
+		expect(auditLogActionDescription(entry, records)).toBe(
+			"Automod Rule Link Blacklist Log Channel Id: Default \u2192 #moderator-only",
+		);
+	});
+
+	it("never prints an object inside a list", () => {
+		const entry = makeEntry({
+			changed: { "foo.actions": { from: [], to: [{ type: "ban" }] } },
+		});
+		const [line] = auditLogChangeLines(entry, records);
+		expect(line?.toText).toBe('{"type":"ban"}');
+	});
+});

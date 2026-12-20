@@ -3,6 +3,7 @@ import type { AuditFieldType } from "#shared/utils/audit-field-metadata";
 import type { APIGuildMember } from "discord-api-types/v10";
 import { guildAudit } from "#shared/audit/actions";
 import { getAuditFieldMetadata } from "#shared/utils/audit-field-metadata";
+import { isDeepEqual } from "#shared/utils/isDeepEqual";
 
 export interface AuditChangeResolver {
 	roles: Map<string, { name: string }>;
@@ -71,8 +72,52 @@ function formatScalar(value: unknown, type: AuditFieldType, resolver: AuditChang
 		case "integer":
 			return String(Math.round(Number(value)));
 		default:
-			return String(value);
+			return formatUnknown(value, resolver);
 	}
+}
+
+const SNOWFLAKE = /^\d{17,20}$/;
+
+/** A JSON object, as an audit change stores a whole record. */
+function isRecord(value: unknown): value is object {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * A value of a field with no metadata, such as a field of an auto-moderation
+ * rule. An id is named when the server has a channel or a role by it, and an
+ * object is written as JSON: `String()` would print `[object Object]`.
+ */
+function formatUnknown(value: unknown, resolver: AuditChangeResolver): string {
+	if (value === null || value === undefined) return "Default";
+	if (Array.isArray(value)) {
+		return value.length === 0
+			? "None"
+			: value.map((item) => formatUnknown(item, resolver)).join(", ");
+	}
+	if (typeof value === "object") {
+		const json = JSON.stringify(value);
+		return json.length > 60 ? `${json.slice(0, 60)}...` : json;
+	}
+	const text = String(value);
+	if (SNOWFLAKE.test(text)) {
+		const channel = resolver.channels.get(text)?.name;
+		if (channel) return `#${channel}`;
+		const role = resolver.roles.get(text)?.name;
+		if (role) return `@${role}`;
+	}
+	return text;
+}
+
+/**
+ * The fields of a value, each under its own path: a whole record, such as a
+ * created auto-moderation rule, is one audit change but many settings.
+ */
+function leaves(key: string, value: unknown): [string, unknown][] {
+	if (!isRecord(value)) return [[key, value]];
+	const entries = Object.entries(value);
+	if (entries.length === 0) return [[key, value]];
+	return entries.flatMap(([field, inner]) => leaves(`${key}.${field}`, inner));
 }
 
 function formatTypedValue(
@@ -128,46 +173,89 @@ export function auditLogChangeLines(
 ): AuditChangeLine[] {
 	const { added = {}, removed = {}, changed = {} } = entry.changes ?? {};
 	const lines: AuditChangeLine[] = [];
+	const line = (
+		key: string,
+		kind: AuditChangeLine["kind"],
+		from: unknown,
+		to: unknown,
+	): AuditChangeLine => {
+		const { label, type, array } = getAuditFieldMetadata(key);
+		return {
+			key,
+			label,
+			type,
+			kind,
+			fromText: kind === "added" ? null : formatTypedValue(from, type, array, resolver),
+			toText: kind === "removed" ? null : formatTypedValue(to, type, array, resolver),
+		};
+	};
 
 	for (const key of Object.keys(changed)) {
 		const change = changed[key];
 		if (!change) continue;
-		const { label, type, array } = getAuditFieldMetadata(key);
-		lines.push({
-			key,
-			label,
-			type,
-			kind: "changed",
-			fromText: formatTypedValue(change.from, type, array, resolver),
-			toText: formatTypedValue(change.to, type, array, resolver),
-		});
+		if (!isRecord(change.from) && !isRecord(change.to)) {
+			lines.push(line(key, "changed", change.from, change.to));
+			continue;
+		}
+		const before = new Map(leaves(key, change.from));
+		const after = new Map(leaves(key, change.to));
+		for (const field of new Set([...before.keys(), ...after.keys()])) {
+			const from = before.get(field);
+			const to = after.get(field);
+			if (isDeepEqual(from ?? null, to ?? null)) continue;
+			lines.push(line(field, "changed", from, to));
+		}
 	}
 
-	for (const key of Object.keys(added)) {
-		const { label, type, array } = getAuditFieldMetadata(key);
-		lines.push({
-			key,
-			label,
-			type,
-			kind: "added",
-			fromText: null,
-			toText: formatTypedValue(added[key], type, array, resolver),
-		});
+	for (const [key, value] of Object.entries(added)) {
+		for (const [field, inner] of leaves(key, value))
+			lines.push(line(field, "added", null, inner));
 	}
 
-	for (const key of Object.keys(removed)) {
-		const { label, type, array } = getAuditFieldMetadata(key);
-		lines.push({
-			key,
-			label,
-			type,
-			kind: "removed",
-			fromText: formatTypedValue(removed[key], type, array, resolver),
-			toText: null,
-		});
+	for (const [key, value] of Object.entries(removed)) {
+		for (const [field, inner] of leaves(key, value))
+			lines.push(line(field, "removed", inner, null));
 	}
 
 	return lines;
+}
+
+/**
+ * The changes the sentence of a row names: a record added or removed whole is
+ * one change, "Automod Rule Spam added", not one per field.
+ */
+function summaryLines(
+	entry: DashboardAuditEntry,
+	resolver: AuditChangeResolver,
+): AuditChangeLine[] {
+	const { added = {}, removed = {} } = entry.changes ?? {};
+	const records = new Set(
+		[...Object.entries(added), ...Object.entries(removed)].flatMap(([key, value]) =>
+			isRecord(value) ? [key] : [],
+		),
+	);
+	const lines = auditLogChangeLines(entry, resolver);
+	const summary: AuditChangeLine[] = [];
+	const named = new Set<string>();
+	for (const current of lines) {
+		const record = [...records].find((key) => current.key.startsWith(`${key}.`));
+		if (!record || current.kind === "changed") {
+			summary.push(current);
+			continue;
+		}
+		if (named.has(record)) continue;
+		named.add(record);
+		const { label, type } = getAuditFieldMetadata(record);
+		summary.push({
+			key: record,
+			label,
+			type,
+			kind: current.kind,
+			fromText: null,
+			toText: null,
+		});
+	}
+	return summary;
 }
 
 /** One run of an action sentence; `strong` marks what changed and its values. */
@@ -216,7 +304,7 @@ export function auditLogActionParts(
 	if (own) return own;
 
 	const resolvedResolver = resolver ?? { roles: new Map(), channels: new Map() };
-	const lines = auditLogChangeLines(entry, resolvedResolver);
+	const lines = summaryLines(entry, resolvedResolver);
 
 	if (lines.length === 0) return [{ strong: false, text: "Settings updated" }];
 
@@ -230,7 +318,8 @@ export function auditLogActionParts(
 		if (line.kind === "changed") {
 			parts.push(plain(": "), strong(line.fromText), plain(" \u2192 "), strong(line.toText));
 		} else if (line.kind === "added") {
-			parts.push(plain(" added: "), strong(line.toText));
+			parts.push(plain(" added"));
+			if (line.toText !== null) parts.push(plain(": "), strong(line.toText));
 		} else {
 			parts.push(plain(" removed"));
 		}

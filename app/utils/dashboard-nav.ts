@@ -89,6 +89,13 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	},
 	{
 		group: "moderation",
+		icon: "ic:round-flag",
+		labelKey: "dashboard.nav.reports",
+		moduleKey: "modulesReports",
+		slug: "reports",
+	},
+	{
+		group: "moderation",
 		icon: "ic:round-verified-user",
 		labelKey: "dashboard.nav.joinguard",
 		moduleKey: "joinGuardEnabled",

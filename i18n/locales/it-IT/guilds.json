@@ -1670,6 +1670,7 @@
 				"joinguard": "",
 				"moderation": "Azioni di moderazione manuali e la cronologia dei loro casi.",
 				"onboarding": "",
+				"reports": "",
 				"roles": "Automazione dei ruoli: ruoli iniziali e ruoli persistenti.",
 				"social": "Staryl pubblica una notifica in un canale quando un account o un feed ha qualcosa di nuovo."
 			},
@@ -1898,8 +1899,9 @@
 			"blocked_help": "I membri elencati qui non possono inviare segnalazioni. Un moderatore può anche bloccare un segnalatore tramite i pulsanti di una segnalazione su Discord.",
 			"blocked_title": "",
 			"blocked_too_many": "",
+			"form_aria": "",
 			"module_description": "",
-			"module_title": "Segnalazioni",
+			"module_form_aria": "",
 			"queue": {
 				"columns": {
 					"details": "",
@@ -1912,14 +1914,17 @@
 					"actioned": "Intervento {action} eseguito il {date}.",
 					"actioned_case": "",
 					"attachments": "Nessun allegato | 1 allegato | {count} allegati",
+					"description": "",
 					"dismissed": "Archiviata il {date}.",
 					"member": "",
 					"message": "",
+					"open_case": "",
 					"open_message": "",
 					"outcome": "",
-					"reason": ""
+					"reason": "",
+					"title": ""
 				},
-				"details_toggle": "Mostra i dettagli della segnalazione {id}",
+				"details_open": "",
 				"empty_description": "Quando un membro segnala qualcuno, la segnalazione rimane qui finché un moderatore non interviene o la archivia.",
 				"empty_search_description": "",
 				"empty_search_title": "Nessuna segnalazione trovata",
@@ -1930,16 +1935,6 @@
 				"load_failed": "",
 				"refresh": "Aggiorna le segnalazioni",
 				"retry": "",
-				"search_aria": "",
-				"search_placeholder": "",
-				"status": {
-					"actioned": "Gestita",
-					"all": "Tutte",
-					"dismissed": "Archiviata",
-					"open": "Aperta"
-				},
-				"table_aria": "Segnalazioni",
-				"title": "Coda di revisione",
 				"review": {
 					"take_action": "",
 					"dismiss": "",
@@ -1985,9 +1980,25 @@
 						"refused": "",
 						"unavailable": ""
 					}
-				}
+				},
+				"search_aria": "",
+				"search_placeholder": "",
+				"status": {
+					"actioned": "Gestita",
+					"all": "Tutte",
+					"dismissed": "Archiviata",
+					"open": "Aperta"
+				},
+				"table_aria": "Segnalazioni",
+				"title": "Coda di revisione"
 			},
+			"settings_title": "",
 			"subtitle": "I membri segnalano un messaggio o un utente; i tuoi moderatori esaminano la segnalazione.",
+			"tabs": {
+				"aria": "",
+				"queue": "",
+				"settings": ""
+			},
 			"title": "Segnalazioni"
 		},
 		"roles": {

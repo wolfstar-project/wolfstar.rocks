@@ -1651,7 +1651,7 @@
 			"module_hint": "Turning this off makes WolfStar refuse the moderation commands, such as /ban and /warn. The settings below can still be changed.",
 			"responses_help": "What WolfStar answers in the channel instead of its own line. Write {placeholders} where each goes. Leave a response empty for WolfStar's own line.",
 			"responses_title": "Command responses",
-			"subtitle": "Where cases are logged, which manual actions open one, and how member reports are reviewed.",
+			"subtitle": "Where cases are logged and which manual actions open one.",
 			"title": "Moderation"
 		},
 		"modules": {
@@ -1670,6 +1670,7 @@
 				"joinguard": "Check the accounts that join, and hold, kick or ban the look-alike ones.",
 				"moderation": "Manual moderation actions and their case history.",
 				"onboarding": "Ask every new member to pass a sequence of challenges before they are in.",
+				"reports": "Members report a message or a member, and your moderators action or dismiss the report.",
 				"roles": "Role automation: initial roles and sticky roles.",
 				"social": "Staryl posts a notification in a channel when an account or a feed has something new."
 			},
@@ -1898,8 +1899,9 @@
 			"blocked_help": "Members listed here cannot file reports. A moderator can also block a reporter from the buttons of a report in Discord.",
 			"blocked_title": "Blocked reporters",
 			"blocked_too_many": "At most {maximum} members can be blocked. Remove some before you save.",
+			"form_aria": "Report settings form",
 			"module_description": "Off, members cannot file reports.",
-			"module_title": "Reports",
+			"module_form_aria": "Reports module form",
 			"queue": {
 				"columns": {
 					"details": "Details",
@@ -1912,14 +1914,17 @@
 					"actioned": "Actioned with {action} on {date}.",
 					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
 					"attachments": "No attachments | 1 attachment | {count} attachments",
+					"description": "The report, the reported message, and what closed it.",
 					"dismissed": "Dismissed on {date}.",
 					"member": "Reported member ID",
 					"message": "Reported message",
+					"open_case": "Open case #{case}",
 					"open_message": "Open the message in Discord",
 					"outcome": "Outcome",
-					"reason": "Reason"
+					"reason": "Reason",
+					"title": "Report #{id}"
 				},
-				"details_toggle": "Show the details of report {id}",
+				"details_open": "Open report {id}",
 				"empty_description": "When a member reports someone, the report waits here until a moderator actions or dismisses it.",
 				"empty_search_description": "No report matches this search. Try part of the reason, the name of the member, or their ID.",
 				"empty_search_title": "No report found",
@@ -1930,16 +1935,6 @@
 				"load_failed": "Could not load the reports.",
 				"refresh": "Refresh reports",
 				"retry": "Try again",
-				"search_aria": "Search reports",
-				"search_placeholder": "Search by reason, name or ID...",
-				"status": {
-					"actioned": "Actioned",
-					"all": "All",
-					"dismissed": "Dismissed",
-					"open": "Open"
-				},
-				"table_aria": "Reports",
-				"title": "Review queue",
 				"review": {
 					"take_action": "Take action",
 					"dismiss": "Dismiss",
@@ -1985,9 +1980,25 @@
 						"refused": "The bot could not take the action:",
 						"unavailable": "WolfStar could not be reached. Try again in a moment."
 					}
-				}
+				},
+				"search_aria": "Search reports",
+				"search_placeholder": "Search by reason, name or ID...",
+				"status": {
+					"actioned": "Actioned",
+					"all": "All",
+					"dismissed": "Dismissed",
+					"open": "Open"
+				},
+				"table_aria": "Reports",
+				"title": "Review queue"
 			},
+			"settings_title": "Where reports go",
 			"subtitle": "Members report a message or a user; your moderators review it.",
+			"tabs": {
+				"aria": "Reports sections",
+				"queue": "Reports",
+				"settings": "Settings"
+			},
 			"title": "Reports"
 		},
 		"roles": {

@@ -47,6 +47,7 @@ describe("DASHBOARD_NAV", () => {
 		expect(slugsOf("moderation")).toStrictEqual([
 			"automod",
 			"moderation",
+			"reports",
 			"joinguard",
 			"antinuke",
 			"antiraid",

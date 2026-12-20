@@ -167,6 +167,7 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 		() => import("~/components/guild/settings/Onboarding.vue"),
 		"form",
 	),
+	reports: sectionComponent(() => import("~/components/guild/settings/Reports.vue"), "form"),
 	roles: sectionComponent(() => import("~/components/guild/settings/Roles.vue"), "form"),
 	social: sectionComponent(() => import("~/components/guild/settings/Social.vue"), "table"),
 	statistics: sectionComponent(

@@ -218,6 +218,14 @@ const moduleCards: AnyModuleCard[] = [
 		}),
 	),
 	{
+		descriptionKey: "guild_settings.modules.descriptions.reports",
+		icon: "lucide:flag",
+		key: "modulesReports",
+		kind: "switch",
+		labelKey: "dashboard.nav.reports",
+		section: "reports",
+	},
+	{
 		descriptionKey: "guild_settings.modules.descriptions.honeypot",
 		icon: "lucide:hexagon",
 		key: "modulesHoneypot",

@@ -5823,6 +5823,144 @@
 								},
 								"title": {
 									"type": "string"
+								},
+								"review": {
+									"type": "object",
+									"properties": {
+										"take_action": {
+											"type": "string"
+										},
+										"dismiss": {
+											"type": "string"
+										},
+										"take_action_title": {
+											"type": "string"
+										},
+										"dismiss_title": {
+											"type": "string"
+										},
+										"take_action_description": {
+											"type": "string"
+										},
+										"dismiss_description": {
+											"type": "string"
+										},
+										"action_legend": {
+											"type": "string"
+										},
+										"actions": {
+											"type": "object",
+											"properties": {
+												"warn": {
+													"type": "string"
+												},
+												"timeout": {
+													"type": "string"
+												},
+												"mute": {
+													"type": "string"
+												},
+												"kick": {
+													"type": "string"
+												},
+												"softban": {
+													"type": "string"
+												},
+												"ban": {
+													"type": "string"
+												},
+												"note": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": false
+										},
+										"duration": {
+											"type": "string"
+										},
+										"duration_hint": {
+											"type": "string"
+										},
+										"duration_placeholder": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										},
+										"reason_hint": {
+											"type": "string"
+										},
+										"staff_note": {
+											"type": "string"
+										},
+										"staff_note_hint": {
+											"type": "string"
+										},
+										"notify": {
+											"type": "string"
+										},
+										"notify_hint": {
+											"type": "string"
+										},
+										"delete_message": {
+											"type": "string"
+										},
+										"block_reporter": {
+											"type": "string"
+										},
+										"block_reporter_hint": {
+											"type": "string"
+										},
+										"cancel": {
+											"type": "string"
+										},
+										"confirm_action": {
+											"type": "string"
+										},
+										"confirm_dismiss": {
+											"type": "string"
+										},
+										"done_action": {
+											"type": "string"
+										},
+										"done_action_no_case": {
+											"type": "string"
+										},
+										"done_dismiss": {
+											"type": "string"
+										},
+										"warnings": {
+											"type": "string"
+										},
+										"errors": {
+											"type": "object",
+											"properties": {
+												"closed": {
+													"type": "string"
+												},
+												"forbidden": {
+													"type": "string"
+												},
+												"generic": {
+													"type": "string"
+												},
+												"invalid": {
+													"type": "string"
+												},
+												"not_found": {
+													"type": "string"
+												},
+												"refused": {
+													"type": "string"
+												},
+												"unavailable": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": false
+										}
+									},
+									"additionalProperties": false
 								}
 							},
 							"additionalProperties": false

@@ -5779,6 +5779,9 @@
 								"empty_description": {
 									"type": "string"
 								},
+								"empty_filter_description": {
+									"type": "string"
+								},
 								"empty_search_description": {
 									"type": "string"
 								},
@@ -5794,8 +5797,35 @@
 								"empty_title": {
 									"type": "string"
 								},
-								"filter_aria": {
-									"type": "string"
+								"filters": {
+									"type": "object",
+									"properties": {
+										"kind": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"kind": {
+									"type": "object",
+									"properties": {
+										"all": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
 								},
 								"load_failed": {
 									"type": "string"

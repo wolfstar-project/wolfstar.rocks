@@ -2,7 +2,7 @@
 	<USlideover
 		v-model:open="open"
 		side="right"
-		@close-auto-focus="emit('closeAutoFocus', $event)"
+		:content="{ onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', event) }"
 		:title="report ? ts('guild_settings.reports.queue.detail.title', { id: report.id }) : ''"
 		:description="ts('guild_settings.reports.queue.detail.description')"
 		:ui="{

@@ -108,13 +108,15 @@ shellEmulator: true
 # that holds them.
 # @nuxt/test-utils: detect the app's Nitro v3 dependency before the builder
 # exposes its engine so registerEndpoint receives h3 v2 events.
+# The keys are ranges: an exact version breaks Renovate's lockfile update on a
+# bump the patch still applies to. A patch that no longer applies still fails the install.
 patchedDependencies:
-    nuxt-studio@1.8.2: patches/nuxt-studio@1.8.2.patch
-    "@i18n-micro/path-strategy@2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
-    nuxt-i18n-micro@4.1.7: patches/nuxt-i18n-micro@4.1.7.patch
-    ocache@0.3.2: patches/ocache@0.3.2.patch
+    nuxt-studio@^1.8.2: patches/nuxt-studio@1.8.2.patch
+    "@i18n-micro/path-strategy@^2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
+    nuxt-i18n-micro@^4.1.4: patches/nuxt-i18n-micro@4.1.7.patch
+    ocache@^0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
-    "@nuxt/test-utils@4.5.0": patches/@nuxt__test-utils@4.5.0.patch
+    "@nuxt/test-utils@^4.5.0": patches/@nuxt__test-utils@4.5.0.patch
 permissions:
     "@cloudflare/oxlint-config":
         skills: true

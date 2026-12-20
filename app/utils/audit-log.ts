@@ -6,17 +6,44 @@ import { getAuditFieldMetadata } from "#shared/utils/audit-field-metadata";
 import { isDeepEqual } from "#shared/utils/isDeepEqual";
 
 export interface AuditChangeResolver {
-	roles: Map<string, { name: string }>;
+	/** `color` is Discord's integer, `0` for a role with no colour. */
+	roles: Map<string, { name: string; color?: number }>;
 	channels: Map<string, { name: string }>;
 }
+
+/**
+ * A run of a value: words, or a channel or a role of the server, which the
+ * activity log draws as a mention. `text` is how it reads as plain text.
+ */
+export type AuditValuePart =
+	| { _tag: "text"; text: string }
+	| { _tag: "channel"; text: string; name: string }
+	| { _tag: "role"; text: string; name: string; color: string | null };
 
 interface AuditChangeLine {
 	key: string;
 	label: string;
 	type: AuditFieldType;
 	kind: "added" | "removed" | "changed";
+	from: AuditValuePart[] | null;
+	to: AuditValuePart[] | null;
 	fromText: string | null;
 	toText: string | null;
+}
+
+const words = (text: string): AuditValuePart => ({ _tag: "text", text });
+
+function channelPart(name: string): AuditValuePart {
+	return { _tag: "channel", text: `#${name}`, name };
+}
+
+function rolePart(role: { name: string; color?: number }): AuditValuePart {
+	const color = role.color ? `#${role.color.toString(16).padStart(6, "0")}` : null;
+	return { _tag: "role", text: `@${role.name}`, name: role.name, color };
+}
+
+function valueText(parts: AuditValuePart[] | null): string | null {
+	return parts === null ? null : parts.map((part) => part.text).join("");
 }
 
 const MS_DAY = 86_400_000;
@@ -44,19 +71,38 @@ function formatDurationMs(ms: number): string {
 	return parts.join(" ");
 }
 
-function formatScalar(value: unknown, type: AuditFieldType, resolver: AuditChangeResolver): string {
-	if (value === null || value === undefined) return "Default";
+function formatScalar(
+	value: unknown,
+	type: AuditFieldType,
+	resolver: AuditChangeResolver,
+): AuditValuePart[] {
+	if (value === null || value === undefined) return [words("Default")];
 	switch (type) {
 		case "role": {
 			const id = String(value);
-			const name = resolver.roles.get(id)?.name;
-			return name ? `@${name}` : `Unknown Role (${id.slice(0, 8)}...${id.slice(-4)})`;
+			const role = resolver.roles.get(id);
+			return [
+				role ? rolePart(role) : words(`Unknown Role (${id.slice(0, 8)}...${id.slice(-4)})`),
+			];
 		}
 		case "channel": {
 			const id = String(value);
-			const name = resolver.channels.get(id)?.name;
-			return name ? `#${name}` : `Unknown Channel (${id.slice(0, 8)}...)`;
+			const channel = resolver.channels.get(id);
+			return [
+				channel
+					? channelPart(channel.name)
+					: words(`Unknown Channel (${id.slice(0, 8)}...)`),
+			];
 		}
+		case "unknown":
+			return formatUnknown(value, resolver);
+		default:
+			return [words(formatScalarText(value, type))];
+	}
+}
+
+function formatScalarText(value: unknown, type: AuditFieldType): string {
+	switch (type) {
 		case "boolean":
 			return value ? "Enabled" : "Disabled";
 		case "timespan-ms":
@@ -72,7 +118,7 @@ function formatScalar(value: unknown, type: AuditFieldType, resolver: AuditChang
 		case "integer":
 			return String(Math.round(Number(value)));
 		default:
-			return formatUnknown(value, resolver);
+			return String(value);
 	}
 }
 
@@ -88,25 +134,28 @@ function isRecord(value: unknown): value is object {
  * rule. An id is named when the server has a channel or a role by it, and an
  * object is written as JSON: `String()` would print `[object Object]`.
  */
-function formatUnknown(value: unknown, resolver: AuditChangeResolver): string {
-	if (value === null || value === undefined) return "Default";
+function formatUnknown(value: unknown, resolver: AuditChangeResolver): AuditValuePart[] {
+	if (value === null || value === undefined) return [words("Default")];
 	if (Array.isArray(value)) {
-		return value.length === 0
-			? "None"
-			: value.map((item) => formatUnknown(item, resolver)).join(", ");
+		if (value.length === 0) return [words("None")];
+		return joinValues(value.map((item) => formatUnknown(item, resolver)));
 	}
 	if (typeof value === "object") {
 		const json = JSON.stringify(value);
-		return json.length > 60 ? `${json.slice(0, 60)}...` : json;
+		return [words(json.length > 60 ? `${json.slice(0, 60)}...` : json)];
 	}
 	const text = String(value);
 	if (SNOWFLAKE.test(text)) {
-		const channel = resolver.channels.get(text)?.name;
-		if (channel) return `#${channel}`;
-		const role = resolver.roles.get(text)?.name;
-		if (role) return `@${role}`;
+		const channel = resolver.channels.get(text);
+		if (channel) return [channelPart(channel.name)];
+		const role = resolver.roles.get(text);
+		if (role) return [rolePart(role)];
 	}
-	return text;
+	return [words(text)];
+}
+
+function joinValues(items: AuditValuePart[][]): AuditValuePart[] {
+	return items.flatMap((item, index) => (index === 0 ? item : [words(", "), ...item]));
 }
 
 /**
@@ -125,25 +174,26 @@ function formatTypedValue(
 	type: AuditFieldType,
 	array: boolean,
 	resolver: AuditChangeResolver,
-): string {
-	if (value === null || value === undefined) return "Default";
+): AuditValuePart[] {
+	if (value === null || value === undefined) return [words("Default")];
 	if (!array) return formatScalar(value, type, resolver);
 
 	const items: unknown[] = Array.isArray(value) ? value : [value];
 	const formatted = items.map((item) => formatScalar(item, type, resolver));
 
 	const MAX_LEN = 80;
-	let result = "";
+	let length = 0;
 	let shown = 0;
-	for (const part of formatted) {
-		const candidate = result.length === 0 ? part : `${result}, ${part}`;
-		if (candidate.length > MAX_LEN && shown > 0) break;
-		result = candidate;
+	for (const item of formatted) {
+		const itemLength = (valueText(item) ?? "").length + (shown === 0 ? 0 : 2);
+		if (length + itemLength > MAX_LEN && shown > 0) break;
+		length += itemLength;
 		shown++;
 	}
 
+	const result = joinValues(formatted.slice(0, shown));
 	const extra = formatted.length - shown;
-	return extra > 0 ? `${result} (+${extra} more)` : result;
+	return extra > 0 ? [...result, words(` (+${extra} more)`)] : result;
 }
 
 export function auditLogMemberName(member: APIGuildMember): string {
@@ -180,13 +230,17 @@ export function auditLogChangeLines(
 		to: unknown,
 	): AuditChangeLine => {
 		const { label, type, array } = getAuditFieldMetadata(key);
+		const fromParts = kind === "added" ? null : formatTypedValue(from, type, array, resolver);
+		const toParts = kind === "removed" ? null : formatTypedValue(to, type, array, resolver);
 		return {
 			key,
 			label,
 			type,
 			kind,
-			fromText: kind === "added" ? null : formatTypedValue(from, type, array, resolver),
-			toText: kind === "removed" ? null : formatTypedValue(to, type, array, resolver),
+			from: fromParts,
+			to: toParts,
+			fromText: valueText(fromParts),
+			toText: valueText(toParts),
 		};
 	};
 
@@ -251,6 +305,8 @@ function summaryLines(
 			label,
 			type,
 			kind: current.kind,
+			from: null,
+			to: null,
 			fromText: null,
 			toText: null,
 		});
@@ -258,10 +314,19 @@ function summaryLines(
 	return summary;
 }
 
-/** One run of an action sentence; `strong` marks what changed and its values. */
-export interface AuditActionPart {
-	text: string;
-	strong: boolean;
+/**
+ * One run of an action sentence: words, `strong` for what changed and its
+ * values, or a channel or a role the row draws as a mention.
+ */
+export type AuditActionPart =
+	| { _tag: "text"; text: string; strong: boolean }
+	| Exclude<AuditValuePart, { _tag: "text" }>;
+
+const plain = (text: string): AuditActionPart => ({ _tag: "text", strong: false, text });
+const strong = (text: string): AuditActionPart => ({ _tag: "text", strong: true, text });
+
+function valueParts(parts: AuditValuePart[] | null): AuditActionPart[] {
+	return (parts ?? []).map((part) => (part._tag === "text" ? strong(part.text) : part));
 }
 
 const MAXIMUM_DESCRIBED_CHANGES = 2;
@@ -273,20 +338,14 @@ function ownActionParts(entry: DashboardAuditEntry): AuditActionPart[] | null {
 	switch (entry.action) {
 		case guildAudit.ACCESS_LEGACY_REMOVED.action: {
 			const removed = entry.changes.changed?.legacyPermissionNodes?.from;
-			return [
-				{ strong: false, text: "Legacy permission nodes removed: " },
-				{ strong: true, text: String(removed ?? 0) },
-			];
+			return [plain("Legacy permission nodes removed: "), strong(String(removed ?? 0))];
 		}
 		case guildAudit.COMMAND_PERMISSIONS_UPDATE.action: {
 			const commands = Object.keys(entry.changes.changed ?? {});
-			return [
-				{ strong: false, text: "Command permissions updated: " },
-				{ strong: true, text: commands.join(", ") },
-			];
+			return [plain("Command permissions updated: "), strong(commands.join(", "))];
 		}
 		case guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action:
-			return [{ strong: false, text: "Command permissions change refused" }];
+			return [plain("Command permissions change refused")];
 		default:
 			return null;
 	}
@@ -306,20 +365,22 @@ export function auditLogActionParts(
 	const resolvedResolver = resolver ?? { roles: new Map(), channels: new Map() };
 	const lines = summaryLines(entry, resolvedResolver);
 
-	if (lines.length === 0) return [{ strong: false, text: "Settings updated" }];
-
-	const plain = (text: string): AuditActionPart => ({ strong: false, text });
-	const strong = (text: string | null): AuditActionPart => ({ strong: true, text: text ?? "" });
+	if (lines.length === 0) return [plain("Settings updated")];
 
 	const parts: AuditActionPart[] = [];
 	for (const [index, line] of lines.slice(0, MAXIMUM_DESCRIBED_CHANGES).entries()) {
 		if (index > 0) parts.push(plain("; "));
 		parts.push(strong(line.label));
 		if (line.kind === "changed") {
-			parts.push(plain(": "), strong(line.fromText), plain(" \u2192 "), strong(line.toText));
+			parts.push(
+				plain(": "),
+				...valueParts(line.from),
+				plain(" \u2192 "),
+				...valueParts(line.to),
+			);
 		} else if (line.kind === "added") {
 			parts.push(plain(" added"));
-			if (line.toText !== null) parts.push(plain(": "), strong(line.toText));
+			if (line.to !== null) parts.push(plain(": "), ...valueParts(line.to));
 		} else {
 			parts.push(plain(" removed"));
 		}

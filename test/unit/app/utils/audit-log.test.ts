@@ -169,8 +169,9 @@ describe("auditLogActionParts", () => {
 		const entry = makeEntry({ changed: { language: { from: "en-US", to: "pt-BR" } } });
 		const parts = auditLogActionParts(entry, resolver);
 
-		expect(parts.filter((part) => part.strong).map((part) => part.text)).toHaveLength(3);
-		expect(parts.filter((part) => !part.strong).map((part) => part.text)).toStrictEqual([
+		const strong = (part: (typeof parts)[number]) => part._tag !== "text" || part.strong;
+		expect(parts.filter(strong).map((part) => part.text)).toHaveLength(3);
+		expect(parts.filter((part) => !strong(part)).map((part) => part.text)).toStrictEqual([
 			": ",
 			" \u2192 ",
 		]);
@@ -191,7 +192,7 @@ describe("auditLogActionParts", () => {
 
 	it("is one plain part when nothing changed", () => {
 		expect(auditLogActionParts(makeEntry({}))).toStrictEqual([
-			{ strong: false, text: "Settings updated" },
+			{ _tag: "text", strong: false, text: "Settings updated" },
 		]);
 	});
 });
@@ -251,8 +252,8 @@ describe("auditLogActionParts for access and command permissions", () => {
 			changed: { ban: { from: [], to: [{ id: "1", type: 1, permission: true }] } },
 		});
 		expect(auditLogActionParts(entry)).toEqual([
-			{ strong: false, text: "Command permissions updated: " },
-			{ strong: true, text: "ban" },
+			{ _tag: "text", strong: false, text: "Command permissions updated: " },
+			{ _tag: "text", strong: true, text: "ban" },
 		]);
 	});
 
@@ -319,5 +320,46 @@ describe("audit changes that hold a whole record", () => {
 		});
 		const [line] = auditLogChangeLines(entry, records);
 		expect(line?.toText).toBe('{"type":"ban"}');
+	});
+});
+
+describe("channels and roles in the activity log", () => {
+	const guild: AuditChangeResolver = {
+		roles: new Map([
+			["254360814063058944", { name: "Mods", color: 0xE6_7E_22 }],
+			["254360814063058945", { name: "Plain", color: 0 }],
+		]),
+		channels: new Map([["156316533815194837", { name: "moderator-only" }]]),
+	};
+
+	it("gives a channel of the server as a mention", () => {
+		const entry = makeEntry({
+			changed: { moderationChannel: { from: null, to: "156316533815194837" } },
+		});
+		expect(auditLogActionParts(entry, guild)).toContainEqual({
+			_tag: "channel",
+			text: "#moderator-only",
+			name: "moderator-only",
+		});
+	});
+
+	it("gives roles as mentions in their colour, and none for a role without one", () => {
+		const entry = makeEntry({
+			added: { rolesAdmin: ["254360814063058944", "254360814063058945"] },
+		});
+		const roles = auditLogActionParts(entry, guild).filter((part) => part._tag === "role");
+		expect(roles).toStrictEqual([
+			{ _tag: "role", text: "@Mods", name: "Mods", color: "#e67e22" },
+			{ _tag: "role", text: "@Plain", name: "Plain", color: null },
+		]);
+	});
+
+	it("keeps an id the server does not have as words", () => {
+		const entry = makeEntry({
+			changed: { moderationChannel: { from: null, to: "999999999999999999" } },
+		});
+		const parts = auditLogActionParts(entry, guild);
+		expect(parts.some((part) => part._tag === "channel")).toBe(false);
+		expect(auditLogActionDescription(entry, guild)).toContain("Unknown Channel");
 	});
 });

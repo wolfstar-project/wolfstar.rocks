@@ -8,7 +8,7 @@ import { timestampStringToUtcIso } from "#server/utils/timestamp-string";
 export type ReportRow = ResultType<typeof db.orm.public.Report>;
 
 /** Who filed a report, unless they filed it anonymously. */
-export function visibleReporterId(row: ReportRow): string | null {
+function visibleReporterId(row: ReportRow): string | null {
 	return row.anonymous ? null : String(row.reporterId);
 }
 

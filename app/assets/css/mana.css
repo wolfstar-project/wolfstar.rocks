@@ -214,17 +214,40 @@
 		min-width: 0;
 	}
 
+	/* The fixed groups of an `AppSidebar`: they stick to the top of its
+	   scroller, on the sidebar's own background, over the groups that scroll. */
+	.mana-app-sidebar-fixed {
+		position: sticky;
+		top: calc(-1 * var(--space-4));
+		z-index: 1;
+		margin-top: calc(-1 * var(--space-4));
+		padding-top: var(--space-4);
+		padding-bottom: var(--space-8);
+		border-bottom: 1px solid var(--border-subtle);
+		background-color: var(--background-base-lowest);
+	}
+
+	.mana-app-sidebar-fixed + .contents > .mana-app-sidebar-group:first-of-type,
+	.mana-app-sidebar-fixed + .contents > :first-child {
+		margin-top: var(--space-8);
+	}
+
+	/* A screen too short for the fixed groups and a few more rows scrolls them too. */
+	@media (max-height: 34rem) {
+		.mana-app-sidebar-fixed {
+			position: static;
+		}
+	}
+
 	.mana-app-sidebar-empty {
 		margin: 0;
 		padding: var(--space-8);
 	}
 
-	/* Two groups without a heading in a row read as one list: a line parts
-	   them instead of Mana's wide gap, which looked like a missing row. */
+	/* Two groups without a heading in a row read as one list: a small gap
+	   parts them instead of Mana's wide one, which looked like a missing row. */
 	.mana-app-sidebar-group:not([data-labelled]) + .mana-app-sidebar-group:not([data-labelled]) {
 		margin-top: var(--space-8);
-		padding-top: var(--space-8);
-		border-top: 1px solid var(--border-subtle);
 	}
 
 	/* `ManaSelect` runs on Reka UI's select, which marks the option under the

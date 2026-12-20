@@ -1920,6 +1920,8 @@
 					"open_case": "",
 					"open_message": "",
 					"outcome": "",
+					"reporter": "",
+					"reporter_anonymous": "",
 					"reason": "",
 					"title": ""
 				},

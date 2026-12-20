@@ -256,15 +256,10 @@
 								<span
 									class="min-w-0 flex-auto text-[0.8125rem] leading-[1.45] text-toned"
 								>
-									<span
-										v-for="(part, index) in auditLogActionParts(
-											entry,
-											auditResolver,
-										)"
-										:key="index"
-										:class="{ 'activity-table-strong': part.strong }"
-										>{{ part.text }}</span
-									>
+									<GuildAuditValue
+										:parts="auditLogActionParts(entry, auditResolver)"
+										strong-class="activity-table-strong"
+									/>
 								</span>
 								<GuildAuditChanges :entry :resolver="auditResolver" />
 							</div>

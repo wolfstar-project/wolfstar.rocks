@@ -1920,6 +1920,8 @@
 					"open_case": "Open case #{case}",
 					"open_message": "Open the message in Discord",
 					"outcome": "Outcome",
+					"reporter": "Reported by",
+					"reporter_anonymous": "The member filed this report anonymously. The dashboard does not show who they are.",
 					"reason": "Reason",
 					"title": "Report #{id}"
 				},

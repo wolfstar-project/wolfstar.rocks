@@ -6,15 +6,6 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 /** What a report is about: a message it quotes, or a member alone. */
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
-/** A member a report names, with what Discord says of them, or a placeholder when it says nothing. */
-export interface ReportPerson {
-	id: string;
-	member: APIGuildMember;
-}
-
-/** Who filed a report: nobody is named when the report is anonymous, not even by ID. */
-export type ReportReporter = { kind: "anonymous" } | ({ kind: "member" } & ReportPerson);
-
 /** One member report in the review queue, as `GET /api/guilds/:guild/reports` sends it. */
 export interface ReportEntry {
 	/** The report number the bot shows, as a string: the column is a `BIGINT`. */
@@ -22,6 +13,10 @@ export interface ReportEntry {
 	targetId: string;
 	/** The reported member's tag when the report was filed. */
 	targetTag: string;
+	/** Who filed it; `null` when the report is anonymous. */
+	reporterId: string | null;
+	/** The reporter as a member of the guild now; `null` when the report is anonymous. */
+	reporterMember: APIGuildMember | null;
 	reason: string;
 	/** What the reported message said when it was reported; `null` for a report of a member. */
 	content: string | null;
@@ -37,9 +32,10 @@ export interface ReportEntry {
 	caseId: number | null;
 	createdAt: string;
 	closedAt: string | null;
-	reporter: ReportReporter;
 	/** The moderator who closed it; `null` while it is open. */
-	moderator: ReportPerson | null;
+	moderatorId: string | null;
+	/** The moderator as a member of the guild now; `null` while the report is open. */
+	moderatorMember: APIGuildMember | null;
 }
 
 export interface ReportListResponse {

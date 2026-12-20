@@ -37,9 +37,11 @@ function report(
 		createdAt: "2026-10-14T12:32:00.000Z",
 		id,
 		messageId: null,
-		moderator: null,
+		moderatorId: null,
+		moderatorMember: null,
 		reason: `Reason ${id}`,
-		reporter: { kind: "anonymous" },
+		reporterId: null,
+		reporterMember: null,
 		status,
 		targetId: "223456789012345678",
 		targetTag,
@@ -53,20 +55,28 @@ const REPORTS = [
 		channelId: "323456789012345678",
 		content: "buy followers here",
 		messageId: "423456789012345678",
-		reporter: {
-			id: "300000000000000001",
-			kind: "member",
-			member: guildMember("300000000000000001", "flamey"),
+		reporterId: "523456789012345678",
+		reporterMember: {
+			deaf: false,
+			flags: 0 as GuildMemberFlags,
+			joined_at: "2026-01-01T00:00:00.000Z",
+			mute: false,
+			roles: [],
+			user: {
+				avatar: null,
+				discriminator: "0",
+				global_name: "Helpful Member",
+				id: "523456789012345678",
+				username: "helpful",
+			},
 		},
 	}),
 	report("411", "Actioned", "griefer42", {
 		action: "ban",
 		caseId: 7,
 		closedAt: "2026-10-14T13:00:00.000Z",
-		moderator: {
-			id: "605162125027049472",
-			member: guildMember("605162125027049472", "redstar"),
-		},
+		moderatorId: "605162125027049472",
+		moderatorMember: guildMember("605162125027049472", "redstar"),
 	}),
 	report("409", "Open", "adbot_x"),
 ];
@@ -291,6 +301,8 @@ describe("GuildReportsQueue", () => {
 			expect(panel?.textContent).toContain("Report #412");
 			expect(panel?.textContent).toContain("buy followers here");
 			expect(panel?.textContent).toContain("1 attachment");
+			expect(panel?.textContent).toContain("Helpful Member");
+			expect(panel?.textContent).toContain("523456789012345678");
 			expect(buttonIn(panel, "Take action")).toBeDefined();
 			expect(buttonIn(panel, "Dismiss")).toBeDefined();
 		});
@@ -353,23 +365,6 @@ describe("GuildReportsQueue", () => {
 		REPORTS.pop();
 	});
 
-	it("names who filed a report, and says so when nobody is named", async () => {
-		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
-		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
-
-		await wrapper.get('button[aria-label="Open report 412"]').trigger("click");
-		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("flamey"));
-		expect(sidePanel()?.textContent).toContain("300000000000000001");
-
-		wrapper.unmount();
-		const second = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
-		await vi.waitFor(() => expect(second.findAll("tbody tr")).toHaveLength(2));
-		await second.get('button[aria-label="Open report 409"]').trigger("click");
-		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("Anonymous"));
-
-		second.unmount();
-	});
-
 	it("shows who closed a report, in the panel and in the row", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
 		await pickStatus(wrapper, "all");
@@ -413,6 +408,21 @@ describe("GuildReportsQueue", () => {
 			expect(panel?.querySelector(`a[href="/guilds/${GUILD_ID}/cases/7"]`)).not.toBeNull();
 			// A closed report has nothing left to do.
 			expect(buttonIn(panel, "Take action")).toBeUndefined();
+		});
+
+		wrapper.unmount();
+	});
+
+	it("says a report was filed anonymously instead of naming the reporter", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+
+		await wrapper.get('button[aria-label="Open report 409"]').trigger("click");
+
+		await vi.waitFor(() => {
+			const panel = sidePanel();
+			expect(panel?.textContent).toContain("filed this report anonymously");
+			expect(panel?.textContent).not.toContain("Helpful Member");
 		});
 
 		wrapper.unmount();

@@ -3,7 +3,7 @@ import { db } from "#server/database/prisma";
 import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
 import { containsPattern } from "#server/utils/like-pattern";
-import { mapReportRow, reportMemberIds } from "#server/utils/reports";
+import { mapReportRow, reportMemberIds } from "#server/utils/moderation/reports";
 import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ReportQuerySchema } from "#shared/schemas";
@@ -17,7 +17,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "getGuildsGuildReports",
 		description:
-			"List guild reports with pagination and filters for status, kind, reason, or reported member. The reporter of an anonymous report is omitted.",
+			"List guild reports with pagination and filters for status, kind, reason, or reported member. The reporter is omitted from an anonymous report.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
@@ -77,9 +77,9 @@ const MAX_SNOWFLAKE = 2n ** 63n - 1n;
 
 /**
  * The member reports of a guild, newest first, for the review queue of the
- * Moderation section. `q` finds a report by part of its reason or of the reported tag, or by the reported member's ID. Who filed a report is named
- * only when the report is not anonymous; the moderators and those reporters are
- * looked up in Discord.
+ * Reports section. `q` finds a report by part of its reason or of the reported
+ * tag, or by the reported member's ID. Who filed a report is sent with it,
+ * unless they filed it anonymously, and so is the moderator who closed it.
  */
 export default defineWrappedCachedResponseHandler(
 	async (event): Promise<ReportListResponse> => {

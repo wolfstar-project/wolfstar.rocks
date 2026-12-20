@@ -148,12 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-	ReportEntry,
-	ReportPerson,
-	ReportReviewOutcome,
-	ReportStatus,
-} from "#shared/types/report";
+import type { ReportEntry, ReportReviewOutcome, ReportStatus } from "#shared/types/report";
 import type { ReportAction } from "#shared/utils/report-review";
 import type { TableColumn } from "@nuxt/ui";
 import type { GuildMemberFlags } from "discord-api-types/v10";
@@ -295,15 +290,15 @@ function filterMember(targetId: string) {
 // at once, as the list is read again only after its cache expires.
 const { user: authUser } = useUserSession();
 const { user: discordUser } = useUser(authUser);
-function signedInModerator(): ReportPerson | null {
+function signedInModerator(): Pick<ReportEntry, "moderatorId" | "moderatorMember"> {
 	const user = discordUser.value;
 	if (!user) {
-		return null;
+		return { moderatorId: null, moderatorMember: null };
 	}
 	const flags = 0 as GuildMemberFlags;
 	return {
-		id: user.id,
-		member: { deaf: false, flags, joined_at: "", mute: false, roles: [], user },
+		moderatorId: user.id,
+		moderatorMember: { deaf: false, flags, joined_at: "", mute: false, roles: [], user },
 	};
 }
 
@@ -319,7 +314,7 @@ function onReportClosed(
 		action,
 		caseId: outcome.caseId,
 		closedAt: new Date().toISOString(),
-		moderator: signedInModerator(),
+		...signedInModerator(),
 		status: action === null ? "Dismissed" : "Actioned",
 	};
 	if (detailReport.value?.id === report.id) {
@@ -448,9 +443,9 @@ const rows = computed(() =>
 			statusLabel: ts(REPORT_STATUS_LABEL_KEYS[report.status]),
 			target,
 			targetId: report.targetId,
-			moderator: report.moderator ? auditLogMemberName(report.moderator.member) : null,
-			moderatorAvatar: auditLogMemberAvatar(report.moderator?.member),
-			moderatorId: report.moderator?.id ?? "",
+			moderator: report.moderatorMember ? auditLogMemberName(report.moderatorMember) : null,
+			moderatorAvatar: auditLogMemberAvatar(report.moderatorMember),
+			moderatorId: report.moderatorId ?? "",
 			tone: REPORT_STATUS_TONES[report.status],
 		};
 	}),

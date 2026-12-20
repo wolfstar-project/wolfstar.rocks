@@ -1913,7 +1913,6 @@
 				"detail": {
 					"actioned": "Actioned with {action} on {date}.",
 					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
-					"anonymous": "Anonymous",
 					"attachments": "No attachments | 1 attachment | {count} attachments",
 					"closed_by": "Closed by",
 					"description": "The report, the reported message, and what closed it.",
@@ -1924,8 +1923,9 @@
 					"open_message": "Open the message in Discord",
 					"other_reports": "No other reports about this member | 1 other report about this member | {count} other reports about this member",
 					"outcome": "Outcome",
-					"reason": "Reason",
 					"reporter": "Reported by",
+					"reporter_anonymous": "The member filed this report anonymously. The dashboard does not show who they are.",
+					"reason": "Reason",
 					"title": "Report #{id}"
 				},
 				"details_open": "Open report {id}",

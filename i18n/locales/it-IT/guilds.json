@@ -1913,7 +1913,6 @@
 				"detail": {
 					"actioned": "Intervento {action} eseguito il {date}.",
 					"actioned_case": "",
-					"anonymous": "",
 					"attachments": "Nessun allegato | 1 allegato | {count} allegati",
 					"closed_by": "",
 					"description": "",
@@ -1924,8 +1923,9 @@
 					"open_message": "",
 					"other_reports": "",
 					"outcome": "",
-					"reason": "",
 					"reporter": "",
+					"reporter_anonymous": "",
+					"reason": "",
 					"title": ""
 				},
 				"details_open": "",

@@ -86,6 +86,13 @@ describe("auditLogChangeLines", () => {
 		expect(line?.toText).toContain("Unknown Role");
 	});
 
+	it("says None for a list of roles that was emptied", () => {
+		const entry = makeEntry({
+			changed: { rolesAdmin: { from: ["role1"], to: [] } },
+		});
+		expect(auditLogActionDescription(entry, resolver)).toBe("Administrator: @Mods \u2192 None");
+	});
+
 	it("channelsIgnoreReactionAdd changed to many channels triggers truncation", () => {
 		const entry = makeEntry({
 			changed: {
@@ -169,8 +176,9 @@ describe("auditLogActionParts", () => {
 		const entry = makeEntry({ changed: { language: { from: "en-US", to: "pt-BR" } } });
 		const parts = auditLogActionParts(entry, resolver);
 
-		expect(parts.filter((part) => part.strong).map((part) => part.text)).toHaveLength(3);
-		expect(parts.filter((part) => !part.strong).map((part) => part.text)).toStrictEqual([
+		const strong = (part: (typeof parts)[number]) => part._tag !== "text" || part.strong;
+		expect(parts.filter(strong).map((part) => part.text)).toHaveLength(3);
+		expect(parts.filter((part) => !strong(part)).map((part) => part.text)).toStrictEqual([
 			": ",
 			" \u2192 ",
 		]);
@@ -191,7 +199,7 @@ describe("auditLogActionParts", () => {
 
 	it("is one plain part when nothing changed", () => {
 		expect(auditLogActionParts(makeEntry({}))).toStrictEqual([
-			{ strong: false, text: "Settings updated" },
+			{ _tag: "text", strong: false, text: "Settings updated" },
 		]);
 	});
 });
@@ -251,13 +259,172 @@ describe("auditLogActionParts for access and command permissions", () => {
 			changed: { ban: { from: [], to: [{ id: "1", type: 1, permission: true }] } },
 		});
 		expect(auditLogActionParts(entry)).toEqual([
-			{ strong: false, text: "Command permissions updated: " },
-			{ strong: true, text: "ban" },
+			{ _tag: "text", strong: false, text: "Command permissions updated: " },
+			{ _tag: "text", strong: true, text: "ban" },
 		]);
 	});
 
 	it("says a command permissions change was refused", () => {
 		const entry = withAction(guildAudit.COMMAND_PERMISSIONS_ACCESS_DENIED.action, {});
 		expect(auditLogActionDescription(entry)).toBe("Command permissions change refused");
+	});
+});
+
+describe("audit changes that hold a whole record", () => {
+	const rule = {
+		name: "Link Blacklist",
+		enabled: true,
+		logChannelId: "156316533815194837",
+		ignoredRoles: ["254360814063058944"],
+		options: { domains: ["example.com"] },
+	};
+	const records: AuditChangeResolver = {
+		roles: new Map([["254360814063058944", { name: "Mods" }]]),
+		channels: new Map([["156316533815194837", { name: "moderator-only" }]]),
+	};
+
+	it("says a created record was added without printing it", () => {
+		const entry = makeEntry({ added: { "automodRule.Link Blacklist": rule } });
+		const description = auditLogActionDescription(entry, records);
+		expect(description).toBe("Automod Rule Link Blacklist added");
+		expect(description).not.toContain("[object Object]");
+	});
+
+	it("says a deleted record was removed", () => {
+		const entry = makeEntry({ removed: { "automodRule.Link Blacklist": rule } });
+		expect(auditLogActionDescription(entry, records)).toBe(
+			"Automod Rule Link Blacklist removed",
+		);
+	});
+
+	it("lists each field of a created record with its value", () => {
+		const entry = makeEntry({ added: { "automodRule.Link Blacklist": rule } });
+		const lines = auditLogChangeLines(entry, records);
+		const texts = Object.fromEntries(lines.map((line) => [line.key, line.toText]));
+		expect(texts).toEqual({
+			"automodRule.Link Blacklist.name": "Link Blacklist",
+			"automodRule.Link Blacklist.enabled": "true",
+			"automodRule.Link Blacklist.logChannelId": "#moderator-only",
+			"automodRule.Link Blacklist.ignoredRoles": "@Mods",
+			"automodRule.Link Blacklist.options.domains": "example.com",
+		});
+	});
+
+	it("names a channel id of a field it has no metadata for", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Link Blacklist.logChannelId": { from: null, to: "156316533815194837" },
+			},
+		});
+		expect(auditLogActionDescription(entry, records)).toBe(
+			"Automod Rule Link Blacklist Log Channel Id: Default \u2192 #moderator-only",
+		);
+	});
+
+	it("tells a field set to nothing from a field that is gone", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Spam": {
+					from: { name: "Spam", logChannelId: null, threshold: 3 },
+					to: { name: "Spam", threshold: 3, ignoredRoles: null },
+				},
+			},
+		});
+		const lines = auditLogChangeLines(entry, records).map(({ key, kind }) => ({ key, kind }));
+		expect(lines).toEqual([
+			{ key: "automodRule.Spam.logChannelId", kind: "removed" },
+			{ key: "automodRule.Spam.ignoredRoles", kind: "added" },
+		]);
+	});
+
+	it("gives a field that changed inside a record its old and new value", () => {
+		const entry = makeEntry({
+			changed: {
+				"automodRule.Spam": {
+					from: { name: "Spam", threshold: 3 },
+					to: { name: "Spam", threshold: 5 },
+				},
+			},
+		});
+		const lines = auditLogChangeLines(entry, records).map(
+			({ key, kind, fromText, toText }) => ({
+				key,
+				kind,
+				fromText,
+				toText,
+			}),
+		);
+		expect(lines).toEqual([
+			{ key: "automodRule.Spam.threshold", kind: "changed", fromText: "3", toText: "5" },
+		]);
+	});
+
+	it("keeps an empty part of a record as one field", () => {
+		const entry = makeEntry({ added: { "automodRule.Spam": { name: "Spam", options: {} } } });
+		const texts = Object.fromEntries(
+			auditLogChangeLines(entry, records).map((line) => [line.key, line.toText]),
+		);
+		expect(texts).toEqual({
+			"automodRule.Spam.name": "Spam",
+			"automodRule.Spam.options": "{}",
+		});
+	});
+
+	it("cuts a long object and says Default for an empty slot of a list", () => {
+		const entry = makeEntry({
+			changed: { "foo.actions": { from: [null], to: [{ reason: "x".repeat(80) }] } },
+		});
+		const [line] = auditLogChangeLines(entry, records);
+		expect(line?.fromText).toBe("Default");
+		expect(line?.toText).toBe(`${'{"reason":"'}${"x".repeat(49)}...`);
+	});
+
+	it("never prints an object inside a list", () => {
+		const entry = makeEntry({
+			changed: { "foo.actions": { from: [], to: [{ type: "ban" }] } },
+		});
+		const [line] = auditLogChangeLines(entry, records);
+		expect(line?.toText).toBe('{"type":"ban"}');
+	});
+});
+
+describe("channels and roles in the activity log", () => {
+	const guild: AuditChangeResolver = {
+		roles: new Map([
+			["254360814063058944", { name: "Mods", color: 15_105_570 }],
+			["254360814063058945", { name: "Plain", color: 0 }],
+		]),
+		channels: new Map([["156316533815194837", { name: "moderator-only" }]]),
+	};
+
+	it("gives a channel of the server as a mention", () => {
+		const entry = makeEntry({
+			changed: { moderationChannel: { from: null, to: "156316533815194837" } },
+		});
+		expect(auditLogActionParts(entry, guild)).toContainEqual({
+			_tag: "channel",
+			text: "#moderator-only",
+			name: "moderator-only",
+		});
+	});
+
+	it("gives roles as mentions in their colour, and none for a role without one", () => {
+		const entry = makeEntry({
+			added: { rolesAdmin: ["254360814063058944", "254360814063058945"] },
+		});
+		const roles = auditLogActionParts(entry, guild).filter((part) => part._tag === "role");
+		expect(roles).toStrictEqual([
+			{ _tag: "role", text: "@Mods", name: "Mods", color: "#e67e22" },
+			{ _tag: "role", text: "@Plain", name: "Plain", color: null },
+		]);
+	});
+
+	it("keeps an id the server does not have as words", () => {
+		const entry = makeEntry({
+			changed: { moderationChannel: { from: null, to: "999999999999999999" } },
+		});
+		const parts = auditLogActionParts(entry, guild);
+		expect(parts.some((part) => part._tag === "channel")).toBe(false);
+		expect(auditLogActionDescription(entry, guild)).toContain("Unknown Channel");
 	});
 });

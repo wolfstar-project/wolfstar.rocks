@@ -39,21 +39,21 @@
 				<div class="report-detail-wide">
 					<dt>{{ ts("guild_settings.reports.queue.detail.reporter") }}</dt>
 					<dd>
-						<span v-if="report.reporter.kind === 'anonymous'" class="text-muted">
-							{{ ts("guild_settings.reports.queue.detail.anonymous") }}
-						</span>
-						<span v-else class="report-person">
+						<div v-if="report.reporterMember" class="report-member">
 							<UAvatar
-								v-bind="auditLogMemberAvatar(report.reporter.member)"
-								size="2xs"
+								v-bind="auditLogMemberAvatar(report.reporterMember)"
+								size="sm"
 							/>
-							<span class="font-semibold text-highlighted">{{
-								auditLogMemberName(report.reporter.member)
-							}}</span>
-							<span class="font-mono text-xs text-muted">{{
-								report.reporter.id
-							}}</span>
-						</span>
+							<div class="min-w-0">
+								<p class="truncate font-semibold text-highlighted">
+									{{ auditLogMemberName(report.reporterMember) }}
+								</p>
+								<p class="font-mono text-xs text-muted">{{ report.reporterId }}</p>
+							</div>
+						</div>
+						<p v-else class="text-muted">
+							{{ ts("guild_settings.reports.queue.detail.reporter_anonymous") }}
+						</p>
 					</dd>
 				</div>
 				<div v-if="otherReports > 0" class="report-detail-wide">
@@ -91,17 +91,21 @@
 						</a>
 					</dd>
 				</div>
-				<div v-if="report.moderator !== null" class="report-detail-wide">
+				<div v-if="report.moderatorMember" class="report-detail-wide">
 					<dt>{{ ts("guild_settings.reports.queue.detail.closed_by") }}</dt>
-					<dd class="report-person">
-						<UAvatar
-							v-bind="auditLogMemberAvatar(report.moderator.member)"
-							size="2xs"
-						/>
-						<span class="font-semibold text-highlighted">{{
-							auditLogMemberName(report.moderator.member)
-						}}</span>
-						<span class="font-mono text-xs text-muted">{{ report.moderator.id }}</span>
+					<dd>
+						<div class="report-member">
+							<UAvatar
+								v-bind="auditLogMemberAvatar(report.moderatorMember)"
+								size="sm"
+							/>
+							<div class="min-w-0">
+								<p class="truncate font-semibold text-highlighted">
+									{{ auditLogMemberName(report.moderatorMember) }}
+								</p>
+								<p class="font-mono text-xs text-muted">{{ report.moderatorId }}</p>
+							</div>
+						</div>
 					</dd>
 				</div>
 				<div v-if="outcome !== null" class="report-detail-wide">
@@ -224,8 +228,8 @@ const outcome = computed(() => {
 	@apply break-words whitespace-pre-wrap text-toned;
 }
 
-.report-person {
-	@apply flex flex-wrap items-center gap-2;
+.report-member {
+	@apply flex items-center gap-2 whitespace-normal;
 }
 
 .report-link {

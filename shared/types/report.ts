@@ -1,3 +1,4 @@
+import type { APIGuildMember } from "discord-api-types/v10";
 import type { REPORT_KINDS, REPORT_STATUSES } from "../schemas/log-queries";
 
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
@@ -12,6 +13,10 @@ export interface ReportEntry {
 	targetId: string;
 	/** The reported member's tag when the report was filed. */
 	targetTag: string;
+	/** Who filed it; `null` when the report is anonymous. */
+	reporterId: string | null;
+	/** The reporter as a member of the guild now; `null` when the report is anonymous. */
+	reporterMember: APIGuildMember | null;
 	reason: string;
 	/** What the reported message said when it was reported; `null` for a report of a member. */
 	content: string | null;

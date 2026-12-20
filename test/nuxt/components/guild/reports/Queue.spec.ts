@@ -51,6 +51,7 @@ const REPORTS = [
 const requestedStatuses: Array<string | undefined> = [];
 const requestedSearches: Array<string | undefined> = [];
 const requestedOffsets: Array<number> = [];
+const requestedFilters: Array<{ kind?: string; targetId?: string }> = [];
 /** How many reports the server says it has, when more than the page it answers with. */
 let serverTotal: number | null = null;
 let failReads = false;
@@ -67,6 +68,8 @@ server.use(
 				| string
 				| undefined;
 			requestedSearches.push(q);
+			const params = Object.fromEntries(new URL(request.url).searchParams);
+			requestedFilters.push({ kind: params["kind"], targetId: params["targetId"] });
 			if (failReads) {
 				throw errorResponse({ statusCode: 500, statusMessage: "Down" });
 			}
@@ -83,9 +86,25 @@ server.use(
 	),
 );
 
-/** Picks a status in the toolbar's select, as the person at the keyboard would. */
-function pickStatus(wrapper: Awaited<ReturnType<typeof mountSuspended>>, value: string) {
-	wrapper.findComponent(ManaSelect).vm.$emit("update:modelValue", value);
+type Mounted = Awaited<ReturnType<typeof mountSuspended>>;
+
+/** Opens the filters panel, unless it is open already. */
+async function openFilters(wrapper: Mounted) {
+	const button = wrapper.get('button[aria-controls="reports-filters"]');
+	if (button.attributes("aria-expanded") !== "true") {
+		await button.trigger("click");
+	}
+}
+
+/** Picks a value in one of the panel's selects: the status is the first, the kind the second. */
+async function pick(wrapper: Mounted, which: "status" | "kind", value: string) {
+	await openFilters(wrapper);
+	const selects = wrapper.findAllComponents(ManaSelect);
+	selects[which === "status" ? 0 : 1]!.vm.$emit("update:modelValue", value);
+}
+
+function pickStatus(wrapper: Mounted, value: string) {
+	return pick(wrapper, "status", value);
 }
 
 // A queue left mounted would answer the next test's reads from its own.
@@ -97,6 +116,7 @@ describe("GuildReportsQueue", () => {
 		requestedStatuses.length = 0;
 		requestedSearches.length = 0;
 		requestedOffsets.length = 0;
+		requestedFilters.length = 0;
 		serverTotal = null;
 		failReads = false;
 		clearNuxtState();
@@ -156,14 +176,15 @@ describe("GuildReportsQueue", () => {
 		expect(rows[0]).toContain("412");
 		expect(rows[0]).toContain("@loud-user");
 		expect(rows[1]).toContain("@adbot_x");
-		expect(wrapper.findComponent(ManaSelect).vm.$props).toMatchObject({ modelValue: "Open" });
+		// The open reports are a filter like any other, shown as a chip that removes it.
+		expect(wrapper.get('button[aria-label="Remove filter Open"]').exists()).toBe(true);
 		expect(requestedStatuses).toContain("Open");
 	});
 
 	it("shows every report under All and asks for no status", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue);
 
-		pickStatus(wrapper, "all");
+		await pickStatus(wrapper, "all");
 
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
 		expect(wrapper.text()).toContain("Actioned");
@@ -173,7 +194,7 @@ describe("GuildReportsQueue", () => {
 	it("says when no report has the status picked", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue);
 
-		pickStatus(wrapper, "Dismissed");
+		await pickStatus(wrapper, "Dismissed");
 
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Nothing in this bucket"));
 		expect(wrapper.find("table").exists()).toBe(false);
@@ -191,6 +212,36 @@ describe("GuildReportsQueue", () => {
 		await wrapper.get('input[type="search"]').setValue("nobody");
 		await vi.waitFor(() => expect(wrapper.text()).toContain("No report found"));
 		expect(wrapper.find("table").exists()).toBe(false);
+	});
+
+	it("asks for the reports of a kind, and of a member once the whole ID is typed", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue);
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr").length).toBeGreaterThan(0));
+
+		await pick(wrapper, "kind", "message");
+		await vi.waitFor(() => expect(requestedFilters.at(-1)).toMatchObject({ kind: "message" }));
+
+		const memberField = wrapper.get("#reports-filters input:not([role])");
+		await memberField.setValue("4237");
+		expect(wrapper.text()).toContain("Enter a Discord ID");
+		await memberField.setValue("423739532454658061");
+		await vi.waitFor(() =>
+			expect(requestedFilters.at(-1)).toMatchObject({
+				kind: "message",
+				targetId: "423739532454658061",
+			}),
+		);
+		expect(requestedFilters.some((filters) => filters.targetId === "4237")).toBe(false);
+	});
+
+	it("drops a filter when its chip is removed", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue);
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr").length).toBeGreaterThan(0));
+		await pick(wrapper, "kind", "member");
+		await vi.waitFor(() => expect(requestedFilters.at(-1)).toMatchObject({ kind: "member" }));
+
+		await wrapper.get('button[aria-label="Remove filter A member"]').trigger("click");
+		await vi.waitFor(() => expect(requestedFilters.at(-1)?.kind).toBeUndefined());
 	});
 
 	function sidePanel() {
@@ -261,7 +312,7 @@ describe("GuildReportsQueue", () => {
 
 	it("tells the case an actioned report opened, and links it", async () => {
 		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
-		pickStatus(wrapper, "all");
+		await pickStatus(wrapper, "all");
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
 
 		await wrapper.get('button[aria-label="Open report 411"]').trigger("click");

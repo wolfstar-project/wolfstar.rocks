@@ -178,4 +178,21 @@ describe("ReportQuerySchema", () => {
 		expect(safeParse(ReportQuerySchema, { status: "Closed" }).success).toBe(false);
 		expect(safeParse(ReportQuerySchema, { status: "open" }).success).toBe(false);
 	});
+
+	it("takes the reported member's ID and refuses a value no snowflake has", () => {
+		expect(safeParse(ReportQuerySchema, { targetId: "423739532454658061" })).toMatchObject({
+			success: true,
+			output: { targetId: "423739532454658061" },
+		});
+		expect(safeParse(ReportQuerySchema, { targetId: "reddo" }).success).toBe(false);
+	});
+
+	it("tells a report of a message from a report of a member", () => {
+		expect(safeParse(ReportQuerySchema, { kind: "message" })).toMatchObject({
+			success: true,
+			output: { kind: "message" },
+		});
+		expect(safeParse(ReportQuerySchema, { kind: "member" }).success).toBe(true);
+		expect(safeParse(ReportQuerySchema, { kind: "user" }).success).toBe(false);
+	});
 });

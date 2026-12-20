@@ -1,6 +1,9 @@
-import type { REPORT_STATUSES } from "../schemas/log-queries";
+import type { REPORT_KINDS, REPORT_STATUSES } from "../schemas/log-queries";
 
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/** What a report is about: a message it quotes, or a member alone. */
+export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** One member report in the review queue, as `GET /api/guilds/:guild/reports` sends it. */
 export interface ReportEntry {

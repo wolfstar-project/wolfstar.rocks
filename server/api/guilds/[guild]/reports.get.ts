@@ -17,7 +17,7 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "getGuildsGuildReports",
 		description:
-			"List guild reports with pagination and filters for status, reason, or reported member. Reporter identities are omitted.",
+			"List guild reports with pagination and filters for status, kind, reason, or reported member. Reporter identities are omitted.",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		parameters: [
 			{ name: "guild", in: "path", required: true, schema: { type: "string" } },
@@ -40,6 +40,13 @@ defineRouteMeta({
 				schema: { enum: ["Open", "Actioned", "Dismissed"], type: "string" },
 			},
 			{ name: "q", in: "query", required: false, schema: { type: "string", maxLength: 200 } },
+			{ name: "targetId", in: "query", required: false, schema: { type: "string" } },
+			{
+				name: "kind",
+				in: "query",
+				required: false,
+				schema: { enum: ["message", "member"], type: "string" },
+			},
 		],
 		responses: {
 			"200": {
@@ -100,12 +107,17 @@ export default defineWrappedCachedResponseHandler(
 		const guildId = getGuildParam(event);
 		log.set({ guild: { id: guildId } });
 
-		const { limit, offset, q, status } = await getValidatedQuery(event, (body) =>
-			parse(ReportQuerySchema, body),
+		const { kind, limit, offset, q, status, targetId } = await getValidatedQuery(
+			event,
+			(body) => parse(ReportQuerySchema, body),
 		);
 
 		let filtered = db.orm.public.Report.where((row) => row.guildId.eq(BigInt(guildId)));
 		if (status) filtered = filtered.where((row) => row.status.eq(status));
+		if (targetId) filtered = filtered.where((row) => row.targetId.eq(BigInt(targetId)));
+		// A report of a message keeps where the message was; a report of a member has none.
+		if (kind === "message") filtered = filtered.where((row) => row.messageId.isNotNull());
+		if (kind === "member") filtered = filtered.where((row) => row.messageId.isNull());
 		if (q) {
 			const pattern = containsPattern(q);
 			// A snowflake is a whole number that fits a BIGINT: anything longer cannot be an ID.

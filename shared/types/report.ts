@@ -1,9 +1,19 @@
+import type { APIGuildMember } from "discord-api-types/v10";
 import type { REPORT_KINDS, REPORT_STATUSES } from "../schemas/log-queries";
 
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 /** What a report is about: a message it quotes, or a member alone. */
 export type ReportKind = (typeof REPORT_KINDS)[number];
+
+/** A member a report names, with what Discord says of them, or a placeholder when it says nothing. */
+export interface ReportPerson {
+	id: string;
+	member: APIGuildMember;
+}
+
+/** Who filed a report: nobody is named when the report is anonymous, not even by ID. */
+export type ReportReporter = { kind: "anonymous" } | ({ kind: "member" } & ReportPerson);
 
 /** One member report in the review queue, as `GET /api/guilds/:guild/reports` sends it. */
 export interface ReportEntry {
@@ -27,6 +37,9 @@ export interface ReportEntry {
 	caseId: number | null;
 	createdAt: string;
 	closedAt: string | null;
+	reporter: ReportReporter;
+	/** The moderator who closed it; `null` while it is open. */
+	moderator: ReportPerson | null;
 }
 
 export interface ReportListResponse {

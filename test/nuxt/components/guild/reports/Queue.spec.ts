@@ -1,4 +1,5 @@
 import type { ReportEntry } from "#shared/types/report";
+import type { APIGuildMember, GuildMemberFlags } from "discord-api-types/v10";
 import { GuildReportsQueue, ManaSelect } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
@@ -8,6 +9,17 @@ import { createMockOauthFlattenedGuild } from "~~/test/mocks/discord";
 import { errorResponse, jsonResolver, server } from "~~/test/nuxt/msw";
 
 const GUILD_ID = "123456789012345678";
+
+function guildMember(id: string, username: string): APIGuildMember {
+	return {
+		deaf: false,
+		flags: 0 as GuildMemberFlags,
+		joined_at: "",
+		mute: false,
+		roles: [],
+		user: { avatar: null, discriminator: "0", global_name: null, id, username },
+	};
+}
 
 function report(
 	id: string,
@@ -25,7 +37,9 @@ function report(
 		createdAt: "2026-10-14T12:32:00.000Z",
 		id,
 		messageId: null,
+		moderator: null,
 		reason: `Reason ${id}`,
+		reporter: { kind: "anonymous" },
 		status,
 		targetId: "223456789012345678",
 		targetTag,
@@ -39,11 +53,20 @@ const REPORTS = [
 		channelId: "323456789012345678",
 		content: "buy followers here",
 		messageId: "423456789012345678",
+		reporter: {
+			id: "300000000000000001",
+			kind: "member",
+			member: guildMember("300000000000000001", "flamey"),
+		},
 	}),
 	report("411", "Actioned", "griefer42", {
 		action: "ban",
 		caseId: 7,
 		closedAt: "2026-10-14T13:00:00.000Z",
+		moderator: {
+			id: "605162125027049472",
+			member: guildMember("605162125027049472", "redstar"),
+		},
 	}),
 	report("409", "Open", "adbot_x"),
 ];
@@ -79,6 +102,7 @@ server.use(
 			const entries = REPORTS.filter(
 				(entry) =>
 					(!status || entry.status === status) &&
+					(!params["targetId"] || entry.targetId === params["targetId"]) &&
 					(!q || entry.targetTag.includes(q) || entry.reason.includes(q)),
 			);
 			return { entries, total: serverTotal ?? entries.length };
@@ -177,7 +201,7 @@ describe("GuildReportsQueue", () => {
 		expect(rows[0]).toContain("@loud-user");
 		expect(rows[1]).toContain("@adbot_x");
 		// The open reports are a filter like any other, shown as a chip that removes it.
-		expect(wrapper.get('button[aria-label="Remove filter Open"]').exists()).toBe(true);
+		expect(wrapper.find('button[aria-label="Remove filter Open"]').exists()).toBe(true);
 		expect(requestedStatuses).toContain("Open");
 	});
 
@@ -327,6 +351,53 @@ describe("GuildReportsQueue", () => {
 		await vi.waitFor(() => expect(wrapper.text()).toContain("@already-tagged"));
 		expect(wrapper.text()).not.toContain("@@");
 		REPORTS.pop();
+	});
+
+	it("names who filed a report, and says so when nobody is named", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+
+		await wrapper.get('button[aria-label="Open report 412"]').trigger("click");
+		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("flamey"));
+		expect(sidePanel()?.textContent).toContain("300000000000000001");
+
+		wrapper.unmount();
+		const second = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(second.findAll("tbody tr")).toHaveLength(2));
+		await second.get('button[aria-label="Open report 409"]').trigger("click");
+		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("Anonymous"));
+
+		second.unmount();
+	});
+
+	it("shows who closed a report, in the panel and in the row", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await pickStatus(wrapper, "all");
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
+		expect(wrapper.findAll("tbody tr")[1]!.text()).toContain("redstar");
+
+		await wrapper.get('button[aria-label="Open report 411"]').trigger("click");
+		await vi.waitFor(() => expect(sidePanel()?.textContent).toContain("Closed by"));
+		expect(sidePanel()?.textContent).toContain("redstar");
+
+		wrapper.unmount();
+	});
+
+	it("lists the other reports about the same member from the panel", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+		await wrapper.get('button[aria-label="Open report 412"]').trigger("click");
+
+		const link = () => buttonIn(sidePanel(), "2 other reports about this member");
+		await vi.waitFor(() => expect(link()).toBeDefined());
+		link()!.click();
+
+		await vi.waitFor(() =>
+			expect(requestedFilters.at(-1)).toMatchObject({ targetId: "223456789012345678" }),
+		);
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
+
+		wrapper.unmount();
 	});
 
 	it("tells the case an actioned report opened, and links it", async () => {

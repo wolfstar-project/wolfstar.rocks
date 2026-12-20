@@ -1905,6 +1905,7 @@
 			"queue": {
 				"columns": {
 					"filed": "Presentado",
+					"moderator": "",
 					"reason": "Motivo",
 					"status": "Estado",
 					"target": "Objetivo"
@@ -1912,15 +1913,19 @@
 				"detail": {
 					"actioned": "",
 					"actioned_case": "",
+					"anonymous": "",
 					"attachments": "",
+					"closed_by": "",
 					"description": "",
 					"dismissed": "",
 					"member": "",
 					"message": "",
 					"open_case": "",
 					"open_message": "",
+					"other_reports": "",
 					"outcome": "",
 					"reason": "",
+					"reporter": "",
 					"title": ""
 				},
 				"details_open": "",

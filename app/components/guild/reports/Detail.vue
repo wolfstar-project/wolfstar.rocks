@@ -37,6 +37,35 @@
 					</dd>
 				</div>
 				<div class="report-detail-wide">
+					<dt>{{ ts("guild_settings.reports.queue.detail.reporter") }}</dt>
+					<dd>
+						<span v-if="report.reporter.kind === 'anonymous'" class="text-muted">
+							{{ ts("guild_settings.reports.queue.detail.anonymous") }}
+						</span>
+						<span v-else class="report-person">
+							<UAvatar
+								v-bind="auditLogMemberAvatar(report.reporter.member)"
+								size="2xs"
+							/>
+							<span class="font-semibold text-highlighted">{{
+								auditLogMemberName(report.reporter.member)
+							}}</span>
+							<span class="font-mono text-xs text-muted">{{
+								report.reporter.id
+							}}</span>
+						</span>
+					</dd>
+				</div>
+				<div v-if="otherReports > 0" class="report-detail-wide">
+					<button
+						type="button"
+						class="report-link"
+						@click="emit('filterMember', report.targetId)"
+					>
+						{{ tc("guild_settings.reports.queue.detail.other_reports", otherReports) }}
+					</button>
+				</div>
+				<div class="report-detail-wide">
 					<dt>{{ ts("guild_settings.reports.queue.detail.reason") }}</dt>
 					<dd>{{ report.reason }}</dd>
 				</div>
@@ -60,6 +89,19 @@
 						>
 							{{ ts("guild_settings.reports.queue.detail.open_message") }}
 						</a>
+					</dd>
+				</div>
+				<div v-if="report.moderator !== null" class="report-detail-wide">
+					<dt>{{ ts("guild_settings.reports.queue.detail.closed_by") }}</dt>
+					<dd class="report-person">
+						<UAvatar
+							v-bind="auditLogMemberAvatar(report.moderator.member)"
+							size="2xs"
+						/>
+						<span class="font-semibold text-highlighted">{{
+							auditLogMemberName(report.moderator.member)
+						}}</span>
+						<span class="font-mono text-xs text-muted">{{ report.moderator.id }}</span>
 					</dd>
 				</div>
 				<div v-if="outcome !== null" class="report-detail-wide">
@@ -111,12 +153,25 @@ const { report } = defineProps<{ report: ReportEntry | null }>();
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{
 	closeAutoFocus: [event: Event];
+	/** Lists the reports about this member in the queue. */
+	filterMember: [targetId: string];
 	review: [mode: "action" | "dismiss"];
 }>();
 
 const { ts, tc } = useI18n();
 const { timeLocale } = useAppLocale();
 const { guildData } = useGuildData();
+
+// How many other reports name the same member: one report is enough to read the total.
+// Nothing is asked while the panel is closed.
+const { total: memberTotal, status: memberStatus } = useReports({
+	guildId: () => (open.value && report ? guildData.value?.id : undefined),
+	limit: 1,
+	targetId: () => report?.targetId,
+});
+const otherReports = computed(() =>
+	memberStatus.value === "success" ? Math.max(0, memberTotal.value - 1) : 0,
+);
 
 const filedAt = computed(() =>
 	report ? new Date(report.createdAt).toLocaleString(timeLocale.value) : "",
@@ -167,6 +222,10 @@ const outcome = computed(() => {
 
 .report-detail dd {
 	@apply break-words whitespace-pre-wrap text-toned;
+}
+
+.report-person {
+	@apply flex flex-wrap items-center gap-2;
 }
 
 .report-link {

@@ -5719,6 +5719,9 @@
 										"filed": {
 											"type": "string"
 										},
+										"moderator": {
+											"type": "string"
+										},
 										"reason": {
 											"type": "string"
 										},
@@ -5740,7 +5743,13 @@
 										"actioned_case": {
 											"type": "string"
 										},
+										"anonymous": {
+											"type": "string"
+										},
 										"attachments": {
+											"type": "string"
+										},
+										"closed_by": {
 											"type": "string"
 										},
 										"description": {
@@ -5761,10 +5770,16 @@
 										"open_message": {
 											"type": "string"
 										},
+										"other_reports": {
+											"type": "string"
+										},
 										"outcome": {
 											"type": "string"
 										},
 										"reason": {
+											"type": "string"
+										},
+										"reporter": {
 											"type": "string"
 										},
 										"title": {

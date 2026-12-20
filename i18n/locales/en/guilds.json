@@ -1905,6 +1905,7 @@
 			"queue": {
 				"columns": {
 					"filed": "Filed",
+					"moderator": "Closed by",
 					"reason": "Reason",
 					"status": "Status",
 					"target": "Target"
@@ -1912,15 +1913,19 @@
 				"detail": {
 					"actioned": "Actioned with {action} on {date}.",
 					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
+					"anonymous": "Anonymous",
 					"attachments": "No attachments | 1 attachment | {count} attachments",
+					"closed_by": "Closed by",
 					"description": "The report, the reported message, and what closed it.",
 					"dismissed": "Dismissed on {date}.",
 					"member": "Reported member ID",
 					"message": "Reported message",
 					"open_case": "Open case #{case}",
 					"open_message": "Open the message in Discord",
+					"other_reports": "No other reports about this member | 1 other report about this member | {count} other reports about this member",
 					"outcome": "Outcome",
 					"reason": "Reason",
+					"reporter": "Reported by",
 					"title": "Report #{id}"
 				},
 				"details_open": "Open report {id}",

@@ -583,6 +583,9 @@
 						"overview": {
 							"type": "string"
 						},
+						"reports": {
+							"type": "string"
+						},
 						"roles": {
 							"type": "string"
 						},

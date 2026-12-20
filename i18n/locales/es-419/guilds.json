@@ -1670,6 +1670,7 @@
 				"joinguard": "Revisa las cuentas que se unen y retén, expulsa o bloquea a las que parezcan sospechosas.",
 				"moderation": "Acciones de moderación manual y su historial de casos.",
 				"onboarding": "",
+				"reports": "",
 				"roles": "Automatización de roles: roles iniciales y roles persistentes.",
 				"social": ""
 			},
@@ -1898,8 +1899,9 @@
 			"blocked_help": "",
 			"blocked_title": "",
 			"blocked_too_many": "",
+			"form_aria": "",
 			"module_description": "",
-			"module_title": "",
+			"module_form_aria": "",
 			"queue": {
 				"columns": {
 					"details": "",
@@ -1912,14 +1914,17 @@
 					"actioned": "",
 					"actioned_case": "",
 					"attachments": "",
+					"description": "",
 					"dismissed": "",
 					"member": "",
 					"message": "",
+					"open_case": "",
 					"open_message": "",
 					"outcome": "",
-					"reason": ""
+					"reason": "",
+					"title": ""
 				},
-				"details_toggle": "",
+				"details_open": "",
 				"empty_description": "Cuando un miembro denuncia a alguien, la denuncia espera aquí hasta que un moderador tome medidas o la descarte.",
 				"empty_search_description": "",
 				"empty_search_title": "",
@@ -1930,16 +1935,6 @@
 				"load_failed": "No se pudieron cargar los reportes.",
 				"refresh": "Actualizar reportes",
 				"retry": "Intentar de nuevo",
-				"search_aria": "",
-				"search_placeholder": "",
-				"status": {
-					"actioned": "Procesado",
-					"all": "Todos",
-					"dismissed": "Descartado",
-					"open": "Abierto"
-				},
-				"table_aria": "Reportes",
-				"title": "Cola de revisión",
 				"review": {
 					"take_action": "",
 					"dismiss": "",
@@ -1985,9 +1980,25 @@
 						"refused": "",
 						"unavailable": ""
 					}
-				}
+				},
+				"search_aria": "",
+				"search_placeholder": "",
+				"status": {
+					"actioned": "Procesado",
+					"all": "Todos",
+					"dismissed": "Descartado",
+					"open": "Abierto"
+				},
+				"table_aria": "Reportes",
+				"title": "Cola de revisión"
 			},
+			"settings_title": "",
 			"subtitle": "Los miembros denuncian un mensaje o a un usuario; tus moderadores revisan la denuncia.",
+			"tabs": {
+				"aria": "",
+				"queue": "",
+				"settings": ""
+			},
 			"title": "Reportes"
 		},
 		"roles": {

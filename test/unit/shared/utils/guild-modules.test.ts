@@ -54,6 +54,7 @@ describe("guild modules registry", () => {
 			"modulesModeration",
 			"modulesRoles",
 			"modulesLogs",
+			"modulesReports",
 			"modulesHoneypot",
 			"appealsEnabled",
 			"joinGuardEnabled",

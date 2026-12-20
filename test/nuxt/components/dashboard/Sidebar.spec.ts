@@ -102,9 +102,9 @@ describe("DashboardSidebar", () => {
 	it("counts the enabled modules, with no mark on a module that is off", async () => {
 		const wrapper = await mountSidebar();
 
-		// Automod, Moderation, the Events, the Honeypot and the Auto-* are on; Roles is off.
+		// Automod, Moderation, Reports, the Events, the Honeypot and the Auto-* are on; Roles is off.
 		// Commands is not a module.
-		expect(rowFor(wrapper, "Modules").find(".dashboard-nav-count").text()).toBe("7");
+		expect(rowFor(wrapper, "Modules").find(".dashboard-nav-count").text()).toBe("8");
 		expect(rowFor(wrapper, "Roles").find(".mana-badge").exists()).toBe(false);
 		expect(rowFor(wrapper, "Roles").find(".rounded-full").exists()).toBe(false);
 	});

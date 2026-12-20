@@ -1,5 +1,5 @@
 import type { ReportEntry } from "#shared/types/report";
-import { GuildReviewQueue } from "#components";
+import { GuildReportsQueue } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
 import { http } from "msw";
@@ -48,9 +48,9 @@ const REPORTS = [
 	report("409", "Open", "adbot_x"),
 ];
 
-const requestedStatuses: (string | undefined)[] = [];
-const requestedSearches: (string | undefined)[] = [];
-const requestedOffsets: number[] = [];
+const requestedStatuses: Array<string | undefined> = [];
+const requestedSearches: Array<string | undefined> = [];
+const requestedOffsets: Array<number> = [];
 /** How many reports the server says it has, when more than the page it answers with. */
 let serverTotal: number | null = null;
 let failReads = false;
@@ -67,7 +67,9 @@ server.use(
 				| string
 				| undefined;
 			requestedSearches.push(q);
-			if (failReads) throw errorResponse({ statusCode: 500, statusMessage: "Down" });
+			if (failReads) {
+				throw errorResponse({ statusCode: 500, statusMessage: "Down" });
+			}
 			requestedOffsets.push(
 				Number(Object.fromEntries(new URL(request.url).searchParams)["offset"] ?? 0),
 			);
@@ -84,8 +86,8 @@ server.use(
 // A queue left mounted would answer the next test's reads from its own.
 enableAutoUnmount(afterEach);
 
-// Accessibility audits for GuildReviewQueue live in test/nuxt/a11y.spec.ts.
-describe("GuildReviewQueue", () => {
+// Accessibility audits for GuildReportsQueue live in test/nuxt/a11y.spec.ts.
+describe("GuildReportsQueue", () => {
 	beforeEach(() => {
 		requestedStatuses.length = 0;
 		requestedSearches.length = 0;
@@ -101,7 +103,7 @@ describe("GuildReviewQueue", () => {
 	// A failure that read as a queue with no report would hide the reports.
 	it("says the reports could not be loaded, and loads them again", async () => {
 		failReads = true;
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 
 		await vi.waitFor(() => expect(wrapper.text()).toContain("Could not load the reports."));
 		expect(wrapper.find(".review-empty").exists()).toBe(false);
@@ -114,7 +116,7 @@ describe("GuildReviewQueue", () => {
 
 	it("reaches the older reports a page at a time", async () => {
 		serverTotal = 60;
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr").length).toBeGreaterThan(0));
 
 		const next = () => wrapper.find('nav button[data-slot="next"]');
@@ -127,7 +129,7 @@ describe("GuildReviewQueue", () => {
 	// Reports closed in Discord meanwhile: the page shown no longer exists.
 	it("goes back to the last page when a refresh leaves fewer pages", async () => {
 		serverTotal = 60;
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 		const next = () => wrapper.find('nav button[data-slot="next"]');
 		await vi.waitFor(() => expect(next().exists()).toBe(true));
 		await next().trigger("click");
@@ -142,7 +144,7 @@ describe("GuildReviewQueue", () => {
 	});
 
 	it("opens on the open reports, newest first", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
 		const rows = wrapper.findAll("tbody tr").map((row) => row.text());
@@ -154,7 +156,7 @@ describe("GuildReviewQueue", () => {
 	});
 
 	it("shows every report under All and asks for no status", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 
 		const all = wrapper
 			.findAll("button[aria-pressed]")
@@ -167,7 +169,7 @@ describe("GuildReviewQueue", () => {
 	});
 
 	it("says when no report has the status picked", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 
 		const dismissed = wrapper
 			.findAll("button[aria-pressed]")
@@ -179,7 +181,7 @@ describe("GuildReviewQueue", () => {
 	});
 
 	it("asks the server for what is typed in the search, and says when nothing matches", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+		const wrapper = await mountSuspended(GuildReportsQueue);
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
 
 		await wrapper.get('input[type="search"]').setValue("adbot");
@@ -192,37 +194,81 @@ describe("GuildReviewQueue", () => {
 		expect(wrapper.find("table").exists()).toBe(false);
 	});
 
-	it("opens the details of a report: the message, and how it was closed", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+	function sidePanel() {
+		return document.body.querySelector('[role="dialog"]');
+	}
+
+	function buttonIn(panel: Element | null, text: string) {
+		return Array.from(panel?.querySelectorAll("button") ?? []).find(
+			(button) => button.textContent?.trim() === text,
+		);
+	}
+
+	it("opens a report in a side panel, with its message and the buttons that close it", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
 
-		const toggle = wrapper.get('button[aria-label="Show the details of report 412"]');
-		expect(toggle.attributes("aria-expanded")).toBe("false");
-		await toggle.trigger("click");
+		const open = wrapper.get('button[aria-label="Open report 412"]');
+		expect(open.attributes("aria-haspopup")).toBe("dialog");
+		await open.trigger("click");
 
-		await vi.waitFor(() => expect(wrapper.text()).toContain("buy followers here"));
-		expect(toggle.attributes("aria-expanded")).toBe("true");
-		expect(wrapper.text()).toContain("1 attachment");
-		const link = wrapper.get("a.review-link");
-		expect(link.attributes("href")).toBe(
+		await vi.waitFor(() => {
+			const panel = sidePanel();
+			expect(panel?.textContent).toContain("Report #412");
+			expect(panel?.textContent).toContain("buy followers here");
+			expect(panel?.textContent).toContain("1 attachment");
+			expect(buttonIn(panel, "Take action")).toBeDefined();
+			expect(buttonIn(panel, "Dismiss")).toBeDefined();
+		});
+		const link = sidePanel()?.querySelector<HTMLAnchorElement>('a[target="_blank"]');
+		expect(link?.getAttribute("href")).toBe(
 			`https://discord.com/channels/${GUILD_ID}/323456789012345678/423456789012345678`,
 		);
-		expect(link.attributes("rel")).toContain("noopener");
+		expect(link?.getAttribute("rel")).toContain("noopener");
 
-		await toggle.trigger("click");
-		await vi.waitFor(() => expect(wrapper.text()).not.toContain("buy followers here"));
+		wrapper.unmount();
 	});
 
-	it("tells the case an actioned report opened", async () => {
-		const wrapper = await mountSuspended(GuildReviewQueue);
+	// One layer at a time: the review dialog takes the place of the panel.
+	it("opens the review dialog from the side panel", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+		await wrapper.get('button[aria-label="Open report 412"]').trigger("click");
+		await vi.waitFor(() => expect(buttonIn(sidePanel(), "Dismiss")).toBeDefined());
+
+		buttonIn(sidePanel(), "Dismiss")!.click();
+
+		await vi.waitFor(() => {
+			const dialogs = Array.from(document.body.querySelectorAll('[role="dialog"]'));
+			expect(
+				dialogs.some((dialog) => dialog.textContent?.includes("Dismiss report 412")),
+			).toBe(true);
+			expect(dialogs.some((dialog) => dialog.textContent?.includes("Report #412"))).toBe(
+				false,
+			);
+		});
+
+		wrapper.unmount();
+	});
+
+	it("tells the case an actioned report opened, and links it", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
 		const all = wrapper
 			.findAll("button[aria-pressed]")
 			.find((button) => button.text() === "All");
 		await all!.trigger("click");
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(3));
 
-		await wrapper.get('button[aria-label="Show the details of report 411"]').trigger("click");
+		await wrapper.get('button[aria-label="Open report 411"]').trigger("click");
 
-		await vi.waitFor(() => expect(wrapper.text()).toContain("Actioned with ban, case #7"));
+		await vi.waitFor(() => {
+			const panel = sidePanel();
+			expect(panel?.textContent).toContain("Actioned with ban, case #7");
+			expect(panel?.querySelector(`a[href="/guilds/${GUILD_ID}/cases/7"]`)).not.toBeNull();
+			// A closed report has nothing left to do.
+			expect(buttonIn(panel, "Take action")).toBeUndefined();
+		});
+
+		wrapper.unmount();
 	});
 });

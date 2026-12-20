@@ -107,139 +107,43 @@
 						</tr>
 					</thead>
 					<tbody>
-						<template v-for="report in rows" :key="report.id">
-							<tr>
-								<td class="font-mono text-xs text-muted">{{ report.id }}</td>
-								<td class="truncate text-sm font-semibold text-highlighted">
-									{{ report.target }}
-								</td>
-								<td
-									class="truncate text-[0.8125rem] text-toned"
-									:title="report.reason"
+						<tr v-for="report in rows" :key="report.id">
+							<td class="font-mono text-xs text-muted">{{ report.id }}</td>
+							<td class="truncate text-sm font-semibold text-highlighted">
+								{{ report.target }}
+							</td>
+							<td class="truncate text-[0.8125rem] text-toned" :title="report.reason">
+								{{ report.reason }}
+							</td>
+							<td>
+								<GuildLogsPill :tone="report.tone">{{
+									report.statusLabel
+								}}</GuildLogsPill>
+							</td>
+							<td>
+								<time
+									class="font-mono text-xs whitespace-nowrap text-muted"
+									:datetime="report.datetime"
+									:title="report.fullDate"
 								>
-									{{ report.reason }}
-								</td>
-								<td>
-									<GuildLogsPill :tone="report.tone">{{
-										report.statusLabel
-									}}</GuildLogsPill>
-								</td>
-								<td>
-									<time
-										class="font-mono text-xs whitespace-nowrap text-muted"
-										:datetime="report.datetime"
-										:title="report.fullDate"
-									>
-										{{ report.at }}
-									</time>
-								</td>
-								<td class="text-right">
-									<ManaButton
-										variant="icon-only"
-										size="xs"
-										:icon="
-											isOpen(report.id)
-												? 'ic:round-expand-less'
-												: 'ic:round-expand-more'
-										"
-										:aria-expanded="isOpen(report.id)"
-										:aria-controls="`${headingId}-${report.id}`"
-										:aria-label="
-											ts('guild_settings.reports.queue.details_toggle', {
-												id: report.id,
-											})
-										"
-										@click="toggle(report.id)"
-									/>
-								</td>
-							</tr>
-							<tr v-if="isOpen(report.id)" class="review-detail-row">
-								<td colspan="6" :id="`${headingId}-${report.id}`">
-									<dl class="review-detail">
-										<div>
-											<dt>
-												{{
-													ts("guild_settings.reports.queue.detail.member")
-												}}
-											</dt>
-											<dd class="font-mono">{{ report.targetId }}</dd>
-										</div>
-										<div>
-											<dt>
-												{{
-													ts("guild_settings.reports.queue.detail.reason")
-												}}
-											</dt>
-											<dd>{{ report.reason }}</dd>
-										</div>
-										<div v-if="report.messageUrl !== null">
-											<dt>
-												{{
-													ts(
-														"guild_settings.reports.queue.detail.message",
-													)
-												}}
-											</dt>
-											<dd>
-												<p v-if="report.content">{{ report.content }}</p>
-												<p v-if="report.attachments > 0" class="text-muted">
-													{{
-														tc(
-															"guild_settings.reports.queue.detail.attachments",
-															report.attachments,
-														)
-													}}
-												</p>
-												<a
-													:href="report.messageUrl"
-													target="_blank"
-													rel="noopener noreferrer"
-													class="review-link"
-												>
-													{{
-														ts(
-															"guild_settings.reports.queue.detail.open_message",
-														)
-													}}
-												</a>
-											</dd>
-										</div>
-										<div v-if="report.outcome !== null">
-											<dt>
-												{{
-													ts(
-														"guild_settings.reports.queue.detail.outcome",
-													)
-												}}
-											</dt>
-											<dd>{{ report.outcome }}</dd>
-										</div>
-									</dl>
-									<div v-if="report.isOpen" class="review-actions">
-										<ManaButton
-											size="sm"
-											variant="critical-primary"
-											icon="ic:round-gavel"
-											@click="openReview(report.id, 'action')"
-										>
-											{{
-												ts(
-													"guild_settings.reports.queue.review.take_action",
-												)
-											}}
-										</ManaButton>
-										<ManaButton
-											size="sm"
-											variant="secondary"
-											icon="ic:round-check"
-											@click="openReview(report.id, 'dismiss')"
-										>
-											{{ ts("guild_settings.reports.queue.review.dismiss") }}
-										</ManaButton>
-									</div>
-								</td>
-							</tr>
-						</template>
+									{{ report.at }}
+								</time>
+							</td>
+							<td class="text-right">
+								<ManaButton
+									variant="icon-only"
+									size="xs"
+									icon="ic:round-chevron-right"
+									aria-haspopup="dialog"
+									:aria-label="
+										ts('guild_settings.reports.queue.details_open', {
+											id: report.id,
+										})
+									"
+									@click="openDetail(report.id)"
+								/>
+							</td>
+						</tr>
 					</tbody>
 				</table>
 			</div>
@@ -263,6 +167,12 @@
 			</div>
 		</div>
 
+		<GuildReportsDetail
+			v-model:open="detailOpen"
+			:report="detailReport"
+			@review="(mode) => detailReport && openReview(detailReport.id, mode)"
+		/>
+
 		<GuildReportsReviewDialog
 			v-model:open="reviewOpen"
 			:report="reviewReport"
@@ -275,30 +185,18 @@
 <script setup lang="ts">
 import type { ReportEntry, ReportReviewOutcome, ReportStatus } from "#shared/types/report";
 import type { ReportAction } from "#shared/utils/report-review";
-import type { LogsPillTone } from "./logs/Pill.vue";
 import { REPORT_STATUSES } from "#shared/schemas";
 
 /**
  * The member reports of the open server, newest first, with a filter for each
- * status. An open report is actioned or dismissed here or from Discord.
+ * status. A report opens in a panel at the side, where an open one is actioned
+ * or dismissed, as it is from Discord.
  */
-const { ts, tc } = useI18n();
+const { ts } = useI18n();
 const { timeLocale } = useAppLocale();
 const { guildData } = useGuildData();
 
 const QUEUE_LIMIT = 25;
-
-const STATUS_TONES: Record<ReportStatus, LogsPillTone> = {
-	Actioned: "success",
-	Dismissed: "neutral",
-	Open: "warning",
-};
-
-const STATUS_LABEL_KEYS: Record<ReportStatus, string> = {
-	Actioned: "guild_settings.reports.queue.status.actioned",
-	Dismissed: "guild_settings.reports.queue.status.dismissed",
-	Open: "guild_settings.reports.queue.status.open",
-};
 
 const headingId = useId();
 const selected = ref<ReportStatus | "all">("Open");
@@ -324,13 +222,17 @@ const { entries, total, status, refresh, patchEntries } = useReports({
 	q: () => debouncedQuery.value.trim() || undefined,
 });
 
-// The rows whose details are open, by report number.
-const openIds = ref<ReadonlySet<string>>(new Set());
-const isOpen = (id: string) => openIds.value.has(id);
-function toggle(id: string) {
-	const next = new Set(openIds.value);
-	if (!next.delete(id)) next.add(id);
-	openIds.value = next;
+// The report the side panel shows. It stays set while the panel closes, so
+// its content does not empty out during the transition.
+const detailReport = ref<ReportEntry | null>(null);
+const detailOpen = ref(false);
+function openDetail(id: string) {
+	const report = entries.value.find((entry) => entry.id === id);
+	if (!report) {
+		return;
+	}
+	detailReport.value = report;
+	detailOpen.value = true;
 }
 
 // The report the review dialog is about. It stays set while the dialog
@@ -340,9 +242,13 @@ const reviewMode = ref<"action" | "dismiss">("action");
 const reviewOpen = ref(false);
 function openReview(id: string, mode: "action" | "dismiss") {
 	const report = entries.value.find((entry) => entry.id === id);
-	if (!report) return;
+	if (!report) {
+		return;
+	}
 	reviewReport.value = report;
 	reviewMode.value = mode;
+	// The dialog takes the place of the panel: one layer at a time.
+	detailOpen.value = false;
 	reviewOpen.value = true;
 }
 
@@ -360,6 +266,9 @@ function onReportClosed(
 		closedAt: new Date().toISOString(),
 		status: action === null ? "Dismissed" : "Actioned",
 	};
+	if (detailReport.value?.id === report.id) {
+		detailReport.value = closed;
+	}
 	patchEntries((current) =>
 		selected.value === "Open"
 			? current.filter((entry) => entry.id !== report.id)
@@ -392,15 +301,19 @@ function onReportClosed(
 watch(
 	() => [total.value, status.value] as const,
 	([count, current]) => {
-		if (current !== "success") return;
+		if (current !== "success") {
+			return;
+		}
 		const last = Math.max(1, Math.ceil(count / QUEUE_LIMIT));
-		if (page.value > last) page.value = last;
+		if (page.value > last) {
+			page.value = last;
+		}
 	},
 );
 
 const filters = computed(() => [
 	{ label: ts("guild_settings.reports.queue.status.all"), value: "all" as const },
-	...REPORT_STATUSES.map((value) => ({ label: ts(STATUS_LABEL_KEYS[value]), value })),
+	...REPORT_STATUSES.map((value) => ({ label: ts(REPORT_STATUS_LABEL_KEYS[value]), value })),
 ]);
 
 // A first load, or a change of filter, draws the table's skeleton, so rows of
@@ -411,27 +324,15 @@ watch([selected, debouncedQuery], () => {
 	switchingFilter.value = true;
 });
 watch(status, (current) => {
-	if (current === "success" || current === "error") switchingFilter.value = false;
+	if (current === "success" || current === "error") {
+		switchingFilter.value = false;
+	}
 });
 const isLoading = computed(
 	() =>
 		(switchingFilter.value && status.value === "pending") ||
 		((status.value === "pending" || status.value === "idle") && entries.value.length === 0),
 );
-
-// What closed a report, in a line: the action, the case it opened, and when.
-function describeOutcome(report: ReportEntry): string | null {
-	if (report.closedAt === null) return null;
-	const closed = new Date(report.closedAt).toLocaleString(timeLocale.value);
-	if (report.status === "Dismissed") {
-		return ts("guild_settings.reports.queue.detail.dismissed", { date: closed });
-	}
-	const key =
-		report.caseId === null
-			? "guild_settings.reports.queue.detail.actioned"
-			: "guild_settings.reports.queue.detail.actioned_case";
-	return ts(key, { action: report.action ?? "", case: report.caseId ?? 0, date: closed });
-}
 
 const now = new Date();
 const rows = computed(() =>
@@ -442,19 +343,10 @@ const rows = computed(() =>
 			datetime: filed.toISOString(),
 			fullDate: filed.toLocaleString(timeLocale.value),
 			id: report.id,
-			isOpen: report.status === "Open",
 			reason: report.reason,
-			targetId: report.targetId,
-			content: report.content,
-			attachments: report.attachments.length,
-			messageUrl:
-				report.channelId !== null && report.messageId !== null && guildData.value
-					? `https://discord.com/channels/${guildData.value.id}/${report.channelId}/${report.messageId}`
-					: null,
-			outcome: describeOutcome(report),
-			statusLabel: ts(STATUS_LABEL_KEYS[report.status]),
+			statusLabel: ts(REPORT_STATUS_LABEL_KEYS[report.status]),
 			target: `@${report.targetTag}`,
-			tone: STATUS_TONES[report.status],
+			tone: REPORT_STATUS_TONES[report.status],
 		};
 	}),
 );
@@ -511,38 +403,6 @@ const emptyDescription = computed(() =>
 
 .review-search input::placeholder {
 	color: var(--ui-text-muted);
-}
-
-/* The details of a report sit under its row, across the whole table. */
-.review-table .review-detail-row td {
-	@apply h-auto;
-	background-color: var(--console-active);
-}
-
-.review-detail {
-	@apply grid gap-3 text-[0.8125rem] @xl:grid-cols-2;
-}
-
-.review-detail dt {
-	@apply mb-0.5 text-[0.6875rem] font-bold tracking-[0.06em] uppercase;
-	color: var(--ui-text-muted);
-}
-
-.review-detail dd {
-	@apply break-words whitespace-pre-wrap text-toned;
-}
-
-.review-actions {
-	@apply mt-3 flex flex-wrap gap-2;
-}
-
-.review-link {
-	@apply font-semibold text-primary underline underline-offset-2;
-}
-
-.review-link:focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: 2px;
 }
 
 /* The design's pill filters: a quiet outline, and the picked one tinted. */

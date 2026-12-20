@@ -1670,6 +1670,7 @@
 				"joinguard": "",
 				"moderation": "",
 				"onboarding": "",
+				"reports": "",
 				"roles": "",
 				"social": ""
 			},
@@ -1898,8 +1899,9 @@
 			"blocked_help": "",
 			"blocked_title": "",
 			"blocked_too_many": "",
+			"form_aria": "",
 			"module_description": "",
-			"module_title": "",
+			"module_form_aria": "",
 			"queue": {
 				"columns": {
 					"details": "",
@@ -1912,14 +1914,17 @@
 					"actioned": "",
 					"actioned_case": "",
 					"attachments": "",
+					"description": "",
 					"dismissed": "",
 					"member": "",
 					"message": "",
+					"open_case": "",
 					"open_message": "",
 					"outcome": "",
-					"reason": ""
+					"reason": "",
+					"title": ""
 				},
-				"details_toggle": "",
+				"details_open": "",
 				"empty_description": "",
 				"empty_search_description": "",
 				"empty_search_title": "",
@@ -1930,16 +1935,6 @@
 				"load_failed": "",
 				"refresh": "",
 				"retry": "",
-				"search_aria": "",
-				"search_placeholder": "",
-				"status": {
-					"actioned": "",
-					"all": "",
-					"dismissed": "",
-					"open": ""
-				},
-				"table_aria": "",
-				"title": "",
 				"review": {
 					"take_action": "",
 					"dismiss": "",
@@ -1985,9 +1980,25 @@
 						"refused": "",
 						"unavailable": ""
 					}
-				}
+				},
+				"search_aria": "",
+				"search_placeholder": "",
+				"status": {
+					"actioned": "",
+					"all": "",
+					"dismissed": "",
+					"open": ""
+				},
+				"table_aria": "",
+				"title": ""
 			},
+			"settings_title": "",
 			"subtitle": "",
+			"tabs": {
+				"aria": "",
+				"queue": "",
+				"settings": ""
+			},
 			"title": ""
 		},
 		"roles": {

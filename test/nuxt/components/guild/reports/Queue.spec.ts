@@ -177,7 +177,7 @@ describe("GuildReportsQueue", () => {
 		expect(rows[0]).toContain("@loud-user");
 		expect(rows[1]).toContain("@adbot_x");
 		// The open reports are a filter like any other, shown as a chip that removes it.
-		expect(wrapper.get('button[aria-label="Remove filter Open"]').exists()).toBe(true);
+		expect(wrapper.find('button[aria-label="Remove filter Open"]').exists()).toBe(true);
 		expect(requestedStatuses).toContain("Open");
 	});
 

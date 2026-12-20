@@ -214,7 +214,7 @@
 			</template>
 
 			<template #footer>
-				<div class="flex w-full items-center gap-2.5">
+				<div class="flex w-full flex-wrap items-center gap-2.5">
 					<span class="text-[0.8125rem] text-muted" aria-live="polite">
 						{{
 							countLabel

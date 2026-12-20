@@ -421,3 +421,29 @@
 		gap: var(--space-8);
 	}
 }
+
+@layer mana {
+	/*
+	 * Every modal's footer is one row the slot lays out itself. On a phone a row
+	 * of three buttons, or two with long words, ran past the dialog's edge and
+	 * its last button was cut. Below `sm` the row wraps and its buttons share
+	 * each line; a spacer that pushes buttons apart has nothing to push then.
+	 */
+	@media (width < 40rem) {
+		.mana-modal-action-bar-trailing {
+			width: 100%;
+		}
+
+		.mana-modal-action-bar-trailing > * {
+			flex-wrap: wrap;
+		}
+
+		.mana-modal-action-bar-trailing > * > [data-mana-component="button"] {
+			flex: 1 1 auto;
+		}
+
+		.mana-modal-action-bar-trailing > * > span:empty {
+			display: none;
+		}
+	}
+}

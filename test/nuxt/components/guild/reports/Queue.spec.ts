@@ -1,4 +1,5 @@
 import type { ReportEntry } from "#shared/types/report";
+import type { GuildMemberFlags } from "discord-api-types/v10";
 import { GuildReportsQueue } from "#components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
@@ -26,6 +27,8 @@ function report(
 		id,
 		messageId: null,
 		reason: `Reason ${id}`,
+		reporterId: null,
+		reporterMember: null,
 		status,
 		targetId: "223456789012345678",
 		targetTag,
@@ -39,6 +42,21 @@ const REPORTS = [
 		channelId: "323456789012345678",
 		content: "buy followers here",
 		messageId: "423456789012345678",
+		reporterId: "523456789012345678",
+		reporterMember: {
+			deaf: false,
+			flags: 0 as GuildMemberFlags,
+			joined_at: "2026-01-01T00:00:00.000Z",
+			mute: false,
+			roles: [],
+			user: {
+				avatar: null,
+				discriminator: "0",
+				global_name: "Helpful Member",
+				id: "523456789012345678",
+				username: "helpful",
+			},
+		},
 	}),
 	report("411", "Actioned", "griefer42", {
 		action: "ban",
@@ -217,6 +235,8 @@ describe("GuildReportsQueue", () => {
 			expect(panel?.textContent).toContain("Report #412");
 			expect(panel?.textContent).toContain("buy followers here");
 			expect(panel?.textContent).toContain("1 attachment");
+			expect(panel?.textContent).toContain("Helpful Member");
+			expect(panel?.textContent).toContain("523456789012345678");
 			expect(buttonIn(panel, "Take action")).toBeDefined();
 			expect(buttonIn(panel, "Dismiss")).toBeDefined();
 		});
@@ -267,6 +287,21 @@ describe("GuildReportsQueue", () => {
 			expect(panel?.querySelector(`a[href="/guilds/${GUILD_ID}/cases/7"]`)).not.toBeNull();
 			// A closed report has nothing left to do.
 			expect(buttonIn(panel, "Take action")).toBeUndefined();
+		});
+
+		wrapper.unmount();
+	});
+
+	it("says a report was filed anonymously instead of naming the reporter", async () => {
+		const wrapper = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
+		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(2));
+
+		await wrapper.get('button[aria-label="Open report 409"]').trigger("click");
+
+		await vi.waitFor(() => {
+			const panel = sidePanel();
+			expect(panel?.textContent).toContain("filed this report anonymously");
+			expect(panel?.textContent).not.toContain("Helpful Member");
 		});
 
 		wrapper.unmount();

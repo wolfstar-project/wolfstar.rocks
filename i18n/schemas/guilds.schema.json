@@ -5767,6 +5767,12 @@
 										"outcome": {
 											"type": "string"
 										},
+										"reporter": {
+											"type": "string"
+										},
+										"reporter_anonymous": {
+											"type": "string"
+										},
 										"reason": {
 											"type": "string"
 										},

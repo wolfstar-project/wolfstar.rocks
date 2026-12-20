@@ -65,4 +65,19 @@ describe("ManaAppSidebar", () => {
 		// Still folded until the parent says otherwise.
 		expect(sidebar.text()).not.toContain("Channels");
 	});
+
+	// The general entries stay in reach while the long list under them scrolls.
+	it("puts the fixed groups first, in the block that stays at the top", async () => {
+		const sidebar = await mountSuspended(ManaAppSidebar, {
+			props: {
+				groups: [GROUPS[1]!, { ...GROUPS[0]!, fixed: true }],
+				label: "Sections",
+			},
+		});
+		const labels = sidebar.findAll(".mana-app-sidebar-item").map((item) => item.text());
+		expect(labels).toEqual(["Overview", "Channels", "Team"]);
+		const fixed = sidebar.get(".mana-app-sidebar-fixed");
+		expect(fixed.text()).toContain("Overview");
+		expect(fixed.text()).not.toContain("Channels");
+	});
 });

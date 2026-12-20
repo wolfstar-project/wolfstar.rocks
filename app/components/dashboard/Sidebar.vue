@@ -207,6 +207,7 @@ const groups = computed((): ManaSidebarGroup<NavRow>[] => {
 		const labelKey = GROUP_LABEL_KEYS[id];
 		return {
 			collapsible: labelKey !== undefined,
+			fixed: !isModuleGroup(id),
 			id,
 			items: all.filter((item) => item.group === id && !(item.pinnable && item.pinned)),
 			label: labelKey === undefined ? undefined : ts(labelKey),
@@ -218,6 +219,7 @@ const groups = computed((): ManaSidebarGroup<NavRow>[] => {
 
 	// As in Mana's AppShell, the general entries open the list: Home and the
 	// Modules, then Commands, Dashboard access and Logs, then the categories.
+	// Those general entries stay put while the pins and the categories scroll.
 	return [...byId("overview"), ...byId("tools"), shortcuts, ...categories].filter(
 		(group) => group.items.length > 0,
 	);

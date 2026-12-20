@@ -86,6 +86,13 @@ describe("auditLogChangeLines", () => {
 		expect(line?.toText).toContain("Unknown Role");
 	});
 
+	it("says None for a list of roles that was emptied", () => {
+		const entry = makeEntry({
+			changed: { rolesAdmin: { from: ["role1"], to: [] } },
+		});
+		expect(auditLogActionDescription(entry, resolver)).toBe("Administrator: @Mods \u2192 None");
+	});
+
 	it("channelsIgnoreReactionAdd changed to many channels triggers truncation", () => {
 		const entry = makeEntry({
 			changed: {

@@ -23,16 +23,16 @@ allowBuilds:
 
 catalogs:
     msw:
-        msw: ^3.0.10
+        msw: ^3.0.11
 
     storybook:
-        "@storybook-vue/nuxt": 11.0.0
-        "@storybook/addon-a11y": ^11.0.3
-        "@storybook/addon-docs": ^11.0.3
-        "@storybook/addon-mcp": ^11.0.3
-        "@storybook/addon-themes": ^11.0.3
-        msw-storybook-addon: ^3.0.3
-        storybook: ^11.0.3
+        "@storybook-vue/nuxt": 11.0.1
+        "@storybook/addon-a11y": ^11.0.7
+        "@storybook/addon-docs": ^11.0.7
+        "@storybook/addon-mcp": ^11.0.7
+        "@storybook/addon-themes": ^11.0.7
+        msw-storybook-addon: ^3.0.4
+        storybook: ^11.0.7
 
     vite-plus:
         vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
@@ -75,7 +75,7 @@ overrides:
     # identical Discord payload types nominally incompatible during typecheck
     discord-api-types: 0.38.58
     # @nuxt/content's types must name h3 v2's event, the one server code hands it.
-    "@nuxt/content>h3": ^2.0.8
+    "@nuxt/content>h3": ^2.1.1
     # Keep one unhead version (Nuxt 4.x still ships unhead/legacy) so Nitro cannot link the
     # server bundle to a different traced package copy that omits legacy.mjs.
     "@unhead/vue": 3.5.5
@@ -108,13 +108,15 @@ shellEmulator: true
 # that holds them.
 # @nuxt/test-utils: detect the app's Nitro v3 dependency before the builder
 # exposes its engine so registerEndpoint receives h3 v2 events.
+# The keys are ranges: an exact version breaks Renovate's lockfile update on a
+# bump the patch still applies to. A patch that no longer applies still fails the install.
 patchedDependencies:
-    nuxt-studio@1.8.2: patches/nuxt-studio@1.8.2.patch
-    "@i18n-micro/path-strategy@2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
-    nuxt-i18n-micro@4.1.4: patches/nuxt-i18n-micro@4.1.4.patch
-    ocache@0.3.2: patches/ocache@0.3.2.patch
+    nuxt-studio@^1.8.2: patches/nuxt-studio@1.8.2.patch
+    "@i18n-micro/path-strategy@^2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
+    nuxt-i18n-micro@^4.1.4: patches/nuxt-i18n-micro@4.1.7.patch
+    ocache@^0.3.2: patches/ocache@0.3.2.patch
     prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
-    "@nuxt/test-utils@4.5.0": patches/@nuxt__test-utils@4.5.0.patch
+    "@nuxt/test-utils@^4.5.0": patches/@nuxt__test-utils@4.5.0.patch
 permissions:
     "@cloudflare/oxlint-config":
         skills: true

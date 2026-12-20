@@ -2,6 +2,7 @@
 	<USlideover
 		v-model:open="open"
 		side="right"
+		:content="{ onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', event) }"
 		:title="report ? ts('guild_settings.reports.queue.detail.title', { id: report.id }) : ''"
 		:description="ts('guild_settings.reports.queue.detail.description')"
 		:ui="{
@@ -29,7 +30,9 @@
 				<div class="report-detail-wide">
 					<dt>{{ ts("guild_settings.reports.queue.detail.member") }}</dt>
 					<dd>
-						<span class="font-semibold text-highlighted">@{{ report.targetTag }}</span>
+						<span class="font-semibold text-highlighted">{{
+							reportTargetName(report.targetTag)
+						}}</span>
 						<span class="ml-2 font-mono text-xs text-muted">{{ report.targetId }}</span>
 					</dd>
 				</div>
@@ -126,7 +129,10 @@ import type { ReportEntry } from "#shared/types/report";
  */
 const { report } = defineProps<{ report: ReportEntry | null }>();
 const open = defineModel<boolean>("open", { required: true });
-const emit = defineEmits<{ review: [mode: "action" | "dismiss"] }>();
+const emit = defineEmits<{
+	closeAutoFocus: [event: Event];
+	review: [mode: "action" | "dismiss"];
+}>();
 
 const { ts, tc } = useI18n();
 const { timeLocale } = useAppLocale();

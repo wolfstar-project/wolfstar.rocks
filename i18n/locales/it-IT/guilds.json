@@ -1904,7 +1904,6 @@
 			"module_form_aria": "",
 			"queue": {
 				"columns": {
-					"details": "",
 					"filed": "Presentata",
 					"reason": "Motivo",
 					"status": "Stato",
@@ -1991,8 +1990,7 @@
 					"dismissed": "Archiviata",
 					"open": "Aperta"
 				},
-				"table_aria": "Segnalazioni",
-				"title": "Coda di revisione"
+				"table_aria": "Segnalazioni"
 			},
 			"settings_title": "",
 			"subtitle": "I membri segnalano un messaggio o un utente; i tuoi moderatori esaminano la segnalazione.",

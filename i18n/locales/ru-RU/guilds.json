@@ -1904,7 +1904,6 @@
 			"module_form_aria": "",
 			"queue": {
 				"columns": {
-					"details": "",
 					"filed": "",
 					"reason": "",
 					"status": "",
@@ -1991,8 +1990,7 @@
 					"dismissed": "",
 					"open": ""
 				},
-				"table_aria": "",
-				"title": ""
+				"table_aria": ""
 			},
 			"settings_title": "",
 			"subtitle": "",

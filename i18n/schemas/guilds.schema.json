@@ -5743,9 +5743,6 @@
 										"actioned_case": {
 											"type": "string"
 										},
-										"anonymous": {
-											"type": "string"
-										},
 										"attachments": {
 											"type": "string"
 										},
@@ -5783,9 +5780,6 @@
 											"type": "string"
 										},
 										"reason": {
-											"type": "string"
-										},
-										"reporter": {
 											"type": "string"
 										},
 										"title": {

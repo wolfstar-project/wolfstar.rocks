@@ -326,7 +326,7 @@ describe("audit changes that hold a whole record", () => {
 describe("channels and roles in the activity log", () => {
 	const guild: AuditChangeResolver = {
 		roles: new Map([
-			["254360814063058944", { name: "Mods", color: 0xe6_7e_22 }],
+			["254360814063058944", { name: "Mods", color: 15_105_570 }],
 			["254360814063058945", { name: "Plain", color: 0 }],
 		]),
 		channels: new Map([["156316533815194837", { name: "moderator-only" }]]),

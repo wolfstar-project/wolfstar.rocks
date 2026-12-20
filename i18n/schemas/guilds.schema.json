@@ -5716,9 +5716,6 @@
 								"columns": {
 									"type": "object",
 									"properties": {
-										"details": {
-											"type": "string"
-										},
 										"filed": {
 											"type": "string"
 										},
@@ -5972,9 +5969,6 @@
 									"additionalProperties": false
 								},
 								"table_aria": {
-									"type": "string"
-								},
-								"title": {
 									"type": "string"
 								}
 							},

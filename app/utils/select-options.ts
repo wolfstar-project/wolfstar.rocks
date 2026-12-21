@@ -31,6 +31,7 @@ export function channelOptions(guild: SelectGuild, types?: readonly ChannelType[
 		)
 		.map((channel) => ({
 			group: channel.parentId === null ? undefined : categories.get(channel.parentId)?.name,
+			groupId: channel.parentId ?? undefined,
 			label: channel.name,
 			value: channel.id,
 		}));

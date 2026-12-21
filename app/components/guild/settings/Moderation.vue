@@ -81,6 +81,7 @@
 					<SelectChannels
 						v-model="state.moderationLockdownChannels"
 						layout="chips"
+						category-toggle
 						:guild="guildData"
 						:channel-types="LOCKDOWN_CHANNEL_TYPES"
 						:label="translateEntry(ModerationLockdownChannels, 'name')"
@@ -172,7 +173,6 @@ const LOCKDOWN_CHANNEL_TYPES = [
 	ChannelType.GuildAnnouncement,
 	ChannelType.GuildVoice,
 	ChannelType.GuildStageVoice,
-	ChannelType.GuildCategory,
 	ChannelType.GuildForum,
 	ChannelType.GuildMedia,
 ];

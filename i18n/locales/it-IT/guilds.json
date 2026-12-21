@@ -1643,7 +1643,7 @@
 			"lockdown_count": "{count} di {maximum} canali",
 			"lockdown_dialog_title": "",
 			"lockdown_empty": "",
-			"lockdown_help": "Canali di testo, di annunci, vocali, palco, forum e multimediali, e categorie.",
+			"lockdown_help": "Canali di testo, di annunci, vocali, palco, forum e multimediali.",
 			"lockdown_search": "",
 			"lockdown_title": "Blocco totale",
 			"lockdown_too_many": "",

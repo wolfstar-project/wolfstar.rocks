@@ -184,6 +184,8 @@
 		"dialog_help_member": "",
 		"dialog_help_role": "Seleziona ogni ruolo a cui si applica.",
 		"done": "Fine",
+		"group_all": "",
+		"group_all_named": "",
 		"group_count": "{picked} di {total} selezionati",
 		"keyboard_hint": "",
 		"max_duration": "La durata massima è {value} {unit}.",

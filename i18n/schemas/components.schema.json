@@ -556,6 +556,12 @@
 				"done": {
 					"type": "string"
 				},
+				"group_all": {
+					"type": "string"
+				},
+				"group_all_named": {
+					"type": "string"
+				},
 				"group_count": {
 					"type": "string"
 				},

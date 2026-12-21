@@ -1927,12 +1927,22 @@
 				},
 				"details_open": "Open report {id}",
 				"empty_description": "When a member reports someone, the report waits here until a moderator actions or dismisses it.",
+				"empty_filter_description": "No report matches these filters. Remove one to see more.",
 				"empty_search_description": "No report matches this search. Try part of the reason, the name of the member, or their ID.",
 				"empty_search_title": "No report found",
 				"empty_status_description": "No report has that status right now.",
 				"empty_status_title": "Nothing in this bucket",
 				"empty_title": "No reports yet",
-				"filter_aria": "Show reports by status",
+				"filters": {
+					"kind": "Kind",
+					"member": "Reported member ID",
+					"status": "Status"
+				},
+				"kind": {
+					"all": "Messages and members",
+					"member": "A member",
+					"message": "A message"
+				},
 				"load_failed": "Could not load the reports.",
 				"refresh": "Refresh reports",
 				"retry": "Try again",

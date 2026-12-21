@@ -1927,12 +1927,22 @@
 				},
 				"details_open": "",
 				"empty_description": "",
+				"empty_filter_description": "",
 				"empty_search_description": "",
 				"empty_search_title": "",
 				"empty_status_description": "",
 				"empty_status_title": "",
 				"empty_title": "",
-				"filter_aria": "",
+				"filters": {
+					"kind": "",
+					"member": "",
+					"status": ""
+				},
+				"kind": {
+					"all": "",
+					"member": "",
+					"message": ""
+				},
 				"load_failed": "",
 				"refresh": "",
 				"retry": "",

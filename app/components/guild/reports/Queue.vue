@@ -26,13 +26,53 @@
 		@refresh="refresh()"
 	>
 		<template #filter>
-			<ManaSelect
-				v-model="selected"
-				:items="statusItems"
-				:aria-label="ts('guild_settings.reports.queue.filter_aria')"
-				class="min-w-36.5"
-				:full-width="false"
-			/>
+			<ManaButton
+				variant="secondary"
+				class="h-10 rounded-[6px]"
+				icon="ic:round-filter-list"
+				:aria-expanded="filtersOpen"
+				aria-controls="reports-filters"
+				@click="filtersOpen = !filtersOpen"
+			>
+				{{ ts("guild_cases.filters.button") }}
+				<span v-if="activeFilters.length > 0" class="font-mono text-xs text-muted">
+					{{ activeFilters.length }}
+				</span>
+			</ManaButton>
+		</template>
+
+		<template #below-toolbar>
+			<div v-if="filtersOpen" id="reports-filters" class="reports-filters">
+				<ManaTextInput
+					v-model="memberIdInput"
+					:label="ts('guild_settings.reports.queue.filters.member')"
+					:placeholder="ts('guild_cases.filters.id_placeholder')"
+					:error-message="memberIdError"
+					clearable
+				/>
+				<ManaField :label="ts('guild_settings.reports.queue.filters.status')">
+					<ManaSelect v-model="selected" :items="statusItems" />
+				</ManaField>
+				<ManaField :label="ts('guild_settings.reports.queue.filters.kind')">
+					<ManaSelect v-model="selectedKind" :items="kindItems" />
+				</ManaField>
+			</div>
+
+			<ul v-if="activeFilters.length > 0" class="flex flex-wrap items-center gap-2">
+				<li v-for="chip in activeFilters" :key="chip.key">
+					<ManaButton
+						variant="secondary"
+						size="sm"
+						class="h-8 rounded-[6px]"
+						:aria-label="ts('guild_logs.remove_filter', { filter: chip.label })"
+						icon="ic:round-close"
+						icon-position="end"
+						@click="clearFilter(chip.key)"
+					>
+						{{ chip.label }}
+					</ManaButton>
+				</li>
+			</ul>
 		</template>
 
 		<UTable
@@ -107,7 +147,8 @@
 import type { ReportEntry, ReportReviewOutcome, ReportStatus } from "#shared/types/report";
 import type { ReportAction } from "#shared/utils/report-review";
 import type { TableColumn } from "@nuxt/ui";
-import { REPORT_STATUSES } from "#shared/schemas";
+import { REPORT_KINDS, REPORT_STATUSES } from "#shared/schemas";
+import { isSnowflake } from "#shared/utils/snowflake";
 
 /**
  * The member reports of the open server, newest first, with a filter for each
@@ -127,6 +168,23 @@ watch(selected, () => {
 	page.value = 1;
 });
 
+// The filters panel: the status above, the kind of report, and the reported
+// member, whose ID is only sent once it is a whole one.
+const filtersOpen = ref(false);
+const selectedKind = ref<ReportKind | "all">("all");
+const memberIdInput = ref("");
+const memberId = computed(() => {
+	const text = memberIdInput.value.trim();
+	return isSnowflake(text) ? text : undefined;
+});
+const memberIdError = computed(() => {
+	const text = memberIdInput.value.trim();
+	return text !== "" && !isSnowflake(text) ? ts("guild_cases.filters.id_invalid") : undefined;
+});
+watch([selectedKind, memberId], () => {
+	page.value = 1;
+});
+
 // What is typed is asked of the server a moment after the last key, and a new
 // search starts at the first page like a new status does.
 const query = ref("");
@@ -141,6 +199,8 @@ const { entries, total, status, refresh, patchEntries } = useReports({
 	offset: () => (page.value - 1) * QUEUE_LIMIT,
 	status: () => (selected.value === "all" ? undefined : selected.value),
 	q: () => debouncedQuery.value.trim() || undefined,
+	targetId: memberId,
+	kind: () => (selectedKind.value === "all" ? undefined : selectedKind.value),
 });
 
 // The report the side panel shows. It stays set while the panel closes, so
@@ -281,7 +341,7 @@ const statusItems = computed(() => [
 // the last status never pass for this one; a refresh behind rows kept from
 // the last visit leaves them on screen.
 const switchingFilter = ref(false);
-watch([selected, debouncedQuery], () => {
+watch([selected, debouncedQuery, selectedKind, memberId], () => {
 	switchingFilter.value = true;
 });
 watch(status, (current) => {
@@ -294,6 +354,46 @@ const isLoading = computed(
 		(switchingFilter.value && status.value === "pending") ||
 		((status.value === "pending" || status.value === "idle") && entries.value.length === 0),
 );
+
+const KIND_LABEL_KEYS = {
+	member: "guild_settings.reports.queue.kind.member",
+	message: "guild_settings.reports.queue.kind.message",
+} as const satisfies Record<ReportKind, string>;
+
+const kindItems = computed(() => [
+	{ label: ts("guild_settings.reports.queue.kind.all"), value: "all" as const },
+	...REPORT_KINDS.map((value) => ({ label: ts(KIND_LABEL_KEYS[value]), value })),
+]);
+
+type FilterKey = "status" | "kind" | "member";
+
+/** Every filter that narrows the list, one removable chip each. */
+const activeFilters = computed(() => {
+	const chips: Array<{ key: FilterKey; label: string }> = [];
+	if (selected.value !== "all") {
+		chips.push({ key: "status", label: ts(REPORT_STATUS_LABEL_KEYS[selected.value]) });
+	}
+	if (selectedKind.value !== "all") {
+		chips.push({ key: "kind", label: ts(KIND_LABEL_KEYS[selectedKind.value]) });
+	}
+	if (memberId.value) {
+		chips.push({
+			key: "member",
+			label: ts("guild_logs.filter_member", { name: memberId.value }),
+		});
+	}
+	return chips;
+});
+
+function clearFilter(key: FilterKey) {
+	if (key === "status") {
+		selected.value = "all";
+	} else if (key === "kind") {
+		selectedKind.value = "all";
+	} else {
+		memberIdInput.value = "";
+	}
+}
 
 // The shell draws its skeleton while it has no row and the status is not settled.
 const shellStatus = computed(() => (isLoading.value ? "pending" : status.value));
@@ -394,10 +494,12 @@ const columns = computed<Array<TableColumn<Row>>>(() => [
 	},
 ]);
 
-// An empty "All" means nobody has reported anyone yet; an empty status, that
-// none of the reports has it right now.
+// A search or a filter beyond the status that finds nothing says so; an empty
+// "All" means nobody has reported anyone yet; an empty status, that none of
+// the reports has it right now.
+const narrowed = computed(() => selectedKind.value !== "all" || memberId.value !== undefined);
 const emptyTitle = computed(() =>
-	debouncedQuery.value.trim()
+	debouncedQuery.value.trim() || narrowed.value
 		? ts("guild_settings.reports.queue.empty_search_title")
 		: selected.value === "all"
 			? ts("guild_settings.reports.queue.empty_title")
@@ -406,9 +508,11 @@ const emptyTitle = computed(() =>
 const emptyDescription = computed(() =>
 	debouncedQuery.value.trim()
 		? ts("guild_settings.reports.queue.empty_search_description")
-		: selected.value === "all"
-			? ts("guild_settings.reports.queue.empty_description")
-			: ts("guild_settings.reports.queue.empty_status_description"),
+		: narrowed.value
+			? ts("guild_settings.reports.queue.empty_filter_description")
+			: selected.value === "all"
+				? ts("guild_settings.reports.queue.empty_description")
+				: ts("guild_settings.reports.queue.empty_status_description"),
 );
 </script>
 
@@ -424,6 +528,12 @@ const emptyDescription = computed(() =>
 .report-open:focus-visible {
 	outline: 2px solid var(--color-primary);
 	outline-offset: 2px;
+}
+
+.reports-filters {
+	@apply grid grid-cols-1 gap-3 rounded-[8px] p-3 sm:grid-cols-3;
+	border: 1px solid var(--console-border);
+	background-color: var(--console-input);
 }
 
 .report-row {

@@ -103,10 +103,16 @@ export const DashboardActivityQuerySchema = object({
 /** The states a member report moves through, as the bot's `ReportStatus` enum names them. */
 export const REPORT_STATUSES = ["Open", "Actioned", "Dismissed"] as const;
 
+/** What a report is about: a message it quotes, or a member alone. */
+export const REPORT_KINDS = ["message", "member"] as const;
+
 export const ReportQuerySchema = object({
 	limit: optional(pipe(coercedNumber(1), maxValue(100)), 30),
 	offset: optional(coercedNumber(), 0),
 	status: optional(picklist(REPORT_STATUSES)),
+	/** The reported member. */
+	targetId: optionalSnowflake,
+	kind: optional(picklist(REPORT_KINDS)),
 	/** Part of the reason or of the reported member's tag, or the reported member's ID. */
 	q: optionalString(200),
 });

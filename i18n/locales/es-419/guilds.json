@@ -1927,12 +1927,22 @@
 				},
 				"details_open": "",
 				"empty_description": "Cuando un miembro denuncia a alguien, la denuncia espera aquí hasta que un moderador tome medidas o la descarte.",
+				"empty_filter_description": "",
 				"empty_search_description": "",
 				"empty_search_title": "",
 				"empty_status_description": "Ningún reporte tiene ese estado en este momento.",
 				"empty_status_title": "No hay nada en este grupo",
 				"empty_title": "Aún no hay reportes",
-				"filter_aria": "Mostrar reportes por estado",
+				"filters": {
+					"kind": "",
+					"member": "",
+					"status": ""
+				},
+				"kind": {
+					"all": "",
+					"member": "",
+					"message": ""
+				},
 				"load_failed": "No se pudieron cargar los reportes.",
 				"refresh": "Actualizar reportes",
 				"retry": "Intentar de nuevo",

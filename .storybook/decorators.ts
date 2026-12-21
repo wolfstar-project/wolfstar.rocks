@@ -21,7 +21,7 @@ export const pageDecorator = () => ({
 
 /**
  * Pins Discord desktop dark chrome tokens so Discord mock components do not
- * inherit the marketing page’s warm/red DaisyUI base surfaces.
+ * inherit the marketing page’s warm/red base surfaces.
  */
 export const discordDecorator = () => ({
 	template: `

@@ -282,4 +282,35 @@ describe("the category switch", () => {
 		expect(switchOf(dialog, "Information")?.getAttribute("aria-checked")).toBe("false");
 		wrapper.unmount();
 	});
+
+	it("keeps two categories of the same name apart", async () => {
+		const { wrapper, dialog } = await openPicker({
+			categoryToggle: true,
+			options: [
+				{ group: "Text", groupId: "a", label: "one", value: "1" },
+				{ group: "Text", groupId: "b", label: "two", value: "2" },
+			],
+		} as never);
+		const switches = dialog.querySelectorAll<HTMLElement>("[role=switch]");
+		expect(switches).toHaveLength(2);
+		switches[0]?.click();
+		await nextTick();
+		expect(wrapper.props("modelValue")).toEqual(["1"]);
+		wrapper.unmount();
+	});
+});
+
+it("reads a saved id by its resolved name when it is not among the options", async () => {
+	const wrapper = await mountSuspended(SelectChips, {
+		props: {
+			label: "Lockdown channels",
+			options: channels,
+			resolved: [{ label: "Staff", value: "9" }],
+			kind: "channel",
+			modelValue: ["9"],
+		},
+	});
+	expect(wrapper.text()).toContain("Staff");
+	expect(wrapper.text()).not.toContain("Unknown channel");
+	wrapper.unmount();
 });

@@ -5,6 +5,7 @@
 		:label
 		:description="tooltipTitle"
 		:options
+		:resolved
 		kind="channel"
 		:disabled
 		:empty-label="emptyLabel"
@@ -35,7 +36,7 @@
 
 <script setup lang="ts">
 import type { DeepReadonly } from "@sapphire/utilities";
-import type { ChannelType } from "discord-api-types/v10";
+import { ChannelType } from "discord-api-types/v10";
 
 const {
 	label,
@@ -89,4 +90,12 @@ const emit = defineEmits<{
 }>();
 
 const options = computed(() => withOptionNotes(channelOptions(guild, channelTypes), optionNotes));
+
+// A category saved before the picker stopped offering them still reads by name.
+const resolved = computed(() =>
+	channelOptions(guild, [ChannelType.GuildCategory]).map(({ label, value }) => ({
+		label,
+		value,
+	})),
+);
 </script>

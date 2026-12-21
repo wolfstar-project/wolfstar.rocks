@@ -67,6 +67,8 @@ export interface SelectOption {
 	label: string;
 	/** Options that share a group are listed under its heading. */
 	group?: string;
+	/** Tells two groups of the same name apart, such as two categories called alike. */
+	groupId?: string;
 	/** Short text set to the right of the label, such as a language code. */
 	note?: string;
 	/** CSS colour of a role's icon. */

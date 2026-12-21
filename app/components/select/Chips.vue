@@ -137,7 +137,7 @@
 					</div>
 					<section
 						v-for="group in groups"
-						:key="group.name"
+						:key="group.key"
 						:aria-label="group.name || label"
 						class="select-chips-group"
 					>
@@ -146,9 +146,9 @@
 								type="button"
 								class="select-chips-heading-button"
 								data-picker-nav
-								:aria-expanded="isExpanded(group.name)"
+								:aria-expanded="isExpanded(group.key)"
 								:aria-controls="`${listId}-${group.index}`"
-								@click="toggleGroup(group.name)"
+								@click="toggleGroup(group.key)"
 							>
 								<UIcon
 									name="ic:round-keyboard-arrow-down"
@@ -188,7 +188,7 @@
 								/>
 							</span>
 						</h3>
-						<div v-show="isExpanded(group.name)" :id="`${listId}-${group.index}`">
+						<div v-show="isExpanded(group.key)" :id="`${listId}-${group.index}`">
 							<ManaCheckbox
 								v-for="option in group.options"
 								:key="option.value"
@@ -375,17 +375,20 @@ function matches(option: SelectOption): boolean {
 }
 
 const groups = computed(() => {
-	const result = new Map<string, { all: SelectOption[]; shown: SelectOption[] }>();
+	const result = new Map<string, { name: string; all: SelectOption[]; shown: SelectOption[] }>();
 	for (const option of options) {
 		const name = option.group ?? "";
-		const group = result.get(name) ?? { all: [], shown: [] };
+		// Two categories can share a name: their id keeps them apart.
+		const key = option.groupId ?? name;
+		const group = result.get(key) ?? { name, all: [], shown: [] };
 		group.all.push(option);
 		if (matches(option)) group.shown.push(option);
-		result.set(name, group);
+		result.set(key, group);
 	}
-	return Array.from(result, ([name, group], index) => ({
+	return Array.from(result, ([key, group], index) => ({
 		index,
-		name,
+		key,
+		name: group.name,
 		options: group.shown,
 		total: group.all.length,
 		values: group.all.map((option) => option.value),

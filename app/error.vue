@@ -6,6 +6,11 @@
 	>
 		<NuxtPwaManifest />
 		<NuxtRouteAnnouncer />
+		<!-- Kept in the same place as in app.vue: an error thrown while the app
+		     hydrates renders this page over the server HTML of app.vue, and with
+		     the indicator missing the layout took over the indicator's element,
+		     which is transparent, so the error page showed blank. -->
+		<NuxtLoadingIndicator color="bg-neutral" />
 		<NuxtLayout>
 			<ErrorPage :error />
 		</NuxtLayout>

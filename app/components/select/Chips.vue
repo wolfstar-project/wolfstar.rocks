@@ -137,7 +137,7 @@
 					</div>
 					<section
 						v-for="group in groups"
-						:key="group.name"
+						:key="group.key"
 						:aria-label="group.name || label"
 						class="select-chips-group"
 					>
@@ -146,9 +146,9 @@
 								type="button"
 								class="select-chips-heading-button"
 								data-picker-nav
-								:aria-expanded="isExpanded(group.name)"
+								:aria-expanded="isExpanded(group.key)"
 								:aria-controls="`${listId}-${group.index}`"
-								@click="toggleGroup(group.name)"
+								@click="toggleGroup(group.key)"
 							>
 								<UIcon
 									name="ic:round-keyboard-arrow-down"
@@ -175,8 +175,20 @@
 									{{ group.picked }}/{{ group.total }}
 								</span>
 							</button>
+							<span v-if="categoryToggle" class="select-chips-heading-toggle">
+								<span class="text-[0.75rem] text-muted">
+									{{ ts("select.group_all") }}
+								</span>
+								<ManaSwitchControl
+									:model-value="group.picked === group.total"
+									:aria-label="ts('select.group_all_named', { name: group.name })"
+									:disabled
+									data-picker-nav
+									@update:model-value="toggleGroupAll(group.values, $event)"
+								/>
+							</span>
 						</h3>
-						<div v-show="isExpanded(group.name)" :id="`${listId}-${group.index}`">
+						<div v-show="isExpanded(group.key)" :id="`${listId}-${group.index}`">
 							<ManaCheckbox
 								v-for="option in group.options"
 								:key="option.value"
@@ -263,6 +275,7 @@ const {
 	searchPlaceholder,
 	countLabel,
 	oneAtATime = false,
+	categoryToggle = false,
 	remote = false,
 	loading = false,
 	resolved = [],
@@ -285,6 +298,11 @@ const {
 	 * where a heading already names the list.
 	 */
 	oneAtATime?: boolean;
+	/**
+	 * Puts a switch in each category's heading that picks or clears all its
+	 * channels at once. The rows stay pickable one by one.
+	 */
+	categoryToggle?: boolean;
 	/**
 	 * The list is too long to hold, so the parent searches it: `options` are the
 	 * matches of `v-model:query` and are listed as they come, and nothing is
@@ -357,19 +375,23 @@ function matches(option: SelectOption): boolean {
 }
 
 const groups = computed(() => {
-	const result = new Map<string, { all: SelectOption[]; shown: SelectOption[] }>();
+	const result = new Map<string, { name: string; all: SelectOption[]; shown: SelectOption[] }>();
 	for (const option of options) {
 		const name = option.group ?? "";
-		const group = result.get(name) ?? { all: [], shown: [] };
+		// Two categories can share a name: their id keeps them apart.
+		const key = option.groupId ?? name;
+		const group = result.get(key) ?? { name, all: [], shown: [] };
 		group.all.push(option);
 		if (matches(option)) group.shown.push(option);
-		result.set(name, group);
+		result.set(key, group);
 	}
-	return Array.from(result, ([name, group], index) => ({
+	return Array.from(result, ([key, group], index) => ({
 		index,
-		name,
+		key,
+		name: group.name,
 		options: group.shown,
 		total: group.all.length,
+		values: group.all.map((option) => option.value),
 		picked: group.all.filter((option) => chosenSet.value.has(option.value)).length,
 	})).filter((group) => group.options.length > 0);
 });
@@ -405,6 +427,11 @@ function toggle(value: string, on: boolean) {
 	model.value = on
 		? [...model.value.filter((entry) => entry !== value), value]
 		: model.value.filter((entry) => entry !== value);
+}
+
+function toggleGroupAll(values: readonly string[], on: boolean) {
+	const rest = model.value.filter((entry) => !values.includes(entry));
+	model.value = on ? [...rest, ...values] : rest;
 }
 
 function remove(value: string) {
@@ -545,13 +572,13 @@ function addPicked() {
 
 /* The heading stays at the top while its category scrolls under it. */
 .select-chips-heading {
-	@apply sticky top-0 z-1 pt-2;
+	@apply sticky top-0 z-1 flex items-center gap-2 pt-2 pr-2;
 	/* The dialog's own surface, so the rows scroll under an opaque heading. */
 	background-color: var(--popover-surface);
 }
 
 .select-chips-heading-button {
-	@apply flex w-full cursor-pointer items-center gap-1 rounded-[4px] border-0 bg-transparent px-1 py-1 text-left console-label;
+	@apply flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-[4px] border-0 bg-transparent px-1 py-1 text-left console-label;
 }
 
 .select-chips-heading-button:hover {
@@ -570,6 +597,10 @@ function addPicked() {
 	.select-chips-chevron {
 		transition: none;
 	}
+}
+
+.select-chips-heading-toggle {
+	@apply flex shrink-0 items-center gap-2;
 }
 
 .select-chips-heading-count {

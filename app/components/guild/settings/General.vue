@@ -453,7 +453,7 @@ function copyServerId() {
 	}
 }
 
-const items = computed(() => guildLanguageOptions(languages));
+const items = computed(() => guildLanguageOptions(languages, guildSettings.value?.language));
 
 const state = reactive<Schema>({
 	language: (() => {

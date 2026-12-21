@@ -130,7 +130,7 @@ describe("general guild settings", () => {
 	it("renders the language select and no prefix field", async () => {
 		const wrapper = await mountSuspended(General, {
 			props: {
-				languages: ["en-US", "es-ES", "de-DE"],
+				languages: ["en-US", "es-ES", "de"],
 			},
 		});
 
@@ -145,14 +145,14 @@ describe("general guild settings", () => {
 	it("initializes state from guildSettings", async () => {
 		const wrapper = await mountSuspended(General, {
 			props: {
-				languages: ["en-US", "es-ES", "de-DE"],
+				languages: ["en-US", "es-ES", "de"],
 			},
 		});
 
 		await nextTick();
 
 		expect(getSetupState(wrapper).state.language).toStrictEqual({
-			label: "English, United States",
+			label: "American English",
 			value: "en-US",
 		});
 	});
@@ -160,7 +160,7 @@ describe("general guild settings", () => {
 	it("mapToGuildData correctly transforms form state", async () => {
 		const wrapper = await mountSuspended(General, {
 			props: {
-				languages: ["en-US", "es-ES", "de-DE"],
+				languages: ["en-US", "es-ES", "de"],
 			},
 		});
 
@@ -211,18 +211,15 @@ describe("general guild settings", () => {
 	});
 
 	it("maps language keys to display names correctly", () => {
-		expect(mapLanguageKeysToNames("en-US")).toStrictEqual([
-			"American English",
-			"English, United States",
-		]);
-		expect(mapLanguageKeysToNames("de-DE")).toStrictEqual(["Deutsch", "German"]);
+		expect(mapLanguageKeysToNames("en-US")).toStrictEqual(["American English"]);
+		expect(mapLanguageKeysToNames("de")).toStrictEqual(["Deutsch", "German"]);
 		expect(mapLanguageKeysToNames("unknown-key")).toStrictEqual(["unknown-key"]);
 	});
 
 	it("renders language options from prop", async () => {
 		const wrapper = await mountSuspended(General, {
 			props: {
-				languages: ["en-US", "es-ES", "de-DE"],
+				languages: ["en-US", "es-ES", "de"],
 			},
 		});
 
@@ -236,21 +233,21 @@ describe("general guild settings", () => {
 		expect(select.props("options")).toStrictEqual([
 			{
 				flag: "/flags/en-US.svg",
-				label: "English, United States",
+				label: "American English",
 				note: "American English \u00B7 en-US",
 				value: "en-US",
 			},
 			{
 				flag: "/flags/es-ES.svg",
-				label: "Spanish",
-				note: "Espa\u00F1ol \u00B7 es-ES",
+				label: "European Spanish",
+				note: "Espa\u00F1ol de Espa\u00F1a \u00B7 es-ES",
 				value: "es-ES",
 			},
 			{
 				flag: "/flags/de.svg",
 				label: "German",
-				note: "Deutsch \u00B7 de-DE",
-				value: "de-DE",
+				note: "Deutsch \u00B7 de",
+				value: "de",
 			},
 		]);
 	});

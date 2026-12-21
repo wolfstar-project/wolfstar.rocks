@@ -22,8 +22,6 @@ export interface ManaSidebarGroup<Item extends ManaSidebarItem = ManaSidebarItem
 	label?: string | undefined;
 	collapsible?: boolean | undefined;
 	defaultCollapsed?: boolean | undefined;
-	/** Stays at the top of the sidebar while the groups below it scroll. */
-	fixed?: boolean | undefined;
 	items: readonly Item[];
 }
 

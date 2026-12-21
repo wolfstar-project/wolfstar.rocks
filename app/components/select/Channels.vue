@@ -12,6 +12,7 @@
 		:search-placeholder="searchPlaceholder"
 		:count-label="countLabel"
 		:one-at-a-time="layout === 'add'"
+		:category-toggle
 		@update:model-value="
 			emit('update:modelValue', $event);
 			emit('change', $event);
@@ -49,6 +50,7 @@ const {
 	countLabel,
 	channelTypes,
 	optionNotes,
+	categoryToggle = false,
 } = defineProps<{
 	/** The label of the field */
 	label: string;
@@ -77,6 +79,8 @@ const {
 	optionNotes?: ReadonlyMap<string, string>;
 	/** The kinds of channel to offer, by default the ones WolfStar can post in. */
 	channelTypes?: readonly ChannelType[];
+	/** For `chips`: a switch on each category picks all its channels at once. */
+	categoryToggle?: boolean;
 }>();
 
 const emit = defineEmits<{

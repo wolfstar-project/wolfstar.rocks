@@ -1643,7 +1643,7 @@
 			"lockdown_count": "{count} of {maximum} channels",
 			"lockdown_dialog_title": "Lockdown channels",
 			"lockdown_empty": "No lockdown channels",
-			"lockdown_help": "Text, announcement, voice, stage, forum and media channels, and categories.",
+			"lockdown_help": "Text, announcement, voice, stage, forum and media channels.",
 			"lockdown_search": "Search channels",
 			"lockdown_title": "Lockdown",
 			"lockdown_too_many": "A lockdown takes at most {maximum} channels. Remove some before you save.",

@@ -248,3 +248,38 @@ it("says a search is under way while the last one's matches are still listed", a
 	expect(dialog.textContent).not.toContain("Searching…");
 	wrapper.unmount();
 });
+
+describe("the category switch", () => {
+	const switchOf = (dialog: HTMLElement, name: string) =>
+		dialog.querySelector<HTMLElement>(`[role=switch][aria-label$="${name}"]`);
+
+	it("has no switch unless asked for", async () => {
+		const { wrapper, dialog } = await openPicker();
+		expect(dialog.querySelector("[role=switch]")).toBeNull();
+		wrapper.unmount();
+	});
+
+	it("picks every channel of a category and keeps the others", async () => {
+		const { wrapper, dialog } = await openPicker({
+			categoryToggle: true,
+			modelValue: ["1"],
+		} as never);
+		switchOf(dialog, "Information")?.click();
+		await nextTick();
+		expect(wrapper.props("modelValue")).toEqual(["1", "2", "3"]);
+		wrapper.unmount();
+	});
+
+	it("clears a whole category when it is on, and leaves single picks free", async () => {
+		const { wrapper, dialog } = await openPicker({
+			categoryToggle: true,
+			modelValue: ["2", "3", "4"],
+		} as never);
+		expect(switchOf(dialog, "Information")?.getAttribute("aria-checked")).toBe("true");
+		switchOf(dialog, "Information")?.click();
+		await nextTick();
+		expect(wrapper.props("modelValue")).toEqual(["4"]);
+		expect(switchOf(dialog, "Information")?.getAttribute("aria-checked")).toBe("false");
+		wrapper.unmount();
+	});
+});

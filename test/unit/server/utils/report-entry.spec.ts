@@ -1,13 +1,13 @@
 import type { ReportRow } from "#server/utils/moderation/reports";
 import type { APIGuildMember } from "discord-api-types/v10";
-import { mapReportRow } from "#server/utils/moderation/reports";
+import { mapReportRow, reportMemberIds } from "#server/utils/moderation/reports";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("#server/utils/discord", () => ({ getMember: vi.fn() }));
 
 const REPORTER_ID = "523456789012345678";
 
-function row(anonymous: boolean): ReportRow {
+function row(anonymous: boolean, overrides: Partial<ReportRow> = {}): ReportRow {
 	return {
 		action: null,
 		anonymous,
@@ -26,6 +26,7 @@ function row(anonymous: boolean): ReportRow {
 		status: "Open",
 		targetId: BigInt("223456789012345678"),
 		targetTag: "loud-user",
+		...overrides,
 	} as ReportRow;
 }
 
@@ -61,5 +62,36 @@ describe("mapReportRow", () => {
 		expect(entry.reporterId).toBeNull();
 		expect(entry.reporterMember).toBeNull();
 		expect(JSON.stringify(entry)).not.toContain(REPORTER_ID);
+	});
+});
+
+const MODERATOR_ID = "605162125027049472";
+
+describe("mapReportRow, closed report", () => {
+	it("names the moderator who closed a report, or keeps their ID when they left", () => {
+		const closed = row(false, { moderatorId: BigInt(MODERATOR_ID), status: "Dismissed" });
+		const entry = mapReportRow(closed, new Map());
+
+		expect(entry.moderatorId).toBe(MODERATOR_ID);
+		expect(entry.moderatorMember?.user.id).toBe(MODERATOR_ID);
+	});
+
+	it("names no moderator while the report is open", () => {
+		const entry = mapReportRow(row(false), new Map());
+
+		expect(entry.moderatorId).toBeNull();
+		expect(entry.moderatorMember).toBeNull();
+	});
+});
+
+describe("reportMemberIds", () => {
+	it("asks Discord for the moderators and the reporters who are not anonymous, once each", () => {
+		const ids = reportMemberIds([
+			row(false, { moderatorId: 5n }),
+			row(true, { reporterId: 7n }),
+			row(false, { moderatorId: 5n, reporterId: 8n }),
+		]);
+
+		expect(ids).toEqual([REPORTER_ID, "5", "8"]);
 	});
 });

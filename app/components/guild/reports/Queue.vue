@@ -80,7 +80,7 @@
 			:data="rows"
 			:columns="columns"
 			:aria-label="ts('guild_settings.reports.queue.table_aria')"
-			:style="{ '--logs-min-width': '52rem' }"
+			:style="{ '--logs-min-width': '64rem' }"
 			:ui="LOGS_TABLE_UI"
 			:meta="{ class: { tr: 'cursor-pointer' } }"
 			@click="openFromRow"
@@ -119,6 +119,9 @@
 					row.reason
 				}}</span>
 				<div class="logs-line">
+					<span v-if="row.moderator" class="truncate text-xs text-muted">
+						{{ ts("guild_logs.by_moderator", { name: row.moderator }) }}
+					</span>
 					<span class="grow"></span>
 					<time class="logs-mono" :datetime="row.datetime" :title="row.fullDate">
 						{{ row.at }}
@@ -132,6 +135,7 @@
 		v-model:open="detailOpen"
 		:report="detailReport"
 		@close-auto-focus="returnFocus"
+		@filter-member="filterMember"
 		@review="(mode) => detailReport && openReview(detailReport.id, mode)"
 	/>
 
@@ -147,6 +151,7 @@
 import type { ReportEntry, ReportReviewOutcome, ReportStatus } from "#shared/types/report";
 import type { ReportAction } from "#shared/utils/report-review";
 import type { TableColumn } from "@nuxt/ui";
+import type { GuildMemberFlags } from "discord-api-types/v10";
 import { REPORT_KINDS, REPORT_STATUSES } from "#shared/schemas";
 import { isSnowflake } from "#shared/utils/snowflake";
 
@@ -273,6 +278,30 @@ function openReview(id: string, mode: "action" | "dismiss") {
 	reviewOpen.value = true;
 }
 
+// Lists the reports about one member: the panel closes on the filtered queue.
+function filterMember(targetId: string) {
+	memberIdInput.value = targetId;
+	selected.value = "all";
+	filtersOpen.value = true;
+	detailOpen.value = false;
+}
+
+// The signed-in moderator, who closes a report from here: the row shows them
+// at once, as the list is read again only after its cache expires.
+const { user: authUser } = useUserSession();
+const { user: discordUser } = useUser(authUser);
+function signedInModerator(): Pick<ReportEntry, "moderatorId" | "moderatorMember"> {
+	const user = discordUser.value;
+	if (!user) {
+		return { moderatorId: null, moderatorMember: null };
+	}
+	const flags = 0 as GuildMemberFlags;
+	return {
+		moderatorId: user.id,
+		moderatorMember: { deaf: false, flags, joined_at: "", mute: false, roles: [], user },
+	};
+}
+
 const toast = useToast();
 // A closed report shows its new state at once, and leaves a filter on open reports.
 function onReportClosed(
@@ -285,6 +314,7 @@ function onReportClosed(
 		action,
 		caseId: outcome.caseId,
 		closedAt: new Date().toISOString(),
+		...signedInModerator(),
 		status: action === null ? "Dismissed" : "Actioned",
 	};
 	if (detailReport.value?.id === report.id) {
@@ -413,6 +443,9 @@ const rows = computed(() =>
 			statusLabel: ts(REPORT_STATUS_LABEL_KEYS[report.status]),
 			target,
 			targetId: report.targetId,
+			moderator: report.moderatorMember ? auditLogMemberName(report.moderatorMember) : null,
+			moderatorAvatar: auditLogMemberAvatar(report.moderatorMember),
+			moderatorId: report.moderatorId ?? "",
 			tone: REPORT_STATUS_TONES[report.status],
 		};
 	}),
@@ -466,7 +499,7 @@ const columns = computed<Array<TableColumn<Row>>>(() => [
 	{
 		accessorKey: "reason",
 		header: ts("guild_settings.reports.queue.columns.reason"),
-		meta: logsColumnWidth("w-[30%]"),
+		meta: logsColumnWidth("w-[24%]"),
 		cell: ({ row }) =>
 			h("span", { class: "block truncate", title: row.original.reason }, row.original.reason),
 	},
@@ -484,6 +517,32 @@ const columns = computed<Array<TableColumn<Row>>>(() => [
 				},
 				row.original.at,
 			),
+	},
+	{
+		accessorKey: "moderator",
+		header: ts("guild_settings.reports.queue.columns.moderator"),
+		cell: ({ row }) =>
+			row.original.moderator === null
+				? h("span", { class: "text-muted" }, "–")
+				: h("div", { class: "logs-member" }, [
+						h(UAvatar, {
+							...row.original.moderatorAvatar,
+							class: "shrink-0",
+							size: "xs",
+						}),
+						h("div", { class: "min-w-0" }, [
+							h(
+								"p",
+								{ class: "truncate text-sm text-highlighted" },
+								row.original.moderator,
+							),
+							h(
+								"p",
+								{ class: "truncate font-mono text-[0.6875rem] text-muted" },
+								row.original.moderatorId,
+							),
+						]),
+					]),
 	},
 	{
 		accessorKey: "statusLabel",

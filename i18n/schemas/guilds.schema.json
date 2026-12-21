@@ -5719,6 +5719,9 @@
 										"filed": {
 											"type": "string"
 										},
+										"moderator": {
+											"type": "string"
+										},
 										"reason": {
 											"type": "string"
 										},
@@ -5743,6 +5746,9 @@
 										"attachments": {
 											"type": "string"
 										},
+										"closed_by": {
+											"type": "string"
+										},
 										"description": {
 											"type": "string"
 										},
@@ -5759,6 +5765,9 @@
 											"type": "string"
 										},
 										"open_message": {
+											"type": "string"
+										},
+										"other_reports": {
 											"type": "string"
 										},
 										"outcome": {

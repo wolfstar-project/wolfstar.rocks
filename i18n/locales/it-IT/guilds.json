@@ -1905,6 +1905,7 @@
 			"queue": {
 				"columns": {
 					"filed": "Presentata",
+					"moderator": "",
 					"reason": "Motivo",
 					"status": "Stato",
 					"target": "Obiettivo"
@@ -1913,12 +1914,14 @@
 					"actioned": "Intervento {action} eseguito il {date}.",
 					"actioned_case": "",
 					"attachments": "Nessun allegato | 1 allegato | {count} allegati",
+					"closed_by": "",
 					"description": "",
 					"dismissed": "Archiviata il {date}.",
 					"member": "",
 					"message": "",
 					"open_case": "",
 					"open_message": "",
+					"other_reports": "",
 					"outcome": "",
 					"reporter": "",
 					"reporter_anonymous": "",

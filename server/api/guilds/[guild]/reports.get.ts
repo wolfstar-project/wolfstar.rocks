@@ -3,7 +3,7 @@ import { db } from "#server/database/prisma";
 import { resolveGuildMembers } from "#server/utils/audit/resolve-members";
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
 import { containsPattern } from "#server/utils/like-pattern";
-import { mapReportRow, visibleReporterId } from "#server/utils/moderation/reports";
+import { mapReportRow, reportMemberIds } from "#server/utils/moderation/reports";
 import { getGuildParam } from "#server/utils/shared";
 import { defineWrappedCachedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { ReportQuerySchema } from "#shared/schemas";
@@ -79,7 +79,7 @@ const MAX_SNOWFLAKE = 2n ** 63n - 1n;
  * The member reports of a guild, newest first, for the review queue of the
  * Reports section. `q` finds a report by part of its reason or of the reported
  * tag, or by the reported member's ID. Who filed a report is sent with it,
- * unless they filed it anonymously.
+ * unless they filed it anonymously, and so is the moderator who closed it.
  */
 export default defineWrappedCachedResponseHandler(
 	async (event): Promise<ReportListResponse> => {
@@ -123,9 +123,7 @@ export default defineWrappedCachedResponseHandler(
 			filtered.aggregate((aggregate) => ({ total: aggregate.count() })),
 		]);
 
-		const reporterIds = rows.map(visibleReporterId).filter((id) => id !== null);
-		const members = await resolveGuildMembers(guildId, reporterIds);
-
+		const members = await resolveGuildMembers(guildId, reportMemberIds(rows));
 		return { entries: rows.map((row) => mapReportRow(row, members)), total };
 	},
 	{

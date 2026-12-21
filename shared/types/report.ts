@@ -32,6 +32,10 @@ export interface ReportEntry {
 	caseId: number | null;
 	createdAt: string;
 	closedAt: string | null;
+	/** The moderator who closed it; `null` while it is open. */
+	moderatorId: string | null;
+	/** The moderator as a member of the guild now; `null` while the report is open. */
+	moderatorMember: APIGuildMember | null;
 }
 
 export interface ReportListResponse {

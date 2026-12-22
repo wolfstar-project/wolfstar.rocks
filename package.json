@@ -72,7 +72,7 @@
 		"@nuxtjs/better-auth": "^0.3.19",
 		"@nuxtjs/html-validator": "2.1.0",
 		"@nuxtjs/seo": "^6.2.1",
-		"@playwright/test": "^1.65.2",
+		"@playwright/test": "^1.66.1",
 		"@prisma/orm-postgres": "8.0.0-rc.13",
 		"@sentry/nuxt": "^11.27.0",
 		"@tanstack/charts": "^1.5.1",

@@ -126,7 +126,8 @@ export default defineConfig({
 	lint: {
 		extends: [cloudflare],
 		// Keep type-aware lint opt-in; generated application types need preparation.
-		options: { typeAware: false, reportUnusedDisableDirectives: "off" },
+		// The preset turns on `typeCheck`, which needs `typeAware`: `vp run typecheck` checks the types.
+		options: { typeAware: false, typeCheck: false, reportUnusedDisableDirectives: "off" },
 		env: cloudflare.env,
 		plugins: [...(cloudflare.plugins ?? []), "vue"],
 		jsPlugins: ["@e18e/eslint-plugin", "eslint-plugin-regexp"],

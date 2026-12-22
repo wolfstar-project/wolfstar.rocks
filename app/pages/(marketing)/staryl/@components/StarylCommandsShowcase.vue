@@ -529,7 +529,7 @@ onMounted(() => {
 	--mana-chat-input-icon-hover: var(--staryl-discord-composer-text);
 	--mana-chat-input-border: var(--staryl-discord-server);
 
-	/* Neutralize DaisyUI / Nuxt UI theme surfaces inside the mock. */
+	/* Neutralize the theme and Nuxt UI surfaces inside the mock. */
 	--color-base-100: var(--staryl-discord-chrome);
 	--color-base-200: var(--staryl-discord-sidebar);
 	--color-base-300: var(--staryl-discord-chrome);

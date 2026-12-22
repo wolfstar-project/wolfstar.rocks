@@ -271,9 +271,31 @@ The owner and the immune users change it. Nobody else does, administrators inclu
 
 **Use for:** the "Anti-Nuke" section and module, "the Anti-Nuke of a server".
 
-**Never:** raid protection (a raid is members joining, which is the Join Guard), nuke guard, server shield.
+**Never:** raid protection (a raid is members joining, which is the Anti-Raid), nuke guard, server shield.
 
 **Casing:** `Anti-Nuke` in the UI, `antinuke` in identifiers and the section slug, `antiNuke` in settings keys.
+
+### Anti-Raid
+
+**Is:** the bot's guard against a burst of joins. When a number of members join within a window of seconds,
+it starts raid mode. Set with `/antiraid`.
+
+**Use for:** the "Anti-Raid" section and module, "the Anti-Raid of a server".
+
+**Never:** raid protection, raid shield, join flood guard. The Join Guard checks each member who joins; the
+Anti-Raid counts the joins.
+
+**Casing:** `Anti-Raid` in the UI, `antiraid` in identifiers and the section slug, `antiRaid` in settings keys.
+
+### raid mode
+
+**Is:** the state the Anti-Raid puts a server in for a set duration. New members are kicked or wait at the
+Join Guard checkpoint, and the server can be locked down. It starts on its own or with `/antiraid start`, and
+ends on its own or with `/antiraid end`. Each change it made is undone when it ends.
+
+**Use for:** "raid mode starts", "raid mode ends", "while raid mode lasts".
+
+**Never:** lockdown (a lockdown is one of the things raid mode can do), panic mode, alert mode.
 
 ### policy
 

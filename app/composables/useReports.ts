@@ -10,6 +10,8 @@ export function useReports({
 	limit,
 	offset,
 	q,
+	targetId,
+	kind,
 }: {
 	guildId: MaybeRefOrGetter<string | undefined>;
 	status?: MaybeRefOrGetter<ReportStatus | undefined>;
@@ -18,15 +20,23 @@ export function useReports({
 	offset?: MaybeRefOrGetter<number>;
 	/** Part of the reason or of the reported tag, or the reported member's ID. */
 	q?: MaybeRefOrGetter<string | undefined>;
+	/** The reported member's ID. */
+	targetId?: MaybeRefOrGetter<string | undefined>;
+	/** Only the reports of a message, or only those of a member. */
+	kind?: MaybeRefOrGetter<ReportKind | undefined>;
 }) {
 	const resolvedQuery = computed(() => (q === undefined ? undefined : toValue(q)));
 	const resolvedStatus = computed(() => (status === undefined ? undefined : toValue(status)));
 	const resolvedLimit = computed(() => (limit === undefined ? undefined : toValue(limit)));
 	const resolvedOffset = computed(() => (offset === undefined ? 0 : toValue(offset)));
+	const resolvedTargetId = computed(() =>
+		targetId === undefined ? undefined : toValue(targetId),
+	);
+	const resolvedKind = computed(() => (kind === undefined ? undefined : toValue(kind)));
 
 	const asyncData = usePersistedAsyncData(
 		() =>
-			`guild:${toValue(guildId)}:reports:${resolvedStatus.value ?? "all"}:${resolvedLimit.value ?? "default"}:${resolvedOffset.value}:${resolvedQuery.value ?? ""}`,
+			`guild:${toValue(guildId)}:reports:${resolvedStatus.value ?? "all"}:${resolvedLimit.value ?? "default"}:${resolvedOffset.value}:${resolvedQuery.value ?? ""}:${resolvedTargetId.value ?? ""}:${resolvedKind.value ?? ""}`,
 		() => {
 			const id = toValue(guildId);
 			if (!id) return Promise.resolve<ReportListResponse>({ entries: [], total: 0 });
@@ -35,13 +45,39 @@ export function useReports({
 			if (resolvedLimit.value !== undefined) query.limit = resolvedLimit.value;
 			if (resolvedOffset.value > 0) query.offset = resolvedOffset.value;
 			if (resolvedQuery.value) query.q = resolvedQuery.value;
+			if (resolvedTargetId.value) query.targetId = resolvedTargetId.value;
+			if (resolvedKind.value) query.kind = resolvedKind.value;
 			return $fetch<ReportListResponse>(`/api/guilds/${id}/reports`, { query });
 		},
-		{ watch: [resolvedStatus, resolvedLimit, resolvedOffset, resolvedQuery] },
+		{
+			watch: [
+				resolvedStatus,
+				resolvedLimit,
+				resolvedOffset,
+				resolvedQuery,
+				resolvedTargetId,
+				resolvedKind,
+			],
+		},
 	);
 
 	const entries = computed(() => asyncData.data.value?.entries ?? []);
 	const total = computed(() => asyncData.data.value?.total ?? 0);
 
-	return { ...asyncData, entries, total };
+	/**
+	 * Changes the reports held, as a moderator who closed one sees it at once:
+	 * the list is cached by the server for a moment, so reading it again could
+	 * still show the report open.
+	 */
+	function patchEntries(patch: (current: Array<ReportEntry>) => Array<ReportEntry>) {
+		const current = asyncData.data.value;
+		if (!current) return;
+		const next = patch(current.entries);
+		asyncData.data.value = {
+			entries: next,
+			total: Math.max(0, current.total - (current.entries.length - next.length)),
+		};
+	}
+
+	return { ...asyncData, entries, patchEntries, total };
 }

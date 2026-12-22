@@ -83,7 +83,7 @@ export default {
 	},
 	slots: {
 		base: [
-			"btn", // DaisyUI button base class
+			"btn", // base class, in app/assets/css/components.css
 			// Every button gives a little under the pointer. `scale` is its own
 			// property, so it is named: a list with `transform` alone misses it.
 			"transition-[color,background-color,border-color,box-shadow,scale] duration-(--motion-fast) ease-console not-disabled:not-aria-disabled:active:scale-[0.97]",

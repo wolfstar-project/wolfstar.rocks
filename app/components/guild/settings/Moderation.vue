@@ -81,6 +81,7 @@
 					<SelectChannels
 						v-model="state.moderationLockdownChannels"
 						layout="chips"
+						category-toggle
 						:guild="guildData"
 						:channel-types="LOCKDOWN_CHANNEL_TYPES"
 						:label="translateEntry(ModerationLockdownChannels, 'name')"
@@ -138,82 +139,11 @@
 					</UFormField>
 				</div>
 			</section>
-
-			<section class="console-card" :aria-labelledby="reportsHeadingId">
-				<div class="moderation-card-heading">
-					<h2 :id="reportsHeadingId">{{ ts("guild_settings.reports.title") }}</h2>
-					<span aria-hidden="true"></span>
-				</div>
-				<p class="mt-1.5 text-[0.8125rem] text-muted">
-					{{ ts("guild_settings.reports.subtitle") }}
-				</p>
-
-				<div class="moderation-fields">
-					<SelectChannel
-						v-for="config in ConfigurableReportChannels"
-						:key="config.key"
-						v-model="state[config.key]"
-						layout="field"
-						:guild="guildData"
-						:label="translateEntry(config, 'name')"
-						:tooltip-title="translateEntry(config, 'description')"
-					/>
-					<SelectRole
-						v-for="config in ConfigurableReportRoles"
-						:key="config.key"
-						v-model="state[config.key]"
-						layout="field"
-						:guild="guildData"
-						:label="translateEntry(config, 'name')"
-						:tooltip-title="translateEntry(config, 'description')"
-					/>
-				</div>
-
-				<div class="mt-3">
-					<GuildSettingsToggleRow
-						v-model="state.modulesReports"
-						name="modulesReports"
-						:title="ts('guild_settings.reports.module_title')"
-						:description="ts('guild_settings.reports.module_description')"
-					/>
-					<GuildSettingsToggleRow
-						v-for="config in ConfigurableReportToggles"
-						:key="config.key"
-						v-model="state[config.key]"
-						:name="config.key"
-						:title="translateEntry(config, 'name')"
-						:description="translateEntry(config, 'description')"
-					/>
-				</div>
-
-				<div class="mt-4">
-					<GuildMemberPicker
-						v-if="guildData"
-						:ids="state.reportsBlockedUsers"
-						:guild-id="guildData.id"
-						:label="ts('guild_settings.reports.blocked_title')"
-						@update:ids="state.reportsBlockedUsers = $event"
-					/>
-					<p class="mt-1.5 text-[0.8125rem] text-muted">
-						{{ ts("guild_settings.reports.blocked_help") }}
-					</p>
-					<p v-if="tooManyBlockedReporters" class="mt-2 text-sm text-error" role="alert">
-						{{
-							ts("guild_settings.reports.blocked_too_many", {
-								maximum: MAXIMUM_BLOCKED_REPORTERS,
-							})
-						}}
-					</p>
-				</div>
-			</section>
 		</div>
 	</GuildSettingsForm>
 
 	<!-- Rows of their own, written at once rather than with the form's save. -->
 	<GuildModerationWarnThresholds class="mt-5" />
-
-	<!-- Not a setting: the reports those settings route, to review. -->
-	<GuildReviewQueue />
 </template>
 
 <script setup lang="ts">
@@ -226,18 +156,13 @@ const { guildData } = useGuildData();
 const casesHeadingId = useId();
 const lockdownHeadingId = useId();
 const responsesHeadingId = useId();
-const reportsHeadingId = useId();
 
 const MAXIMUM_LOCKDOWN_CHANNELS = SETTING_LIST_LIMITS.moderationLockdownChannels;
-const MAXIMUM_BLOCKED_REPORTERS = SETTING_LIST_LIMITS.reportsBlockedUsers;
 
 // The picker takes any number, the save does not: said here, next to the
 // list, before the save is refused.
 const tooManyLockdownChannels = computed(
 	() => state.moderationLockdownChannels.length > MAXIMUM_LOCKDOWN_CHANNELS,
-);
-const tooManyBlockedReporters = computed(
-	() => state.reportsBlockedUsers.length > MAXIMUM_BLOCKED_REPORTERS,
 );
 
 // What `/lockdown channel:` takes, but the threads, which a lockdown locks one
@@ -248,7 +173,6 @@ const LOCKDOWN_CHANNEL_TYPES = [
 	ChannelType.GuildAnnouncement,
 	ChannelType.GuildVoice,
 	ChannelType.GuildStageVoice,
-	ChannelType.GuildCategory,
 	ChannelType.GuildForum,
 	ChannelType.GuildMedia,
 ];
@@ -256,21 +180,10 @@ const LOCKDOWN_CHANNEL_TYPES = [
 // Written out as the bot reads them, so they are not translated.
 const responsePlaceholders = MODERATION_RESPONSE_PLACEHOLDERS.map((name) => `{${name}}`).join(", ");
 
-// Reports are reviewed by the same moderators and can close into a case, so
-// they are set up on this page rather than on one of their own.
 const { mapToGuildData, onError, schema, state } = useSettingsForm({
-	one: [
-		...ConfigurableModerationChannels.map((entry) => entry.key),
-		...ConfigurableReportChannels.map((entry) => entry.key),
-		...ConfigurableReportRoles.map((entry) => entry.key),
-	],
-	toggles: [
-		"modulesModeration",
-		"modulesReports",
-		...ConfigurableModerationToggles.map((entry) => entry.key),
-		...ConfigurableReportToggles.map((entry) => entry.key),
-	],
-	many: ["moderationLockdownChannels", "reportsBlockedUsers"],
+	one: ConfigurableModerationChannels.map((entry) => entry.key),
+	toggles: ["modulesModeration", ...ConfigurableModerationToggles.map((entry) => entry.key)],
+	many: ["moderationLockdownChannels"],
 	numbers: ConfigurableModerationNumbers.map((entry) => entry.key),
 	texts: ConfigurableModerationResponses.map((entry) => entry.key),
 });

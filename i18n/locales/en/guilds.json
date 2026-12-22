@@ -208,6 +208,59 @@
 			"switch_aria": "Enable the Anti-Nuke",
 			"title": "Anti-Nuke"
 		},
+		"antiraid": {
+			"alerts": {
+				"log": "Log channel",
+				"log_help": "The channel where WolfStar reports when raid mode starts and ends.",
+				"no_role": "No role",
+				"not_logged": "No log channel",
+				"role": "Alert role",
+				"role_help": "The role WolfStar mentions when raid mode starts.",
+				"title": "Alerts"
+			},
+			"detection": {
+				"duration": "Duration",
+				"duration_help": "How long raid mode lasts. More joins do not make it longer.",
+				"threshold": "Joins to start",
+				"threshold_help": "How many members must join within the window to start raid mode.",
+				"title": "Detection",
+				"window": "Window",
+				"window_help": "The time the joins are counted in."
+			},
+			"form_aria": "Anti-Raid settings form",
+			"manual_help": "To start or end raid mode by hand, use /antiraid start and /antiraid end in Discord.",
+			"notices": {
+				"channels_action": "Open Moderation",
+				"channels_description": "The lockdown and the slowmode act on the lockdown channels of the Moderation section. None is set.",
+				"channels_title": "No lockdown channels",
+				"checkpoint_action": "Open Join Guard",
+				"checkpoint_description": "Members who join in raid mode cannot wait at the checkpoint. Turn on the checkpoint, or kick new members.",
+				"checkpoint_title": "The Join Guard checkpoint is off"
+			},
+			"off_summary": "Off. The Anti-Raid counts no joins and never starts raid mode.",
+			"on_summary": "On. Raid mode starts when {threshold} members join within {window} seconds.",
+			"response": {
+				"help": "What WolfStar does while raid mode lasts. It undoes each change when raid mode ends.",
+				"kick": "Kick new members",
+				"kick_help": "Kicks the members who join in raid mode. While this is off, they wait at the Join Guard checkpoint.",
+				"lockdown": "Lock down channels",
+				"lockdown_help": "Locks the lockdown channels of the Moderation section.",
+				"native_block": "Pause invites and DMs",
+				"native_block_help": "Asks Discord to pause the invites and direct messages of the server. WolfStar needs Manage Server.",
+				"raise_verification": "Raise the verification level",
+				"raise_verification_help": "Sets the verification level of the server to the highest one. WolfStar needs Manage Server.",
+				"slowmode": "Slowmode",
+				"slowmode_help": "The slowmode set on the lockdown channels. 0 sets no slowmode.",
+				"title": "Raid mode"
+			},
+			"subtitle": "Start raid mode when too many members join in a short time.",
+			"switch_aria": "Enable the Anti-Raid",
+			"title": "Anti-Raid",
+			"units": {
+				"members": "members",
+				"seconds": "seconds"
+			}
+		},
 		"appeals": {
 			"appealable_title": "What can be appealed",
 			"case_types": {
@@ -1590,7 +1643,7 @@
 			"lockdown_count": "{count} of {maximum} channels",
 			"lockdown_dialog_title": "Lockdown channels",
 			"lockdown_empty": "No lockdown channels",
-			"lockdown_help": "Text, announcement, voice, stage, forum and media channels, and categories.",
+			"lockdown_help": "Text, announcement, voice, stage, forum and media channels.",
 			"lockdown_search": "Search channels",
 			"lockdown_title": "Lockdown",
 			"lockdown_too_many": "A lockdown takes at most {maximum} channels. Remove some before you save.",
@@ -1598,7 +1651,7 @@
 			"module_hint": "Turning this off makes WolfStar refuse the moderation commands, such as /ban and /warn. The settings below can still be changed.",
 			"responses_help": "What WolfStar answers in the channel instead of its own line. Write {placeholders} where each goes. Leave a response empty for WolfStar's own line.",
 			"responses_title": "Command responses",
-			"subtitle": "Where cases are logged, which manual actions open one, and how member reports are reviewed.",
+			"subtitle": "Where cases are logged and which manual actions open one.",
 			"title": "Moderation"
 		},
 		"modules": {
@@ -1606,6 +1659,7 @@
 			"configure": "Configure",
 			"descriptions": {
 				"antinuke": "Stop a member or an app that bans, deletes or changes things in bulk.",
+				"antiraid": "Start raid mode when too many members join in a short time.",
 				"appeals": "Members appeal their bans, mutes and warnings on WolfStar.rocks.",
 				"autodelete": "Delete the messages of a channel as they are sent, or a delay after.",
 				"automessage": "Send a message in a channel again and again.",
@@ -1616,6 +1670,7 @@
 				"joinguard": "Check the accounts that join, and hold, kick or ban the look-alike ones.",
 				"moderation": "Manual moderation actions and their case history.",
 				"onboarding": "Ask every new member to pass a sequence of challenges before they are in.",
+				"reports": "Members report a message or a member, and your moderators action or dismiss the report.",
 				"roles": "Role automation: initial roles and sticky roles.",
 				"social": "Staryl posts a notification in a channel when an account or a feed has something new."
 			},
@@ -1844,12 +1899,13 @@
 			"blocked_help": "Members listed here cannot file reports. A moderator can also block a reporter from the buttons of a report in Discord.",
 			"blocked_title": "Blocked reporters",
 			"blocked_too_many": "At most {maximum} members can be blocked. Remove some before you save.",
+			"form_aria": "Report settings form",
 			"module_description": "Off, members cannot file reports.",
-			"module_title": "Reports",
+			"module_form_aria": "Reports module form",
 			"queue": {
 				"columns": {
-					"details": "Details",
 					"filed": "Filed",
+					"moderator": "Closed by",
 					"reason": "Reason",
 					"status": "Status",
 					"target": "Target"
@@ -1858,24 +1914,87 @@
 					"actioned": "Actioned with {action} on {date}.",
 					"actioned_case": "Actioned with {action}, case #{case}, on {date}.",
 					"attachments": "No attachments | 1 attachment | {count} attachments",
+					"closed_by": "Closed by",
+					"description": "The report, the reported message, and what closed it.",
 					"dismissed": "Dismissed on {date}.",
 					"member": "Reported member ID",
 					"message": "Reported message",
+					"open_case": "Open case #{case}",
 					"open_message": "Open the message in Discord",
+					"other_reports": "No other reports about this member | 1 other report about this member | {count} other reports about this member",
 					"outcome": "Outcome",
-					"reason": "Reason"
+					"reporter": "Reported by",
+					"reporter_anonymous": "The member filed this report anonymously. The dashboard does not show who they are.",
+					"reason": "Reason",
+					"title": "Report #{id}"
 				},
-				"details_toggle": "Show the details of report {id}",
+				"details_open": "Open report {id}",
 				"empty_description": "When a member reports someone, the report waits here until a moderator actions or dismisses it.",
+				"empty_filter_description": "No report matches these filters. Remove one to see more.",
 				"empty_search_description": "No report matches this search. Try part of the reason, the name of the member, or their ID.",
 				"empty_search_title": "No report found",
 				"empty_status_description": "No report has that status right now.",
 				"empty_status_title": "Nothing in this bucket",
 				"empty_title": "No reports yet",
-				"filter_aria": "Show reports by status",
+				"filters": {
+					"kind": "Kind",
+					"member": "Reported member ID",
+					"status": "Status"
+				},
+				"kind": {
+					"all": "Messages and members",
+					"member": "A member",
+					"message": "A message"
+				},
 				"load_failed": "Could not load the reports.",
 				"refresh": "Refresh reports",
 				"retry": "Try again",
+				"review": {
+					"take_action": "Take action",
+					"dismiss": "Dismiss",
+					"take_action_title": "Take action on report {id}",
+					"dismiss_title": "Dismiss report {id}",
+					"take_action_description": "Pick what happens to {member}. The report closes, and its message in Discord shows who acted.",
+					"dismiss_description": "The report closes with no action on {member}.",
+					"action_legend": "Action",
+					"actions": {
+						"warn": "Warn",
+						"timeout": "Timeout",
+						"mute": "Mute",
+						"kick": "Kick",
+						"softban": "Softban",
+						"ban": "Ban",
+						"note": "Note"
+					},
+					"duration": "Duration",
+					"duration_hint": "For example 1h or 7d. Leave it empty for a permanent action. A timeout lasts 1 hour when it is empty.",
+					"duration_placeholder": "1h",
+					"reason": "Reason",
+					"reason_hint": "Starts as the reason of the report. For a note, this is the note.",
+					"staff_note": "Moderator note",
+					"staff_note_hint": "Only moderators see it.",
+					"notify": "Send the member a direct message",
+					"notify_hint": "A member who turned these off in WolfStar gets none.",
+					"delete_message": "Delete the reported message",
+					"block_reporter": "Block the reporter from reporting",
+					"block_reporter_hint": "Use it for a member who keeps sending false reports.",
+					"cancel": "Cancel",
+					"confirm_action": "Take action",
+					"confirm_dismiss": "Dismiss report",
+					"done_action": "Report {id} is closed with case #{case}.",
+					"done_action_no_case": "Report {id} is closed.",
+					"done_dismiss": "Report {id} is dismissed.",
+					"warnings": "The bot could not do everything:",
+					"errors": {
+						"closed": "Another moderator already closed this report.",
+						"forbidden": "Only moderators can act on a report.",
+						"generic": "The report could not be closed. Try again in a moment.",
+						"invalid": "The bot refused the request:",
+						"not_found": "This report no longer exists.",
+						"refused": "The bot could not take the action:",
+						"unavailable": "WolfStar could not be reached. Try again in a moment."
+					}
+				},
 				"search_aria": "Search reports",
 				"search_placeholder": "Search by reason, name or ID...",
 				"status": {
@@ -1884,10 +2003,15 @@
 					"dismissed": "Dismissed",
 					"open": "Open"
 				},
-				"table_aria": "Reports",
-				"title": "Review queue"
+				"table_aria": "Reports"
 			},
+			"settings_title": "Where reports go",
 			"subtitle": "Members report a message or a user; your moderators review it.",
+			"tabs": {
+				"aria": "Reports sections",
+				"queue": "Reports",
+				"settings": "Settings"
+			},
 			"title": "Reports"
 		},
 		"roles": {

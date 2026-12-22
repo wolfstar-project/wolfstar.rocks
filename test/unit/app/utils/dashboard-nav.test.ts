@@ -47,8 +47,10 @@ describe("DASHBOARD_NAV", () => {
 		expect(slugsOf("moderation")).toStrictEqual([
 			"automod",
 			"moderation",
+			"reports",
 			"joinguard",
 			"antinuke",
+			"antiraid",
 			"honeypot",
 			"appeals",
 			"autodelete",
@@ -73,10 +75,13 @@ describe("DASHBOARD_NAV", () => {
 		expect(findDashboardNavItem("honeypot")?.requiredKey).toBe("honeypotChannel");
 	});
 
-	// The Anti-Nuke is still being tried out, so it is the one tagged BETA.
-	it("tags the Anti-Nuke as beta and no other section", () => {
+	// The Anti-Nuke and the Anti-Raid are still being tried out, so they are the ones tagged BETA.
+	it("tags the Anti-Nuke and the Anti-Raid as beta and no other section", () => {
 		const tagged = DASHBOARD_NAV.filter((item) => item.badge !== undefined);
-		expect(tagged.map((item) => [item.slug, item.badge])).toStrictEqual([["antinuke", "beta"]]);
+		expect(tagged.map((item) => [item.slug, item.badge])).toStrictEqual([
+			["antinuke", "beta"],
+			["antiraid", "beta"],
+		]);
 	});
 
 	// Staryl holds its switch: the dashboard has no setting to read it from.

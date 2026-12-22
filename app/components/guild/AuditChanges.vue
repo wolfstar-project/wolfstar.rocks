@@ -48,14 +48,19 @@
 				>
 					<p class="mb-2 console-label">{{ line.label }}</p>
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="audit-changes-from">{{
-							line.fromText ?? ts("guild_logs.changes.none")
-						}}</span>
+						<span class="audit-changes-from"
+							><GuildAuditValue v-if="line.from" :parts="line.from" /><template
+								v-else
+								>{{ ts("guild_logs.changes.none") }}</template
+							></span
+						>
 						<span class="text-sm text-muted" aria-hidden="true">→</span>
 						<span class="sr-only">{{ ts("guild_logs.changes.to") }}</span>
-						<span class="audit-changes-to">{{
-							line.toText ?? ts("guild_logs.changes.none")
-						}}</span>
+						<span class="audit-changes-to"
+							><GuildAuditValue v-if="line.to" :parts="line.to" /><template v-else>{{
+								ts("guild_logs.changes.none")
+							}}</template></span
+						>
 					</div>
 				</li>
 			</ul>

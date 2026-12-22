@@ -208,6 +208,59 @@
 			"switch_aria": "",
 			"title": ""
 		},
+		"antiraid": {
+			"alerts": {
+				"log": "",
+				"log_help": "",
+				"no_role": "",
+				"not_logged": "",
+				"role": "",
+				"role_help": "",
+				"title": ""
+			},
+			"detection": {
+				"duration": "",
+				"duration_help": "",
+				"threshold": "",
+				"threshold_help": "",
+				"title": "",
+				"window": "",
+				"window_help": ""
+			},
+			"form_aria": "",
+			"manual_help": "",
+			"notices": {
+				"channels_action": "",
+				"channels_description": "",
+				"channels_title": "",
+				"checkpoint_action": "",
+				"checkpoint_description": "",
+				"checkpoint_title": ""
+			},
+			"off_summary": "",
+			"on_summary": "",
+			"response": {
+				"help": "",
+				"kick": "",
+				"kick_help": "",
+				"lockdown": "",
+				"lockdown_help": "",
+				"native_block": "",
+				"native_block_help": "",
+				"raise_verification": "",
+				"raise_verification_help": "",
+				"slowmode": "",
+				"slowmode_help": "",
+				"title": ""
+			},
+			"subtitle": "",
+			"switch_aria": "",
+			"title": "",
+			"units": {
+				"members": "",
+				"seconds": ""
+			}
+		},
 		"appeals": {
 			"appealable_title": "Qué se puede apelar",
 			"case_types": {
@@ -1606,6 +1659,7 @@
 			"configure": "Configurar",
 			"descriptions": {
 				"antinuke": "",
+				"antiraid": "",
 				"appeals": "Los miembros apelan sus expulsiones, silenciamientos y tiempos de espera en WolfStar.rocks.",
 				"autodelete": "Elimina los mensajes de un canal a medida que se envíen o después de un tiempo.",
 				"automessage": "Envía un mensaje en un canal una y otra vez.",
@@ -1616,6 +1670,7 @@
 				"joinguard": "Revisa las cuentas que se unen y retén, expulsa o bloquea a las que parezcan sospechosas.",
 				"moderation": "Acciones de moderación manual y su historial de casos.",
 				"onboarding": "",
+				"reports": "",
 				"roles": "Automatización de roles: roles iniciales y roles persistentes.",
 				"social": ""
 			},
@@ -1844,12 +1899,13 @@
 			"blocked_help": "",
 			"blocked_title": "",
 			"blocked_too_many": "",
+			"form_aria": "",
 			"module_description": "",
-			"module_title": "",
+			"module_form_aria": "",
 			"queue": {
 				"columns": {
-					"details": "",
 					"filed": "Presentado",
+					"moderator": "",
 					"reason": "Motivo",
 					"status": "Estado",
 					"target": "Objetivo"
@@ -1858,24 +1914,87 @@
 					"actioned": "",
 					"actioned_case": "",
 					"attachments": "",
+					"closed_by": "",
+					"description": "",
 					"dismissed": "",
 					"member": "",
 					"message": "",
+					"open_case": "",
 					"open_message": "",
+					"other_reports": "",
 					"outcome": "",
-					"reason": ""
+					"reporter": "",
+					"reporter_anonymous": "",
+					"reason": "",
+					"title": ""
 				},
-				"details_toggle": "",
+				"details_open": "",
 				"empty_description": "Cuando un miembro denuncia a alguien, la denuncia espera aquí hasta que un moderador tome medidas o la descarte.",
+				"empty_filter_description": "",
 				"empty_search_description": "",
 				"empty_search_title": "",
 				"empty_status_description": "Ningún reporte tiene ese estado en este momento.",
 				"empty_status_title": "No hay nada en este grupo",
 				"empty_title": "Aún no hay reportes",
-				"filter_aria": "Mostrar reportes por estado",
+				"filters": {
+					"kind": "",
+					"member": "",
+					"status": ""
+				},
+				"kind": {
+					"all": "",
+					"member": "",
+					"message": ""
+				},
 				"load_failed": "No se pudieron cargar los reportes.",
 				"refresh": "Actualizar reportes",
 				"retry": "Intentar de nuevo",
+				"review": {
+					"take_action": "",
+					"dismiss": "",
+					"take_action_title": "",
+					"dismiss_title": "",
+					"take_action_description": "",
+					"dismiss_description": "",
+					"action_legend": "",
+					"actions": {
+						"warn": "",
+						"timeout": "",
+						"mute": "",
+						"kick": "",
+						"softban": "",
+						"ban": "",
+						"note": ""
+					},
+					"duration": "",
+					"duration_hint": "",
+					"duration_placeholder": "",
+					"reason": "",
+					"reason_hint": "",
+					"staff_note": "",
+					"staff_note_hint": "",
+					"notify": "",
+					"notify_hint": "",
+					"delete_message": "",
+					"block_reporter": "",
+					"block_reporter_hint": "",
+					"cancel": "",
+					"confirm_action": "",
+					"confirm_dismiss": "",
+					"done_action": "",
+					"done_action_no_case": "",
+					"done_dismiss": "",
+					"warnings": "",
+					"errors": {
+						"closed": "",
+						"forbidden": "",
+						"generic": "",
+						"invalid": "",
+						"not_found": "",
+						"refused": "",
+						"unavailable": ""
+					}
+				},
 				"search_aria": "",
 				"search_placeholder": "",
 				"status": {
@@ -1884,10 +2003,15 @@
 					"dismissed": "Descartado",
 					"open": "Abierto"
 				},
-				"table_aria": "Reportes",
-				"title": "Cola de revisión"
+				"table_aria": "Reportes"
 			},
+			"settings_title": "",
 			"subtitle": "Los miembros denuncian un mensaje o a un usuario; tus moderadores revisan la denuncia.",
+			"tabs": {
+				"aria": "",
+				"queue": "",
+				"settings": ""
+			},
 			"title": "Reportes"
 		},
 		"roles": {

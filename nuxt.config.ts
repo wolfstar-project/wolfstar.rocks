@@ -419,17 +419,17 @@ export default defineNuxtConfig({
 		// Redirect-only OAuth entry point: its middleware immediately redirects to
 		// Discord, so prerendering only produces an empty redirect stub that fails
 		// html-validation (no <title>/<body>, missing lang). Never prerender it.
+		// The page sends a signed-in visitor to /app with its own `guest-only`
+		// middleware, not an `auth` rule: the module's rule throws when the
+		// session cannot be read, which blanked the page.
 		"/oauth/login": {
 			prerender: false,
 			robots: true,
-			auth: { only: "guest", redirectTo: "/app" },
 		},
 		// `/login` is an alias of `/oauth/login`, but route rules match on the
-		// requested path, so the guest rule has to be repeated here or signed-in
-		// users hitting /login get bounced back to Discord.
+		// requested path, so the rule has to be repeated here.
 		"/login": {
 			prerender: false,
-			auth: { only: "guest", redirectTo: "/app" },
 		},
 		// The dashboard is one client-rendered page; the guild it shows is app
 		// state, so nothing about it is prerenderable or worth indexing.

@@ -169,6 +169,7 @@
 		"typescript": "6.0.3",
 		"vite-doctor": "0.8.0",
 		"vitest": "catalog:vite-plus",
+		"vize": "1.0.0-alpha.2",
 		"vue-i18n-extract": "2.0.7",
 		"vue-tsc": "3.3.9",
 		"wrangler": "4.175.0",

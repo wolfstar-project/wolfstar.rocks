@@ -65,6 +65,16 @@ minimumReleaseAgeExclude:
     - "@wolfstar/experiments@0.1.1"
     - "@storybook-vue/nuxt@11.0.0"
     - "@redstardev/nuxt-msw@2.0.0 || 2.2.0"
+    - "@vizejs/native-darwin-arm64@1.0.0-alpha.2"
+    - "@vizejs/native-darwin-x64@1.0.0-alpha.2"
+    - "@vizejs/native-linux-arm64-gnu@1.0.0-alpha.2"
+    - "@vizejs/native-linux-arm64-musl@1.0.0-alpha.2"
+    - "@vizejs/native-linux-x64-gnu@1.0.0-alpha.2"
+    - "@vizejs/native-linux-x64-musl@1.0.0-alpha.2"
+    - "@vizejs/native-win32-arm64-msvc@1.0.0-alpha.2"
+    - "@vizejs/native-win32-x64-msvc@1.0.0-alpha.2"
+    - "@vizejs/native@1.0.0-alpha.2"
+    - vize@1.0.0-alpha.2
 
 overrides:
     # Storybook renders MDX in React even for Vue stories. React and React DOM

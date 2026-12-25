@@ -4,7 +4,7 @@
 		:title="ts('guild_settings.setup.title', { name: serverName })"
 		:description="ts('guild_settings.setup.description')"
 		:content="{
-			onInteractOutside: (event) => event.preventDefault(),
+			onInteractOutside: (event: Event) => event.preventDefault(),
 			onOpenAutoFocus: focusHeading,
 		}"
 		:ui="{

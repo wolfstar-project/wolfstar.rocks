@@ -75,6 +75,11 @@ minimumReleaseAgeExclude:
     - "@vizejs/native-win32-x64-msvc@1.0.0-alpha.2"
     - "@vizejs/native@1.0.0-alpha.2"
     - vize@1.0.0-alpha.2
+    - "@vizejs/nuxt-lint-config@1.0.0-alpha.2"
+    - "@vizejs/nuxt@1.0.0-alpha.2"
+    - "@vizejs/unplugin@1.0.0-alpha.2"
+    - "@vizejs/vite-plugin-musea@1.0.0-alpha.2"
+    - "@vizejs/vite-plugin@1.0.0-alpha.2"
 
 overrides:
     # Storybook renders MDX in React even for Vue stories. React and React DOM

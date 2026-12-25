@@ -33,8 +33,8 @@
 
 		<template #item-leading="{ item }">
 			<img
-				v-if="byValue.get(item.value)?.flag"
-				:src="byValue.get(item.value)?.flag"
+				v-if="findOption(item)?.flag"
+				:src="findOption(item)?.flag"
 				alt=""
 				width="22"
 				height="15"
@@ -43,11 +43,8 @@
 		</template>
 
 		<template #item-trailing="{ item }">
-			<span
-				v-if="byValue.get(item.value)?.note"
-				class="font-mono text-[0.6875rem] text-muted"
-			>
-				{{ byValue.get(item.value)?.note }}
+			<span v-if="findOption(item)?.note" class="font-mono text-[0.6875rem] text-muted">
+				{{ findOption(item)?.note }}
 			</span>
 		</template>
 
@@ -86,6 +83,17 @@ const { ts } = useI18n();
 const items = computed(() => options.map(({ label, value }) => ({ label, value })));
 const byValue = computed(() => new Map(options.map((option) => [option.value, option])));
 const current = computed(() => byValue.value.get(model.value));
+
+function findOption(item: unknown) {
+	if (
+		typeof item === "object" &&
+		item !== null &&
+		"value" in item &&
+		typeof item.value === "string"
+	) {
+		return byValue.value.get(item.value);
+	}
+}
 </script>
 
 <style scoped>

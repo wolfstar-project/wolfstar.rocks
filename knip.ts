@@ -12,6 +12,7 @@ const config: KnipConfig = {
 				"server/early-plugins/*.ts",
 				"shared/utils/storage/cloudflare-kv-fallback.ts",
 				"taze.config.ts",
+				"vize-lint.config.ts",
 				"modules/**/*.ts",
 				".lighthouserc.cjs",
 				"lighthouse-setup.cjs",

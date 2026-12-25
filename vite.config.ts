@@ -83,7 +83,10 @@ export default defineConfig({
 	run: {
 		tasks: {
 			"lint": {
-				command: "vp lint && vp fmt --check",
+				command: "vp lint && vp run lint:vue && vp fmt --check",
+			},
+			"lint:vue": {
+				command: 'vize lint --config vize-lint.config.ts "app/**/*.vue"',
 			},
 			"lint:type-aware": {
 				// tsgolint (typescript-go) doesn't resolve `.vue` module imports, so

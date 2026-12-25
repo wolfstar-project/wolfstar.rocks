@@ -49,6 +49,7 @@ export default defineNuxtConfig({
 
 	// Modules configuration
 	modules: [
+		"@vizejs/nuxt",
 		"@nuxt/ui",
 		"@nuxt/content",
 		// Nuxt Studio works in development and production (Git publish needs prod).
@@ -80,6 +81,11 @@ export default defineNuxtConfig({
 			},
 		],
 	],
+	vize: {
+		// Vize alpha emits invalid CSS for some scoped Tailwind rules.
+		compiler: process.env.VIZE_COMPILER === "1",
+		lint: false,
+	},
 
 	// @redstardev/nuxt-msw. The module stays registered when off, so `defineNuxtMswWorkerOption`
 	// still types; `enable` decides whether the worker starts. `testUtils` stays off: the Nuxt test

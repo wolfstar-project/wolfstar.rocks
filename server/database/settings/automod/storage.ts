@@ -1,6 +1,7 @@
 import type { Database, Models } from "#server/database/prisma";
 import type { Snowflake } from "discord-api-types/v10";
 import { isRowId } from "#server/database/settings/ids";
+import { withoutNulls } from "#server/database/settings/lists";
 import {
 	normalizeAutoModerationHardAction,
 	normalizeAutoModerationRuleEscalation,
@@ -24,8 +25,8 @@ function toRule(row: Pick<Row, keyof AutoModerationRuleData | "id" | "guildId">)
 		hardActionDuration: row.hardActionDuration,
 		thresholdMaximum: row.thresholdMaximum,
 		thresholdDuration: row.thresholdDuration,
-		ignoredRoles: row.ignoredRoles.map(String),
-		ignoredChannels: row.ignoredChannels.map(String),
+		ignoredRoles: withoutNulls(row.ignoredRoles).map(String),
+		ignoredChannels: withoutNulls(row.ignoredChannels).map(String),
 		options: normalizeAutoModerationRuleOptions(row.type, row.options),
 		escalation: normalizeAutoModerationRuleEscalation(row.escalation),
 		escalationDuration: row.escalationDuration,

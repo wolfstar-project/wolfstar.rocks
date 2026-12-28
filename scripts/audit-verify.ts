@@ -15,17 +15,18 @@
 
 import type { Contract } from "../server/database/generated/prisma/contract.js";
 import type { PersistedAuditRow } from "../shared/audit/persisted.js";
+import { typedJsonRuntime } from "#typed-json/runtime";
 import postgres from "@prisma/orm-postgres/runtime";
-import { typedRuntimeDescriptor } from "prisma-orm-extension-typed-json/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
 import contractJson from "../server/database/generated/prisma/contract.json" with { type: "json" };
 import { timestampStringToDate } from "../server/utils/timestamp-string.js";
 import { verifyPersistedAuditChain } from "../shared/audit/persisted.js";
 
-const db = postgres<Contract>({
+const db = postgres({
 	url: process.env.DATABASE_URL || undefined,
-	contractJson,
+	contract: contractFromJson<Contract>(contractJson),
 	// The contract's typed-JSON columns need their runtime codecs registered.
-	extensions: [typedRuntimeDescriptor],
+	extensions: [typedJsonRuntime],
 });
 
 type AuditEventRow = Awaited<ReturnType<typeof db.orm.public.AuditEvent.all>>[number];

@@ -1,5 +1,9 @@
-import { defineConfig as definePostgresConfig } from "@prisma/orm-postgres/config";
-import { typedExtensionDescriptor } from "prisma-orm-extension-typed-json/control";
+import { typedJsonControl } from "#typed-json/control";
+import {
+	defineConfig as definePostgresConfig,
+	postgres15,
+	postgresDriver,
+} from "@prisma/orm-postgres/config";
 import { definePrismaConfig } from "prisma/config";
 import "dotenv/config";
 
@@ -15,10 +19,14 @@ export default definePrismaConfig({
 	orm: definePostgresConfig({
 		// The bot's own contract, read straight from its repository: the
 		// `vendor/wolfstar` submodule pins the commit this app is built against.
-		contract: "vendor/wolfstar/projects/database/src/contract.prisma",
+		contract: {
+			path: "vendor/wolfstar/projects/database/src/contract.prisma",
+			// The ones of the bot's own config: the oldest PostgreSQL a deployed database runs.
+			requiredCapabilities: [...postgres15, ...postgresDriver],
+		},
 		// Gitignored: regenerate with `pnpm prisma:generate`.
 		output: "server/database/generated/prisma",
-		extensions: [typedExtensionDescriptor],
+		extensions: [typedJsonControl],
 		db: {
 			// Use process.env so non-Prisma tools (knip) can load this file without DATABASE_URL
 			connection: process.env.DATABASE_URL ?? "",

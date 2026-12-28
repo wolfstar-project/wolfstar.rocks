@@ -72,7 +72,7 @@ type SettingValue<Value, Kind extends ColumnKind> = Kind extends "snowflake"
 				? boolean
 				: never
 			: Value extends ReadonlyArray<infer Element>
-				? NonNullable<Element>[]
+				? Element[]
 				: Value;
 
 type ColumnEntries<Table extends TableName> = Record<

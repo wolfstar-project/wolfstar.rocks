@@ -16,6 +16,7 @@ import {
 	type TableName,
 } from "#server/database/settings/columns";
 import { getDefaultGuildSettings } from "#server/database/settings/constants";
+import { withoutNulls } from "#server/database/settings/lists";
 
 const StoredKeys = Object.keys(Columns) as StoredKey[];
 const ColumnsByKey: Record<StoredKey, Column> = Columns;
@@ -46,7 +47,7 @@ function toSetting(kind: ColumnKind, value: unknown): unknown {
 			return value === null || value === undefined ? null : String(value);
 		}
 		case "snowflakes": {
-			return (value as readonly bigint[]).map(String);
+			return withoutNulls(value as readonly (bigint | null)[]).map(String);
 		}
 		case "boolean": {
 			return value === true;

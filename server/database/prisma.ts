@@ -1,40 +1,58 @@
 import type { Contract, Models } from "#server/database/generated/prisma/contract";
+import type { SqlMiddleware } from "@prisma/orm-family-sql/runtime";
 import { AsyncLocalStorage } from "node:async_hooks";
 import contractJson from "#server/database/generated/prisma/contract.json" with { type: "json" };
-import { lints } from "@prisma/orm-postgres/family-runtime";
+import { typedJsonRuntime } from "#typed-json/runtime";
 import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
 import { useRequest } from "nitro/context";
 import { H3Event } from "nitro/h3";
-import { typedRuntimeDescriptor } from "prisma-orm-extension-typed-json/runtime";
 import { runtime } from "std-env";
+
+/**
+ * Refuses a `DELETE` or an `UPDATE` without a `WHERE` before it reaches the database, as the bot's client does. The ORM
+ * does it by itself, the SQL builder (`db.sql`) does not since Prisma 8.0 removed `lints()`. The text of a raw query is
+ * not read.
+ */
+const requireWhere: SqlMiddleware = {
+	name: "require-where",
+	familyId: "sql",
+	async beforeEncode({ ast }) {
+		if ((ast?.kind === "delete" || ast?.kind === "update") && ast.where === undefined) {
+			throw new Error(
+				`Refused ${ast.kind === "delete" ? "a DELETE" : "an UPDATE"} without a WHERE: it would reach every row of the table.`,
+			);
+		}
+	},
+};
 
 /**
  * Prisma ORM 8 client for the database this app shares with the WolfStar bot.
  *
  * Wired the way the bot's `projects/database` package wires its own
  * (wolfstar-project/wolfstar, V7): the same contract, the typed-JSON extension
- * for the columns that hold structured values, and the lint middleware.
+ * for the columns that hold structured values, and the guard of the writes.
  */
 export function createDatabase(
 	url: string | undefined,
-	options: { idleTimeoutMillis?: number; verifyMarker?: false } = {},
+	options: { idleTimeoutMillis?: number; verifyContractSignature?: false } = {},
 ) {
-	const { idleTimeoutMillis, verifyMarker } = options;
-	return postgres<Contract>({
+	const { idleTimeoutMillis, verifyContractSignature } = options;
+	return postgres({
 		// `undefined`, never `""`: the factory connects lazily and accepts a missing
 		// URL (it only throws once a query needs a connection), but it rejects an
 		// empty string outright. Prerendering imports this module at build time,
 		// where `DATABASE_URL` is not set.
 		url,
-		contractJson,
-		extensions: [typedRuntimeDescriptor],
-		// Refuses a `DELETE` or an `UPDATE` without a `WHERE` before it reaches the database:
-		middleware: [lints()],
-		...(idleTimeoutMillis === undefined ? {} : { poolOptions: { idleTimeoutMillis } }),
+		// The options are written out, never spread: a spread hides one Prisma renamed from the type check.
+		contract: contractFromJson<Contract>(contractJson),
+		extensions: [typedJsonRuntime],
+		middleware: [requireWhere],
+		poolOptions: { idleTimeoutMillis },
 		// By default the first query of a client waits for three others that check the database
 		// against the contract (`information_schema.tables`, `information_schema.columns` and
-		// `prisma_contract.marker`). A client per request pays them on every request:
-		...(verifyMarker === undefined ? {} : { verifyMarker }),
+		// `prisma.signatures`). A client per request pays them on every request:
+		verifyContractSignature,
 	});
 }
 

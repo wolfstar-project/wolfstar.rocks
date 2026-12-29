@@ -12,6 +12,7 @@ import type {
 } from "#shared/utils/onboarding";
 import type { Snowflake } from "discord-api-types/v10";
 import { db, type Database, type Models } from "#server/database/prisma";
+import { withoutNulls } from "#server/database/settings/lists";
 import { notifyGuildSettingsUpdate } from "#server/database/settings/notify";
 import { asTimestampString, timestampStringToDate } from "#server/utils/timestamp-string";
 
@@ -40,7 +41,7 @@ function toTimestamp(milliseconds: number) {
 /** A stage as the dashboard reads it, from its row. */
 function toStage(row: StageRow): OnboardingStage {
 	return {
-		answers: [...row.answers],
+		answers: withoutNulls(row.answers),
 		challenge: row.challenge,
 		createdAt: timestampStringToDate(row.createdAt).getTime(),
 		enabled: row.enabled,

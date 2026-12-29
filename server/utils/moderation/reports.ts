@@ -2,6 +2,7 @@ import type { db } from "#server/database/prisma";
 import type { ReportEntry } from "#shared/types/report";
 import type { ResultType } from "@prisma/orm-postgres/components/runtime";
 import type { APIGuildMember } from "discord-api-types/v10";
+import { withoutNulls } from "#server/database/settings/lists";
 import { fallbackMember } from "#server/utils/audit/resolve-members";
 import { timestampStringToUtcIso } from "#server/utils/timestamp-string";
 
@@ -38,7 +39,7 @@ export function mapReportRow(row: ReportRow, members: Map<string, APIGuildMember
 			reporterId === null ? null : (members.get(reporterId) ?? fallbackMember(reporterId)),
 		reason: row.reason,
 		content: row.content,
-		attachments: [...row.attachments],
+		attachments: withoutNulls(row.attachments),
 		channelId: row.channelId === null ? null : String(row.channelId),
 		messageId: row.messageId === null ? null : String(row.messageId),
 		status: row.status,

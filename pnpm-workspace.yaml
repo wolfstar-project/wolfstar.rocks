@@ -82,11 +82,6 @@ overrides:
     "@unhead/bundler": 3.5.5
     unhead: 3.5.5
     sharp: 0.35.6
-    # prisma-orm-extension-typed-json is only published for rc.5: run it on the rc.13 packs the
-    # contract needs, exactly as the bot does (wolfstar-project/wolfstar, V7).
-    prisma-orm-extension-typed-json>@prisma/orm-family-sql: 8.0.0-rc.13
-    prisma-orm-extension-typed-json>@prisma/orm-framework: 8.0.0-rc.13
-    "@prisma/orm-target-postgres": 8.0.0-rc.13
     typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
     vite: catalog:vite-plus
     vitest: catalog:vite-plus
@@ -115,7 +110,6 @@ patchedDependencies:
     "@i18n-micro/path-strategy@^2.1.0": patches/@i18n-micro__path-strategy@2.1.0.patch
     nuxt-i18n-micro@^4.1.4: patches/nuxt-i18n-micro@4.1.7.patch
     ocache@^0.3.2: patches/ocache@0.3.2.patch
-    prisma-orm-extension-typed-json: patches/prisma-orm-extension-typed-json.patch
     "@nuxt/test-utils@^4.5.0": patches/@nuxt__test-utils@4.5.0.patch
 permissions:
     "@cloudflare/oxlint-config":

@@ -18,8 +18,7 @@ import {
 	type WarnThresholdData,
 } from "#shared/utils/warn-thresholds";
 import { useLogger, withAuditMethods } from "evlog";
-import { getRouterParam } from "nuxt/server";
-import { createError as createH3Error } from "nuxt/server";
+import { getRouterParam, createError as createH3Error } from "nuxt/server";
 
 /**
  * `authorize` hook of the warning threshold routes: who asks has to manage the

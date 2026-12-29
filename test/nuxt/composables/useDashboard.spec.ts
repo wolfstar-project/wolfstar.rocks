@@ -1,5 +1,4 @@
-import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 

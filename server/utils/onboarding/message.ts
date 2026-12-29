@@ -1,8 +1,8 @@
 import type { OnboardingChange, OnboardingStore } from "#server/utils/onboarding/store";
 import type { API } from "@discordjs/core/http-only";
-import type { Snowflake } from "discord-api-types/v10";
 import { DiscordAPIError } from "@discordjs/rest";
 import {
+	type Snowflake,
 	ButtonStyle,
 	ComponentType,
 	MessageFlags,

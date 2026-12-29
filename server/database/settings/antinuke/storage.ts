@@ -1,6 +1,7 @@
 import type { Database, Models } from "#server/database/prisma";
 import type { Snowflake } from "discord-api-types/v10";
 import { isRowId } from "#server/database/settings/ids";
+import { withoutNulls } from "#server/database/settings/lists";
 import { timestampStringToUtcIso } from "#server/utils/timestamp-string";
 import {
 	readAntiNukeIncidentEntries,
@@ -49,7 +50,7 @@ function toIncident(row: IncidentRow): AntiNukeIncidentView {
 		resolution: row.resolution,
 		resolvedAt: row.resolvedAt === null ? null : timestampStringToUtcIso(row.resolvedAt),
 		resolvedBy: toSnowflake(row.resolvedBy),
-		takenRoles: row.takenRoles.map(String),
+		takenRoles: withoutNulls(row.takenRoles).map(String),
 	};
 }
 
@@ -121,7 +122,7 @@ export async function removeAntiNukePolicy(
  */
 export async function fetchAntiNukeImmuneUsers(orm: Orm, guildId: Snowflake): Promise<string[]> {
 	const row = await orm.public.GuildAntiNuke.first({ id: BigInt(guildId) });
-	return row ? row.immuneUsers.map(String) : [];
+	return row ? withoutNulls(row.immuneUsers).map(String) : [];
 }
 
 /**

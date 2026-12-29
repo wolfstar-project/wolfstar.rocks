@@ -17,7 +17,7 @@
 			"enabled": false
 		},
 		{
-			"description": "The Prisma packages follow the bot's contract (vendor/wolfstar). A newer rc breaks the typed-json contract pack. Bump them with the submodule.",
+			"description": "The Prisma packages follow the bot's contract (vendor/wolfstar). Another release can compute another hash for the same contract. Bump them with the submodule.",
 			"matchPackageNames": ["prisma", "/^@prisma//"],
 			"enabled": false
 		},

@@ -58,7 +58,7 @@ const config: KnipConfig = {
 			 * own test and config files must not be picked up as entries of this app. */
 			// newt/ui components are copied whole from its registry, including the
 			// parts and variants this app does not use yet.
-			ignore: ["vendor/**", "app/components/ui/**"],
+			ignore: ["vendor/**", "app/components/ui/**", "server/database/typed-json/**"],
 			ignoreDependencies: [
 				/** Nuxt 4.7 no longer installs DevTools; `devtools.enabled` in nuxt.config.ts loads it */
 				"@nuxt/devtools",

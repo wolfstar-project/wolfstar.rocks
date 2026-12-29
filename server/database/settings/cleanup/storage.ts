@@ -1,5 +1,6 @@
 import type { Database, Models } from "#server/database/prisma";
 import type { Snowflake } from "discord-api-types/v10";
+import { withoutNulls } from "#server/database/settings/lists";
 import { asTimestampString, timestampStringToUtcIso } from "#server/utils/timestamp-string";
 import {
 	AUTO_DELETE_ALLOW_KINDS,
@@ -46,7 +47,7 @@ function toAutoPurge(row: PurgeRow): AutoPurge {
 
 function toAutoDelete(row: DeleteRow): AutoDelete {
 	return {
-		allow: row.allow.filter((kind) => isAllowKind(kind)),
+		allow: withoutNulls(row.allow).filter((kind) => isAllowKind(kind)),
 		bots: row.bots,
 		channelId: String(row.channelId),
 		delay: row.delay,

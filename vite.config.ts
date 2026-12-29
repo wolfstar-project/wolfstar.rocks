@@ -398,6 +398,8 @@ export default defineConfig({
 			...(cloudflare.ignorePatterns ?? []),
 			/** The bot's repository (git submodule), linted by its own tooling */
 			"vendor/**",
+			// Kept identical to the bot's files (typed-json-pin.spec.ts):
+			"server/database/typed-json/**",
 			/** newt/ui components, copied from its registry: kept as written so `newtui diff` stays clean */
 			"app/components/ui/**",
 			".output/**",
@@ -636,6 +638,7 @@ export default defineConfig({
 		],
 		ignorePatterns: [
 			"vendor/",
+			"server/database/typed-json/",
 			"app/components/ui/",
 			"app/lib/utils.ts",
 			".nuxt/",

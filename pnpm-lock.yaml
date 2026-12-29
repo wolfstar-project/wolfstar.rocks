@@ -411,6 +411,9 @@ importers:
       ocache:
         specifier: 0.3.2
         version: 0.3.2(patch_hash=912bde292109b09b0200244d7b1823ddd950e5215c69eec5f22c214692def278)
+      ofetch:
+        specifier: ^1.5.1
+        version: 1.5.1
       reka-ui:
         specifier: 2.12.0
         version: 2.12.0(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))

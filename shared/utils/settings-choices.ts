@@ -34,6 +34,12 @@ export const SETTING_NUMBER_RANGES = {
 	// hour to a week (the bot's `JoinGuardCheckpointTimeoutLimits`).
 	joinGuardCheckpointTimeout: { maximum: 604_800, minimum: 0 },
 	joinGuardMinimumTrust: { maximum: 3, minimum: 1 },
+	// The bot's `AntiRaid*Limits`: joins, then seconds. Raid mode and the pause of
+	// invites last a day at most, and Discord takes six hours of slowmode at most.
+	antiRaidThreshold: { maximum: 200, minimum: 3 },
+	antiRaidWindow: { maximum: 600, minimum: 5 },
+	antiRaidDuration: { maximum: 86_400, minimum: 60 },
+	antiRaidSlowmode: { maximum: 21_600, minimum: 0 },
 } as const satisfies {
 	[Key in keyof GuildData]?: GuildData[Key] extends number
 		? { maximum: number; minimum: number }

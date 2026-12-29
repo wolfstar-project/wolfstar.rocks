@@ -88,11 +88,11 @@ import {
 	GuildCasesDetail,
 	GuildCasesEditForm,
 	GuildMemberPicker,
-	GuildReviewQueue,
 	GuildExternalModuleCard,
 	GuildServerRail,
 	GuildSettingsAccess,
 	GuildSettingsAntiNuke,
+	GuildSettingsAntiRaid,
 	GuildSettingsAppeals,
 	GuildSettingsAutoDelete,
 	GuildSettingsAutoMessage,
@@ -104,6 +104,8 @@ import {
 	GuildSettingsLogsBulkChannel,
 	GuildSettingsLogsSelectionBar,
 	GuildSettingsModeration,
+	GuildSettingsReports,
+	GuildReportsQueue,
 	GuildModerationWarnThresholds,
 	GuildOnboardingConflict,
 	GuildOnboardingStageEditor,
@@ -1689,6 +1691,46 @@ describe("component accessibility audits", () => {
 		});
 	});
 
+	describe("GuildSettingsAntiRaid", () => {
+		const GUILD_ID = "123456789012345678";
+
+		it.each([
+			["switched off", {}],
+			["on with both notices", { antiRaidEnabled: true, antiRaidLockdown: true }],
+			[
+				"on and ready",
+				{
+					antiRaidEnabled: true,
+					joinGuardCheckpoint: true,
+					moderationLockdownChannels: ["234567890123456789"],
+				},
+			],
+		])("should have no accessibility violations while %s", async (_state, settings) => {
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, settings));
+			const component = await mountSuspended(GuildSettingsAntiRaid);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
+	describe("GuildSettingsReports", () => {
+		const GUILD_ID = "123456789012345678";
+
+		it.each([
+			["switched off", { modulesReports: false }],
+			["switched on", { modulesReports: true }],
+		])("should have no accessibility violations while %s", async (_state, settings) => {
+			useActiveGuild().selectGuild(GUILD_ID);
+			useGuildData().setGuildData(createMockOauthFlattenedGuild({ id: GUILD_ID }));
+			useGuildSettings().setGuildSettings(createMockGuildData(GUILD_ID, settings));
+			const component = await mountSuspended(GuildSettingsReports);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+	});
+
 	describe("GuildSettingsModeration", () => {
 		it("should have no accessibility violations with a command response set", async () => {
 			const GUILD_ID = "123456789012345678";
@@ -1698,7 +1740,7 @@ describe("component accessibility audits", () => {
 				createMockGuildData(GUILD_ID, { messagesResponseBan: "{user} was banned." }),
 			);
 			const component = await mountSuspended(GuildSettingsModeration, {
-				global: { stubs: { GuildModerationWarnThresholds: true, GuildReviewQueue: true } },
+				global: { stubs: { GuildModerationWarnThresholds: true, GuildReportsQueue: true } },
 			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
@@ -2684,7 +2726,7 @@ describe("component accessibility audits", () => {
 		);
 	});
 
-	describe("GuildReviewQueue", () => {
+	describe("GuildReportsQueue", () => {
 		// Each test registers the queue's answer itself, so either runs alone.
 		beforeEach(() => {
 			server.use(
@@ -2705,6 +2747,23 @@ describe("component accessibility audits", () => {
 								status: "Open",
 								targetId: "223456789012345678",
 								targetTag: "loud-user",
+								moderatorId: null,
+								moderatorMember: null,
+								reporterId: "300000000000000001",
+								reporterMember: {
+									deaf: false,
+									flags: 0,
+									joined_at: "",
+									mute: false,
+									roles: [],
+									user: {
+										avatar: null,
+										discriminator: "0",
+										global_name: null,
+										id: "300000000000000001",
+										username: "flamey",
+									},
+								},
 							},
 						],
 						total: 1,
@@ -2718,23 +2777,27 @@ describe("component accessibility audits", () => {
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
 			);
-			const component = await mountSuspended(GuildReviewQueue);
+			const component = await mountSuspended(GuildReportsQueue);
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("should have no accessibility violations with the details of a report open", async () => {
+		it("should have no accessibility violations with a report open in the side panel", async () => {
 			useActiveGuild().selectGuild("123456789012345678");
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({ id: "123456789012345678", name: "WolfStar HQ" }),
 			);
-			const component = await mountSuspended(GuildReviewQueue);
+			const component = await mountSuspended(GuildReportsQueue, { attachTo: document.body });
 			await vi.waitFor(() => expect(component.find("tbody tr").exists()).toBe(true));
-			await component.get("tbody button[aria-expanded]").trigger("click");
-			await vi.waitFor(() => expect(component.find(".review-detail").exists()).toBe(true));
-			const results = await runAxe(component);
+			await component.get('tbody button[aria-haspopup="dialog"]').trigger("click");
+			await vi.waitFor(() =>
+				expect(document.querySelector('[role="dialog"] dl')).not.toBeNull(),
+			);
+			const panel = document.querySelector('[role="dialog"]');
+			const results = await runAxe(component, { include: panel ? [panel] : [] });
 			expect(results.violations).toEqual([]);
+			component.unmount();
 		});
 	});
 

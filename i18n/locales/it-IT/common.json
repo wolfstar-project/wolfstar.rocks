@@ -2,7 +2,7 @@
 	"$schema": "../../schemas/common.schema.json",
 	"a11y": {
 		"main_content": "Contenuto principale",
-		"opens_new_tab": "",
+		"opens_new_tab": "(si apre in una nuova scheda)",
 		"scroll_to_top": "Torna su",
 		"skip_to_content": "Vai al contenuto principale"
 	},
@@ -21,17 +21,17 @@
 			"tutorial": "Tutorial"
 		},
 		"copied": "Copiato negli appunti",
-		"copied_markdown_link_description": "L'indirizzo del post in Markdown è negli appunti.",
-		"copied_page_description": "Il post è negli appunti in Markdown.",
+		"copied_markdown_link_description": "L'indirizzo del post in formato Markdown è negli appunti.",
+		"copied_page_description": "Il post è negli appunti in formato Markdown.",
 		"copy_markdown_link": "Copia il link al Markdown",
 		"copy_options": "Apri le opzioni di copia",
 		"copy_page": "Copia pagina",
 		"copy_page_failed": "Copia non riuscita",
-		"copy_page_failed_description": "Impossibile caricare la pagina in Markdown. Controlla la connessione e riprova.",
+		"copy_page_failed_description": "Non è stato possibile caricare la pagina come Markdown. Controlla la connessione e riprova.",
 		"copy_url": "Copia URL",
 		"edit_article": "Modifica questo post",
 		"empty": {
-			"description": "Un post spiega perché qualcosa è cambiato. Il registro delle modifiche elenca cosa è cambiato.",
+			"description": "Un post spiega perché qualcosa è cambiato. Il changelog elenca cosa è cambiato.",
 			"title": "Ancora nessun post"
 		},
 		"feed_blog": "RSS del blog",
@@ -42,16 +42,16 @@
 		"link_copied_description": "L'indirizzo del post è negli appunti.",
 		"open_in": "Apri in {name}",
 		"posts": "Post",
-		"reading_finished": "Finito",
-		"reading_left": "{minutes} min rimasti",
+		"reading_finished": "Terminato",
+		"reading_left": "{minutes} min rimanenti",
 		"reading_time": "{minutes} min di lettura",
 		"release_history": "Cronologia delle versioni",
 		"rss": "RSS",
 		"share": "Condividi questo post",
 		"timeline": {
-			"newer": "Voci più recenti del registro delle modifiche",
-			"older": "Voci meno recenti del registro delle modifiche",
-			"view_all": "Vedi tutto il registro delle modifiche"
+			"newer": "Voci più recenti nel registro delle modifiche",
+			"older": "Voci meno recenti nel registro delle modifiche",
+			"view_all": "Visualizza il registro completo delle modifiche"
 		},
 		"toc": "In questa pagina",
 		"view_markdown": "Vedi come Markdown"
@@ -59,7 +59,7 @@
 	"changelog": {
 		"description": "Segui ogni versione, miglioramento e correzione del WolfStar Project.",
 		"empty": "Ancora nessuna voce nel registro delle modifiche",
-		"entries": "Voci del registro delle modifiche",
+		"entries": "Voci nel registro delle modifiche",
 		"github_releases": "Versioni su GitHub",
 		"kind": {
 			"fixed": "Corretto",
@@ -109,7 +109,7 @@
 		"site_footer": "Piè di pagina del sito",
 		"social_links": "Link social",
 		"support_server": "Server di supporto",
-		"tagline": "Un'app di moderazione Discord completamente personalizzabile e multilingue. Gratis per sempre, open source.",
+		"tagline": "Un'app di moderazione per Discord completamente personalizzabile e multilingue. Gratis per sempre, open source.",
 		"terms": "Termini di utilizzo",
 		"x_aria": "Segui WolfStar su X - si apre in una nuova scheda"
 	},
@@ -132,7 +132,7 @@
 	},
 	"nav": {
 		"advanced_logging": "Logging avanzato",
-		"advanced_logging_description": "Traccia e registra gli eventi nel tuo server",
+		"advanced_logging_description": "Monitora e registra gli eventi nel tuo server",
 		"applications": "Applicazioni",
 		"changelog": "Registro delle modifiche",
 		"commands": "Comandi",
@@ -142,7 +142,7 @@
 		"mobile_menu": "Menu mobile",
 		"mobile_navigation": "Navigazione mobile",
 		"moderation_logs": "Log di moderazione",
-		"moderation_logs_description": "Cronologia di moderazione ricercabile per ogni azione",
+		"moderation_logs_description": "Cronologia di moderazione consultabile per ogni azione",
 		"moderation_tools": "Strumenti di moderazione",
 		"moderation_tools_description": "Strumenti per aiutarti a moderare il tuo server",
 		"staryl_description": "Aggiornamenti social per Discord",
@@ -155,10 +155,10 @@
 	"translation_status": {
 		"description": "Controlla quanto è completa ogni lingua e contribuisci con le stringhe mancanti.",
 		"generated_at": "Ultima generazione {date}",
-		"no_data": "Lo stato delle traduzioni non è ancora disponibile. Genera la dashboard Lunaria per crearlo.",
-		"progress_by_locale": "Progresso per lingua",
+		"no_data": "Lo stato della traduzione non è ancora disponibile. Crea la dashboard Lunaria per generarlo.",
+		"progress_by_locale": "Avanzamento per lingua",
 		"source_locale": "Lingua di origine",
-		"title": "Stato delle traduzioni"
+		"title": "Stato della traduzione"
 	},
 	"updates": {
 		"description": "Cosa è cambiato nel WolfStar Project, e perché.",

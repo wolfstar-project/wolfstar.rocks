@@ -36,6 +36,7 @@ const { localizeAuthError } = useAuthErrorMessage();
 
 definePageMeta({
 	alias: ["/login"],
+	middleware: ["guest-only"],
 	viewTransition: false,
 });
 

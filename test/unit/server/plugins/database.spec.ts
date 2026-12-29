@@ -56,7 +56,7 @@ describe("the database plugin on Cloudflare Workers", () => {
 
 		expect(mocks.createDatabase).toHaveBeenCalledWith("postgres://hyperdrive", {
 			idleTimeoutMillis: 0,
-			verifyMarker: false,
+			verifyContractSignature: false,
 		});
 		expect(event.context.database).toStrictEqual({ url: "postgres://hyperdrive" });
 	});

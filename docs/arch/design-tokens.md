@@ -28,7 +28,13 @@ Files added to `ALLOW_LIST` in the test are permanently exempt. Current exemptio
 
 `@nuxtjs/color-mode` applies `data-theme` (and the matching class) from an inline script, so with JavaScript disabled the html element carries no theme at all. Theme-conditional CSS must therefore go through the `theme-light`/`theme-dark` custom variants declared in `app/assets/css/main.css` — `@variant theme-dark { … }`, never a bare `[data-theme="dark"] & { … }` — because those variants also resolve the attribute-less state from `prefers-color-scheme`. Tailwind's own `dark:` variant is redefined alongside them and must stay identical to `theme-dark`.
 
-Only one DaisyUI theme may declare `default: true` (`light`): two defaults both emit `:where(:root)`, so the last one silently wins wherever no `data-theme` is set. `dark` stays reachable through `prefersdark: true`. `test/unit/design-tokens/theme-fallback.test.ts` enforces all of the above.
+The themes are plain CSS in `app/assets/css/main.css`. Only one block that matches `:where(:root)` may set the surfaces (`--color-base-*`): with two, the last one wins wherever no `data-theme` is set. A root with no theme takes the dark surfaces under a dark system preference, through `@media (prefers-color-scheme: dark) { :root:not([data-theme]) }`. `test/unit/design-tokens/theme-fallback.test.ts` enforces all of the above.
+
+Light mode (`data-theme="light"`) uses daisyUI's stock light palette, not the palette of a root with no theme. The page showed that palette while daisyUI was loaded, and the port keeps it. Making the two palettes one is a design decision for a change of its own.
+
+## Component classes
+
+The `btn`, `badge`, `link`, `tab`, `toast`, `tooltip`, `avatar`, `mask` and `skeleton` classes that `app/themes` uses are Tailwind utilities in `app/assets/css/components.css`, ported from daisyUI 5.8.3. Their rules sit in the nested `kit.*` layers inside `utilities`, so a plain utility class on the same element always wins. Port another daisyUI class there only when a theme needs it.
 
 ## Token Reference
 

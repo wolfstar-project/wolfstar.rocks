@@ -1226,7 +1226,7 @@ onMounted(() => {
 	--mana-chat-input-border: var(--showcase-discord-chrome-border);
 
 	/*
-	 * Neutralize DaisyUI / Nuxt UI theme surfaces inside the mock so embeds,
+	 * Neutralize the theme and Nuxt UI surfaces inside the mock so embeds,
 	 * containers, messages, and chat take Discord's colours and never a warm
 	 * page tint via --color-base-* or --discord-surface; the text follows them.
 	 */

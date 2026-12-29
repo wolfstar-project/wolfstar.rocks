@@ -208,6 +208,59 @@
 			"switch_aria": "",
 			"title": ""
 		},
+		"antiraid": {
+			"alerts": {
+				"log": "",
+				"log_help": "",
+				"no_role": "",
+				"not_logged": "",
+				"role": "",
+				"role_help": "",
+				"title": ""
+			},
+			"detection": {
+				"duration": "",
+				"duration_help": "",
+				"threshold": "",
+				"threshold_help": "",
+				"title": "",
+				"window": "",
+				"window_help": ""
+			},
+			"form_aria": "",
+			"manual_help": "",
+			"notices": {
+				"channels_action": "",
+				"channels_description": "",
+				"channels_title": "",
+				"checkpoint_action": "",
+				"checkpoint_description": "",
+				"checkpoint_title": ""
+			},
+			"off_summary": "",
+			"on_summary": "",
+			"response": {
+				"help": "",
+				"kick": "",
+				"kick_help": "",
+				"lockdown": "",
+				"lockdown_help": "",
+				"native_block": "",
+				"native_block_help": "",
+				"raise_verification": "",
+				"raise_verification_help": "",
+				"slowmode": "",
+				"slowmode_help": "",
+				"title": ""
+			},
+			"subtitle": "",
+			"switch_aria": "",
+			"title": "",
+			"units": {
+				"members": "",
+				"seconds": ""
+			}
+		},
 		"appeals": {
 			"appealable_title": "",
 			"case_types": {
@@ -1606,6 +1659,7 @@
 			"configure": "",
 			"descriptions": {
 				"antinuke": "",
+				"antiraid": "",
 				"appeals": "",
 				"autodelete": "",
 				"automessage": "",
@@ -1616,6 +1670,7 @@
 				"joinguard": "",
 				"moderation": "",
 				"onboarding": "",
+				"reports": "",
 				"roles": "",
 				"social": ""
 			},
@@ -1844,12 +1899,13 @@
 			"blocked_help": "",
 			"blocked_title": "",
 			"blocked_too_many": "",
+			"form_aria": "",
 			"module_description": "",
-			"module_title": "",
+			"module_form_aria": "",
 			"queue": {
 				"columns": {
-					"details": "",
 					"filed": "",
+					"moderator": "",
 					"reason": "",
 					"status": "",
 					"target": ""
@@ -1858,24 +1914,87 @@
 					"actioned": "",
 					"actioned_case": "",
 					"attachments": "",
+					"closed_by": "",
+					"description": "",
 					"dismissed": "",
 					"member": "",
 					"message": "",
+					"open_case": "",
 					"open_message": "",
+					"other_reports": "",
 					"outcome": "",
-					"reason": ""
+					"reporter": "",
+					"reporter_anonymous": "",
+					"reason": "",
+					"title": ""
 				},
-				"details_toggle": "",
+				"details_open": "",
 				"empty_description": "",
+				"empty_filter_description": "",
 				"empty_search_description": "",
 				"empty_search_title": "",
 				"empty_status_description": "",
 				"empty_status_title": "",
 				"empty_title": "",
-				"filter_aria": "",
+				"filters": {
+					"kind": "",
+					"member": "",
+					"status": ""
+				},
+				"kind": {
+					"all": "",
+					"member": "",
+					"message": ""
+				},
 				"load_failed": "",
 				"refresh": "",
 				"retry": "",
+				"review": {
+					"take_action": "",
+					"dismiss": "",
+					"take_action_title": "",
+					"dismiss_title": "",
+					"take_action_description": "",
+					"dismiss_description": "",
+					"action_legend": "",
+					"actions": {
+						"warn": "",
+						"timeout": "",
+						"mute": "",
+						"kick": "",
+						"softban": "",
+						"ban": "",
+						"note": ""
+					},
+					"duration": "",
+					"duration_hint": "",
+					"duration_placeholder": "",
+					"reason": "",
+					"reason_hint": "",
+					"staff_note": "",
+					"staff_note_hint": "",
+					"notify": "",
+					"notify_hint": "",
+					"delete_message": "",
+					"block_reporter": "",
+					"block_reporter_hint": "",
+					"cancel": "",
+					"confirm_action": "",
+					"confirm_dismiss": "",
+					"done_action": "",
+					"done_action_no_case": "",
+					"done_dismiss": "",
+					"warnings": "",
+					"errors": {
+						"closed": "",
+						"forbidden": "",
+						"generic": "",
+						"invalid": "",
+						"not_found": "",
+						"refused": "",
+						"unavailable": ""
+					}
+				},
 				"search_aria": "",
 				"search_placeholder": "",
 				"status": {
@@ -1884,10 +2003,15 @@
 					"dismissed": "",
 					"open": ""
 				},
-				"table_aria": "",
-				"title": ""
+				"table_aria": ""
 			},
+			"settings_title": "",
 			"subtitle": "",
+			"tabs": {
+				"aria": "",
+				"queue": "",
+				"settings": ""
+			},
 			"title": ""
 		},
 		"roles": {

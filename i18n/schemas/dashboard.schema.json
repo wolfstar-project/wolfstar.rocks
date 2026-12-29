@@ -532,6 +532,9 @@
 						"antinuke": {
 							"type": "string"
 						},
+						"antiraid": {
+							"type": "string"
+						},
 						"appeals": {
 							"type": "string"
 						},
@@ -578,6 +581,9 @@
 							"type": "string"
 						},
 						"overview": {
+							"type": "string"
+						},
+						"reports": {
 							"type": "string"
 						},
 						"roles": {
@@ -1044,6 +1050,9 @@
 						}
 					},
 					"additionalProperties": false
+				},
+				"open_failed": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false

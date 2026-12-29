@@ -99,42 +99,25 @@ describe("moderation guild settings", () => {
 
 		expect(wrapper.text()).toContain("Moderation");
 		expect(wrapper.text()).toContain(
-			"Where cases are logged, which manual actions open one, and how member reports are reviewed.",
+			"Where cases are logged and which manual actions open one.",
 		);
 	});
 
-	// Reports are set up next to the cases they can close into, not on a page
-	// of their own; the warning thresholds, written at once, and the queue of
-	// filed reports follow them.
-	it("groups the settings into cards, then the thresholds and the review queue", async () => {
+	// The reports have a section of their own; the warning thresholds, written
+	// at once, follow the cards.
+	it("groups the settings into cards, then the thresholds", async () => {
 		const wrapper = await mountSuspended(Moderation);
 
 		await nextTick();
 
 		const headings = wrapper.findAll("section h2").map((heading) => heading.text());
-		expect(headings).toHaveLength(6);
-		expect(headings).toEqual(
-			expect.arrayContaining([
-				"Cases",
-				"Lockdown",
-				"Command responses",
-				"Reports",
-				"Warning thresholds",
-				"Review queue",
-			]),
-		);
-		const sectionTitled = (title: string) =>
-			wrapper
-				.findAll("section")
-				.find(
-					(section) => section.find("h2").exists() && section.find("h2").text() === title,
-				);
-		const cases = sectionTitled("Cases");
-		const reports = sectionTitled("Reports");
+		expect(headings).toEqual(["Cases", "Lockdown", "Command responses", "Warning thresholds"]);
+		const cases = wrapper
+			.findAll("section")
+			.find(
+				(section) => section.find("h2").exists() && section.find("h2").text() === "Cases",
+			);
 		expect(cases?.text()).toContain("Moderation Logs");
-		expect(reports?.text()).toContain("Reports Channel");
-		expect(reports?.text()).toContain("Notified Role");
-		expect(reports?.text()).toContain("Anonymous Reports");
 	});
 
 	it("initializes toggle states from guildSettings", async () => {
@@ -308,19 +291,4 @@ describe("moderation guild settings", () => {
 
 		expect(wrapper.text()).toContain("A lockdown takes at most 25 channels.");
 	});
-
-	it("says when more blocked reporters are picked than the settings keep", async () => {
-		mockGuildSettings.value = createMockGuildData("123456789012345678", {
-			reportsBlockedUsers: Array.from({ length: 251 }, (_, index) =>
-				String(100_000_000_000_000_000n + BigInt(index)),
-			),
-		});
-		const wrapper = await mountSuspended(Moderation);
-
-		await nextTick();
-		await nextTick();
-
-		expect(wrapper.text()).toContain("At most 250 members can be blocked.");
-		// 251 member chips take a few seconds to draw on a busy runner.
-	}, 20_000);
 });

@@ -5,6 +5,7 @@
 		:label
 		:description="tooltipTitle"
 		:options
+		:resolved
 		kind="channel"
 		:disabled
 		:empty-label="emptyLabel"
@@ -12,6 +13,7 @@
 		:search-placeholder="searchPlaceholder"
 		:count-label="countLabel"
 		:one-at-a-time="layout === 'add'"
+		:category-toggle
 		@update:model-value="
 			emit('update:modelValue', $event);
 			emit('change', $event);
@@ -34,7 +36,7 @@
 
 <script setup lang="ts">
 import type { DeepReadonly } from "@sapphire/utilities";
-import type { ChannelType } from "discord-api-types/v10";
+import { ChannelType } from "discord-api-types/v10";
 
 const {
 	label,
@@ -49,6 +51,7 @@ const {
 	countLabel,
 	channelTypes,
 	optionNotes,
+	categoryToggle = false,
 } = defineProps<{
 	/** The label of the field */
 	label: string;
@@ -77,6 +80,8 @@ const {
 	optionNotes?: ReadonlyMap<string, string>;
 	/** The kinds of channel to offer, by default the ones WolfStar can post in. */
 	channelTypes?: readonly ChannelType[];
+	/** For `chips`: a switch on each category picks all its channels at once. */
+	categoryToggle?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -85,4 +90,12 @@ const emit = defineEmits<{
 }>();
 
 const options = computed(() => withOptionNotes(channelOptions(guild, channelTypes), optionNotes));
+
+// A category saved before the picker stopped offering them still reads by name.
+const resolved = computed(() =>
+	channelOptions(guild, [ChannelType.GuildCategory]).map(({ label, value }) => ({
+		label,
+		value,
+	})),
+);
 </script>

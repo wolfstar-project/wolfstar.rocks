@@ -37,12 +37,7 @@
 				</div>
 				<div class="flex items-center gap-2.5">
 					<p class="min-w-0 flex-auto text-[0.8125rem] leading-[1.45] text-toned">
-						<span
-							v-for="(part, index) in row.parts"
-							:key="index"
-							:class="{ 'logs-strong': part.strong }"
-							>{{ part.text }}</span
-						>
+						<GuildAuditValue :parts="row.parts" strong-class="logs-strong" />
 					</p>
 					<GuildAuditChanges :entry="row.entry" :resolver />
 				</div>
@@ -133,6 +128,7 @@ type Row = (typeof rows.value)[number];
 const UAvatar = resolveComponent("UAvatar");
 const GuildLogsPill = resolveComponent("GuildLogsPill");
 const GuildAuditChanges = resolveComponent("GuildAuditChanges");
+const GuildAuditValue = resolveComponent("GuildAuditValue");
 
 const columns = computed<TableColumn<Row>[]>(() => [
 	{
@@ -180,9 +176,7 @@ const columns = computed<TableColumn<Row>[]>(() => [
 						class: "min-w-0 flex-auto truncate leading-[1.45]",
 						title: row.original.parts.map((part) => part.text).join(""),
 					},
-					row.original.parts.map((part) =>
-						h("span", { class: part.strong ? "logs-strong" : undefined }, part.text),
-					),
+					[h(GuildAuditValue, { parts: row.original.parts, strongClass: "logs-strong" })],
 				),
 				h(GuildAuditChanges, { entry: row.original.entry, resolver: resolver.value }),
 			]),

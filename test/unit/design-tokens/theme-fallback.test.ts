@@ -7,7 +7,8 @@
  * happen to be in the stylesheet, which is how light and dark values ended up
  * mixed on the same page (wolfstar-project/wolfstar.rocks#234).
  *
- * These checks keep that fallback coherent: a single DaisyUI default theme, and
+ * These checks keep that fallback coherent: one palette for a root with no theme,
+ * dark under a dark system preference, and
  * theme-conditional CSS expressed through the `theme-light`/`theme-dark` variants
  * that also resolve the attribute-less state from `prefers-color-scheme`.
  */
@@ -44,22 +45,28 @@ function readCustomVariant(source: string, name: string): string | undefined {
 }
 
 describe("no-JavaScript theme fallback", () => {
-	it("declares exactly one DaisyUI default theme", () => {
-		// Two `default: true` themes both emit `:where(:root)`, so the last one wins
-		// for every element without a `data-theme` attribute — including the
-		// no-JavaScript render, where it contradicts the `:root` --ui-* values.
-		const defaults = [...mainCss.matchAll(/@plugin\s+"daisyui\/theme"\s*\{([^}]*)\}/g)].filter(
-			(match) => /\bdefault:\s*true\s*;/.test(match[1] ?? ""),
+	it("gives a root with no theme one palette", () => {
+		// Two blocks that both match `:where(:root)` and set the surfaces make the
+		// last one win for every element without a `data-theme` attribute,
+		// including the no-JavaScript render, where it contradicts the `:root`
+		// --ui-* values.
+		const blocks = [...mainCss.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(
+			(match) =>
+				(match[1] ?? "").includes(":where(:root)") &&
+				/--color-base-100\s*:/.test(match[2] ?? ""),
 		);
 
-		expect(defaults).toHaveLength(1);
-		expect(defaults[0]?.[1]).toMatch(/\bname:\s*"light"\s*;/);
+		expect(blocks).toHaveLength(1);
+		expect(blocks[0]?.[2]).toMatch(/\bcolor-scheme:\s*light\s*;/);
 	});
 
 	it("keeps a dark theme reachable through prefers-color-scheme", () => {
-		const dark = mainCss.match(/@plugin\s+"daisyui\/theme"\s*\{[^}]*name:\s*"dark"[^}]*\}/);
+		const dark = mainCss.match(
+			/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme\]\)\s*\{([^}]*)\}/,
+		);
 
-		expect(dark?.[0]).toMatch(/\bprefersdark:\s*true\s*;/);
+		expect(dark?.[1]).toMatch(/\bcolor-scheme:\s*dark\s*;/);
+		expect(dark?.[1]).toMatch(/--color-base-100\s*:/);
 	});
 
 	for (const name of ["theme-light", "theme-dark", "dark"]) {

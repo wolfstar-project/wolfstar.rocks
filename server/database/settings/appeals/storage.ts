@@ -1,6 +1,7 @@
 import type { Database, Models } from "#server/database/prisma";
 import type { Snowflake } from "discord-api-types/v10";
 import { isRowId } from "#server/database/settings/ids";
+import { withoutNulls } from "#server/database/settings/lists";
 import { asTimestampString } from "#server/utils/timestamp-string";
 import {
 	normalizeAppealCaseTypes,
@@ -22,9 +23,9 @@ function toForm(row: Row): AppealForm {
 		lockReason: row.lockReason,
 		// A kind of case the dashboard does not know is left out, not shown, and a
 		// timeout is shown as the mutes it is part of:
-		types: normalizeAppealCaseTypes(row.types),
-		requiredRoles: row.requiredRoles.map(String),
-		restrictedRoles: row.restrictedRoles.map(String),
+		types: normalizeAppealCaseTypes(withoutNulls(row.types)),
+		requiredRoles: withoutNulls(row.requiredRoles).map(String),
+		restrictedRoles: withoutNulls(row.restrictedRoles).map(String),
 		questions: row.questions,
 		position: row.position,
 	};

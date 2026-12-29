@@ -36,7 +36,7 @@ export default {
 	},
 	slots: {
 		base: [
-			"badge", // DaisyUI badge base class
+			"badge", // base class, in app/assets/css/components.css
 			"font-medium inline-flex items-center",
 		],
 		label: "truncate",

@@ -15,7 +15,7 @@
 			:help="ts('guild_settings.channels.bulk.selection_help')"
 			@apply="emit('apply', $event)"
 		/>
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:flex-1">
 			<ManaButton
 				variant="secondary"
 				:disabled="keys.length === 0"

@@ -147,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ModerationLogEntry } from "#shared/types/moderation-log";
+import type { ModerationCaseDetail, ModerationLogEntry } from "#shared/types/moderation-log";
 import type { ModerationCaseSource, ModerationCaseStatus } from "#shared/types/moderation-types";
 import type { TableColumn } from "@nuxt/ui";
 import { isSnowflake } from "#shared/utils/snowflake";
@@ -346,6 +346,32 @@ function onCaseChanged(updated: ModerationLogEntry) {
 	patchEntries((current) => current.map((item) => (item.id === updated.id ? updated : item)));
 	if (selectedCase.value?.id === updated.id) selectedCase.value = updated;
 }
+
+// A link to a case (`/guilds/:id/cases/:case`) lands here with the case to
+// open: it is read on its own, since it may be on no page of the list.
+const { pendingCase } = useActiveGuild();
+const toast = useToast();
+watch(
+	[pendingCase, guildId],
+	async ([reference, guild]) => {
+		if (reference === null || !guild) return;
+		pendingCase.value = null;
+		try {
+			selectedCase.value = await $fetch<ModerationCaseDetail>(
+				`/api/guilds/${guild}/cases/${encodeURIComponent(reference)}`,
+			);
+			opener = null;
+			caseOpen.value = true;
+		} catch {
+			toast.add({
+				color: "error",
+				description: ts("guild_cases.open_failed"),
+				icon: "heroicons:x-circle",
+			});
+		}
+	},
+	{ immediate: true },
+);
 
 function onCaseRemoved(caseId: string) {
 	patchEntries((current) => current.filter((item) => item.id !== caseId));

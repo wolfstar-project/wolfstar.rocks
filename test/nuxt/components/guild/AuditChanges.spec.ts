@@ -43,4 +43,30 @@ describe("GuildAuditChanges", () => {
 
 		wrapper.unmount();
 	});
+
+	it("says None on the side a field was not on", async () => {
+		const entry: DashboardAuditEntry = {
+			...MOCK_AUDIT_ENTRY,
+			changes: {
+				added: { "automodRule.Spam": { name: "Spam" } },
+				removed: { "automodRule.Links": { name: "Links" } },
+			},
+		};
+		const wrapper = await mountSuspended(GuildAuditChanges, {
+			props: { entry },
+			attachTo: document.body,
+		});
+
+		await wrapper.get('button[aria-label="Show all 2 changes"]').trigger("click");
+
+		await vi.waitFor(() => {
+			const sheet = document.body.querySelector('[role="dialog"]');
+			const from = [...(sheet?.querySelectorAll(".audit-changes-from") ?? [])];
+			const to = [...(sheet?.querySelectorAll(".audit-changes-to") ?? [])];
+			expect(from.map((node) => node.textContent?.trim())).toEqual(["None", "Links"]);
+			expect(to.map((node) => node.textContent?.trim())).toEqual(["Spam", "None"]);
+		});
+
+		wrapper.unmount();
+	});
 });

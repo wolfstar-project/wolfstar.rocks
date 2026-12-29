@@ -171,7 +171,7 @@
 		opacity: 0.6;
 	}
 
-	/* Adaptive colors based on DaisyUI button classes */
+	/* Adaptive colours from the button colour classes (components.css) */
 	&.btn-primary::before {
 		background: var(--color-primary);
 	}
@@ -219,7 +219,7 @@
 		background: oklch(20% 0 0 / 0.3);
 	}
 
-	/* Adaptive colors based on DaisyUI background classes */
+	/* Adaptive colours from the background colour classes */
 	&.bg-primary {
 		border-color: var(--color-primary);
 		background: color-mix(in oklch, var(--color-primary) 30%, transparent);
@@ -496,7 +496,7 @@
 /* The secondary action of a dialog: an outlined button on the panel, next to
    the filled primary one. */
 @utility dialog-cancel {
-	/* DaisyUI paints a button from these, so they are set as well. */
+	/* `.btn` (components.css) paints a button from these, so they are set as well. */
 	--btn-bg: transparent;
 	--btn-border: var(--field-border);
 	--btn-fg: var(--ui-text-highlighted);

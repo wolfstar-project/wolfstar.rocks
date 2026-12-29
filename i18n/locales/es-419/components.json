@@ -184,6 +184,8 @@
 		"dialog_help_member": "",
 		"dialog_help_role": "",
 		"done": "Listo",
+		"group_all": "",
+		"group_all_named": "",
 		"group_count": "",
 		"keyboard_hint": "",
 		"max_duration": "La duración máxima es de {value} {unit}.",

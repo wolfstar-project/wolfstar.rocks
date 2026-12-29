@@ -17,7 +17,7 @@
 			"enabled": false
 		},
 		{
-			"description": "The Prisma packages follow the bot's contract (vendor/wolfstar). A newer rc breaks the typed-json contract pack. Bump them with the submodule.",
+			"description": "The Prisma packages follow the bot's contract (vendor/wolfstar). Another release can compute another hash for the same contract. Bump them with the submodule.",
 			"matchPackageNames": ["prisma", "/^@prisma//"],
 			"enabled": false
 		},
@@ -63,6 +63,19 @@
 				"vue"
 			],
 			"schedule": ["at any time"]
+		},
+		{
+			"description": "These packages carry a patch (pnpm-workspace.yaml patchedDependencies). A patch that no longer applies breaks the lockfile update, so they move in their own PR and do not block the batch. The patch file may need regenerating.",
+			"groupName": "patched dependencies",
+			"groupSlug": "patched",
+			"matchPackageNames": [
+				"nuxt-i18n-micro",
+				"nuxt-studio",
+				"@i18n-micro/path-strategy",
+				"ocache",
+				"@nuxt/test-utils"
+			],
+			"matchUpdateTypes": ["minor", "patch"]
 		}
 	]
 }

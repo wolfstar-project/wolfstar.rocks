@@ -7,9 +7,6 @@
  * That pattern is slightly wider than the layout whenever a vertical
  * scrollbar / scrollbar-gutter is present. Horizontal page scroll is
  * prevented by `overflow-x: clip` on `.app-layout` — keep that guard.
- *
- * Note: clipping on `html` is ineffective here because DaisyUI sets
- * `overflow` on `:root:not(span)` with higher specificity.
  */
 
 import { readFileSync } from "node:fs";

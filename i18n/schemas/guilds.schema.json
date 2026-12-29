@@ -628,6 +628,165 @@
 					},
 					"additionalProperties": false
 				},
+				"antiraid": {
+					"type": "object",
+					"properties": {
+						"alerts": {
+							"type": "object",
+							"properties": {
+								"log": {
+									"type": "string"
+								},
+								"log_help": {
+									"type": "string"
+								},
+								"no_role": {
+									"type": "string"
+								},
+								"not_logged": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								},
+								"role_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"detection": {
+							"type": "object",
+							"properties": {
+								"duration": {
+									"type": "string"
+								},
+								"duration_help": {
+									"type": "string"
+								},
+								"threshold": {
+									"type": "string"
+								},
+								"threshold_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"window": {
+									"type": "string"
+								},
+								"window_help": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"form_aria": {
+							"type": "string"
+						},
+						"manual_help": {
+							"type": "string"
+						},
+						"notices": {
+							"type": "object",
+							"properties": {
+								"channels_action": {
+									"type": "string"
+								},
+								"channels_description": {
+									"type": "string"
+								},
+								"channels_title": {
+									"type": "string"
+								},
+								"checkpoint_action": {
+									"type": "string"
+								},
+								"checkpoint_description": {
+									"type": "string"
+								},
+								"checkpoint_title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"off_summary": {
+							"type": "string"
+						},
+						"on_summary": {
+							"type": "string"
+						},
+						"response": {
+							"type": "object",
+							"properties": {
+								"help": {
+									"type": "string"
+								},
+								"kick": {
+									"type": "string"
+								},
+								"kick_help": {
+									"type": "string"
+								},
+								"lockdown": {
+									"type": "string"
+								},
+								"lockdown_help": {
+									"type": "string"
+								},
+								"native_block": {
+									"type": "string"
+								},
+								"native_block_help": {
+									"type": "string"
+								},
+								"raise_verification": {
+									"type": "string"
+								},
+								"raise_verification_help": {
+									"type": "string"
+								},
+								"slowmode": {
+									"type": "string"
+								},
+								"slowmode_help": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"switch_aria": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"units": {
+							"type": "object",
+							"properties": {
+								"members": {
+									"type": "string"
+								},
+								"seconds": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
 				"appeals": {
 					"type": "object",
 					"properties": {
@@ -4822,6 +4981,9 @@
 								"antinuke": {
 									"type": "string"
 								},
+								"antiraid": {
+									"type": "string"
+								},
 								"appeals": {
 									"type": "string"
 								},
@@ -4850,6 +5012,9 @@
 									"type": "string"
 								},
 								"onboarding": {
+									"type": "string"
+								},
+								"reports": {
 									"type": "string"
 								},
 								"roles": {
@@ -5536,10 +5701,13 @@
 						"blocked_too_many": {
 							"type": "string"
 						},
+						"form_aria": {
+							"type": "string"
+						},
 						"module_description": {
 							"type": "string"
 						},
-						"module_title": {
+						"module_form_aria": {
 							"type": "string"
 						},
 						"queue": {
@@ -5548,10 +5716,10 @@
 								"columns": {
 									"type": "object",
 									"properties": {
-										"details": {
+										"filed": {
 											"type": "string"
 										},
-										"filed": {
+										"moderator": {
 											"type": "string"
 										},
 										"reason": {
@@ -5578,6 +5746,12 @@
 										"attachments": {
 											"type": "string"
 										},
+										"closed_by": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										},
 										"dismissed": {
 											"type": "string"
 										},
@@ -5587,22 +5761,40 @@
 										"message": {
 											"type": "string"
 										},
+										"open_case": {
+											"type": "string"
+										},
 										"open_message": {
+											"type": "string"
+										},
+										"other_reports": {
 											"type": "string"
 										},
 										"outcome": {
 											"type": "string"
 										},
+										"reporter": {
+											"type": "string"
+										},
+										"reporter_anonymous": {
+											"type": "string"
+										},
 										"reason": {
+											"type": "string"
+										},
+										"title": {
 											"type": "string"
 										}
 									},
 									"additionalProperties": false
 								},
-								"details_toggle": {
+								"details_open": {
 									"type": "string"
 								},
 								"empty_description": {
+									"type": "string"
+								},
+								"empty_filter_description": {
 									"type": "string"
 								},
 								"empty_search_description": {
@@ -5620,8 +5812,35 @@
 								"empty_title": {
 									"type": "string"
 								},
-								"filter_aria": {
-									"type": "string"
+								"filters": {
+									"type": "object",
+									"properties": {
+										"kind": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								},
+								"kind": {
+									"type": "object",
+									"properties": {
+										"all": {
+											"type": "string"
+										},
+										"member": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
 								},
 								"load_failed": {
 									"type": "string"
@@ -5631,6 +5850,144 @@
 								},
 								"retry": {
 									"type": "string"
+								},
+								"review": {
+									"type": "object",
+									"properties": {
+										"take_action": {
+											"type": "string"
+										},
+										"dismiss": {
+											"type": "string"
+										},
+										"take_action_title": {
+											"type": "string"
+										},
+										"dismiss_title": {
+											"type": "string"
+										},
+										"take_action_description": {
+											"type": "string"
+										},
+										"dismiss_description": {
+											"type": "string"
+										},
+										"action_legend": {
+											"type": "string"
+										},
+										"actions": {
+											"type": "object",
+											"properties": {
+												"warn": {
+													"type": "string"
+												},
+												"timeout": {
+													"type": "string"
+												},
+												"mute": {
+													"type": "string"
+												},
+												"kick": {
+													"type": "string"
+												},
+												"softban": {
+													"type": "string"
+												},
+												"ban": {
+													"type": "string"
+												},
+												"note": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": false
+										},
+										"duration": {
+											"type": "string"
+										},
+										"duration_hint": {
+											"type": "string"
+										},
+										"duration_placeholder": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										},
+										"reason_hint": {
+											"type": "string"
+										},
+										"staff_note": {
+											"type": "string"
+										},
+										"staff_note_hint": {
+											"type": "string"
+										},
+										"notify": {
+											"type": "string"
+										},
+										"notify_hint": {
+											"type": "string"
+										},
+										"delete_message": {
+											"type": "string"
+										},
+										"block_reporter": {
+											"type": "string"
+										},
+										"block_reporter_hint": {
+											"type": "string"
+										},
+										"cancel": {
+											"type": "string"
+										},
+										"confirm_action": {
+											"type": "string"
+										},
+										"confirm_dismiss": {
+											"type": "string"
+										},
+										"done_action": {
+											"type": "string"
+										},
+										"done_action_no_case": {
+											"type": "string"
+										},
+										"done_dismiss": {
+											"type": "string"
+										},
+										"warnings": {
+											"type": "string"
+										},
+										"errors": {
+											"type": "object",
+											"properties": {
+												"closed": {
+													"type": "string"
+												},
+												"forbidden": {
+													"type": "string"
+												},
+												"generic": {
+													"type": "string"
+												},
+												"invalid": {
+													"type": "string"
+												},
+												"not_found": {
+													"type": "string"
+												},
+												"refused": {
+													"type": "string"
+												},
+												"unavailable": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": false
+										}
+									},
+									"additionalProperties": false
 								},
 								"search_aria": {
 									"type": "string"
@@ -5658,15 +6015,30 @@
 								},
 								"table_aria": {
 									"type": "string"
-								},
-								"title": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false
 						},
+						"settings_title": {
+							"type": "string"
+						},
 						"subtitle": {
 							"type": "string"
+						},
+						"tabs": {
+							"type": "object",
+							"properties": {
+								"aria": {
+									"type": "string"
+								},
+								"queue": {
+									"type": "string"
+								},
+								"settings": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false
 						},
 						"title": {
 							"type": "string"

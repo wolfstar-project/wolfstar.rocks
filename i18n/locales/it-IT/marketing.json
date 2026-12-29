@@ -8,38 +8,38 @@
 			"empty_description": "Prova a cambiare la ricerca o sfoglia altre categorie.",
 			"empty_title": "Nessun comando trovato",
 			"examples": "Esempi",
-			"explained_usage": "Uso spiegato",
+			"explained_usage": "Utilizzo spiegato",
 			"extended_help": "Guida estesa",
-			"guarded": "Non può essere disattivato",
+			"guarded": "Non può essere disabilitato",
 			"loading": "Caricamento dei comandi",
 			"no_description": "Ancora nessuna descrizione",
-			"no_details": "Per questo comando non ci sono ancora note d'uso.",
+			"no_details": "Non sono ancora documentate note sull'utilizzo di questo comando.",
 			"permission_administrator": "Solo amministratori",
 			"permission_moderator": "Solo moderatori e amministratori",
 			"permission_staff": "Solo staff",
 			"possible_formats": "Formati possibili",
 			"properties_label": "Proprietà del comando",
 			"refresh": "Aggiorna",
-			"refresh_label": "Aggiorna l'elenco dei comandi",
+			"refresh_label": "Aggiorna elenco dei comandi",
 			"reminder": "Promemoria",
 			"results": "Nessun comando trovato | 1 comando trovato | {count} comandi trovati",
 			"search_clear": "Cancella la ricerca",
 			"search_heading": "Cerca comandi",
 			"search_label": "Cerca comandi per nome o descrizione",
 			"search_placeholder": "Cerca comandi...",
-			"server_only": "Solo nei server",
-			"subtitle_highlight": "Tutta la moderazione",
+			"server_only": "Solo server",
+			"subtitle_highlight": "Moderazione potente",
 			"subtitle_lead": "Sfoglia e cerca tra tutti i comandi disponibili del bot.",
 			"subtitle_tail": "a portata di mano.",
-			"title": "Comandi di WolfStar",
+			"title": "Comandi WolfStar",
 			"try_again": "Riprova",
-			"unavailable_description": "Al momento non è possibile caricare i comandi. Prova ad aggiornare.",
+			"unavailable_description": "Impossibile caricare i comandi al momento. Prova ad aggiornare.",
 			"unavailable_title": "Nessun comando disponibile",
 			"usage": "Uso del comando"
 		},
 		"other_apps": {
 			"also_from": "Sempre da WolfStar Project",
-			"explore": "Scopri {app}",
+			"explore": "Esplora {app}",
 			"eyebrow": "Altre app",
 			"invite": "Invita {app}",
 			"logo_alt": "Logo di {app}",
@@ -49,7 +49,7 @@
 		},
 		"staryl": {
 			"commands": {
-				"description": "",
+				"description": "Usa i comandi di Staryl per inviare le notifiche di Twitch, dei feed e degli account social al canale giusto.",
 				"eyebrow": "Anteprima dei comandi",
 				"title": ""
 			},
@@ -65,26 +65,26 @@
 				"description": "",
 				"eyebrow": "Cosa arriva nel canale",
 				"feed_body": "",
-				"feed_title": "",
+				"feed_title": "Nuovo articolo",
 				"live_body": "Il titolo della live porta al canale, accanto al gioco e alla sua copertina, sopra l'anteprima della live e un pulsante per guardarla.",
 				"live_title": "Inizio della live",
 				"next": "Notifica successiva",
-				"notifications_description": "",
-				"notifications_title": "",
-				"offline_body": "Un'iscrizione di fine live pubblica il messaggio che hai scritto, con l'ora in cui la live è finita. Per queste iscrizioni il messaggio è obbligatorio.",
+				"notifications_description": "Ogni abbonamento invia uno streamer, un feed o un account a un canale. Scegli un tipo per vedere cosa viene pubblicato lì.",
+				"notifications_title": "Notifiche",
+				"offline_body": "Un abbonamento offline pubblica il messaggio che hai scritto per esso, con l'orario di fine dello streaming. Gli abbonamenti offline richiedono quel messaggio.",
 				"offline_message": "La live di Stella è finita, grazie per averla guardata!",
 				"offline_title": "Fine della live",
-				"ping_body": "Dai un messaggio all'iscrizione e compare sopra la notifica. Se ci menzioni un ruolo, Staryl lo pinga, purché il ruolo si possa menzionare.",
-				"ping_role": "Stream Pings",
+				"ping_body": "Aggiungi un messaggio all'abbonamento e questo verrà visualizzato sopra la notifica. Menziona un ruolo nel messaggio e Staryl invierà un ping a quel ruolo, purché possa essere menzionato.",
+				"ping_role": "Ping delle dirette",
 				"ping_title": "Menziona un ruolo",
-				"post_body": "",
+				"post_body": "Un abbonamento a Bluesky o Mastodon pubblica ogni nuovo post dell'account, con il relativo testo e un pulsante per visualizzarlo. Puoi escludere risposte e repost.",
 				"post_title": "",
 				"previous": "Notifica precedente",
-				"test_body": "Una prova fa lo stesso percorso di una notifica vera, così un permesso mancante salta fuori ora e non alla prossima live. È segnata come prova.",
-				"test_notice": "è un'anteprima chiesta da un amministratore del server, non un vero aggiornamento della live.",
+				"test_body": "Un test segue lo stesso percorso di una notifica reale, quindi un'autorizzazione mancante viene rilevata subito e non durante lo streaming successivo. Indica che si tratta di un test.",
+				"test_notice": "questa è un'anteprima richiesta da un amministratore del server, non un vero aggiornamento dello stream.",
 				"test_notice_label": "Notifica di prova",
 				"test_title": "Provala",
-				"title": ""
+				"title": "Un messaggio per ogni aggiornamento, nel tuo canale."
 			},
 			"hero": {
 				"brief_aria": "Riepilogo delle funzioni di Staryl",
@@ -93,13 +93,13 @@
 				"kicker": "Notifiche social open source",
 				"release": "Versione v{version}",
 				"routing_term": "Instradamento",
-				"routing_value": "",
+				"routing_value": "Uno streamer, un feed o un account a un canale per abbonamento",
 				"see_work": "Guarda Staryl in azione",
 				"setup_term": "Configurazione",
 				"setup_value": "Funziona con {command}, senza bisogno di dashboard",
 				"sources_term": "Fonti",
 				"sources_value": "",
-				"subtitle": "",
+				"subtitle": "Staryl pubblica un messaggio nel canale che scegli quando uno streamer su Twitch va in diretta, un feed pubblica nuovi contenuti o un account pubblica un post. Configuralo da Discord.",
 				"title": "Gli aggiornamenti social, dove il tuo server già si trova.",
 				"view_source": "Vedi il codice"
 			},
@@ -108,43 +108,43 @@
 				"feed_body": "",
 				"feed_footer": "",
 				"feed_header": "",
-				"feed_read": "",
+				"feed_read": "Letto",
 				"footer": "Staryl Twitch Notifications",
 				"game": "Software and Game Development",
 				"game_label": "Gioco",
 				"live_header": "{name} è in live su Twitch!",
 				"message": "Stella è in live, passate a salutare!",
-				"post_body": "",
+				"post_body": "Lo streaming di stasera inizia un'ora prima. Porta le tue domande sul nuovo overlay.",
 				"post_footer": "",
-				"post_header": "",
+				"post_header": "Nuovo post di {name}",
 				"post_view": "",
-				"preview_alt": "L'anteprima della live: un editor di codice e la webcam dello streamer.",
-				"stream_title": "Bug fixing in diretta, venite a fare un salto",
+				"preview_alt": "L'anteprima dello streaming: un editor di codice e la webcam dello streamer.",
+				"stream_title": "Correzione dei bug in diretta, vieni a trovarci",
 				"test_title": "Notifica di prova",
 				"timestamp": "Oggi alle 17:48",
-				"watch": "Guarda la live"
+				"watch": "Guarda la diretta"
 			},
 			"proof": {
 				"eyebrow": "Cosa fa Staryl",
-				"step_1_body": "",
+				"step_1_body": "Scegli uno streamer Twitch, un canale YouTube, un feed RSS o Atom oppure un account Bluesky o Mastodon.",
 				"step_1_title": "Scegli la fonte",
 				"step_2_body": "",
 				"step_2_title": "Instrada l'aggiornamento",
-				"step_3_body": "Il team del server aggiunge, rimuove, mostra, azzera e prova le iscrizioni con i comandi slash di Staryl. Non serve nessuna dashboard.",
+				"step_3_body": "Il team di un server aggiunge, rimuove, mostra, reimposta e testa gli abbonamenti con i comandi slash di Staryl. Non serve alcuna dashboard.",
 				"step_3_title": "Gestitelo insieme",
-				"title": "Dalla fonte al server, in un solo passaggio."
+				"title": "Dalla sorgente al server, in un solo passaggio."
 			},
 			"seo": {
-				"description": "",
+				"description": "Staryl è un'app open source per Discord del WolfStar Project che pubblica aggiornamenti da Twitch, YouTube, RSS, Atom, Bluesky e Mastodon nel canale scelto.",
 				"title": "Staryl"
 			},
 			"setup": {
-				"eyebrow": "Nessuna dashboard",
-				"general_body": "",
-				"general_title": "",
-				"index_label": "",
+				"eyebrow": "Nessuna dashboard necessaria",
+				"general_body": "Quante notifiche ha il server, e dove andare dopo.",
+				"general_title": "Generale",
+				"index_label": "Il menu /settings",
 				"see_commands": "Guarda i comandi",
-				"sources_body": "",
+				"sources_body": "Ogni altra sorgente ha una propria sezione. Seleziona un abbonamento per visualizzarne la destinazione, il messaggio e i filtri. Quindi modifica il messaggio, invia un test o rimuovilo.",
 				"sources_title": "",
 				"status_body": "",
 				"status_title": "",
@@ -154,41 +154,41 @@
 				"twitch_title": ""
 			},
 			"showcase": {
-				"add_description": "",
+				"add_description": "Aggiungi le notifiche di Twitch a un canale.",
 				"add_response": "✅ Fatto! Ogni volta che stella va in live, pubblicherò un nuovo messaggio in #staryl-notifications.",
 				"bluesky_add_response": "",
-				"channel_topic": "",
+				"channel_topic": "Configura le notifiche con Staryl.",
 				"composer_placeholder": "Messaggio in #{channel}",
-				"remove_description": "",
-				"remove_response": "✅ Fatto! Non pubblicherò più messaggi in #staryl-notifications quando stella va in live.",
-				"reset_description": "",
-				"reset_response": "✅ Fatto! 3 iscrizioni sono state rimosse da questo server.",
+				"remove_description": "Rimuovi le notifiche di Twitch da un canale.",
+				"remove_response": "✅ Fatto! Non pubblicherò più messaggi in #staryl-notifications ogni volta che stella va in live.",
+				"reset_description": "Rimuovi gli abbonamenti Twitch; facoltativamente, filtra per streamer o evento.",
+				"reset_response": "✅ Operazione riuscita! 3 abbonamenti sono stati rimossi da questo server.",
 				"rss_add_response": "",
 				"search_placeholder": "Cerca in WolfStar HQ",
 				"settings_count": "",
 				"settings_description": "",
-				"settings_heading": "",
+				"settings_heading": "Impostazioni del server",
 				"settings_hint": "",
-				"settings_intro": "",
+				"settings_intro": "Gestisci le notifiche delle dirette Twitch e le iscrizioni a feed, video e account social.",
 				"settings_placeholder": "",
 				"show_description": "",
 				"show_embed_offline": "lory — #staryl-notifications → Offline",
-				"show_embed_online": "stella — #staryl-notifications → In live",
-				"show_embed_title": "Iscrizioni Twitch",
+				"show_embed_online": "stella — #staryl-notifications → In diretta",
+				"show_embed_title": "Abbonamenti Twitch",
 				"social_add_description": "",
 				"test_description": "",
-				"test_response": "✅ Inviata! Controlla #staryl-notifications: la notifica avrà esattamente questo aspetto.",
+				"test_response": "✅ Inviato! Controlla #staryl-notifications: la notifica sarà esattamente così.",
 				"timestamp": "Oggi alle 15:49"
 			}
 		},
 		"wolfstar": {
 			"commands": {
-				"description": "Scrivi un comando slash, muoviti tra i suggerimenti con la tastiera e invialo per vedere la risposta di WolfStar.",
+				"description": "Digita un comando slash, naviga tra i suggerimenti di completamento automatico con la tastiera e invialo per vedere la risposta di WolfStar.",
 				"eyebrow": "Prova i comandi",
-				"title": "La demo qui sotto funziona come Discord."
+				"title": "La demo qui sotto si comporta come Discord."
 			},
 			"commands_showcase": {
-				"channel_topic": "Comandi di moderazione di WolfStar: prova un comando slash qui sotto.",
+				"channel_topic": "Comandi di moderazione di WolfStar — prova un comando slash qui sotto.",
 				"composer_placeholder": "Messaggio in #{channel}",
 				"mock_catbot_cat": "Invia una foto di gatto a caso.",
 				"mock_dyno_modlogs": "Mostra i log di moderazione di un membro.",
@@ -213,27 +213,27 @@
 				"index_label": "Dentro la dashboard",
 				"row_1_body": "Comportamento generale, canali, ruoli, eventi e accesso ai comandi.",
 				"row_1_title": "Impostazioni del server",
-				"row_2_body": "Filtra per membro, moderatore, azione, data o testo.",
+				"row_2_body": "Filtrare per membro, moderatore, azione, data o testo.",
 				"row_2_title": "Cronologia di moderazione",
 				"row_3_body": "Controlla nomi dei comandi, esiti, membri, date e risultati di ricerca.",
 				"row_3_title": "Cronologia dei comandi",
 				"row_4_body": "Guarda chi ha cambiato le impostazioni gestite dalla dashboard e cosa è cambiato.",
 				"row_4_title": "Attività delle impostazioni",
 				"sign_in": "Accedi alla dashboard",
-				"subtitle": "Accedi con Discord, scegli un server che gestisci e configura WolfStar senza modificare file né ricordare comandi di configurazione.",
+				"subtitle": "Accedi con Discord, scegli un server che gestisci e configura WolfStar senza modificare file o memorizzare comandi di configurazione.",
 				"title": "La sala di controllo fa parte del prodotto.",
 				"views_count": "04 viste"
 			},
 			"fixtures": {
 				"action_ban": "Ban",
 				"action_kick": "Espulsione",
-				"action_mute": "Silenziamento",
+				"action_mute": "Silenzia",
 				"action_softban": "Softban",
 				"action_timeout": "Timeout",
 				"action_voice_kick": "Espulsione dal vocale",
 				"action_voice_mute": "Silenziamento vocale",
 				"action_warning": "Avvertimento",
-				"button_reset": "Ripristina",
+				"button_reset": "Reimposta",
 				"channel_create_action": "Canale creato",
 				"channel_create_title": "la creazione dei canali",
 				"channel_create_tooltip": "Creazione canale",
@@ -242,7 +242,7 @@
 				"channel_delete_tooltip": "Eliminazione canale",
 				"channel_update_action": "Canale aggiornato",
 				"channel_update_title": "le modifiche ai canali",
-				"channel_update_tooltip": "Modifica canale",
+				"channel_update_tooltip": "Aggiornamento canale",
 				"cmd_ban_description": "Colpisci qualcuno con il martello del ban.",
 				"cmd_ban_tooltip": "Ban",
 				"cmd_case_archive_description": "Archivia un caso di moderazione.",
@@ -252,17 +252,17 @@
 				"cmd_case_edit_description": "Modifica un caso di moderazione.",
 				"cmd_case_edit_tooltip": "Modifica caso",
 				"cmd_case_list_description": "Elenca i casi di moderazione.",
-				"cmd_case_list_tooltip": "Elenco casi",
-				"cmd_case_view_description": "Mostra le informazioni di un caso di moderazione.",
+				"cmd_case_list_tooltip": "Elenca casi",
+				"cmd_case_view_description": "Recupera le informazioni di un caso di moderazione.",
 				"cmd_case_view_tooltip": "Vedi caso",
 				"cmd_kick_description": "Colpisci qualcuno con lo 👢.",
 				"cmd_kick_tooltip": "Espelli",
-				"cmd_mute_description": "Silenzia un utente in tutti i canali testuali e vocali.",
+				"cmd_mute_description": "Silenzia un utente in tutti i canali di testo e vocali.",
 				"cmd_mute_tooltip": "Silenzia",
 				"cmd_settings_export_description": "Esporta in un file le impostazioni e le regole della moderazione automatica del server.",
 				"cmd_settings_export_tooltip": "Esporta impostazioni",
 				"cmd_settings_menu_description": "Apri il menu delle impostazioni del server.",
-				"cmd_settings_menu_tooltip": "Menu impostazioni",
+				"cmd_settings_menu_tooltip": "Menu delle impostazioni",
 				"cmd_slowmode_description": "Imposta la modalità lenta del canale, in secondi.",
 				"cmd_slowmode_tooltip": "Modalità lenta",
 				"cmd_timeout_description": "Metti un utente in timeout.",
@@ -288,11 +288,11 @@
 				"label_updated_by": "Aggiornato da",
 				"label_user": "Utente",
 				"member_join_action": "Utente entrato",
-				"member_join_title": "gli ingressi dei membri",
+				"member_join_title": "ingresso membro",
 				"member_join_tooltip": "Ingresso membro",
 				"member_leave_action": "Utente uscito",
 				"member_leave_title": "le uscite dei membri",
-				"member_leave_tooltip": "Uscita membro",
+				"member_leave_tooltip": "Uscita del membro",
 				"menu_expires": "Questo menu si chiude {time} se non viene usato.",
 				"menu_heading": "Configurazioni principali",
 				"menu_intro": "Seleziona un modulo per configurare le impostazioni di {guild}.",
@@ -314,7 +314,7 @@
 				"reply_case_archived": "Caso {id} archiviato.",
 				"reply_case_deleted": "Caso {id} eliminato.",
 				"reply_case_edited": "Caso {id} modificato.",
-				"reply_moderation": "Creato il caso {id} | {user}.",
+				"reply_moderation": "Caso {id} creato | {user}.",
 				"reply_moderation_reason": "Con il motivo: {reason}",
 				"reply_no_cases": "Non ci sono casi di moderazione con i filtri selezionati.",
 				"reply_settings_exported": "Ecco la configurazione del server: {settings} impostazioni e {rules} regole della moderazione automatica. Non contiene ruoli, canali e utenti, né i ruoli e i canali esenti delle regole.",
@@ -327,7 +327,7 @@
 				"role_delete_tooltip": "Eliminazione ruolo",
 				"role_update_action": "Ruolo aggiornato",
 				"role_update_title": "le modifiche ai ruoli",
-				"role_update_tooltip": "Modifica ruolo",
+				"role_update_tooltip": "Aggiornamento ruolo",
 				"select_placeholder": "Seleziona un modulo",
 				"text_edited_message": "Messaggio modificato",
 				"text_message_deleted": "Questo messaggio è stato eliminato",
@@ -361,15 +361,15 @@
 			"proof": {
 				"eyebrow": "Cosa fa WolfStar",
 				"step_1_body": "Scegli quali messaggi WolfStar deve intercettare, cosa succede al messaggio e quando le infrazioni ripetute diventano un avvertimento, un timeout, un'espulsione o un ban.",
-				"step_1_cta": "Prova una regola AutoMod",
+				"step_1_cta": "Testa una regola AutoMod",
 				"step_1_title": "Imposta la regola",
-				"step_2_body": "Invia gli eventi in tempo reale su Discord e rivedi in seguito nella dashboard moderazione, avvertimenti, comandi e attività delle impostazioni.",
+				"step_2_body": "Invia eventi in tempo reale a Discord e consulta in seguito nella dashboard le attività di moderazione, gli avvisi, i comandi e le impostazioni.",
 				"step_2_cta": "Esamina il flusso dei log",
-				"step_2_title": "Conserva il registro",
+				"step_2_title": "Conserva la registrazione",
 				"step_3_body": "Gestisci canali, ruoli, eventi, accesso ai comandi e filtri di moderazione dalla stessa dashboard, con accesso autenticato.",
-				"step_3_cta": "Guarda cosa copre la dashboard",
+				"step_3_cta": "Vedi l'ambito della dashboard",
 				"step_3_title": "Rivedetelo insieme",
-				"title": "Un unico sistema, dal primo avvertimento all'ultima revisione."
+				"title": "Un unico sistema dal primo avviso alla revisione finale."
 			},
 			"seo": {
 				"description": "WolfStar offre ai team di moderazione di Discord un'AutoMod configurabile, una cronologia consultabile di moderazione e comandi, e un'unica dashboard per le impostazioni del server.",
@@ -380,18 +380,18 @@
 				"action_alert_body": "inviare un messaggio che avvisa l'utente dell'infrazione.",
 				"action_alert_label": "Avvisare l'utente:",
 				"action_delete_body": "eliminare il messaggio che ha causato l'infrazione, mantenendo puliti i tuoi canali.",
-				"action_delete_label": "Eliminare il messaggio:",
+				"action_delete_label": "Elimina il messaggio:",
 				"action_log_body": "inviare un messaggio nel canale dei log di moderazione, visibile ai moderatori.",
 				"action_log_label": "Pubblicare un log di moderazione:",
 				"alert": "Ciao {user}, {reason}",
-				"automod_actions_intro": "A ogni infrazione, WolfStar può:",
+				"automod_actions_intro": "Per ogni infrazione, WolfStar può:",
 				"automod_attachments_alert": "gli allegati non sono consentiti in questo canale.",
 				"automod_attachments_title": "allegati",
 				"automod_attachments_tooltip": "Allegati",
-				"automod_capitals_alert": "per favore, usa meno lettere maiuscole.",
+				"automod_capitals_alert": "riduci l'uso delle lettere maiuscole.",
 				"automod_capitals_title": "lettere maiuscole",
 				"automod_capitals_tooltip": "Maiuscole",
-				"automod_intro": "Scegli quali messaggi fanno scattare una regola, poi decidi come risponde WolfStar.",
+				"automod_intro": "Scegli quali messaggi attivano una regola, poi decidi come risponde WolfStar.",
 				"automod_invites_alert": "i link d'invito non sono consentiti in questo canale.",
 				"automod_invites_title": "inviti",
 				"automod_invites_tooltip": "Inviti",
@@ -402,12 +402,12 @@
 				"automod_mentions_title": "menzioni eccessive",
 				"automod_mentions_tooltip": "Menzioni",
 				"automod_newlines_alert": "il tuo messaggio contiene troppe righe.",
-				"automod_newlines_title": "troppe righe",
+				"automod_newlines_title": "righe eccessive",
 				"automod_newlines_tooltip": "Righe",
 				"automod_reactions_alert": "non puoi reagire con quell'emoji.",
 				"automod_reactions_title": "reazioni non consentite",
 				"automod_reactions_tooltip": "Reazioni",
-				"automod_spam_alert": "per favore, evita di ripubblicare lo stesso messaggio più volte.",
+				"automod_spam_alert": "evita di ripubblicare più volte lo stesso messaggio.",
 				"automod_spam_title": "spam",
 				"automod_spam_tooltip": "Spam",
 				"automod_words_alert": "hai scritto qualcosa che in questo server non è consentito.",
@@ -428,15 +428,15 @@
 				"escalation_action_body": "avvertimento, timeout, espulsione o ban, con una durata temporanea o permanente dove previsto.",
 				"escalation_action_label": "Imposta l'azione:",
 				"escalation_intro": "Le infrazioni ripetute possono far scattare una regola di inasprimento separata:",
-				"escalation_threshold_body": "scegli quante infrazioni in un intervallo di tempo fanno scattare l'azione.",
+				"escalation_threshold_body": "scegli quante infrazioni in un intervallo di tempo attivano l'azione.",
 				"escalation_threshold_label": "Imposta la soglia:",
 				"feature_automod_description": "Scorri esempi reali di filtri e guarda insieme il messaggio, la risposta e i controlli di inasprimento.",
-				"feature_automod_title": "Configura la regola prima che scatti",
+				"feature_automod_title": "Configura la regola prima che si attivi",
 				"feature_logging_description": "Scegli quali eventi del server arrivano su Discord, poi cerca nella dashboard la cronologia di moderazione, comandi e impostazioni.",
-				"feature_logging_title": "Eventi in tempo reale e una cronologia da rivedere",
-				"feature_moderation_description": "Ogni azione di moderazione conserva i dettagli che servono al tuo team per rivederla.",
-				"feature_moderation_title": "Ogni azione conserva il suo contesto.",
-				"header_description": "Usa i controlli per esaminare lo stesso flusso di moderazione che il tuo team configura e rivede.",
+				"feature_logging_title": "Conserva gli eventi in tempo reale e la cronologia consultabile",
+				"feature_moderation_description": "Ogni azione di moderazione conserva i dettagli necessari al tuo team per esaminarla.",
+				"feature_moderation_title": "Ogni azione mantiene il proprio contesto.",
+				"header_description": "Usa i controlli per esaminare lo stesso flusso di moderazione configurato e revisionato dal tuo team.",
 				"header_eyebrow": "Tour del prodotto",
 				"header_title": "Segui una regola dall'attivazione alla revisione.",
 				"keep_track_of": "Tieni d'occhio {subject}",
@@ -444,20 +444,20 @@
 				"logging_intro": "Invia gli eventi di membri, canali, ruoli, messaggi e moderazione nei canali Discord che il tuo team già segue.",
 				"logging_item_filter": "Filtrare la cronologia di moderazione per membro, moderatore, azione, data o testo.",
 				"logging_item_views": "Tenere gli esiti dei comandi e l'attività delle impostazioni della dashboard in viste separate e consultabili.",
-				"mod_copy_audit": "WolfStar può anche registrare le azioni di moderazione supportate fatte direttamente su Discord, con il motivo del registro di controllo.",
-				"mod_copy_search": "Cerca nella cronologia di moderazione per membro, moderatore, azione, data o testo. Ogni voce tiene insieme l'azione e il motivo.",
+				"mod_copy_audit": "WolfStar può anche registrare le azioni di moderazione supportate eseguite direttamente su Discord, incluso il motivo indicato nel registro di controllo.",
+				"mod_copy_search": "Cercare nella cronologia di moderazione per membro, moderatore, azione, data o testo. Ogni voce mantiene insieme l'azione e il motivo.",
 				"msg_attachments": "Avete visto questo????",
 				"msg_capitals": "POSSO SCRIVERE TUTTO IN MAIUSCOLO,",
 				"msg_capitals_strong": "E WOLFSTAR NON MI FERMERÀ!",
 				"msg_invites": "Entrate tutti nel mio server!",
-				"msg_links": "Guardate tutti questi link!",
+				"msg_links": "Date tutti un'occhiata a quei link!",
 				"msg_mentions": "Notatemi tutti!",
-				"msg_newlines": "Ihihihih",
+				"msg_newlines": "Ehehehe",
 				"msg_newlines_end": "Quante righe!",
-				"msg_reactions": "Ciao a tutti! Ho una notizia fantastica!",
+				"msg_reactions": "Ehi gente! Ho una grande notizia da condividere!",
 				"msg_spam": "Ragazzi guardatemi!",
-				"msg_words": "Vorrei dirti che sei una persona {word}.",
-				"msg_words_strong": "disgustosa",
+				"msg_words": "Vorrei dire che sei una persona {word}.",
+				"msg_words_strong": "disgustoso",
 				"next_automod": "Funzione AutoMod successiva",
 				"next_logging": "Evento di log successivo",
 				"next_moderation": "Azione di moderazione successiva",
@@ -471,12 +471,12 @@
 			"commands_catalogue": {
 				"archive_create": {
 					"tooltip": "",
-					"description": "",
-					"reply": ""
+					"description": "Salva i messaggi inviati da un membro negli ultimi 14 giorni.",
+					"reply": "Cronologia `a1b2c3` di <@baddie> salvata, con 42 messaggi."
 				},
 				"archive_list": {
 					"tooltip": "",
-					"description": "",
+					"description": "Elenca le cronologie dei messaggi più recenti.",
 					"reply": ""
 				},
 				"archive_show": {
@@ -492,13 +492,13 @@
 				"autodelete_enable": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "I messaggi inviati in <#selfies> vengono eliminati dopo 1 ora, tranne quelli fissati nel frattempo.\n**Conservati:** Messaggi con immagini"
 				},
 				"autodelete_list": {
 					"tooltip": "",
 					"description": "",
-					"title": "",
-					"reply": ""
+					"title": "Canali con messaggi eliminati (1)",
+					"reply": "<#selfies> · 1 ora\n-# Conservati: Messaggi con immagini"
 				},
 				"automessage_disable": {
 					"tooltip": "",
@@ -507,30 +507,30 @@
 				},
 				"automessage_enable": {
 					"tooltip": "",
-					"description": "",
+					"description": "Invia un messaggio in un canale a ogni intervallo. Scrivi il messaggio dopo questo comando.",
 					"reply": ""
 				},
 				"automessage_list": {
 					"tooltip": "",
 					"description": "",
-					"title": "",
+					"title": "Messaggi automatici (1)",
 					"reply": ""
 				},
 				"autopurge_disable": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Disattiva eliminazione automatica",
+					"description": "Interrompi l'eliminazione automatica da un canale.",
 					"reply": ""
 				},
 				"autopurge_enable": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "<#memes> viene ripulito ogni 1 giorno, la prima volta tra 1 giorno.\n**Elimina:** Ogni messaggio"
 				},
 				"autopurge_list": {
 					"tooltip": "",
 					"description": "",
-					"title": "",
-					"reply": ""
+					"title": "Canali eliminati (1)",
+					"reply": "<#memes> · ogni giorno · prossima tra 5 ore\n-# Ogni messaggio"
 				},
 				"automod_add": {
 					"tooltip": "",
@@ -541,13 +541,13 @@
 				},
 				"automod_create": {
 					"tooltip": "",
-					"description": "",
+					"description": "Crea una regola di auto-moderazione",
 					"title": "",
 					"reply": "",
 					"select": ""
 				},
 				"automod_delete": {
-					"tooltip": "",
+					"tooltip": "Eliminazione AutoMod",
 					"description": "",
 					"reply": ""
 				},
@@ -555,29 +555,29 @@
 					"tooltip": "",
 					"description": "",
 					"title": "",
-					"reply": "",
+					"reply": "**ID:** `r1` · **Tipo:** `Inviti`\n**Stato**\n✅ Abilitata\n-# Regola **Nessun invito** modificata correttamente.",
 					"select": ""
 				},
 				"automod_ignore": {
 					"tooltip": "",
-					"description": "",
-					"title": "",
+					"description": "Esenta un ruolo o un canale da una regola oppure revoca l'esenzione",
+					"title": "Nessun invito",
 					"reply": "",
-					"select": ""
+					"select": "Pannello di configurazione"
 				},
 				"automod_list": {
 					"tooltip": "",
-					"description": "",
+					"description": "Apri il pannello delle regole di moderazione automatica di questo server",
 					"title": "",
 					"reply": "",
-					"select": ""
+					"select": "Seleziona una regola"
 				},
 				"automod_remove": {
 					"tooltip": "",
-					"description": "",
-					"title": "",
+					"description": "Rimuovi una voce dall'elenco di una regola",
+					"title": "Parole vietate",
 					"reply": "",
-					"select": ""
+					"select": "Pannello di configurazione"
 				},
 				"automod_show": {
 					"tooltip": "",
@@ -587,53 +587,53 @@
 					"select": ""
 				},
 				"ban_remove": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Rimozione ban",
+					"description": "Rimuovi il ban a qualcuno da questo server.",
 					"reason": ""
 				},
 				"softban": {
 					"tooltip": "",
 					"description": "",
-					"reason": ""
+					"reason": "Account compromesso che pubblica link fraudolenti"
 				},
 				"note": {
-					"tooltip": "",
+					"tooltip": "Nota",
 					"description": "",
 					"reason": ""
 				},
 				"setnickname": {
 					"tooltip": "",
 					"description": "",
-					"reason": ""
+					"reason": "Hoisting con simboli"
 				},
 				"voicekick": {
-					"tooltip": "",
+					"tooltip": "Espulsione dal vocale",
 					"description": "",
-					"reason": ""
+					"reason": "Audio assordante nel canale vocale"
 				},
 				"role_add": {
-					"tooltip": "",
+					"tooltip": "Aggiunta ruolo",
 					"description": "",
-					"reason": ""
+					"reason": "Vincitore dell'evento"
 				},
 				"role_remove": {
-					"tooltip": "",
+					"tooltip": "Rimuovi ruolo",
 					"description": "",
-					"reason": ""
+					"reason": "L'evento è terminato"
 				},
 				"warn_remove": {
-					"tooltip": "",
+					"tooltip": "Rimuovi avvertimento",
 					"description": "",
 					"reason": ""
 				},
 				"mute_remove": {
 					"tooltip": "",
-					"description": "",
+					"description": "Rimuovi il nastro adesivo da un utente.",
 					"reason": ""
 				},
 				"timeout_remove": {
 					"tooltip": "",
-					"description": "",
+					"description": "Rimuovi il timeout di un utente.",
 					"reason": ""
 				},
 				"vmute_add": {
@@ -642,14 +642,14 @@
 					"reason": ""
 				},
 				"vmute_remove": {
-					"tooltip": "",
+					"tooltip": "Rimuovi Vmute",
 					"description": "",
 					"reason": ""
 				},
 				"restrict_attachment": {
 					"tooltip": "",
 					"description": "",
-					"reason": ""
+					"reason": "Pubblicazione di immagini cruente"
 				},
 				"restrict_embed": {
 					"tooltip": "",
@@ -657,24 +657,24 @@
 					"reason": ""
 				},
 				"restrict_emoji": {
-					"tooltip": "",
+					"tooltip": "Restringi emoji",
 					"description": "",
 					"reason": ""
 				},
 				"restrict_reaction": {
-					"tooltip": "",
-					"description": "",
-					"reason": ""
+					"tooltip": "Limita reazione",
+					"description": "Impedisci a un utente di aggiungere reazioni ai messaggi in tutti i canali.",
+					"reason": "Reazioni con insulti discriminatori"
 				},
 				"restrict_voice": {
 					"tooltip": "",
-					"description": "",
-					"reason": ""
+					"description": "Impedisci a un utente di accedere a qualsiasi canale vocale.",
+					"reason": "Audio assordante nei canali vocali"
 				},
 				"unrestrict_attachment": {
 					"tooltip": "",
-					"description": "",
-					"reason": ""
+					"description": "Rimuovi la restrizione agli allegati da uno o più utenti.",
+					"reason": "Restrizione revocata"
 				},
 				"unrestrict_embed": {
 					"tooltip": "",
@@ -684,30 +684,30 @@
 				"unrestrict_emoji": {
 					"tooltip": "",
 					"description": "",
-					"reason": ""
+					"reason": "Restrizione revocata"
 				},
 				"unrestrict_reaction": {
 					"tooltip": "",
-					"description": "",
-					"reason": ""
+					"description": "Rimuovi la restrizione alle reazioni da uno o più utenti.",
+					"reason": "Restrizione revocata"
 				},
 				"unrestrict_voice": {
 					"tooltip": "",
-					"description": "",
-					"reason": ""
+					"description": "Rimuovi la restrizione vocale da uno o più utenti.",
+					"reason": "Restrizione revocata"
 				},
 				"commands": {
 					"tooltip": "",
-					"description": "",
+					"description": "Sfoglia e cerca cosa posso fare.",
 					"title": "",
-					"reply": "",
+					"reply": "Seleziona una categoria per visualizzare i comandi.",
 					"select": ""
 				},
 				"dehoist": {
 					"tooltip": "",
 					"description": "",
-					"title": "",
-					"reply": ""
+					"title": "Rimozione del dehoist completata per 412 membri",
+					"reply": "3 membri sono stati rimossi dalla cima dell'elenco"
 				},
 				"honeypot_disable": {
 					"tooltip": "",
@@ -715,14 +715,14 @@
 					"reply": ""
 				},
 				"honeypot_edit": {
-					"tooltip": "",
+					"tooltip": "Modifica honeypot",
 					"description": "",
 					"title": "",
 					"reply": ""
 				},
 				"honeypot_setup": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Configurazione Honeypot",
+					"description": "Rendi un canale la trappola: chi ci scrive viene beccato. Se non ne viene indicato uno, creo io il canale.",
 					"title": "",
 					"reply": ""
 				},
@@ -733,19 +733,19 @@
 					"reply": ""
 				},
 				"lockdown": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Blocco totale",
+					"description": "Gestisci il blocco di un canale, una discussione o dell'intero server.",
 					"reply": ""
 				},
 				"mute_create": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Disattiva audio di Crea",
+					"description": "Configura il sistema di silenziamento.",
 					"reply": ""
 				},
 				"permission_nodes_add": {
-					"tooltip": "",
+					"tooltip": "Aggiungi nodi dei permessi",
 					"description": "",
-					"reply": ""
+					"reply": "✅ Comando aggiunto correttamente al nodo di autorizzazione."
 				},
 				"permission_nodes_remove": {
 					"tooltip": "",
@@ -754,99 +754,99 @@
 				},
 				"permission_nodes_reset": {
 					"tooltip": "",
-					"description": "",
+					"description": "Rimuovi tutti i comandi da un nodo di autorizzazione.",
 					"reply": ""
 				},
 				"permission_nodes_show": {
 					"tooltip": "",
-					"description": "",
-					"reply": ""
+					"description": "Mostra i nodi dei permessi.",
+					"reply": "Permessi per: **Moderatori**\n**Consenti**: `ban` e `kick`\n**Nega**: Nessuno"
 				},
 				"permissions": {
-					"tooltip": "",
+					"tooltip": "Permessi",
 					"description": "",
 					"title": "",
 					"reply": ""
 				},
 				"prune_age": {
-					"tooltip": "",
+					"tooltip": "Elimina per età",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati correttamente 25 messaggi su 50."
 				},
 				"prune_any": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Elimina qualsiasi",
+					"description": "Elimina i messaggi più recenti, fino a 1000, o quelli che corrispondono a diversi filtri.",
 					"reply": ""
 				},
 				"prune_attachments": {
 					"tooltip": "",
-					"description": "",
+					"description": "Elimina i messaggi che contengono allegati.",
 					"reply": ""
 				},
 				"prune_author": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Elimina autore",
+					"description": "Elimina i messaggi di un utente, oppure i tuoi se non ne viene indicato nessuno.",
 					"reply": ""
 				},
 				"prune_bots": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_embeds": {
 					"tooltip": "",
-					"description": "",
-					"reply": ""
+					"description": "Elimina i messaggi che contengono incorporamenti.",
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_endswith": {
 					"tooltip": "",
-					"description": "",
+					"description": "Elimina i messaggi che terminano con un testo.",
 					"reply": ""
 				},
 				"prune_humans": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_images": {
-					"tooltip": "",
+					"tooltip": "Elimina immagini inutilizzate",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_includes": {
-					"tooltip": "",
+					"tooltip": "Elimina inclusioni",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_invites": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Elimina inviti",
+					"description": "Elimina i messaggi che contengono link di invito.",
 					"reply": ""
 				},
 				"prune_links": {
-					"tooltip": "",
+					"tooltip": "Elimina link",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_match": {
-					"tooltip": "",
+					"tooltip": "Sfoltisci corrispondenza",
 					"description": "",
 					"reply": ""
 				},
 				"prune_mentions": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_pins": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Rimuovi fissati",
+					"description": "Elimina i messaggi fissati, che tutti gli altri sottocomandi mantengono.",
 					"reply": ""
 				},
 				"prune_startswith": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Eliminati con successo 25 messaggi su 50."
 				},
 				"prune_you": {
 					"tooltip": "",
@@ -856,37 +856,37 @@
 				"reasons_add": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Il motivo `spam` è stato definito. Scrivilo nell'opzione motivo di un comando di moderazione."
 				},
 				"reasons_list": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Elenco dei motivi",
+					"description": "Elenca i motivi predefiniti del server.",
 					"reply": ""
 				},
 				"reasons_remove": {
-					"tooltip": "",
+					"tooltip": "Rimozione motivazioni",
 					"description": "",
 					"reply": ""
 				},
 				"report": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Segnala",
+					"description": "Segnala un membro ai moderatori di questo server.",
 					"reply": ""
 				},
 				"reports_block": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "<@baddie> non può più inviare segnalazioni."
 				},
 				"reports_history": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Cronologia delle segnalazioni",
+					"description": "Elenca le segnalazioni più recenti, di tutti o relative a un singolo utente.",
 					"title": "",
 					"reply": ""
 				},
 				"reports_unblock": {
-					"tooltip": "",
-					"description": "",
+					"tooltip": "Sblocco segnalazioni",
+					"description": "Consenti a un membro di inviare nuovamente segnalazioni.",
 					"reply": ""
 				},
 				"role_rules_add": {
@@ -897,77 +897,77 @@
 				"role_rules_list": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Regole dei ruoli (1/25):\n- <@Verified Gamer> ← ha <@Verified>, non <@Muted>"
 				},
 				"role_rules_remove": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "La regola di <@Verified Gamer> è stata rimossa, i membri mantengono il ruolo."
 				},
 				"roles_browse": {
-					"tooltip": "",
+					"tooltip": "Esplora ruoli",
 					"description": "",
-					"title": "",
+					"title": "🏷️ Ruoli",
 					"reply": "",
-					"button": ""
+					"button": "Scegli un ruolo"
 				},
 				"roles_claim": {
-					"tooltip": "",
+					"tooltip": "Rivendicazione dei ruoli",
 					"description": "",
 					"reply": ""
 				},
 				"roles_list": {
 					"tooltip": "",
-					"description": "",
-					"title": "",
-					"reply": ""
+					"description": "Elenca i ruoli pubblici di questo server.",
+					"title": "Elenco dei ruoli pubblici",
+					"reply": "Annunci\nEventi\nGiveaway"
 				},
 				"roles_unclaim": {
 					"tooltip": "",
-					"description": "",
-					"reply": ""
+					"description": "Rinuncia a un ruolo pubblico.",
+					"reply": "I seguenti ruoli sono stati rimossi dal tuo profilo: `Annunci`"
 				},
 				"settings_user": {
-					"tooltip": "",
+					"tooltip": "Impostazioni utente",
 					"description": "",
-					"title": "",
-					"reply": "",
-					"button": ""
+					"title": "Le tue impostazioni",
+					"reply": "Queste impostazioni sono tue, sono le stesse in ogni server.\n**Messaggi diretti di moderazione**\n✅ Abilitati\n-# Se ti mando un messaggio diretto quando un moderatore prende un provvedimento nei tuoi confronti, o lo fa la moderazione automatica.",
+					"button": "Disattiva"
 				},
 				"sticky_nickname": {
-					"tooltip": "",
+					"tooltip": "Nickname fisso",
 					"description": "",
-					"reply": ""
+					"reply": "Nickname fisso di **baddie**: Rinomina me"
 				},
 				"sticky_roles_add": {
-					"tooltip": "",
+					"tooltip": "Aggiungi ruoli persistenti",
 					"description": "",
-					"reply": ""
+					"reply": "Il ruolo specificato è stato aggiunto come permanente a baddie."
 				},
 				"sticky_roles_remove": {
-					"tooltip": "",
+					"tooltip": "Rimuovi ruoli persistenti",
 					"description": "",
-					"reply": ""
+					"reply": "Il ruolo specificato è stato rimosso con successo da baddie."
 				},
 				"sticky_roles_reset": {
-					"tooltip": "",
+					"tooltip": "Reimposta ruoli persistenti",
 					"description": "",
-					"reply": ""
+					"reply": "Tutti i ruoli persistenti sono stati rimossi con successo da baddie."
 				},
 				"sticky_roles_show": {
 					"tooltip": "",
-					"description": "",
+					"description": "Mostra i ruoli persistenti di un utente.",
 					"reply": ""
 				},
 				"warn_thresholds_add": {
-					"tooltip": "",
+					"tooltip": "Aggiungi soglie di avviso",
 					"description": "",
 					"reply": ""
 				},
 				"warn_thresholds_list": {
 					"tooltip": "",
 					"description": "",
-					"reply": ""
+					"reply": "Soglie degli avvertimenti (2/10):\n- 3 avvertimenti entro 7 giorni → Timeout di 1 ora\n- 5 avvertimenti → Ban"
 				},
 				"warn_thresholds_remove": {
 					"tooltip": "",
@@ -978,19 +978,19 @@
 					"tooltip": "",
 					"description": "",
 					"title": "",
-					"reply": "",
+					"reply": "<#general>\n**Tipo:** Testo\n**Creato:** 2 anni fa\n**Categoria:** Comunità\n**Posizione:** 3",
 					"footer": ""
 				},
 				"whois_emoji": {
 					"tooltip": "",
 					"description": "",
 					"title": "",
-					"reply": ""
+					"reply": "**Tipo:** Emoji personalizzata statica\n**ID:** 1043562833905987685\n**Creata:** 1 anno fa\n**Appartiene a questo server**\n**Aggiunta da:** <@stella>"
 				},
 				"whois_role": {
-					"tooltip": "",
+					"tooltip": "Ruolo Whois",
 					"description": "",
-					"title": "",
+					"title": "Moderatori [1012345678901234500]",
 					"reply": ""
 				},
 				"whois_server": {
@@ -1003,7 +1003,7 @@
 					"tooltip": "",
 					"description": "",
 					"title": "",
-					"reply": "",
+					"reply": "**baddie** - <@baddie>\n**Iscrizione**\nOggi alle 13:40 (12 minuti fa)\n**Data di creazione**\n2 giorni fa\n**Ruoli [1]**\n<@Member>",
 					"footer": ""
 				}
 			}

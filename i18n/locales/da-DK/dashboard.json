@@ -176,6 +176,7 @@
 		"nav": {
 			"access": "",
 			"antinuke": "",
+			"antiraid": "",
 			"appeals": "",
 			"autodelete": "",
 			"automessage": "",
@@ -192,6 +193,7 @@
 			"modules": "",
 			"onboarding": "",
 			"overview": "",
+			"reports": "",
 			"roles": "",
 			"social": "",
 			"statistics": "",
@@ -346,7 +348,8 @@
 			"action": "",
 			"description": "",
 			"title": ""
-		}
+		},
+		"open_failed": ""
 	},
 	"guild_logs": {
 		"all_actions": "",

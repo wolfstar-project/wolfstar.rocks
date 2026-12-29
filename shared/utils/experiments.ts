@@ -8,7 +8,7 @@
  * `src/lib/utilities/experiments.ts`).
  */
 export const GATED_SETTING_EXPERIMENTS = {
-	logsComponentsLayout: "20261203-wolfstar-logs-components-layout",
+	logsComponentsLayout: "20261218-wolfstar-logs-components-layout",
 } as const;
 
 export type GatedSettingKey = keyof typeof GATED_SETTING_EXPERIMENTS;

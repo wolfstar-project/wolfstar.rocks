@@ -1,6 +1,10 @@
-import type { REPORT_STATUSES } from "../schemas/log-queries";
+import type { APIGuildMember } from "discord-api-types/v10";
+import type { REPORT_KINDS, REPORT_STATUSES } from "../schemas/log-queries";
 
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/** What a report is about: a message it quotes, or a member alone. */
+export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** One member report in the review queue, as `GET /api/guilds/:guild/reports` sends it. */
 export interface ReportEntry {
@@ -9,6 +13,10 @@ export interface ReportEntry {
 	targetId: string;
 	/** The reported member's tag when the report was filed. */
 	targetTag: string;
+	/** Who filed it; `null` when the report is anonymous. */
+	reporterId: string | null;
+	/** The reporter as a member of the guild now; `null` when the report is anonymous. */
+	reporterMember: APIGuildMember | null;
 	reason: string;
 	/** What the reported message said when it was reported; `null` for a report of a member. */
 	content: string | null;
@@ -24,9 +32,21 @@ export interface ReportEntry {
 	caseId: number | null;
 	createdAt: string;
 	closedAt: string | null;
+	/** The moderator who closed it; `null` while it is open. */
+	moderatorId: string | null;
+	/** The moderator as a member of the guild now; `null` while the report is open. */
+	moderatorMember: APIGuildMember | null;
 }
 
 export interface ReportListResponse {
 	entries: ReportEntry[];
 	total: number;
+}
+
+/** What the bot answers an action on a report or its dismissal with. */
+export interface ReportReviewOutcome {
+	/** The number of the case the action opened, `null` for a dismissal. */
+	caseId: number | null;
+	/** What the bot could not carry out, such as a direct message that was not delivered. */
+	warnings: string[];
 }

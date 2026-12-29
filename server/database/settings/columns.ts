@@ -19,6 +19,7 @@ export const Tables = [
 	"GuildHoneypot",
 	"GuildJoinGuard",
 	"GuildAntiNuke",
+	"GuildAntiRaid",
 	"GuildLogs",
 	"GuildLogsOptions",
 	"GuildModeration",
@@ -37,7 +38,7 @@ type TableRow<Table extends TableName> = (typeof models)["public"][Table];
  * How a value is converted between a setting and its column:
  * - `value`: stored as-is (strings, numbers, booleans, enums, JSON);
  * - `snowflake`: a nullable `BigInt` column, a `string | null` setting;
- * - `snowflakes`: a `BigInt[]` column, a `string[]` setting;
+ * - `snowflakes`: a `BigInt[]` or `BigInt?[]` column, a `string[]` setting;
  * - `boolean`: a nullable `Boolean` column read as `false` when unset.
  */
 export type ColumnKind = "value" | "snowflake" | "snowflakes" | "boolean";
@@ -63,7 +64,7 @@ type SettingValue<Value, Kind extends ColumnKind> = Kind extends "snowflake"
 		? Snowflake | Extract<Value, null>
 		: never
 	: Kind extends "snowflakes"
-		? [Value] extends [readonly bigint[]]
+		? [Value] extends [ReadonlyArray<bigint | null>]
 			? Snowflake[]
 			: never
 		: Kind extends "boolean"
@@ -173,6 +174,20 @@ export const Columns = {
 		antiNukeWatchBots: ["watchBots", "value"],
 		antiNukeImmuneUsers: ["immuneUsers", "snowflakes"],
 		antiNukeImmuneRoles: ["immuneRoles", "snowflakes"],
+	}),
+	// Raid mode itself is in the bot's Redis, started and ended with `/antiraid`.
+	...columns("GuildAntiRaid", {
+		antiRaidEnabled: ["enabled", "value"],
+		antiRaidLogChannel: ["logChannelId", "snowflake"],
+		antiRaidAlertRole: ["alertRoleId", "snowflake"],
+		antiRaidThreshold: ["threshold", "value"],
+		antiRaidWindow: ["window", "value"],
+		antiRaidDuration: ["duration", "value"],
+		antiRaidKickMembers: ["kickMembers", "value"],
+		antiRaidNativeBlock: ["nativeBlock", "value"],
+		antiRaidLockdown: ["lockdown", "value"],
+		antiRaidRaiseVerification: ["raiseVerification", "value"],
+		antiRaidSlowmode: ["slowmode", "value"],
 	}),
 	// The stages and the log channel of the onboarding are written at once by
 	// routes of their own, against a revision: only its switch is a setting.

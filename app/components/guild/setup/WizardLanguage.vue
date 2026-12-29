@@ -34,13 +34,7 @@ const { data: languages, status } = useLanguages();
 const loading = computed(() => status.value === "idle" || status.value === "pending");
 
 // The language the server has now stays on the list even if the list does not carry it.
-const options = computed(() =>
-	guildLanguageOptions(
-		languages.value.includes(draft.value.language)
-			? languages.value
-			: [draft.value.language, ...languages.value],
-	),
-);
+const options = computed(() => guildLanguageOptions(languages.value, draft.value.language));
 
 function onChange(value: string | string[] | null) {
 	if (typeof value === "string") draft.value = { ...draft.value, language: value };

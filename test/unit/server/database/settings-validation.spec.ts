@@ -315,3 +315,48 @@ describe("the join guard settings", () => {
 		]);
 	});
 });
+
+describe("the anti-raid settings", () => {
+	it("are written from the dashboard as the bot takes them", () => {
+		const result = parseSettingsChanges([
+			["antiRaidEnabled", true],
+			["antiRaidLogChannel", CHANNEL],
+			["antiRaidAlertRole", ROLE],
+			["antiRaidThreshold", 15],
+			["antiRaidWindow", 60],
+			["antiRaidDuration", 1800],
+			["antiRaidKickMembers", true],
+			["antiRaidSlowmode", 0],
+		]);
+
+		expect(result.errors).toBeUndefined();
+		expect(result.data).toStrictEqual({
+			antiRaidEnabled: true,
+			antiRaidLogChannel: CHANNEL,
+			antiRaidAlertRole: ROLE,
+			antiRaidThreshold: 15,
+			antiRaidWindow: 60,
+			antiRaidDuration: 1800,
+			antiRaidKickMembers: true,
+			antiRaidSlowmode: 0,
+		});
+	});
+
+	// The bot's `AntiRaid*Limits`.
+	it("refuse numbers outside the limits of the bot", () => {
+		expect(
+			parseSettingsChanges([
+				["antiRaidThreshold", 2],
+				["antiRaidWindow", 601],
+				["antiRaidDuration", 59],
+				["antiRaidSlowmode", 21_601],
+			]).errors,
+		).toStrictEqual([
+			"antiRaidThreshold: Expected a whole number from 3 to 200.",
+			"antiRaidWindow: Expected a whole number from 5 to 600.",
+			"antiRaidDuration: Expected a whole number from 60 to 86400.",
+			"antiRaidSlowmode: Expected a whole number from 0 to 21600.",
+		]);
+		expect(parseSettingsChanges([["antiRaidThreshold", 10.5]]).errors).toHaveLength(1);
+	});
+});

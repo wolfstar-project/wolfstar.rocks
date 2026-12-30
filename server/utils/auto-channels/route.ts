@@ -5,8 +5,7 @@ import { authorizeGuildManager, useManagedGuild } from "#server/utils/guilds/man
 import { guildAudit } from "#shared/audit/actions";
 import { isSnowflake } from "#shared/utils/snowflake";
 import { useLogger, withAuditMethods } from "evlog";
-import { getRouterParam } from "nuxt/server";
-import { createError as createH3Error } from "nuxt/server";
+import { getRouterParam, createError as createH3Error } from "nuxt/server";
 
 /**
  * `authorize` hook of the Auto-Delete, Auto-Purge and Auto-Message routes:

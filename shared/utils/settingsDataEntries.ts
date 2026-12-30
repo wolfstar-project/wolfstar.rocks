@@ -1,6 +1,6 @@
 import type {
 	ListSettingKey,
-	Roles,
+	RoleEntry,
 	SettingEntry,
 	SingleSettingKey,
 	ToggleSettingKey,
@@ -25,7 +25,7 @@ export const ConfigurableRoleToggles: SettingEntry<ToggleSettingKey>[] = [
 	},
 ];
 
-export const ConfigurableRoles: Roles.Role[] = [
+export const ConfigurableRoles: RoleEntry[] = [
 	{
 		key: "rolesAdmin",
 		name: "Administrator",

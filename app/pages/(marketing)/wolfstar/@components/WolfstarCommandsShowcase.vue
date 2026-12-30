@@ -100,8 +100,7 @@
 												/>{{ " " }}{{ moderationReply.before
 												}}<code class="showcase-inline-code">{{
 													activeDisplayCommand.target
-												}}</code
-												>{{ moderationReply.after }}<br />{{
+												}}</code>{{ moderationReply.after }}<br />{{
 													ts(
 														"marketing.wolfstar.fixtures.reply_moderation_reason",
 														{
@@ -286,8 +285,7 @@
 														/>{{ " " }}{{ settingsExpires.before
 														}}<span class="showcase-timestamp">{{
 															activeDisplayCommand.expiresTime
-														}}</span
-														>{{ settingsExpires.after }}
+														}}</span>{{ settingsExpires.after }}
 													</p>
 												</DiscordV2Container>
 											</div>

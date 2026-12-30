@@ -5,8 +5,7 @@ import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler"
 import { isNullOrUndefined } from "@sapphire/utilities/isNullish";
 import { createError, useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
-import { getRouterParam } from "nuxt/server";
-import { serverFetch } from "nuxt/server";
+import { getRouterParam, serverFetch } from "nuxt/server";
 
 defineRouteMeta({
 	openAPI: {

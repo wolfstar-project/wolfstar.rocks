@@ -1,4 +1,3 @@
-import type { CommandRule, CommandRuleSaved } from "#shared/utils/command-rules";
 import type { H3Event } from "nitro/h3";
 import { writeSettingsTransaction } from "#server/database";
 import { compactSettingsChanges } from "#server/utils/audit/patch-to-changes";
@@ -13,6 +12,8 @@ import { guildAudit } from "#shared/audit/actions";
 import { commandRuleErrors } from "#shared/errors";
 import { CommandRulePutSchema } from "#shared/schemas/command-rules";
 import {
+	type CommandRule,
+	type CommandRuleSaved,
 	COMMAND_RULE_LISTS,
 	EVERY_COMMAND,
 	PROTECTED_COMMANDS,

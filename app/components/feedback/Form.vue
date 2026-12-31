@@ -295,8 +295,8 @@ async function onSubmit() {
 	try {
 		// Loaded on submit: the SDK is not needed to render the form, and the
 		// component test runner cannot import it at module load.
-		const Sentry = await import("@sentry/nuxt");
-		const client = Sentry.getClient();
+		const { captureFeedback, getClient } = await import("@sentry/nuxt");
+		const client = getClient();
 		if (!client) throw new Error(ts("feedback.unavailable"));
 
 		const sentFiles = await Promise.all(
@@ -310,7 +310,7 @@ async function onSubmit() {
 		// The ingest can refuse the feedback (a domain Sentry does not allow answers 403)
 		// with no sign in the page: only say it was sent once Sentry took it.
 		const delivery = await sendFeedback(client, () =>
-			Sentry.captureFeedback(
+			captureFeedback(
 				{
 					name: state.name,
 					email: state.email,

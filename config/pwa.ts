@@ -19,7 +19,16 @@ export const pwa: Partial<ModuleOptions> = {
 		// workbox's file-size limit and fail the build.
 		// Nuxt Studio ships multi-MB editor apps under `_studio-app/` — exclude the
 		// whole tree so production builds with nuxt-studio don't blow the precache.
-		globIgnores: ["**/assets/blog/**", "**/_studio-app/**"],
+		// The Open Graph images are for the crawlers of other sites and the splash screens
+		// for iOS, which asks for the one it needs: no page shows either, and together
+		// they were a third of what every new visitor downloaded in the background.
+		globIgnores: [
+			"**/assets/blog/**",
+			"**/_studio-app/**",
+			"_og/**",
+			"_og-static-fonts/**",
+			"apple-splash-*.png",
+		],
 		// Relative to the project root: `srcDir` no longer exists in v2.
 		swSrc: "service-worker/sw.ts",
 	},

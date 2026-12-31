@@ -489,6 +489,16 @@ const RULES: Rule[] = [
 		bad: 'log.audit({ action: "guild.settings.update", actor });',
 		good: "log.audit(guildAudit.SETTINGS_UPDATE({ actor }));",
 	},
+	{
+		id: "no-discordjs-rest-in-client-code",
+		reason: "A value import of @discordjs/rest from app/ or shared/ puts the REST client and all of discord-api-types in the client's entry chunk, on every page. Import its types only, or call it from server/.",
+		roots: ["app", "shared"],
+		extensions: [".ts", ".vue"],
+		violations: (source) =>
+			matches(source, /import\s*[{*][^;"']*["']@discordjs\/rest["']/, "@discordjs/rest"),
+		bad: `import { CDN } from "@discordjs/rest";`,
+		good: `import type { ImageURLOptions } from "@discordjs/rest";\nimport { x } from "y";`,
+	},
 ];
 
 describe("forbidden patterns", () => {

@@ -12,7 +12,7 @@
 		"server_error": "Algo ha fallado por nuestra parte. Inténtalo de nuevo más tarde.",
 		"server_error_title": "Error del servidor",
 		"if_persists": "Si el problema continúa, contacta con soporte.",
-		"retrying": "Retrying...",
+		"retrying": "Reintentando...",
 		"session_expired_description": "",
 		"access_denied_description": "No tienes permiso para acceder a este recurso.",
 		"too_many_requests_description": "Has hecho demasiadas solicitudes. Espera un momento antes de volver a intentarlo.",

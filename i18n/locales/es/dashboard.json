@@ -452,7 +452,7 @@
 		"showing_entries": "Mostrando {shown} de {total} entradas",
 		"status_all": "",
 		"status_failed": "Fallido",
-		"status_success": "Success",
+		"status_success": "Correcto",
 		"tab_activity": "Actividad del panel",
 		"tab_commands": "Comandos",
 		"tabs_aria": "",

@@ -1,7 +1,7 @@
 {
 	"$schema": "../../schemas/profile.schema.json",
 	"profile": {
-		"accessibility": "Accessibility",
+		"accessibility": "Accesibilidad",
 		"back": "",
 		"close": "",
 		"connections": "",
@@ -38,10 +38,10 @@
 		"select_language_description": "",
 		"servers": "Servidores",
 		"settings_tagline": "Preferencias locales guardadas en este navegador. No hace falta una cuenta.",
-		"settings_title": "Settings",
+		"settings_title": "Ajustes",
 		"system_preference_description": "Tu sistema prefiere reducir el movimiento, así que aquí también se aplica.",
 		"system_preference_detected": "Preferencia del sistema detectada",
-		"theme": "Theme",
+		"theme": "Tema",
 		"theme_menu_aria": "Elegir el tema de color",
 		"theme_sync_system": "",
 		"themes": {

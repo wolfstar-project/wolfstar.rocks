@@ -82,7 +82,7 @@
 		"learn_more": "Más información",
 		"light": "Claro",
 		"loading": "Cargando...",
-		"midnight": "Midnight",
+		"midnight": "Medianoche",
 		"midnight_experimental": "Medianoche (experimental)",
 		"na": "N/D",
 		"none": "Ninguno",
@@ -90,7 +90,7 @@
 		"retry": "Intentar de nuevo",
 		"save_failed": "Error al guardar",
 		"search": "Buscar...",
-		"system": "System"
+		"system": "Sistema"
 	},
 	"footer": {
 		"changelog": "Registro de cambios",
@@ -119,7 +119,7 @@
 		"brand": "WolfStar",
 		"dashboard": "",
 		"home": "Inicio de {name}",
-		"settings": "Settings",
+		"settings": "Ajustes",
 		"sign_in": "Iniciar sesión",
 		"sign_in_discord": "Iniciar sesión con Discord",
 		"sign_out": "Cerrar sesión",

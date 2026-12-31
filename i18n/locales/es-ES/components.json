@@ -169,7 +169,7 @@
 	},
 	"pwa": {
 		"dismiss": "Cerrar",
-		"install": "Install",
+		"install": "Instalar",
 		"install_app": "Instalar app",
 		"reload": "Recargar",
 		"update_available": "Actualización disponible"

@@ -1166,7 +1166,7 @@
 			"on": "",
 			"reset": "Reset",
 			"save_failed": "Could not save command settings. {message}",
-			"subtitle": "Choose which commands to enable or disable on your server. Click a command for its rules.",
+			"subtitle": "Open a command to set its rules, in WolfStar and in Discord.",
 			"title": "Commands"
 		},
 		"errors": {

@@ -1,5 +1,6 @@
 import {
 	WolfstarCommandsSection,
+	WolfstarDashboardSection,
 	WolfstarCommandsShowcase,
 	StarylCommandsShowcase,
 	StarylHeroSection,
@@ -927,6 +928,20 @@ describe("component SSR rendering", () => {
 			expect(proof.find("a[href='#moderation-tools']").exists()).toBe(true);
 			expect(proof.find("a[href='#advanced-logging']").exists()).toBe(true);
 			expect(proof.find("a[href='#dashboard']").exists()).toBe(true);
+		});
+	});
+
+	describe("Dashboard section", () => {
+		it("starts with every view open and closes one without the others", async () => {
+			const wrapper = await mountSuspended(WolfstarDashboardSection);
+			const triggers = wrapper.findAll("button[aria-expanded]");
+			const expanded = () => triggers.map((trigger) => trigger.attributes("aria-expanded"));
+
+			expect(expanded()).toStrictEqual(["true", "true", "true", "true"]);
+
+			await triggers[1]!.trigger("click");
+
+			expect(expanded()).toStrictEqual(["true", "false", "true", "true"]);
 		});
 	});
 

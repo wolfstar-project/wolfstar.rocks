@@ -41,51 +41,55 @@
 				</div>
 			</div>
 
-			<div class="dashboard-index border-t">
-				<ul :aria-label="ts('marketing.wolfstar.dashboard.index_label')">
-					<li class="dashboard-index-row">
-						<h3>{{ ts("marketing.wolfstar.dashboard.row_1_title") }}</h3>
-						<p>{{ ts("marketing.wolfstar.dashboard.row_1_body") }}</p>
-					</li>
-					<li class="dashboard-index-row">
-						<h3>{{ ts("marketing.wolfstar.dashboard.row_2_title") }}</h3>
-						<p>{{ ts("marketing.wolfstar.dashboard.row_2_body") }}</p>
-					</li>
-					<li class="dashboard-index-row">
-						<h3>{{ ts("marketing.wolfstar.dashboard.row_3_title") }}</h3>
-						<p>{{ ts("marketing.wolfstar.dashboard.row_3_body") }}</p>
-					</li>
-					<li class="dashboard-index-row">
-						<h3>{{ ts("marketing.wolfstar.dashboard.row_4_title") }}</h3>
-						<p>{{ ts("marketing.wolfstar.dashboard.row_4_body") }}</p>
-					</li>
-				</ul>
-			</div>
+			<!-- Every row starts open, and a closed one stays in the page for search engines. -->
+			<UAccordion
+				type="multiple"
+				:items="views"
+				:default-value="views.map((view) => view.value)"
+				:unmount-on-hide="false"
+				role="group"
+				:aria-label="ts('marketing.wolfstar.dashboard.index_label')"
+				class="border-y border-(--home-border-subtle)"
+				:ui="{
+					item: 'border-(--home-border-subtle)',
+					trigger:
+						'cursor-pointer py-6 text-lg font-semibold text-base-content data-[state=open]:pb-1.5',
+					trailingIcon: 'text-muted',
+					body: 'pb-6 text-base leading-relaxed text-base-content/60',
+				}"
+			/>
 		</div>
 	</Section>
 </template>
 
 <script setup lang="ts">
+import type { AccordionItem } from "@nuxt/ui";
+
 const { ts } = useI18n();
+
+const views = computed(
+	() =>
+		[
+			{
+				value: "settings",
+				label: ts("marketing.wolfstar.dashboard.row_1_title"),
+				content: ts("marketing.wolfstar.dashboard.row_1_body"),
+			},
+			{
+				value: "moderation",
+				label: ts("marketing.wolfstar.dashboard.row_2_title"),
+				content: ts("marketing.wolfstar.dashboard.row_2_body"),
+			},
+			{
+				value: "commands",
+				label: ts("marketing.wolfstar.dashboard.row_3_title"),
+				content: ts("marketing.wolfstar.dashboard.row_3_body"),
+			},
+			{
+				value: "activity",
+				label: ts("marketing.wolfstar.dashboard.row_4_title"),
+				content: ts("marketing.wolfstar.dashboard.row_4_body"),
+			},
+		] satisfies Array<AccordionItem>,
+);
 </script>
-
-<style scoped>
-@reference "@/assets/css/main.css";
-
-.dashboard-index {
-	border-color: var(--home-border-subtle);
-}
-
-.dashboard-index-row {
-	@apply border-b py-7;
-	border-color: var(--home-border-subtle);
-}
-
-.dashboard-index-row h3 {
-	@apply text-lg font-semibold text-base-content;
-}
-
-.dashboard-index-row p {
-	@apply mt-1.5 text-base leading-relaxed text-base-content/60;
-}
-</style>

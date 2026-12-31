@@ -1246,7 +1246,13 @@
 								"mod_copy_audit": {
 									"type": "string"
 								},
+								"mod_copy_record": {
+									"type": "string"
+								},
 								"mod_copy_search": {
+									"type": "string"
+								},
+								"mod_subject": {
 									"type": "string"
 								},
 								"msg_attachments": {

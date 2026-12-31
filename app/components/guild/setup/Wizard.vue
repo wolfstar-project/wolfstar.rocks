@@ -76,8 +76,11 @@
 							alt=""
 							:ui="{ root: 'size-7 shrink-0 rounded-[8px]' }"
 						/>
-						<p class="min-w-0 grow truncate text-sm font-bold lg:hidden">
-							{{ ts("guild_settings.setup.rail_title") }}
+						<p class="flex min-w-0 grow gap-2 text-sm lg:hidden">
+							<span class="shrink-0 font-bold">
+								{{ ts("guild_settings.setup.rail_title") }}
+							</span>
+							<span class="truncate text-muted">{{ serverName }}</span>
 						</p>
 						<p class="setup-eyebrow hidden lg:block">{{ stepOf }}</p>
 						<span class="hidden grow lg:block"></span>

@@ -132,7 +132,6 @@
 	},
 	"nav": {
 		"advanced_logging": "Registro avanzado",
-		"advanced_logging_description": "Rastrea y registra eventos en tu servidor",
 		"applications": "Aplicaciones",
 		"changelog": "Registro de cambios",
 		"commands": "Comandos",
@@ -142,9 +141,7 @@
 		"mobile_menu": "Menú móvil",
 		"mobile_navigation": "Navegación móvil",
 		"moderation_logs": "Registros de moderación",
-		"moderation_logs_description": "Historial de moderación con búsqueda para cada acción",
 		"moderation_tools": "Herramientas de moderación",
-		"moderation_tools_description": "Herramientas para ayudarte a moderar tu servidor",
 		"staryl_description": "Actualizaciones sociales para Discord",
 		"wolfstar_description": "Moderación, con registro documental"
 	},

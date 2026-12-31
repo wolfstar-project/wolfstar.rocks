@@ -67,7 +67,7 @@
 							<span class="truncate text-[1.0625rem] font-medium">{{
 								category
 							}}</span>
-							<span class="ml-auto font-mono text-xs text-muted">
+							<span class="ml-auto text-xs text-muted tabular-nums">
 								{{
 									ts("guild_settings.commands.enabled_count", {
 										enabled: enabledIn(category),

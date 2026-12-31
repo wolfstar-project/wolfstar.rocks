@@ -1,19 +1,12 @@
 <template>
 	<!-- `relative` lifts the page above the layout's decorative top glow, which otherwise veils the heading. -->
 	<UContainer class="commands-page relative px-4 pt-12 pb-20 sm:pt-16 sm:pb-24">
-		<header class="mx-auto mb-11 flex max-w-[45rem] flex-col gap-5 text-center">
+		<header class="mx-auto mb-11 max-w-[45rem] text-center">
 			<h1
 				class="text-4xl font-bold tracking-(--home-ls-tight) text-default sm:text-[2.75rem]"
 			>
 				{{ ts("marketing.commands.title") }}
 			</h1>
-			<p class="text-lg leading-relaxed text-toned">
-				{{ ts("marketing.commands.subtitle_lead") }}
-				<strong class="font-semibold text-default">{{
-					ts("marketing.commands.subtitle_highlight")
-				}}</strong>
-				{{ ts("marketing.commands.subtitle_tail") }}
-			</p>
 		</header>
 
 		<section

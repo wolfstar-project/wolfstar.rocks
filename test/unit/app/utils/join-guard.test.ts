@@ -306,7 +306,7 @@ describe("the queue rows", () => {
 
 	it("lists the signals the guard saw", () => {
 		expect(joinGuardSignals(entry, text)).toBe(
-			"default avatar · generated name · no linked accounts",
+			"default avatar, generated name, no linked accounts",
 		);
 		expect(
 			joinGuardSignals(

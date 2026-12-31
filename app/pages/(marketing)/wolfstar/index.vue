@@ -1,10 +1,6 @@
 <template>
 	<div class="text-base-content">
-		<WolfstarHeroSection
-			:build-time
-			:build-version="buildInfo.version"
-			:invite-url="Invites.WolfStar"
-		/>
+		<WolfstarHeroSection :invite-url="Invites.WolfStar" />
 
 		<WolfstarProductProofSection />
 
@@ -52,6 +48,4 @@ useDiscordLinkCard(() => ({
 	thumbnailUrl: `${site.url}/avatars/wolfstar.png`,
 	title: siteName,
 }));
-const { buildInfo } = useAppConfig();
-const buildTime = computed(() => new Date(buildInfo.time));
 </script>

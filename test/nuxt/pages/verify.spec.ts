@@ -219,7 +219,7 @@ describe("verification page", () => {
 		mockPass.value = { state: "done" };
 		const wrapper = await mountPage();
 
-		expect(wrapper.find("h2").text()).toBe("You're in — head back to Discord");
+		expect(wrapper.find("h2").text()).toBe("You're in. Head back to Discord.");
 	});
 
 	it("shows the bot's reason when it could not let them in", async () => {

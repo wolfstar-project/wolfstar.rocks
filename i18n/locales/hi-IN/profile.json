@@ -2,7 +2,6 @@
 	"$schema": "../../schemas/profile.schema.json",
 	"profile": {
 		"accessibility": "",
-		"accessibility_description": "",
 		"back": "",
 		"close": "",
 		"connections": "",

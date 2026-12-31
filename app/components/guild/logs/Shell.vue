@@ -194,7 +194,7 @@ const logDensity = useLogDensity();
 }
 
 .logs-shell :deep(.logs-page-label) {
-	@apply font-mono text-[0.8125rem] whitespace-nowrap;
+	@apply text-[0.8125rem] whitespace-nowrap tabular-nums;
 	color: var(--ui-text-toned);
 }
 
@@ -214,8 +214,8 @@ const logDensity = useLogDensity();
 	@apply flex min-w-0 items-center gap-2;
 }
 
-.logs-shell :deep(.logs-mono) {
-	@apply font-mono text-xs whitespace-nowrap text-muted;
+.logs-shell :deep(.logs-figure) {
+	@apply text-xs whitespace-nowrap text-muted tabular-nums;
 }
 
 .logs-shell :deep(.logs-strong) {

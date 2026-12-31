@@ -63,7 +63,6 @@
 		<UButton
 			to="/changelog"
 			:label="ts('blog.timeline.view_all')"
-			trailing-icon="i-lucide-arrow-right"
 			color="neutral"
 			variant="link"
 			class="self-start px-0 pointer-coarse:min-h-11"

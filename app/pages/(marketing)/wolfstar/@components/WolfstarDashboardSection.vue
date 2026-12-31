@@ -10,11 +10,6 @@
 			class="grid grid-cols-1 items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(28rem,1.2fr)] lg:gap-20"
 		>
 			<div class="lg:sticky lg:top-28">
-				<p
-					class="mb-4 font-mono text-xs font-semibold tracking-(--home-ls-label) text-primary uppercase"
-				>
-					{{ ts("marketing.wolfstar.dashboard.eyebrow") }}
-				</p>
 				<h2
 					id="home-dashboard-heading"
 					class="text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
@@ -47,44 +42,24 @@
 			</div>
 
 			<div class="dashboard-index border-t">
-				<div class="dashboard-index-header">
-					<span class="font-mono text-xs tracking-(--home-ls-label) text-muted uppercase">
-						{{ ts("marketing.wolfstar.dashboard.index_label") }}
-					</span>
-					<span class="font-mono text-xs text-muted">{{
-						ts("marketing.wolfstar.dashboard.views_count")
-					}}</span>
-				</div>
-				<ol>
+				<ul :aria-label="ts('marketing.wolfstar.dashboard.index_label')">
 					<li class="dashboard-index-row">
-						<span class="dashboard-index-number">01</span>
-						<div>
-							<h3>{{ ts("marketing.wolfstar.dashboard.row_1_title") }}</h3>
-							<p>{{ ts("marketing.wolfstar.dashboard.row_1_body") }}</p>
-						</div>
+						<h3>{{ ts("marketing.wolfstar.dashboard.row_1_title") }}</h3>
+						<p>{{ ts("marketing.wolfstar.dashboard.row_1_body") }}</p>
 					</li>
 					<li class="dashboard-index-row">
-						<span class="dashboard-index-number">02</span>
-						<div>
-							<h3>{{ ts("marketing.wolfstar.dashboard.row_2_title") }}</h3>
-							<p>{{ ts("marketing.wolfstar.dashboard.row_2_body") }}</p>
-						</div>
+						<h3>{{ ts("marketing.wolfstar.dashboard.row_2_title") }}</h3>
+						<p>{{ ts("marketing.wolfstar.dashboard.row_2_body") }}</p>
 					</li>
 					<li class="dashboard-index-row">
-						<span class="dashboard-index-number">03</span>
-						<div>
-							<h3>{{ ts("marketing.wolfstar.dashboard.row_3_title") }}</h3>
-							<p>{{ ts("marketing.wolfstar.dashboard.row_3_body") }}</p>
-						</div>
+						<h3>{{ ts("marketing.wolfstar.dashboard.row_3_title") }}</h3>
+						<p>{{ ts("marketing.wolfstar.dashboard.row_3_body") }}</p>
 					</li>
 					<li class="dashboard-index-row">
-						<span class="dashboard-index-number">04</span>
-						<div>
-							<h3>{{ ts("marketing.wolfstar.dashboard.row_4_title") }}</h3>
-							<p>{{ ts("marketing.wolfstar.dashboard.row_4_body") }}</p>
-						</div>
+						<h3>{{ ts("marketing.wolfstar.dashboard.row_4_title") }}</h3>
+						<p>{{ ts("marketing.wolfstar.dashboard.row_4_body") }}</p>
 					</li>
-				</ol>
+				</ul>
 			</div>
 		</div>
 	</Section>
@@ -101,18 +76,9 @@ const { ts } = useI18n();
 	border-color: var(--home-border-subtle);
 }
 
-.dashboard-index-header {
-	@apply flex items-center justify-between border-b py-4;
-	border-color: var(--home-border-subtle);
-}
-
 .dashboard-index-row {
-	@apply grid grid-cols-[2.5rem_1fr] gap-4 border-b py-7 sm:grid-cols-[3.5rem_1fr] sm:gap-6;
+	@apply border-b py-7;
 	border-color: var(--home-border-subtle);
-}
-
-.dashboard-index-number {
-	@apply pt-1 font-mono text-xs text-primary;
 }
 
 .dashboard-index-row h3 {

@@ -1059,7 +1059,6 @@
 			"nothing_ignored": "",
 			"routed_count": "",
 			"search_text_channels": "",
-			"subtitle": "Elige dónde publica WolfStar los registros y qué canales ignorar.",
 			"title": ""
 		},
 		"command_rules": {
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
 			"open_statistics": "",
-			"overview_subtitle": "",
 			"overview_title": "",
 			"recent_activity": "Actividad reciente",
 			"save_failed_message": "No se pudieron guardar los ajustes generales. {message}",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",
-			"subtitle": "",
 			"summary_aria": "",
 			"title": "",
 			"toggle_aria": "",
@@ -2028,7 +2025,6 @@
 			"not_set": "",
 			"restricted": "Roles restringidos",
 			"restricted_help": "Roles aplicados cuando se utiliza un comando de restricción.",
-			"subtitle": "Configura los roles que WolfStar usa para moderación, permisos y automatización.",
 			"title": "Roles"
 		},
 		"save_failed": "Error al guardar",

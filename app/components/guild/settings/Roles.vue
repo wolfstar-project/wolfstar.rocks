@@ -1,8 +1,5 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_settings.roles.title')"
-		:description="ts('guild_settings.roles.subtitle')"
-	/>
+	<DashboardPageHeader :title="ts('guild_settings.roles.title')" />
 
 	<GuildSettingsForm
 		:state="state"

@@ -284,7 +284,7 @@ const staffNote = computed(() =>
 }
 
 .ma-avatar--initials {
-	@apply flex items-center justify-center text-sm font-extrabold text-white;
+	@apply flex items-center justify-center text-sm font-semibold text-white;
 }
 
 /* The reason of the case, quoted as Discord quotes. */

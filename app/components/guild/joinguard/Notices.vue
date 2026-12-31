@@ -56,7 +56,7 @@
 					:placeholder="ts('guild_settings.joinguard.notices.message_placeholder')"
 				/>
 				<template #hint>
-					<span class="font-mono text-xs text-muted">
+					<span class="text-xs text-muted tabular-nums">
 						{{
 							ts("guild_settings.joinguard.notices.count", {
 								count: state.joinGuardDirectMessageContent.length,

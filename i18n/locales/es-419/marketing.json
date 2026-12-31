@@ -28,9 +28,6 @@
 			"search_label": "Buscar comandos por nombre o descripción",
 			"search_placeholder": "Buscar comandos...",
 			"server_only": "Solo servidor",
-			"subtitle_highlight": "Moderación potente",
-			"subtitle_lead": "Explora y busca entre todos los comandos de bot disponibles.",
-			"subtitle_tail": "al alcance de tu mano.",
 			"title": "Comandos de WolfStar",
 			"try_again": "Intentar de nuevo",
 			"unavailable_description": "No se pudieron cargar los comandos en este momento. Intenta actualizar la página.",
@@ -38,9 +35,7 @@
 			"usage": "Uso de comandos"
 		},
 		"other_apps": {
-			"also_from": "También de WolfStar Project",
 			"explore": "Explora {app}",
-			"eyebrow": "Otras apps",
 			"invite": "Invitar a {app}",
 			"logo_alt": "Logo de {app}",
 			"staryl_description": "",
@@ -49,28 +44,21 @@
 		},
 		"staryl": {
 			"commands": {
-				"description": "",
-				"eyebrow": "Vista previa del flujo de comandos",
 				"title": ""
 			},
 			"cta": {
 				"ask_in_support": "Preguntar en soporte",
-				"eyebrow": "Staryl para Discord",
 				"invite": "Invitar a Staryl",
-				"subtitle": "Invita a Staryl ahora o únete al servidor de soporte si primero quieres hacer una pregunta.",
 				"title": ""
 			},
 			"features": {
 				"command_hint": "Con {command}",
 				"description": "",
-				"eyebrow": "Lo que llega al canal",
 				"feed_body": "",
 				"feed_title": "",
 				"live_body": "El título del stream enlaza al canal, junto al juego y su portada, encima de una vista previa del stream y un botón para verlo.",
 				"live_title": "Transmitir en vivo",
 				"next": "Siguiente notificación",
-				"notifications_description": "",
-				"notifications_title": "",
 				"offline_body": "Una suscripción sin conexión publica el mensaje que escribiste para ella, junto con la hora a la que terminó la transmisión. Las suscripciones sin conexión necesitan ese mensaje.",
 				"offline_message": "¡La transmisión de Stella terminó, gracias por verla!",
 				"offline_title": "Transmite sin conexión",
@@ -88,7 +76,6 @@
 			},
 			"hero": {
 				"brief_aria": "Resumen de capacidades de Staryl",
-				"brief_label": "Lo que obtiene tu servidor",
 				"invite": "Invitar a Staryl",
 				"kicker": "Notificaciones sociales de código abierto",
 				"release": "Versión v{version}",
@@ -125,7 +112,6 @@
 				"watch": "Ver transmisión"
 			},
 			"proof": {
-				"eyebrow": "Lo que hace Staryl",
 				"step_1_body": "",
 				"step_1_title": "Elige la fuente",
 				"step_2_body": "",
@@ -139,7 +125,6 @@
 				"title": "Staryl"
 			},
 			"setup": {
-				"eyebrow": "Sin necesidad de un panel",
 				"general_body": "",
 				"general_title": "",
 				"index_label": "",
@@ -184,7 +169,6 @@
 		"wolfstar": {
 			"commands": {
 				"description": "Escribe un comando con barra diagonal, navega por las opciones de autocompletado con el teclado y envíalo para ver la respuesta de WolfStar.",
-				"eyebrow": "Prueba el flujo de comandos",
 				"title": "La demostración de abajo funciona como Discord."
 			},
 			"commands_showcase": {
@@ -202,14 +186,11 @@
 			},
 			"cta": {
 				"ask_in_support": "Preguntar en soporte",
-				"eyebrow": "WolfStar para Discord",
 				"invite": "Invita a WolfStar",
-				"subtitle": "Invita a WolfStar ahora o únete al servidor de soporte si primero quieres hacer una pregunta.",
 				"title": "Pon las reglas y el historial en un solo lugar."
 			},
 			"dashboard": {
 				"browse_commands": "Explorar comandos",
-				"eyebrow": "Panel",
 				"index_label": "Dentro del panel",
 				"row_1_body": "Comportamiento general, canales, roles, eventos y acceso a comandos.",
 				"row_1_title": "Configuración del servidor",
@@ -221,8 +202,7 @@
 				"row_4_title": "Actividad de configuración",
 				"sign_in": "Iniciar sesión en el panel",
 				"subtitle": "Inicia sesión con Discord, elige un servidor que administres y configura WolfStar sin editar archivos ni memorizar comandos de configuración.",
-				"title": "La sala de control es parte del producto.",
-				"views_count": "04 vistas"
+				"title": "La sala de control es parte del producto."
 			},
 			"fixtures": {
 				"action_ban": "Suspender",
@@ -345,21 +325,18 @@
 				"automod_term": "Automod",
 				"automod_value": "Filtros de mensajes configurables y reglas de escalamiento",
 				"brief_aria": "Resumen de capacidades de WolfStar",
-				"brief_label": "Lo que obtiene tu equipo",
 				"dashboard_term": "Panel",
 				"dashboard_value": "Roles, canales, eventos, comandos y filtros",
 				"history_term": "Historial",
 				"history_value": "Actividad de moderación, comandos y configuración",
 				"invite": "Invita a WolfStar",
 				"kicker": "Moderación de Discord de código abierto",
-				"release": "Versión v{version}",
 				"see_work": "Mira cómo funciona WolfStar",
 				"subtitle": "WolfStar filtra los mensajes problemáticos, registra el historial de moderación y comandos, y ofrece a tu equipo un solo lugar para administrar la configuración del servidor.",
 				"title": "Moderación, con registro documental.",
 				"view_source": "Ver código fuente"
 			},
 			"proof": {
-				"eyebrow": "Lo que hace WolfStar",
 				"step_1_body": "Elige qué mensajes debe detectar WolfStar, qué sucede con el mensaje y cuándo las infracciones reiteradas se convierten en una advertencia, una suspensión temporal, una expulsión o un bloqueo.",
 				"step_1_cta": "Prueba una regla de AutoMod",
 				"step_1_title": "Configura la regla",
@@ -377,12 +354,9 @@
 			},
 			"showcase": {
 				"act_on": "WolfStar puede actuar sobre {subject}",
-				"action_alert_body": "enviar un mensaje notificando al usuario sobre su infracción.",
-				"action_alert_label": "Alertar al usuario:",
-				"action_delete_body": "elimina el mensaje que provocó la infracción y mantén tus canales limpios.",
-				"action_delete_label": "Eliminar el mensaje:",
-				"action_log_body": "enviar un mensaje al canal del registro de moderación para que los moderadores lo vean.",
-				"action_log_label": "Registro de moderación de publicaciones:",
+				"action_alert_label": "Alertar al usuario",
+				"action_delete_label": "Eliminar el mensaje",
+				"action_log_label": "Registro de moderación de publicaciones",
 				"alert": "Estimado/a {user}, {reason}",
 				"automod_actions_intro": "Por cada infracción, WolfStar puede:",
 				"automod_attachments_alert": "no se permiten archivos adjuntos en este canal.",
@@ -430,14 +404,9 @@
 				"escalation_intro": "Las infracciones reiteradas pueden activar una regla de escalamiento independiente:",
 				"escalation_threshold_body": "elige cuántas infracciones dentro de un período activan la acción.",
 				"escalation_threshold_label": "Establecer el umbral:",
-				"feature_automod_description": "Explora ejemplos reales de filtros y consulta en conjunto los controles de mensajes, respuestas y escalamiento.",
 				"feature_automod_title": "Configura la regla antes de que se active",
-				"feature_logging_description": "Elige qué eventos del servidor llegan a Discord y luego busca el historial de moderación, comandos y configuración en el panel.",
 				"feature_logging_title": "Conserva los eventos en vivo y el historial consultable",
-				"feature_moderation_description": "Cada acción de moderación conserva los detalles que tu equipo necesita para revisarla.",
 				"feature_moderation_title": "Cada acción conserva su contexto.",
-				"header_description": "Usa los controles para examinar el mismo flujo de moderación que tu equipo configura y revisa.",
-				"header_eyebrow": "Recorrido por el producto",
 				"header_title": "Sigue una regla desde el activador hasta la revisión.",
 				"keep_track_of": "Haz seguimiento de {subject}",
 				"logging_dashboard_intro": "En el panel, puedes:",
@@ -464,9 +433,7 @@
 				"prev_automod": "Función de automoderación anterior",
 				"prev_logging": "Evento de registro anterior",
 				"prev_moderation": "Acción de moderación anterior",
-				"server_suffix": "— Sede de WolfStar",
-				"suite_for": "Una suite completa para {subject}",
-				"suite_subject": "registros de moderación"
+				"server_suffix": "Sede de WolfStar"
 			},
 			"commands_catalogue": {
 				"archive_create": {

@@ -45,7 +45,7 @@
 				size="lg"
 				color="primary"
 				icon="ph:house-fill"
-				class="btn-glow justify-center sm:min-w-45"
+				class="justify-center sm:min-w-45"
 				:label="ts('errors.back_to_home')"
 				@click="goHome"
 			/>
@@ -54,7 +54,7 @@
 					size="lg"
 					color="primary"
 					icon="ph:arrow-counter-clockwise-bold"
-					class="btn-glow justify-center sm:min-w-45"
+					class="justify-center sm:min-w-45"
 					:label="ts('common.retry')"
 					loading-auto
 					@click="retry"
@@ -154,7 +154,7 @@ const ui = computed(() => ({
 	// Mirrors --ui-header-height set on .app-navbar (variable is not inherited by siblings).
 	root: "min-h-[calc(100dvh-5rem)] px-4 py-16",
 	leading: "mb-6",
-	status: "text-7xl leading-none font-extrabold tracking-tight gradient-text-hero sm:text-8xl md:text-9xl",
+	status: "text-7xl leading-none font-semibold tracking-tight text-highlighted sm:text-8xl md:text-9xl",
 	statusMessage: "mt-4 text-3xl font-bold text-highlighted text-balance sm:text-4xl",
 	message: "mt-4 max-w-xl text-lg text-pretty text-muted",
 	links: "mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center",

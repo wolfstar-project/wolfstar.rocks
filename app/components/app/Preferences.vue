@@ -228,7 +228,7 @@
 							/>
 							<span class="time-format-radio" aria-hidden="true"></span>
 							<span>{{ option.label }}</span>
-							<span class="font-mono text-xs text-muted">{{ option.sample }}</span>
+							<span class="text-xs text-muted tabular-nums">{{ option.sample }}</span>
 						</label>
 					</div>
 					<template #fallback>

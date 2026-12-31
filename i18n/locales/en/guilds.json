@@ -1039,7 +1039,7 @@
 				"title": "Delivery"
 			},
 			"excluded_channels": "Ignored channels",
-			"excluded_channels_help": "Select channels that should be ignored for specific logging events. Messages and events in these channels won't be logged.",
+			"excluded_channels_help": "Messages and events in these channels won't be logged.",
 			"form_aria": "Channel settings form",
 			"groups": {
 				"channels": "Channels",
@@ -1053,13 +1053,12 @@
 			"ignore_dialog_title": "Ignore channels",
 			"ignored_count": "No channels ignored | 1 channel ignored | {count} channels ignored",
 			"logging_channels": "Logging Channels",
-			"logging_channels_help": "Select which channels should receive specific log events. Leave empty to disable logging for that event.",
+			"logging_channels_help": "Leave a log without a channel to turn it off.",
 			"module_hint": "Turning this off keeps the channels below but stops every event log. The moderation log, reports and honeypot log still post.",
 			"not_logged": "Not logged",
 			"nothing_ignored": "Nothing ignored.",
 			"routed_count": "{routed} of {total} routed",
 			"search_text_channels": "Search text channels…",
-			"subtitle": "Choose where WolfStar posts logs and which channels to ignore.",
 			"title": "Event Logs"
 		},
 		"command_rules": {
@@ -1167,7 +1166,7 @@
 			"on": "On",
 			"reset": "Reset",
 			"save_failed": "Could not save command settings. {message}",
-			"subtitle": "Choose which commands to enable or disable on your server. Click a command for its rules, in WolfStar and in Discord.",
+			"subtitle": "Open a command to set its rules, in WolfStar and in Discord.",
 			"title": "Commands"
 		},
 		"errors": {
@@ -1235,9 +1234,9 @@
 			"language_aria": "Select bot language",
 			"language_description": "The language WolfStar uses for responses in this server.",
 			"language_placeholder": "Select language...",
-			"last_change": "Last change {when} · {name}",
+			"last_change": "Last change {when} by {name}",
 			"mod_actions_aria": "Moderation actions per day: {days}",
-			"mod_actions_title": "Mod actions · last 7 days",
+			"mod_actions_title": "Mod actions, last 7 days",
 			"mod_actions_total": "{count} total",
 			"need_help": "Need Help?",
 			"no_activity": "No recent activity",
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "No activity yet",
 			"no_activity_yet_description": "Nothing has been changed on this server yet. Turn on a module and every change made from the dashboard will show up here.",
 			"open_statistics": "Open statistics",
-			"overview_subtitle": "WolfStar on {name}, straight off the shared database.",
 			"overview_title": "Overview",
 			"recent_activity": "Recent Activity",
 			"save_failed_message": "Couldn't save general settings. {message}",
@@ -1369,7 +1367,7 @@
 				"channel_help": "Where the button lives. The pending role must see it.",
 				"checks_title": "Checks on the page",
 				"connections": "Linked accounts",
-				"connections_help": "The page asks for the connections scope and reads which accounts are linked on Discord — never their content. They raise the trust factor.",
+				"connections_help": "The page asks for the connections scope and reads which accounts are linked on Discord. It never reads their content. They raise the trust factor.",
 				"copied_description": "Share it with a member who was stopped, or pin it in the verification channel.",
 				"copied_title": "Checkpoint link copied",
 				"copy_link": "Copy link",
@@ -1399,7 +1397,7 @@
 				"title": "Verification checkpoint",
 				"trust_help": {
 					"1": "An account older than the age floor that is not on the shared ban list.",
-					"2": "Also at least one account linked on Discord — Steam, GitHub, Twitch, X, Reddit…",
+					"2": "Also at least one account linked on Discord, such as Steam, GitHub, Twitch, X or Reddit.",
 					"3": "Also badges and an avatar of its own."
 				},
 				"trust_scale": "The same scale the member sees on the page: 0 Not Trusted · 1 Low Trust · 2 Trusted · 3 Very Trusted. Below the minimum the page says what to fix.",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "What Staryl does in this server. A change here is saved at once.",
 			"staryl_title": "Staryl",
 			"subscription_count": "No subscription | 1 subscription | {count} subscriptions",
-			"subtitle": "Turn WolfStar's feature modules on or off for this server, one at a time or all at once.",
 			"summary_aria": "Modules overview",
 			"title": "Modules",
 			"toggle_aria": "Toggle {title}",
@@ -1864,7 +1861,7 @@
 				"move_down_aria": "Move stage {name} down",
 				"move_up_aria": "Move stage {name} up",
 				"new": "New stage",
-				"stats": "{passed} passed · {failed} failed this week",
+				"stats": "{passed} passed, {failed} failed this week",
 				"stats_waiting": "{count} waiting now | 1 waiting now | {count} waiting now",
 				"status": {
 					"blocked": "Blocked",
@@ -2028,7 +2025,6 @@
 			"not_set": "not set",
 			"restricted": "Restricted Roles",
 			"restricted_help": "Roles applied when a restriction command is used.",
-			"subtitle": "Configure the roles WolfStar uses for moderation, permissions, and automation.",
 			"title": "Roles"
 		},
 		"save_failed": "Save Failed",
@@ -2058,7 +2054,7 @@
 				"title": "Pick a language"
 			},
 			"modules": {
-				"description": "Pick what WolfStar should do here. Every module is a switch you can flip later, so nothing below is permanent.",
+				"description": "Pick the modules WolfStar starts with.",
 				"recommended": "Recommended",
 				"title": "Let's set up {name}",
 				"turn_on": "Turn on {name}"
@@ -2086,7 +2082,7 @@
 					"modules": "Modules",
 					"muted": "Muted role"
 				},
-				"title": "Ready when you are"
+				"title": "Review your setup"
 			},
 			"roles": {
 				"admin_help": "Administrators can use every moderation and management command. With none set, anyone with Manage Server is one.",
@@ -2719,7 +2715,7 @@
 		"a_server": "A Discord server",
 		"captcha_failed": "The captcha didn't load. Reload the page to try again.",
 		"done_body": "WolfStar let you into {server}.",
-		"done_title": "You're in — head back to Discord",
+		"done_title": "You're in. Head back to Discord.",
 		"gaps": {
 			"account_age": "Your account is too new for this server. Come back when it is older.",
 			"avatar": "Use an avatar of your own.",

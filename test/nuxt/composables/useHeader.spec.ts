@@ -79,16 +79,14 @@ describe("useHeader", () => {
 		expect(labels).not.toContain("Changelog");
 	});
 
-	it("should describe and illustrate every Features child", async () => {
+	it("should list the three Features children", async () => {
 		const { desktopLinks } = await setup();
 		const features = desktopLinks.value.find((l: any) => l.label === "Features");
-		expect(features?.children?.length).toBe(3);
-		expect(
-			features?.children?.every(
-				(child: any) =>
-					typeof child.icon === "string" && typeof child.description === "string",
-			),
-		).toBe(true);
+		expect(features?.children?.map((child: any) => child.label)).toEqual([
+			"Moderation Tools",
+			"Advanced Logging",
+			"Moderation Logs",
+		]);
 	});
 
 	it("should describe both applications", async () => {

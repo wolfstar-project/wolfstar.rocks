@@ -28,9 +28,6 @@
 			"search_label": "",
 			"search_placeholder": "",
 			"server_only": "",
-			"subtitle_highlight": "",
-			"subtitle_lead": "",
-			"subtitle_tail": "",
 			"title": "",
 			"try_again": "",
 			"unavailable_description": "",
@@ -38,9 +35,7 @@
 			"usage": ""
 		},
 		"other_apps": {
-			"also_from": "",
 			"explore": "",
-			"eyebrow": "",
 			"invite": "",
 			"logo_alt": "",
 			"staryl_description": "",
@@ -49,28 +44,21 @@
 		},
 		"staryl": {
 			"commands": {
-				"description": "",
-				"eyebrow": "",
 				"title": ""
 			},
 			"cta": {
 				"ask_in_support": "",
-				"eyebrow": "",
 				"invite": "",
-				"subtitle": "",
 				"title": ""
 			},
 			"features": {
 				"command_hint": "",
 				"description": "",
-				"eyebrow": "",
 				"feed_body": "",
 				"feed_title": "",
 				"live_body": "",
 				"live_title": "",
 				"next": "",
-				"notifications_description": "",
-				"notifications_title": "",
 				"offline_body": "",
 				"offline_message": "",
 				"offline_title": "",
@@ -88,7 +76,6 @@
 			},
 			"hero": {
 				"brief_aria": "",
-				"brief_label": "",
 				"invite": "",
 				"kicker": "",
 				"release": "",
@@ -125,7 +112,6 @@
 				"watch": ""
 			},
 			"proof": {
-				"eyebrow": "",
 				"step_1_body": "",
 				"step_1_title": "",
 				"step_2_body": "",
@@ -139,7 +125,6 @@
 				"title": ""
 			},
 			"setup": {
-				"eyebrow": "",
 				"general_body": "",
 				"general_title": "",
 				"index_label": "",
@@ -184,7 +169,6 @@
 		"wolfstar": {
 			"commands": {
 				"description": "",
-				"eyebrow": "",
 				"title": ""
 			},
 			"commands_showcase": {
@@ -202,14 +186,11 @@
 			},
 			"cta": {
 				"ask_in_support": "",
-				"eyebrow": "",
 				"invite": "",
-				"subtitle": "",
 				"title": ""
 			},
 			"dashboard": {
 				"browse_commands": "",
-				"eyebrow": "",
 				"index_label": "",
 				"row_1_body": "",
 				"row_1_title": "",
@@ -221,8 +202,7 @@
 				"row_4_title": "",
 				"sign_in": "",
 				"subtitle": "",
-				"title": "",
-				"views_count": ""
+				"title": ""
 			},
 			"fixtures": {
 				"action_ban": "",
@@ -345,21 +325,18 @@
 				"automod_term": "",
 				"automod_value": "",
 				"brief_aria": "",
-				"brief_label": "",
 				"dashboard_term": "",
 				"dashboard_value": "",
 				"history_term": "",
 				"history_value": "",
 				"invite": "",
 				"kicker": "",
-				"release": "",
 				"see_work": "",
 				"subtitle": "",
 				"title": "",
 				"view_source": ""
 			},
 			"proof": {
-				"eyebrow": "",
 				"step_1_body": "",
 				"step_1_cta": "",
 				"step_1_title": "",
@@ -377,11 +354,8 @@
 			},
 			"showcase": {
 				"act_on": "",
-				"action_alert_body": "",
 				"action_alert_label": "",
-				"action_delete_body": "",
 				"action_delete_label": "",
-				"action_log_body": "",
 				"action_log_label": "",
 				"alert": "",
 				"automod_actions_intro": "",
@@ -430,14 +404,9 @@
 				"escalation_intro": "",
 				"escalation_threshold_body": "",
 				"escalation_threshold_label": "",
-				"feature_automod_description": "",
 				"feature_automod_title": "",
-				"feature_logging_description": "",
 				"feature_logging_title": "",
-				"feature_moderation_description": "",
 				"feature_moderation_title": "",
-				"header_description": "",
-				"header_eyebrow": "",
 				"header_title": "",
 				"keep_track_of": "",
 				"logging_dashboard_intro": "",
@@ -464,9 +433,7 @@
 				"prev_automod": "",
 				"prev_logging": "",
 				"prev_moderation": "",
-				"server_suffix": "",
-				"suite_for": "",
-				"suite_subject": ""
+				"server_suffix": ""
 			},
 			"commands_catalogue": {
 				"archive_create": {

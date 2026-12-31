@@ -1,8 +1,5 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_settings.modules.title')"
-		:description="ts('guild_settings.modules.subtitle')"
-	>
+	<DashboardPageHeader :title="ts('guild_settings.modules.title')">
 		<UBadge color="primary" variant="soft" size="lg" class="font-semibold">
 			{{
 				ts("guild_settings.modules.enabled_count", {

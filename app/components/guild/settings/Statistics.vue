@@ -54,7 +54,7 @@
 			>
 				<div v-for="stat in totals" :key="stat.label" class="stat-card">
 					<dt class="truncate text-xs font-semibold text-toned">{{ stat.label }}</dt>
-					<dd class="mt-1 font-mono text-xl font-bold tabular-nums">{{ stat.value }}</dd>
+					<dd class="mt-1 text-xl font-bold tabular-nums">{{ stat.value }}</dd>
 					<dd class="mt-0.5 min-h-4 text-xs text-muted">{{ stat.note }}</dd>
 				</div>
 			</dl>
@@ -100,9 +100,7 @@
 							/>
 							<span class="truncate text-sm">{{ row.label }}</span>
 						</span>
-						<span class="font-mono text-sm tabular-nums">{{
-							formatCount(row.count)
-						}}</span>
+						<span class="text-sm tabular-nums">{{ formatCount(row.count) }}</span>
 						<span
 							class="rank-bar"
 							:style="{ '--share': row.share }"
@@ -128,7 +126,7 @@
 					<li v-for="row in topCommands" :key="row.name" class="rank-row">
 						<span class="min-w-0 truncate font-mono text-sm">/{{ row.name }}</span>
 						<span class="text-right text-sm">
-							<span class="font-mono tabular-nums">{{ formatCount(row.total) }}</span>
+							<span class="tabular-nums">{{ formatCount(row.total) }}</span>
 							<span v-if="row.failed > 0" class="ml-1.5 text-xs text-muted">
 								{{ tc("guild_settings.statistics.failed_count", row.failed) }}
 							</span>

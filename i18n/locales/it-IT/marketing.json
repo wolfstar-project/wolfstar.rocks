@@ -28,9 +28,6 @@
 			"search_label": "Cerca comandi per nome o descrizione",
 			"search_placeholder": "Cerca comandi...",
 			"server_only": "Solo server",
-			"subtitle_highlight": "Moderazione potente",
-			"subtitle_lead": "Sfoglia e cerca tra tutti i comandi disponibili del bot.",
-			"subtitle_tail": "a portata di mano.",
 			"title": "Comandi WolfStar",
 			"try_again": "Riprova",
 			"unavailable_description": "Impossibile caricare i comandi al momento. Prova ad aggiornare.",
@@ -38,9 +35,7 @@
 			"usage": "Uso del comando"
 		},
 		"other_apps": {
-			"also_from": "Sempre da WolfStar Project",
 			"explore": "Esplora {app}",
-			"eyebrow": "Altre app",
 			"invite": "Invita {app}",
 			"logo_alt": "Logo di {app}",
 			"staryl_description": "",
@@ -49,28 +44,21 @@
 		},
 		"staryl": {
 			"commands": {
-				"description": "Usa i comandi di Staryl per inviare le notifiche di Twitch, dei feed e degli account social al canale giusto.",
-				"eyebrow": "Anteprima dei comandi",
 				"title": ""
 			},
 			"cta": {
 				"ask_in_support": "Chiedi nel supporto",
-				"eyebrow": "Staryl per Discord",
 				"invite": "Invita Staryl",
-				"subtitle": "Invita Staryl ora, oppure entra nel server di supporto se prima vuoi fare una domanda.",
 				"title": ""
 			},
 			"features": {
 				"command_hint": "Con {command}",
 				"description": "",
-				"eyebrow": "Cosa arriva nel canale",
 				"feed_body": "",
 				"feed_title": "Nuovo articolo",
 				"live_body": "Il titolo della live porta al canale, accanto al gioco e alla sua copertina, sopra l'anteprima della live e un pulsante per guardarla.",
 				"live_title": "Inizio della live",
 				"next": "Notifica successiva",
-				"notifications_description": "Ogni abbonamento invia uno streamer, un feed o un account a un canale. Scegli un tipo per vedere cosa viene pubblicato lì.",
-				"notifications_title": "Notifiche",
 				"offline_body": "Un abbonamento offline pubblica il messaggio che hai scritto per esso, con l'orario di fine dello streaming. Gli abbonamenti offline richiedono quel messaggio.",
 				"offline_message": "La live di Stella è finita, grazie per averla guardata!",
 				"offline_title": "Fine della live",
@@ -88,7 +76,6 @@
 			},
 			"hero": {
 				"brief_aria": "Riepilogo delle funzioni di Staryl",
-				"brief_label": "Cosa ottiene il tuo server",
 				"invite": "Invita Staryl",
 				"kicker": "Notifiche social open source",
 				"release": "Versione v{version}",
@@ -125,7 +112,6 @@
 				"watch": "Guarda la diretta"
 			},
 			"proof": {
-				"eyebrow": "Cosa fa Staryl",
 				"step_1_body": "Scegli uno streamer Twitch, un canale YouTube, un feed RSS o Atom oppure un account Bluesky o Mastodon.",
 				"step_1_title": "Scegli la fonte",
 				"step_2_body": "",
@@ -139,7 +125,6 @@
 				"title": "Staryl"
 			},
 			"setup": {
-				"eyebrow": "Nessuna dashboard necessaria",
 				"general_body": "Quante notifiche ha il server, e dove andare dopo.",
 				"general_title": "Generale",
 				"index_label": "Il menu /settings",
@@ -184,7 +169,6 @@
 		"wolfstar": {
 			"commands": {
 				"description": "Digita un comando slash, naviga tra i suggerimenti di completamento automatico con la tastiera e invialo per vedere la risposta di WolfStar.",
-				"eyebrow": "Prova i comandi",
 				"title": "La demo qui sotto si comporta come Discord."
 			},
 			"commands_showcase": {
@@ -202,14 +186,11 @@
 			},
 			"cta": {
 				"ask_in_support": "Chiedi nel supporto",
-				"eyebrow": "WolfStar per Discord",
 				"invite": "Invita WolfStar",
-				"subtitle": "Invita WolfStar ora, oppure entra nel server di supporto se prima vuoi fare una domanda.",
 				"title": "Regole e registro, in un unico posto."
 			},
 			"dashboard": {
 				"browse_commands": "Sfoglia i comandi",
-				"eyebrow": "Dashboard",
 				"index_label": "Dentro la dashboard",
 				"row_1_body": "Comportamento generale, canali, ruoli, eventi e accesso ai comandi.",
 				"row_1_title": "Impostazioni del server",
@@ -221,8 +202,7 @@
 				"row_4_title": "Attività delle impostazioni",
 				"sign_in": "Accedi alla dashboard",
 				"subtitle": "Accedi con Discord, scegli un server che gestisci e configura WolfStar senza modificare file o memorizzare comandi di configurazione.",
-				"title": "La sala di controllo fa parte del prodotto.",
-				"views_count": "04 viste"
+				"title": "La sala di controllo fa parte del prodotto."
 			},
 			"fixtures": {
 				"action_ban": "Ban",
@@ -345,21 +325,18 @@
 				"automod_term": "AutoMod",
 				"automod_value": "Filtri dei messaggi configurabili e regole di inasprimento",
 				"brief_aria": "Riepilogo delle funzioni di WolfStar",
-				"brief_label": "Cosa ottiene il tuo team",
 				"dashboard_term": "Dashboard",
 				"dashboard_value": "Ruoli, canali, eventi, comandi e filtri",
 				"history_term": "Cronologia",
 				"history_value": "Attività di moderazione, comandi e impostazioni",
 				"invite": "Invita WolfStar",
 				"kicker": "Moderazione open source per Discord",
-				"release": "Versione v{version}",
 				"see_work": "Guarda WolfStar in azione",
 				"subtitle": "WolfStar filtra i messaggi molesti, registra la cronologia di moderazione e dei comandi, e dà al tuo team un unico posto per gestire le impostazioni del server.",
 				"title": "Moderazione, con ogni azione registrata.",
 				"view_source": "Vedi il codice"
 			},
 			"proof": {
-				"eyebrow": "Cosa fa WolfStar",
 				"step_1_body": "Scegli quali messaggi WolfStar deve intercettare, cosa succede al messaggio e quando le infrazioni ripetute diventano un avvertimento, un timeout, un'espulsione o un ban.",
 				"step_1_cta": "Testa una regola AutoMod",
 				"step_1_title": "Imposta la regola",
@@ -377,12 +354,9 @@
 			},
 			"showcase": {
 				"act_on": "WolfStar può intervenire in caso di {subject}",
-				"action_alert_body": "inviare un messaggio che avvisa l'utente dell'infrazione.",
-				"action_alert_label": "Avvisare l'utente:",
-				"action_delete_body": "eliminare il messaggio che ha causato l'infrazione, mantenendo puliti i tuoi canali.",
-				"action_delete_label": "Elimina il messaggio:",
-				"action_log_body": "inviare un messaggio nel canale dei log di moderazione, visibile ai moderatori.",
-				"action_log_label": "Pubblicare un log di moderazione:",
+				"action_alert_label": "Avvisare l'utente",
+				"action_delete_label": "Elimina il messaggio",
+				"action_log_label": "Pubblicare un log di moderazione",
 				"alert": "Ciao {user}, {reason}",
 				"automod_actions_intro": "Per ogni infrazione, WolfStar può:",
 				"automod_attachments_alert": "gli allegati non sono consentiti in questo canale.",
@@ -430,14 +404,9 @@
 				"escalation_intro": "Le infrazioni ripetute possono far scattare una regola di inasprimento separata:",
 				"escalation_threshold_body": "scegli quante infrazioni in un intervallo di tempo attivano l'azione.",
 				"escalation_threshold_label": "Imposta la soglia:",
-				"feature_automod_description": "Scorri esempi reali di filtri e guarda insieme il messaggio, la risposta e i controlli di inasprimento.",
 				"feature_automod_title": "Configura la regola prima che si attivi",
-				"feature_logging_description": "Scegli quali eventi del server arrivano su Discord, poi cerca nella dashboard la cronologia di moderazione, comandi e impostazioni.",
 				"feature_logging_title": "Conserva gli eventi in tempo reale e la cronologia consultabile",
-				"feature_moderation_description": "Ogni azione di moderazione conserva i dettagli necessari al tuo team per esaminarla.",
 				"feature_moderation_title": "Ogni azione mantiene il proprio contesto.",
-				"header_description": "Usa i controlli per esaminare lo stesso flusso di moderazione configurato e revisionato dal tuo team.",
-				"header_eyebrow": "Tour del prodotto",
 				"header_title": "Segui una regola dall'attivazione alla revisione.",
 				"keep_track_of": "Tieni d'occhio {subject}",
 				"logging_dashboard_intro": "Nella dashboard puoi:",
@@ -464,9 +433,7 @@
 				"prev_automod": "Funzione AutoMod precedente",
 				"prev_logging": "Evento di log precedente",
 				"prev_moderation": "Azione di moderazione precedente",
-				"server_suffix": "— WolfStar HQ",
-				"suite_for": "Una suite completa per {subject}",
-				"suite_subject": "i log di moderazione"
+				"server_suffix": "WolfStar HQ"
 			},
 			"commands_catalogue": {
 				"archive_create": {

@@ -413,7 +413,7 @@ export const JOIN_GUARD_STATUS_TONES: Record<JoinGuardCheckpointStatus, JoinGuar
 
 /**
  * What the guard saw on the account, after the rule's name on a row:
- * "default avatar · generated name · no linked accounts".
+ * "default avatar, generated name, no linked accounts".
  */
 export function joinGuardSignals(
 	entry: Pick<JoinGuardQueueEntry, "defaultAvatar" | "generatedName" | "linkedAccounts">,
@@ -427,7 +427,7 @@ export function joinGuardSignals(
 	signals.push(
 		text.tc("guild_settings.joinguard.queue.signals.linked_accounts", entry.linkedAccounts),
 	);
-	return signals.join(" · ");
+	return signals.join(", ");
 }
 
 /**

@@ -56,7 +56,7 @@ const themeMeta = computed(() => ({
 		label: ts("common.dark"),
 	},
 	midnight: {
-		icon: "lucide:sparkles",
+		icon: "lucide:moon-star",
 		label: ts("common.midnight_experimental"),
 	},
 }));

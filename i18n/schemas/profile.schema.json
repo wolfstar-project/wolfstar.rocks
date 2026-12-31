@@ -10,9 +10,6 @@
 				"accessibility": {
 					"type": "string"
 				},
-				"accessibility_description": {
-					"type": "string"
-				},
 				"back": {
 					"type": "string"
 				},

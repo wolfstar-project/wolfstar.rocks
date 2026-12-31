@@ -126,7 +126,7 @@ describe("GuildSettingsOnboarding", () => {
 			"Kick on failure",
 		]);
 		expect(wrapper.find(".ob-pill").text()).toBe("Ready");
-		expect(wrapper.find("article").text()).toContain("131 passed · 9 failed this week");
+		expect(wrapper.find("article").text()).toContain("131 passed, 9 failed this week");
 		expect(wrapper.find("article").text()).toContain("2 waiting now");
 	});
 

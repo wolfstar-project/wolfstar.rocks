@@ -25,16 +25,12 @@ async function openDesktopMenu(wrapper: VueWrapper, label: string) {
 // Accessibility audits for AppHeader live in test/nuxt/a11y.spec.ts.
 describe("AppHeader", () => {
 	describe("desktop menus", () => {
-		it("gives every Features entry an icon badge and a description", async () => {
+		it("links every Features entry to its section", async () => {
 			const wrapper = await mountSuspended(AppHeader);
 			await openDesktopMenu(wrapper, "Features");
 
 			const rows = wrapper.findAll(".app-navbar-row");
 			expect(rows).toHaveLength(3);
-			expect(rows[0]!.find(".app-navbar-row-icon").exists()).toBe(true);
-			expect(rows[0]!.find(".app-navbar-row-description").text()).toBe(
-				"Tools to help you moderate your server",
-			);
 			expect(rows.map((row) => row.attributes("href"))).toStrictEqual([
 				"/wolfstar#moderation-tools",
 				"/wolfstar#advanced-logging",

@@ -84,7 +84,7 @@
 									{{ row.statusLabel }}
 								</GuildLogsPill>
 								<time
-									class="font-mono text-xs whitespace-nowrap text-muted"
+									class="text-xs whitespace-nowrap text-muted tabular-nums"
 									:datetime="row.datetime"
 									:title="row.fullDate"
 								>
@@ -445,7 +445,7 @@ async function submit(reason: string) {
 }
 
 .queue-count {
-	@apply font-mono text-xs font-medium text-muted;
+	@apply text-xs font-medium text-muted tabular-nums;
 }
 
 .queue-list {
@@ -521,7 +521,7 @@ async function submit(reason: string) {
 }
 
 .queue-verdict-time {
-	@apply ml-auto font-mono text-xs whitespace-nowrap text-muted;
+	@apply ml-auto text-xs whitespace-nowrap text-muted tabular-nums;
 }
 
 .queue-verdict-label {

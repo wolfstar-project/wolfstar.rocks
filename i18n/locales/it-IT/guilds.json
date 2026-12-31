@@ -1059,7 +1059,6 @@
 			"nothing_ignored": "Nessun canale ignorato.",
 			"routed_count": "{routed} di {total} instradati",
 			"search_text_channels": "Cerca canali di testo…",
-			"subtitle": "Scegli dove WolfStar pubblica i log e quali canali ignorare.",
 			"title": "Log degli eventi"
 		},
 		"command_rules": {
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "Nessuna attività ancora",
 			"no_activity_yet_description": "Su questo server non è ancora stato modificato niente. Attiva un modulo e ogni modifica fatta dalla dashboard comparirà qui.",
 			"open_statistics": "",
-			"overview_subtitle": "WolfStar su {name}, direttamente dal database condiviso.",
 			"overview_title": "Panoramica",
 			"recent_activity": "Attività recente",
 			"save_failed_message": "Impossibile salvare le impostazioni generali. {message}",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "Nessun abbonamento | 1 abbonamento | {count} abbonamenti",
-			"subtitle": "Attiva o disattiva i moduli funzionali di WolfStar per questo server, uno alla volta o tutti insieme.",
 			"summary_aria": "Panoramica dei moduli",
 			"title": "Moduli",
 			"toggle_aria": "Attiva o disattiva {title}",
@@ -2028,7 +2025,6 @@
 			"not_set": "non impostato",
 			"restricted": "Ruoli ristretti",
 			"restricted_help": "Ruoli applicati quando viene usato un comando di restrizione.",
-			"subtitle": "Configura i ruoli che WolfStar utilizza per la moderazione, i permessi e l'automazione.",
 			"title": "Ruoli"
 		},
 		"save_failed": "Salvataggio non riuscito",

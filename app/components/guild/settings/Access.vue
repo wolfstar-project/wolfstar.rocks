@@ -101,11 +101,19 @@
 							<p :id="legacyNameId(node)" class="text-sm font-semibold">
 								{{ node.name }}
 							</p>
-							<p class="font-mono text-xs text-muted">
-								{{ ts("guild_settings.access.legacy_allow") }}
-								{{ node.entry.allow.join(", ") || "—" }} ·
-								{{ ts("guild_settings.access.legacy_deny") }}
-								{{ node.entry.deny.join(", ") || "—" }}
+							<p class="flex flex-wrap gap-x-4 text-xs text-muted">
+								<span>
+									{{ ts("guild_settings.access.legacy_allow") }}
+									<span class="font-mono">{{
+										node.entry.allow.join(", ") || "—"
+									}}</span>
+								</span>
+								<span>
+									{{ ts("guild_settings.access.legacy_deny") }}
+									<span class="font-mono">{{
+										node.entry.deny.join(", ") || "—"
+									}}</span>
+								</span>
 							</p>
 							<p
 								v-if="node.classification.kind === 'importable'"

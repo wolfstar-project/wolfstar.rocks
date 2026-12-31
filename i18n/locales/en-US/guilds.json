@@ -1039,7 +1039,7 @@
 				"title": ""
 			},
 			"excluded_channels": "",
-			"excluded_channels_help": "Select channels that should be ignored for specific logging events. Messages and events in these channels won't be logged.",
+			"excluded_channels_help": "Messages and events in these channels won't be logged.",
 			"form_aria": "Channel settings form",
 			"groups": {
 				"channels": "",
@@ -1053,13 +1053,12 @@
 			"ignore_dialog_title": "",
 			"ignored_count": "",
 			"logging_channels": "Logging Channels",
-			"logging_channels_help": "Select which channels should receive specific log events. Leave empty to disable logging for that event.",
+			"logging_channels_help": "Leave a log without a channel to turn it off.",
 			"module_hint": "",
 			"not_logged": "",
 			"nothing_ignored": "",
 			"routed_count": "",
 			"search_text_channels": "",
-			"subtitle": "Choose where WolfStar posts logs and which channels to ignore.",
 			"title": ""
 		},
 		"command_rules": {
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
 			"open_statistics": "",
-			"overview_subtitle": "",
 			"overview_title": "",
 			"recent_activity": "Recent Activity",
 			"save_failed_message": "Couldn't save general settings. {message}",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",
-			"subtitle": "",
 			"summary_aria": "",
 			"title": "",
 			"toggle_aria": "",
@@ -2028,7 +2025,6 @@
 			"not_set": "",
 			"restricted": "Restricted Roles",
 			"restricted_help": "Roles applied when a restriction command is used.",
-			"subtitle": "Configure the roles WolfStar uses for moderation, permissions, and automation.",
 			"title": "Roles"
 		},
 		"save_failed": "Save Failed",

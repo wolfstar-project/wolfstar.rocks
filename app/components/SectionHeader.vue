@@ -4,12 +4,6 @@
 			cn('home-section-header', align === 'center' ? 'text-center' : 'text-left', className)
 		"
 	>
-		<p
-			v-if="eyebrow"
-			class="home-section-eyebrow mb-3 text-xs font-bold tracking-(--home-ls-label) text-primary uppercase"
-		>
-			{{ eyebrow }}
-		</p>
 		<h2
 			:id="headingId"
 			class="text-4xl leading-[1.1] font-bold tracking-(--home-ls-tight) text-base-content"
@@ -36,14 +30,12 @@ const {
 	align = "start",
 	class: className,
 	description,
-	eyebrow,
 	headingId,
 	title,
 } = defineProps<{
 	align?: "center" | "start";
 	class?: string;
 	description?: string;
-	eyebrow?: string;
 	headingId?: string;
 	title: string;
 }>();

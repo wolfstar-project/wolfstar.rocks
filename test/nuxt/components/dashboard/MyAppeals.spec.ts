@@ -228,10 +228,10 @@ describe("DashboardMyAppeals", () => {
 		const filters = wrapper.findAll("button[aria-pressed]");
 
 		expect(filters.map((button) => button.text())).toStrictEqual([
-			"All · 4",
-			"Can appeal · 1",
-			"Pending · 1",
-			"Decided · 2",
+			"All 4",
+			"Can appeal 1",
+			"Pending 1",
+			"Decided 2",
 		]);
 		await filters[3]!.trigger("click");
 

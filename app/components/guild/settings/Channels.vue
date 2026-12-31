@@ -1,8 +1,5 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_settings.channels.title')"
-		:description="ts('guild_settings.channels.subtitle')"
-	>
+	<DashboardPageHeader :title="ts('guild_settings.channels.title')">
 		<UBadge color="primary" variant="soft" size="lg" class="font-semibold">
 			{{
 				ts("guild_settings.channels.routed_count", {

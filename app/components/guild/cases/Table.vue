@@ -24,7 +24,7 @@
 				@click="filtersOpen = !filtersOpen"
 			>
 				{{ ts("guild_cases.filters.button") }}
-				<span v-if="activeFilters.length > 0" class="font-mono text-xs text-muted">
+				<span v-if="activeFilters.length > 0" class="text-xs text-muted tabular-nums">
 					{{ activeFilters.length }}
 				</span>
 			</ManaButton>
@@ -127,7 +127,7 @@
 					</span>
 					<span class="grow"></span>
 					<GuildLogsPill :tone="row.statusTone">{{ row.statusLabel }}</GuildLogsPill>
-					<time class="logs-mono" :datetime="row.datetime" :title="row.fullDate">
+					<time class="logs-figure" :datetime="row.datetime" :title="row.fullDate">
 						{{ row.at }}
 					</time>
 				</div>
@@ -480,7 +480,7 @@ function caseCell(row: Row) {
 }
 
 function dateCell(row: Row) {
-	return h("time", { class: "logs-mono", datetime: row.datetime, title: row.fullDate }, row.at);
+	return h("time", { class: "logs-figure", datetime: row.datetime, title: row.fullDate }, row.at);
 }
 
 const columns = computed<TableColumn<Row>[]>(() => [

@@ -128,7 +128,7 @@ describe("GuildSetupWizard", () => {
 			moderationChannel: CHANNEL_ID,
 		};
 		setup.goTo(5);
-		await vi.waitFor(() => expect(dialog()?.textContent).toContain("Ready when you are"));
+		await vi.waitFor(() => expect(dialog()?.textContent).toContain("Review your setup"));
 
 		buttonLabelled("Finish setup")?.click();
 
@@ -154,7 +154,7 @@ describe("GuildSetupWizard", () => {
 		await mountWizard();
 		await vi.waitFor(() => expect(dialog()).not.toBeNull());
 		useGuildSetup().goTo(5);
-		await vi.waitFor(() => expect(dialog()?.textContent).toContain("Ready when you are"));
+		await vi.waitFor(() => expect(dialog()?.textContent).toContain("Review your setup"));
 
 		buttonLabelled("Finish setup")?.click();
 

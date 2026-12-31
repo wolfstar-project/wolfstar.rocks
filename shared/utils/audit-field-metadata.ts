@@ -69,7 +69,7 @@ function fields(
 
 /** English labels of the module flags, which have no entry list of their own. */
 const MODULE_LABELS: Record<(typeof GUILD_MODULES)[number]["key"], string> = {
-	modulesAutomod: "Auto-moderation Module",
+	modulesAutomod: "Auto-moderation module",
 	modulesModeration: "Moderation module",
 	modulesRoles: "Roles module",
 	modulesLogs: "Events module",
@@ -86,13 +86,13 @@ const AUTO_MODULE_LABELS = {
 
 /**
  * The settings of what the moderation commands tell, which no section edits:
- * an import of the settings can change them. The labels are the bot's.
+ * an import of the settings can change them. The labels are the bot's, in sentence case.
  */
 const MODERATION_MESSAGE_LABELS = {
 	messagesModerationDm: "Direct message the members",
-	messagesModerationReasonDisplay: "Show the Reason",
-	messagesModerationMessageDisplay: "Answer in the Channel",
-	messagesModeratorNameDisplay: "Show the Moderator",
+	messagesModerationReasonDisplay: "Show the reason",
+	messagesModerationMessageDisplay: "Answer in the channel",
+	messagesModeratorNameDisplay: "Show the moderator",
 };
 
 /**

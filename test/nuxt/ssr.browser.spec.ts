@@ -938,6 +938,8 @@ describe("component SSR rendering", () => {
 			const expanded = () => triggers.map((trigger) => trigger.attributes("aria-expanded"));
 
 			expect(expanded()).toStrictEqual(["true", "true", "true", "true"]);
+			// The rows stay reachable by heading for a screen reader.
+			expect(wrapper.findAll("h3 > button[aria-expanded]")).toHaveLength(4);
 
 			await triggers[1]!.trigger("click");
 

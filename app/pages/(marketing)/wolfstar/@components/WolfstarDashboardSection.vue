@@ -41,55 +41,79 @@
 				</div>
 			</div>
 
-			<!-- Every row starts open, and a closed one stays in the page for search engines. -->
-			<UAccordion
+			<!--
+				Every row starts open, and a closed one stays in the page for search engines.
+				Reka UI directly: `UAccordion` renders its headers as `div`, so the rows would
+				not be headings for a screen reader.
+			-->
+			<AccordionRoot
 				type="multiple"
-				:items="views"
 				:default-value="views.map((view) => view.value)"
 				:unmount-on-hide="false"
 				role="group"
 				:aria-label="ts('marketing.wolfstar.dashboard.index_label')"
-				class="border-y border-(--home-border-subtle)"
-				:ui="{
-					item: 'border-(--home-border-subtle)',
-					trigger:
-						'cursor-pointer py-6 text-lg font-semibold text-base-content data-[state=open]:pb-1.5',
-					trailingIcon: 'text-muted',
-					body: 'pb-6 text-base leading-relaxed text-base-content/60',
-				}"
-			/>
+				class="border-t border-(--home-border-subtle)"
+			>
+				<AccordionItem
+					v-for="view in views"
+					:key="view.value"
+					:value="view.value"
+					class="border-b border-(--home-border-subtle)"
+				>
+					<AccordionHeader as="h3" class="flex">
+						<AccordionTrigger
+							class="group flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-6 text-start text-lg font-semibold text-base-content outline-primary/25 focus-visible:outline-3 data-[state=open]:pb-1.5"
+						>
+							{{ view.label }}
+							<UIcon
+								name="lucide:chevron-down"
+								class="size-5 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+								aria-hidden="true"
+							/>
+						</AccordionTrigger>
+					</AccordionHeader>
+					<AccordionContent
+						class="overflow-hidden text-base leading-relaxed text-base-content/60"
+					>
+						<p class="pb-6">{{ view.content }}</p>
+					</AccordionContent>
+				</AccordionItem>
+			</AccordionRoot>
 		</div>
 	</Section>
 </template>
 
 <script setup lang="ts">
-import type { AccordionItem } from "@nuxt/ui";
+import {
+	AccordionContent,
+	AccordionHeader,
+	AccordionItem,
+	AccordionRoot,
+	AccordionTrigger,
+} from "reka-ui";
 
 const { ts } = useI18n();
 
-const views = computed(
-	() =>
-		[
-			{
-				value: "settings",
-				label: ts("marketing.wolfstar.dashboard.row_1_title"),
-				content: ts("marketing.wolfstar.dashboard.row_1_body"),
-			},
-			{
-				value: "moderation",
-				label: ts("marketing.wolfstar.dashboard.row_2_title"),
-				content: ts("marketing.wolfstar.dashboard.row_2_body"),
-			},
-			{
-				value: "commands",
-				label: ts("marketing.wolfstar.dashboard.row_3_title"),
-				content: ts("marketing.wolfstar.dashboard.row_3_body"),
-			},
-			{
-				value: "activity",
-				label: ts("marketing.wolfstar.dashboard.row_4_title"),
-				content: ts("marketing.wolfstar.dashboard.row_4_body"),
-			},
-		] satisfies Array<AccordionItem>,
-);
+const views = computed(() => [
+	{
+		value: "settings",
+		label: ts("marketing.wolfstar.dashboard.row_1_title"),
+		content: ts("marketing.wolfstar.dashboard.row_1_body"),
+	},
+	{
+		value: "moderation",
+		label: ts("marketing.wolfstar.dashboard.row_2_title"),
+		content: ts("marketing.wolfstar.dashboard.row_2_body"),
+	},
+	{
+		value: "commands",
+		label: ts("marketing.wolfstar.dashboard.row_3_title"),
+		content: ts("marketing.wolfstar.dashboard.row_3_body"),
+	},
+	{
+		value: "activity",
+		label: ts("marketing.wolfstar.dashboard.row_4_title"),
+		content: ts("marketing.wolfstar.dashboard.row_4_body"),
+	},
+]);
 </script>

@@ -435,8 +435,8 @@ function handleSetReduceMotion(value: boolean) {
 	setReduceMotion(value);
 	// Imported on use, so rendering the preferences never pulls the SDK in at
 	// module load (the component test runner cannot import it).
-	void import("@sentry/nuxt").then((Sentry) =>
-		Sentry.metrics.count("preferences.reduce_motion", 1, {
+	void import("@sentry/nuxt").then(({ metrics }) =>
+		metrics.count("preferences.reduce_motion", 1, {
 			attributes: { enabled: String(value) },
 		}),
 	);

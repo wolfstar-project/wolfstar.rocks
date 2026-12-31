@@ -42,8 +42,8 @@ watch(customThemePanelOpen, (isOpen) => {
 const router = useRouter();
 const appName = ref<"wolfstar" | "staryl">("wolfstar");
 const { locale, locales } = useAppLocale();
-// Nuxt UI's own strings follow the language on screen too.
-const uiLocale = computed(() => getNuxtUiLocale(locale.value));
+// Nuxt UI's own strings follow the language on screen too (`plugins/nuxt-ui-locale.ts`).
+const { $nuxtUiLocale: uiLocale } = useNuxtApp();
 
 const localeMap = computed(() =>
 	Object.fromEntries(locales.value.map((entry) => [entry.code, entry.dir ?? "ltr"])),

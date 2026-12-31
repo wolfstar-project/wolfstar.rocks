@@ -93,12 +93,12 @@ describe("AppPreferences", () => {
 
 	it("keeps reduced motion on a page of its own", async () => {
 		const appearance = await mountSuspended(AppPreferences, { props: { only: "appearance" } });
-		expect(appearance.text()).not.toContain("Reduce Motion");
+		expect(appearance.text()).not.toContain("Reduce motion");
 
 		const accessibility = await mountSuspended(AppPreferences, {
 			props: { only: "accessibility" },
 		});
-		expect(accessibility.text()).toContain("Reduce Motion");
+		expect(accessibility.text()).toContain("Reduce motion");
 		expect(accessibility.find('[role="radiogroup"]').exists()).toBe(false);
 	});
 });

@@ -61,7 +61,7 @@ describe("GuildAppealsEmojiPicker", () => {
 		await open(wrapper);
 
 		expect(document.activeElement).toBe(panel().querySelector("input"));
-		expect(panel().textContent).toContain("Smileys & Emotion");
+		expect(panel().textContent).toContain("Smileys & emotion");
 	});
 
 	it("picks an emoji and closes", async () => {
@@ -142,7 +142,7 @@ describe("GuildAppealsEmojiPicker", () => {
 		cell("grinning face")!.dispatchEvent(new MouseEvent("mouseenter"));
 		await nextTick();
 		expect(footer.textContent).toContain(":grinning_face:");
-		expect(footer.textContent).toContain("Smileys & Emotion");
+		expect(footer.textContent).toContain("Smileys & emotion");
 	});
 
 	it("folds a section away and opens it again", async () => {

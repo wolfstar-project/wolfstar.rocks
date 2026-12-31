@@ -279,7 +279,7 @@ describe("GuildCommandsRuleEditor", () => {
 		expect(dialog().textContent).toContain("3 rules");
 		expect(dialog().textContent).toContain("mod-chat");
 		await vi.waitFor(() => expect(dialog().textContent).toContain("Stella"));
-		expect(dialog().textContent).toContain("Allowed Members");
+		expect(dialog().textContent).toContain("Allowed members");
 		expect(dialog().textContent).toContain(
 			"A member's own rule wins over the rules of their roles.",
 		);
@@ -288,8 +288,8 @@ describe("GuildCommandsRuleEditor", () => {
 	it("says there is no rule, with the fields empty", async () => {
 		await mount();
 		expect(dialog().textContent).toContain("No rules");
-		expect(visibleText(dialog())).toContain("Select Channel");
-		expect(visibleText(dialog())).toContain("Select Role");
+		expect(visibleText(dialog())).toContain("Select channel");
+		expect(visibleText(dialog())).toContain("Select role");
 		// Members are picked like roles and channels, in a dialog the button opens.
 		expect(
 			dialog().querySelector('button[aria-label^="Add to"][aria-label*="Members"]'),
@@ -308,7 +308,7 @@ describe("GuildCommandsRuleEditor", () => {
 		expect(dialog().textContent).toContain(
 			"Its rules are kept and come back when you turn the command on again.",
 		);
-		expect(dialog().textContent).not.toContain("Allowed Channels");
+		expect(dialog().textContent).not.toContain("Allowed channels");
 
 		button("Save rules").click();
 		await vi.waitFor(() => expect(rulePut).toBeDefined());
@@ -699,7 +699,7 @@ describe("GuildCommandsRuleEditor", () => {
 			);
 			expect(switchFor("Enabled")).toBeNull();
 			expect(dialog().textContent).not.toContain("Also applies");
-			expect(dialog().textContent).toContain("Allowed Roles");
+			expect(dialog().textContent).toContain("Allowed roles");
 		});
 
 		it("saves with the stored status and writes the app default to Discord", async () => {

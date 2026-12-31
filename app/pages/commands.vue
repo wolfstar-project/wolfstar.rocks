@@ -1,6 +1,5 @@
 <template>
-	<!-- `relative` lifts the page above the layout's decorative top glow, which otherwise veils the heading. -->
-	<UContainer class="commands-page relative px-4 pt-12 pb-20 sm:pt-16 sm:pb-24">
+	<UContainer class="px-4 pt-12 pb-20 sm:pt-16 sm:pb-24">
 		<header class="mx-auto mb-11 max-w-[45rem] text-center">
 			<h1
 				class="text-4xl font-bold tracking-(--home-ls-tight) text-default sm:text-[2.75rem]"
@@ -139,7 +138,7 @@ useSeoMetadata({
 	description: "Browse all available WolfStar bot commands and their descriptions.",
 	ogImage: {
 		description: "Explore all bot commands",
-		title: "WolfStar Commands",
+		title: "WolfStar commands",
 	},
 	shouldOgImage: true,
 	title: "Commands",
@@ -197,12 +196,6 @@ function toggleCategory(name: string, open: boolean) {
 </script>
 
 <style scoped>
-/* The redesign's commands page is one flat surface, so the layout's top glow is
-   switched off here. The element selector outranks the layout's scoped rule. */
-:global(div.app-layout:has(.commands-page)::before) {
-	display: none;
-}
-
 /* The field is one flat surface: its wrapper paints the background and border. Dev
    tooling ships an unlayered `input { background; padding }` rule that would otherwise
    win over the utility classes and draw a darker, padded box inside the wrapper. */

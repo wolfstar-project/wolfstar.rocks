@@ -41,7 +41,7 @@ export default {
 			class: {
 				link: [
 					"after:absolute after:-bottom-2 after:inset-x-2.5 after:block after:h-px after:rounded-full",
-					"after:transition-all after:duration-300",
+					"after:transition-colors after:duration-150",
 				],
 			},
 			highlight: true,
@@ -51,7 +51,7 @@ export default {
 			class: {
 				link: [
 					"after:absolute after:-start-1.5 after:inset-y-0.5 after:block after:w-px after:rounded-full",
-					"after:transition-all after:duration-300",
+					"after:transition-colors after:duration-150",
 				],
 			},
 			highlight: true,
@@ -61,14 +61,8 @@ export default {
 		{
 			active: false,
 			class: {
-				link: [
-					"hover:text-highlighted hover:before:bg-base-200/50",
-					"transition-all duration-300 before:transition-all hover-scale",
-				],
-				linkLeadingIcon: [
-					"group-hover:text-default group-hover:scale-110",
-					"transition-all duration-200",
-				],
+				link: "hover:text-highlighted hover:before:bg-base-200/50",
+				linkLeadingIcon: "group-hover:text-default",
 			},
 			disabled: false,
 			variant: "pill",
@@ -77,8 +71,7 @@ export default {
 			active: false,
 			class: {
 				link: "data-[state=open]:text-highlighted data-[state=open]:before:bg-base-200/50",
-				linkLeadingIcon:
-					"group-data-[state=open]:text-default group-data-[state=open]:scale-110",
+				linkLeadingIcon: "group-data-[state=open]:text-default",
 			},
 			disabled: false,
 			orientation: "horizontal",
@@ -107,7 +100,7 @@ export default {
 			active: true,
 			class: {
 				link: "text-primary relative",
-				linkLeadingIcon: "text-primary group-data-[state=open]:text-primary scale-110",
+				linkLeadingIcon: "text-primary group-data-[state=open]:text-primary",
 			},
 			color: "primary",
 			variant: "pill",
@@ -116,8 +109,7 @@ export default {
 			active: true,
 			class: {
 				link: "text-highlighted relative",
-				linkLeadingIcon:
-					"text-highlighted group-data-[state=open]:text-highlighted scale-110",
+				linkLeadingIcon: "text-highlighted group-data-[state=open]:text-highlighted",
 			},
 			color: "neutral",
 			variant: "pill",
@@ -133,10 +125,7 @@ export default {
 		{
 			active: true,
 			class: {
-				link: [
-					"hover:before:bg-base-200/50 hover:shadow-lg",
-					"before:transition-all duration-300",
-				],
+				link: "hover:before:bg-base-200/50",
 			},
 			disabled: false,
 			highlight: true,
@@ -145,11 +134,8 @@ export default {
 		{
 			active: false,
 			class: {
-				link: ["hover:text-highlighted", "transition-all duration-300"],
-				linkLeadingIcon: [
-					"group-hover:text-default group-hover:scale-110",
-					"transition-all duration-200",
-				],
+				link: "hover:text-highlighted",
+				linkLeadingIcon: "group-hover:text-default",
 			},
 			disabled: false,
 			variant: "link",
@@ -158,8 +144,7 @@ export default {
 			active: false,
 			class: {
 				link: "data-[state=open]:text-highlighted",
-				linkLeadingIcon:
-					"group-data-[state=open]:text-default group-data-[state=open]:scale-110",
+				linkLeadingIcon: "group-data-[state=open]:text-default",
 			},
 			disabled: false,
 			orientation: "horizontal",
@@ -169,7 +154,7 @@ export default {
 			active: true,
 			class: {
 				link: "text-primary relative",
-				linkLeadingIcon: "text-primary group-data-[state=open]:text-primary scale-110",
+				linkLeadingIcon: "text-primary group-data-[state=open]:text-primary",
 			},
 			color: "primary",
 			variant: "link",
@@ -178,8 +163,7 @@ export default {
 			active: true,
 			class: {
 				link: "text-highlighted relative",
-				linkLeadingIcon:
-					"text-highlighted group-data-[state=open]:text-highlighted scale-110",
+				linkLeadingIcon: "text-highlighted group-data-[state=open]:text-highlighted",
 			},
 			color: "neutral",
 			variant: "link",
@@ -187,7 +171,7 @@ export default {
 		{
 			active: true,
 			class: {
-				link: "after:bg-primary after:shadow-[0_0_8px_rgba(var(--color-primary),0.5)]",
+				link: "after:bg-primary",
 			},
 			highlight: true,
 			highlightColor: "primary",
@@ -196,7 +180,7 @@ export default {
 		{
 			active: true,
 			class: {
-				link: "after:bg-neutral after:shadow-[0_0_8px_rgba(0,0,0,0.3)]",
+				link: "after:bg-neutral",
 			},
 			highlight: true,
 			highlightColor: "neutral",
@@ -213,7 +197,7 @@ export default {
 		childItem: "animate-fade-in-up",
 		childLabel: "text-xs text-highlighted animate-fade-in",
 		childLink:
-			"group relative size-full flex items-start text-start text-sm before:absolute before:z-[-1] before:rounded-md focus:outline-none focus-visible:outline-none dark:focus-visible:outline-none focus-visible:before:ring-inset focus-visible:before:ring-2 transition-all duration-300",
+			"group relative size-full flex items-start text-start text-sm before:absolute before:z-[-1] before:rounded-md focus:outline-none focus-visible:outline-none dark:focus-visible:outline-none focus-visible:before:ring-inset focus-visible:before:ring-2 transition-colors before:transition-colors duration-150 before:duration-150",
 		childLinkDescription: "text-muted transition-colors duration-200",
 		childLinkIcon: "size-5 shrink-0 transition-colors duration-200",
 		childLinkLabel: "truncate",
@@ -225,12 +209,12 @@ export default {
 			"absolute data-[state=visible]:animate-[fade-in_100ms_ease-out] data-[state=hidden]:animate-[fade-out_100ms_ease-in] data-[state=hidden]:opacity-0 bottom-0 z-[2] w-(--reka-navigation-menu-indicator-size) translate-x-(--reka-navigation-menu-indicator-position) flex h-2.5 items-end justify-center overflow-hidden transition-[translate,width] duration-200",
 		item: "min-w-0 animate-fade-in-up",
 		label: "w-full flex items-center gap-1.5 font-semibold text-xs/5 text-highlighted px-2.5 py-1.5 animate-fade-in",
-		link: "group relative w-full flex items-center gap-1.5 font-medium text-sm before:absolute before:z-[-1] before:rounded-md focus:outline-none focus-visible:outline-none dark:focus-visible:outline-none focus-visible:before:ring-inset focus-visible:before:ring-2 transition-all duration-300",
+		link: "group relative w-full flex items-center gap-1.5 font-medium text-sm before:absolute before:z-[-1] before:rounded-md focus:outline-none focus-visible:outline-none dark:focus-visible:outline-none focus-visible:before:ring-inset focus-visible:before:ring-2 transition-colors before:transition-colors duration-150 before:duration-150",
 		linkLabel: "truncate",
 		linkLabelExternalIcon: "inline-block size-3 align-top text-dimmed",
 		linkLeadingAvatar: "shrink-0",
 		linkLeadingAvatarSize: "2xs",
-		linkLeadingIcon: "shrink-0 size-5 transition-transform duration-200",
+		linkLeadingIcon: "shrink-0 size-5 transition-colors duration-150",
 		linkTrailing: "group ms-auto inline-flex gap-1.5 items-center",
 		linkTrailingBadge: "shrink-0",
 		linkTrailingBadgeSize: "sm",
@@ -250,19 +234,13 @@ export default {
 	variants: {
 		active: {
 			false: {
-				childLink: [
-					"hover:before:bg-base-200/50 text-default hover:text-highlighted hover-scale",
-					"transition-all duration-300 before:transition-all",
-				],
-				childLinkIcon: [
-					"text-dimmed group-hover:text-default group-hover:scale-110",
-					"transition-all duration-200",
-				],
+				childLink: "hover:before:bg-base-200/50 text-default hover:text-highlighted",
+				childLinkIcon: "text-dimmed group-hover:text-default",
 				link: "text-muted",
 				linkLeadingIcon: "text-dimmed",
 			},
 			true: {
-				childLink: "before:bg-base-200 text-highlighted hover-lift",
+				childLink: "before:bg-base-200 text-highlighted",
 				childLinkIcon: "text-default",
 			},
 		},

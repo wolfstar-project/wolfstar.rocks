@@ -57,54 +57,10 @@ const appName = inject(ProviderAppNameKey, ref<"wolfstar" | "staryl">("wolfstar"
 .app-layout {
 	@apply flex min-h-screen flex-col;
 	position: relative;
-	/* Its own stacking context, so the glow below sits under the page, not over it. */
+	/* Its own stacking context, so a z-index in the page never rises over a dialog. */
 	isolation: isolate;
 	background-color: var(--color-base-100);
 	/* Prevent wide interactive previews from creating page-level horizontal scroll. */
 	overflow-x: clip;
-}
-
-.app-layout::before {
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	background-image:
-		radial-gradient(
-			ellipse at 50% 0%,
-			oklch(from var(--color) l c h / 0.2) 0%,
-			transparent 80%
-		),
-		linear-gradient(to bottom, var(--color-base-100) 0%, transparent 20%);
-	background-size:
-		max(100vw, 600px) 50rem,
-		100% 100%;
-	background-repeat: no-repeat;
-	pointer-events: none;
-	content: "";
-}
-.app-layout.wolfstar {
-	--color: var(--color-primary);
-}
-.app-layout.staryl {
-	--color: var(--color-branding-staryl);
-}
-/* Staryl's glow is its logo's yellow and blue, one on each side of the page. */
-.app-layout.staryl::before {
-	background-image:
-		radial-gradient(
-			ellipse at 22% 0%,
-			oklch(from var(--staryl-yellow) l c h / 0.22) 0%,
-			transparent 70%
-		),
-		radial-gradient(
-			ellipse at 78% 0%,
-			oklch(from var(--staryl-blue) l c h / 0.34) 0%,
-			transparent 70%
-		),
-		linear-gradient(to bottom, var(--color-base-100) 0%, transparent 20%);
-	background-size:
-		max(100vw, 600px) 50rem,
-		max(100vw, 600px) 50rem,
-		100% 100%;
 }
 </style>

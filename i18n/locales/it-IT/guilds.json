@@ -1039,7 +1039,7 @@
 				"title": ""
 			},
 			"excluded_channels": "Canali ignorati",
-			"excluded_channels_help": "Canali esclusi da tipi specifici di registro.",
+			"excluded_channels_help": "I messaggi e gli eventi di questi canali non vengono registrati.",
 			"form_aria": "Modulo impostazioni canali",
 			"groups": {
 				"channels": "Canali",
@@ -1053,7 +1053,7 @@
 			"ignore_dialog_title": "Ignora canali",
 			"ignored_count": "Nessun canale ignorato | 1 canale ignorato | {count} canali ignorati",
 			"logging_channels": "Canali di registrazione",
-			"logging_channels_help": "Scegli dove WolfStar pubblica ogni tipo di registro.",
+			"logging_channels_help": "Lascia un registro senza canale per disattivarlo.",
 			"module_hint": "",
 			"not_logged": "non registrato",
 			"nothing_ignored": "Nessun canale ignorato.",
@@ -1166,7 +1166,7 @@
 			"on": "Attivo",
 			"reset": "Reimposta",
 			"save_failed": "Impossibile salvare le impostazioni dei comandi. {message}",
-			"subtitle": "Scegli quali comandi abilitare o disabilitare sul tuo server. Fai clic su un comando per visualizzarne le regole, su WolfStar e su Discord.",
+			"subtitle": "Apri un comando per impostarne le regole, su WolfStar e su Discord.",
 			"title": "Comandi"
 		},
 		"errors": {
@@ -1234,9 +1234,9 @@
 			"language_aria": "Lingua del bot",
 			"language_description": "Lingua usata da WolfStar per le risposte in questo server.",
 			"language_placeholder": "Seleziona una lingua...",
-			"last_change": "Ultima modifica {when} · {name}",
+			"last_change": "Ultima modifica {when} di {name}",
 			"mod_actions_aria": "Azioni di moderazione al giorno: {days}",
-			"mod_actions_title": "Azioni di moderazione · ultimi 7 giorni",
+			"mod_actions_title": "Azioni di moderazione, ultimi 7 giorni",
 			"mod_actions_total": "{count} in totale",
 			"need_help": "Hai bisogno di aiuto?",
 			"no_activity": "Nessuna attività recente",
@@ -1861,7 +1861,7 @@
 				"move_down_aria": "",
 				"move_up_aria": "Sposta la fase {name} verso l'alto",
 				"new": "Nuova fase",
-				"stats": "{passed} superati · {failed} non superati questa settimana",
+				"stats": "{passed} superati, {failed} non superati questa settimana",
 				"stats_waiting": "",
 				"status": {
 					"blocked": "",
@@ -2054,7 +2054,7 @@
 				"title": "Scegli una lingua"
 			},
 			"modules": {
-				"description": "Scegli cosa deve fare WolfStar qui. Ogni modulo è un interruttore che potrai cambiare più tardi, quindi nulla di ciò che segue è definitivo.",
+				"description": "Scegli i moduli con cui parte WolfStar.",
 				"recommended": "Consigliato",
 				"title": "Configuriamo {name}",
 				"turn_on": "Attiva {name}"
@@ -2082,7 +2082,7 @@
 					"modules": "Moduli",
 					"muted": "Ruolo di silenziamento"
 				},
-				"title": "Quando vuoi, è tutto pronto"
+				"title": "Controlla la configurazione"
 			},
 			"roles": {
 				"admin_help": "Gli amministratori possono usare ogni comando di moderazione e gestione. Se non ne imposti, lo è chiunque abbia Gestisci server.",
@@ -2667,7 +2667,7 @@
 			},
 			"rolesInitialHumans": {
 				"description": "Assegnati ai membri umani appena entrano.",
-				"name": "Iniziale (Umani)"
+				"name": "Iniziale (umani)"
 			},
 			"rolesInitialRobots": {
 				"description": "Assegnati ai bot appena vengono aggiunti al server.",
@@ -2687,7 +2687,7 @@
 			},
 			"rolesRemoveInitial": {
 				"description": "Se attivo, richiedere un ruolo pubblico rimuove automaticamente i ruoli iniziali.",
-				"name": "Rimuovi Iniziale"
+				"name": "Rimuovi iniziale"
 			},
 			"rolesRestrictedAttachment": {
 				"description": "Assegnato ai membri a cui è vietato caricare allegati.",

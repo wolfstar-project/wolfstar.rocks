@@ -160,7 +160,7 @@ async function main() {
 	for (const weight of FONT_WEIGHTS) {
 		// oxlint-disable-next-line no-await-in-loop -- four small files, registered in order
 		await renderer.registerFont(
-			readFileSync(join(ROOT, "public", "fonts", `Geist-${weight}.ttf`)),
+			readFileSync(join(ROOT, "public", "fonts", `Geist-${weight}.woff2`)),
 		);
 	}
 

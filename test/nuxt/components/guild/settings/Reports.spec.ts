@@ -108,8 +108,8 @@ describe("reports guild settings", () => {
 			"Reports",
 		]);
 		expect(tab(wrapper, "Settings").attributes("aria-selected")).toBe("true");
-		expect(wrapper.text()).toContain("Reports Channel");
-		expect(wrapper.text()).toContain("Anonymous Reports");
+		expect(wrapper.text()).toContain("Reports channel");
+		expect(wrapper.text()).toContain("Anonymous reports");
 		expect(wrapper.find("table").exists()).toBe(false);
 	});
 
@@ -120,7 +120,7 @@ describe("reports guild settings", () => {
 
 		await vi.waitFor(() => expect(wrapper.findAll("tbody tr")).toHaveLength(1));
 		expect(wrapper.text()).toContain("@loud-user");
-		expect(wrapper.text()).not.toContain("Reports Channel");
+		expect(wrapper.text()).not.toContain("Reports channel");
 	});
 
 	it("says when more blocked reporters are picked than the settings keep", async () => {

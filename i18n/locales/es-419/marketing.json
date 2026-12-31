@@ -169,10 +169,10 @@
 		"wolfstar": {
 			"commands": {
 				"description": "Escribe un comando con barra diagonal, navega por las opciones de autocompletado con el teclado y envíalo para ver la respuesta de WolfStar.",
-				"title": "La demostración de abajo funciona como Discord."
+				"title": "Prueba los comandos de WolfStar."
 			},
 			"commands_showcase": {
-				"channel_topic": "Comandos de moderación de WolfStar — prueba un comando de barra diagonal a continuación.",
+				"channel_topic": "Comandos de moderación de WolfStar. Prueba un comando de barra diagonal a continuación.",
 				"composer_placeholder": "Mensaje #{channel}",
 				"mock_catbot_cat": "Envía una imagen aleatoria de un gato.",
 				"mock_dyno_modlogs": "Ver registros de moderación de un miembro.",

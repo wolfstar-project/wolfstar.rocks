@@ -833,12 +833,12 @@ describe("component SSR rendering", () => {
 	describe("GuildSettingsSection", () => {
 		it("renders heading with title prop", async () => {
 			const wrapper = await mountSuspended(GuildSettingsSection, {
-				props: { title: "General Settings" },
+				props: { title: "General settings" },
 				slots: { default: "<p>Settings content</p>" },
 			});
 			const heading = wrapper.find("h2");
 			expect(heading.exists()).toBe(true);
-			expect(heading.text()).toBe("General Settings");
+			expect(heading.text()).toBe("General settings");
 			expect(wrapper.text()).toContain("Settings content");
 		});
 

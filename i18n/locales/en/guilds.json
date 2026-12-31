@@ -327,15 +327,15 @@
 			"emoji": {
 				"categories": {
 					"activities": "Activities",
-					"food": "Food & Drink",
+					"food": "Food & drink",
 					"nature": "Nature",
 					"objects": "Objects",
 					"people": "People",
 					"recent": "Frequently used",
 					"server": "This server",
-					"smileys": "Smileys & Emotion",
+					"smileys": "Smileys & emotion",
 					"symbols": "Symbols",
-					"travel": "Travel & Places"
+					"travel": "Travel & places"
 				},
 				"categories_aria": "Emoji categories",
 				"dialog_aria": "Emoji picker",
@@ -1014,10 +1014,10 @@
 		"channels": {
 			"bulk": {
 				"all_help": "Sets the channel of every log at once.",
-				"all_label": "Every Log",
+				"all_label": "Every log",
 				"cancel_selection": "Cancel selection",
 				"group_help": "Sets the channel of every log in this group.",
-				"group_label": "All {group} Logs",
+				"group_label": "All {group} logs",
 				"mixed": "Mixed",
 				"no_logs_selected": "No logs selected",
 				"remove_channel": "Remove channel",
@@ -1052,14 +1052,14 @@
 			},
 			"ignore_dialog_title": "Ignore channels",
 			"ignored_count": "No channels ignored | 1 channel ignored | {count} channels ignored",
-			"logging_channels": "Logging Channels",
+			"logging_channels": "Logging channels",
 			"logging_channels_help": "Leave a log without a channel to turn it off.",
 			"module_hint": "Turning this off keeps the channels below but stops every event log. The moderation log, reports and honeypot log still post.",
 			"not_logged": "Not logged",
 			"nothing_ignored": "Nothing ignored.",
 			"routed_count": "{routed} of {total} routed",
 			"search_text_channels": "Search text channels…",
-			"title": "Event Logs"
+			"title": "Event logs"
 		},
 		"command_rules": {
 			"allowed_channels": "Only in",
@@ -1099,11 +1099,11 @@
 				"wolfstar_only": "WolfStar only"
 			},
 			"editor": {
-				"allowed_channels": "Allowed Channels",
+				"allowed_channels": "Allowed channels",
 				"allowed_channels_hint": "Only these channels. Empty means every channel.",
-				"allowed_roles": "Allowed Roles",
+				"allowed_roles": "Allowed roles",
 				"allowed_roles_hint": "They run it over an ignored role below them; with only the allowed, nobody else does.",
-				"allowed_users": "Allowed Members",
+				"allowed_users": "Allowed members",
 				"allowed_users_hint": "A member's own rule wins over the rules of their roles.",
 				"also_applies": "Also applies",
 				"cancel": "Cancel",
@@ -1118,11 +1118,11 @@
 				"every_subtitle": "What every command uses together with its own rules.",
 				"every_title": "Every command",
 				"form_aria": "{name} settings form",
-				"ignored_channels": "Ignored Channels",
+				"ignored_channels": "Ignored channels",
 				"ignored_channels_hint": "It never runs here.",
-				"ignored_roles": "Ignored Roles",
+				"ignored_roles": "Ignored roles",
 				"ignored_roles_hint": "They cannot run it, unless a higher role or their own rule allows them.",
-				"ignored_users": "Ignored Members",
+				"ignored_users": "Ignored members",
 				"ignored_users_hint": "They cannot run it, whatever their roles.",
 				"load_failed": "Couldn't load the rules of {name}.",
 				"note_allowed": "allowed",
@@ -1152,7 +1152,7 @@
 			"order": "A member's own rule decides, then their highest role listed, and of two rules the most specific one. An ignored channel of any rule applies; the allowed channels of the most specific rule replace the others."
 		},
 		"commands": {
-			"category_reset": "Category Reset",
+			"category_reset": "Category reset",
 			"category_reset_description": "{category} commands reverted to saved values.",
 			"channels_form_aria": "Disabled channels settings form",
 			"disable_all": "Disable all",
@@ -1226,7 +1226,7 @@
 			"title": "Error log"
 		},
 		"general": {
-			"copy_server_id": "Copy Server ID",
+			"copy_server_id": "Copy server ID",
 			"ephemeral_responses": "Ephemeral responses",
 			"ephemeral_responses_description": "Replies that are public by default, such as moderation actions and profiles, are only seen by whoever ran the command.",
 			"form_aria": "General server settings form",
@@ -1238,18 +1238,18 @@
 			"mod_actions_aria": "Moderation actions per day: {days}",
 			"mod_actions_title": "Mod actions, last 7 days",
 			"mod_actions_total": "{count} total",
-			"need_help": "Need Help?",
+			"need_help": "Need help?",
 			"no_activity": "No recent activity",
 			"no_activity_description": "Nothing has changed on this server in the last {count} days. Changes made from the dashboard will show up here.",
 			"no_activity_yet": "No activity yet",
 			"no_activity_yet_description": "Nothing has been changed on this server yet. Turn on a module and every change made from the dashboard will show up here.",
 			"open_statistics": "Open statistics",
 			"overview_title": "Overview",
-			"recent_activity": "Recent Activity",
+			"recent_activity": "Recent activity",
 			"save_failed_message": "Couldn't save general settings. {message}",
 			"server_id_copied_description": "The server ID has been copied to your clipboard.",
-			"server_id_copied_title": "Server ID Copied",
-			"server_info": "Server Info",
+			"server_id_copied_title": "Server ID copied",
+			"server_info": "Server info",
 			"server_info_description": "Your server at a glance. Adjust settings below or explore sections in the sidebar.",
 			"server_stats_aria": "Server statistics",
 			"stat_cases": "Cases",
@@ -1276,7 +1276,7 @@
 			"time_zone": "Time zone",
 			"time_zone_description": "The time zone of your server, UTC until you set one.",
 			"time_zone_now": "It is {time} there now.",
-			"title": "General Settings",
+			"title": "General settings",
 			"transfer": {
 				"becomes": "becomes",
 				"cancel": "Cancel",
@@ -1400,7 +1400,7 @@
 					"2": "Also at least one account linked on Discord, such as Steam, GitHub, Twitch, X or Reddit.",
 					"3": "Also badges and an avatar of its own."
 				},
-				"trust_scale": "The same scale the member sees on the page: 0 Not Trusted · 1 Low Trust · 2 Trusted · 3 Very Trusted. Below the minimum the page says what to fix.",
+				"trust_scale": "The same scale the member sees on the page: 0 Not trusted · 1 Low trust · 2 Trusted · 3 Very trusted. Below the minimum the page says what to fix.",
 				"verified_role": "Verified role",
 				"verified_role_help": "Given once the checkpoint is passed, or by /verify."
 			},
@@ -1628,10 +1628,10 @@
 			},
 			"title": "Join Guard",
 			"trust": {
-				"0": "Not Trusted",
-				"1": "Low Trust",
+				"0": "Not trusted",
+				"1": "Low trust",
 				"2": "Trusted",
-				"3": "Very Trusted"
+				"3": "Very trusted"
 			},
 			"waiting_badge": "{count} waiting | 1 waiting | {count} waiting"
 		},
@@ -2012,10 +2012,10 @@
 			"title": "Reports"
 		},
 		"roles": {
-			"configurable": "Configurable Roles",
+			"configurable": "Configurable roles",
 			"configurable_help": "Assign roles for core bot functions like moderation and auto-assignment.",
 			"form_aria": "Roles settings form",
-			"general_options": "General Options",
+			"general_options": "General options",
 			"groups": {
 				"join": "Auto-assign on join",
 				"moderation": "Moderation",
@@ -2023,11 +2023,11 @@
 				"staff": "Staff"
 			},
 			"not_set": "not set",
-			"restricted": "Restricted Roles",
+			"restricted": "Restricted roles",
 			"restricted_help": "Roles applied when a restriction command is used.",
 			"title": "Roles"
 		},
-		"save_failed": "Save Failed",
+		"save_failed": "Save failed",
 		"setup": {
 			"back": "Back to {step}",
 			"channels": {
@@ -2266,7 +2266,7 @@
 			"milliseconds": "{value} ms",
 			"no_cases": "No cases in the last {count} days. | No cases in the last day. | No cases in the last {count} days.",
 			"no_commands": "No command runs in the last {count} days. | No command runs in the last day. | No command runs in the last {count} days.",
-			"open_cases": "Open Cases",
+			"open_cases": "Open cases",
 			"open_command_history": "Open command history",
 			"reports": "Reports received",
 			"response_time": "Median response time",
@@ -2292,7 +2292,7 @@
 				"period": "Counted within"
 			},
 			"count": "{count} of {maximum}",
-			"defaults_note": "This server has no thresholds of its own, so WolfStar uses the defaults below. Adding one replaces them all. Turn off Default Warning Thresholds above to use none.",
+			"defaults_note": "This server has no thresholds of its own, so WolfStar uses the defaults below. Adding one replaces them all. Turn off “Default warning thresholds” above to use none.",
 			"edit_aria": "Edit the threshold at {count} warnings",
 			"empty": "No thresholds yet. Warnings add up without WolfStar acting on them.",
 			"errors": {
@@ -2331,23 +2331,23 @@
 		"entries": {
 			"appealsAnonymous": {
 				"description": "The member is never told who decided their appeal. The appeals channel still shows it.",
-				"name": "Anonymous Decisions"
+				"name": "Anonymous decisions"
 			},
 			"appealsBans": {
 				"description": "Banned members can appeal; they do not need to be in the server.",
-				"name": "Appealable Bans"
+				"name": "Appealable bans"
 			},
 			"appealsBlockOnDenial": {
 				"description": "A denial blocks the member from appealing again until the staff unblocks them with /appeal unblock.",
-				"name": "Block on Denial"
+				"name": "Block on denial"
 			},
 			"appealsChannel": {
 				"description": "Where the moderators accept or deny them. An appeal sent while it is not set never reaches them.",
-				"name": "Appeals Channel"
+				"name": "Appeals channel"
 			},
 			"appealsCooldownDays": {
 				"description": "How many days a member waits to appeal again after a denial. 0 is no wait.",
-				"name": "Appeal Cooldown"
+				"name": "Appeal cooldown"
 			},
 			"appealsEnabled": {
 				"description": "Lets the members appeal their bans, mutes and warnings.",
@@ -2355,31 +2355,31 @@
 			},
 			"appealsManagerRoles": {
 				"description": "Review the appeals besides the moderators and the administrators: they can approve and deny them.",
-				"name": "Appeal Manager Roles"
+				"name": "Appeal manager roles"
 			},
 			"appealsMaxActive": {
 				"description": "How many appeals a member can have waiting for a decision at once.",
-				"name": "Pending Appeals per Member"
+				"name": "Pending appeals per member"
 			},
 			"appealsMutes": {
 				"description": "Muted and timed out members can appeal while it lasts.",
-				"name": "Appealable Mutes"
+				"name": "Appealable mutes"
 			},
 			"appealsPingRoles": {
 				"description": "Mentioned in the appeals channel when an appeal arrives.",
-				"name": "Appeal Ping Roles"
+				"name": "Appeal ping roles"
 			},
 			"appealsThread": {
 				"description": "Whether each appeal gets a thread for the staff, and of which kind.",
-				"name": "Appeal Threads"
+				"name": "Appeal threads"
 			},
 			"appealsWarnings": {
 				"description": "Warned members can appeal their warnings; accepting an appeal removes that warning.",
-				"name": "Appealable Warnings"
+				"name": "Appealable warnings"
 			},
 			"automodChannel": {
 				"description": "Receives a log message when an auto-moderation rule acts on a message.",
-				"name": "Auto Moderation Logs"
+				"name": "Auto Moderation logs"
 			},
 			"automodTrackNative": {
 				"description": "Also logs the actions taken by Discord's own AutoMod rules.",
@@ -2387,95 +2387,95 @@
 			},
 			"commandsDisabledChannels": {
 				"description": "Every command is ignored here, whatever its own settings say.",
-				"name": "Disabled Channels"
+				"name": "Disabled channels"
 			},
 			"honeypotAction": {
 				"description": "What WolfStar does to who writes in the honeypot channel.",
-				"name": "Honeypot Action"
+				"name": "Honeypot action"
 			},
 			"honeypotChannel": {
 				"description": "Nobody is caught while it is not set.",
-				"name": "Honeypot Channel"
+				"name": "Honeypot channel"
 			},
 			"honeypotChaosName": {
 				"description": "The daily name is random characters instead of a name from WolfStar's list, against the bots that keep a list of channel names. While on, it takes the place of the daily rename.",
-				"name": "Random Characters as Name"
+				"name": "Random characters as name"
 			},
 			"honeypotDirectMessage": {
 				"description": "Tells the member it caught why, in a direct message. A hacked account that is softbanned can come back once its owner has it again.",
-				"name": "Tell Caught Members Why"
+				"name": "Tell caught members why"
 			},
 			"honeypotEnsureDeletion": {
 				"description": "Two minutes after the action, WolfStar looks for what the member left in the channels and deletes it, since a ban does not always delete everything.",
-				"name": "Ensure Deletion"
+				"name": "Ensure deletion"
 			},
 			"honeypotForwardMessage": {
 				"description": "Forwards what the member sent to the catches channel before WolfStar deletes it, attachments included. Needs a catches channel.",
-				"name": "Forward the Caught Message"
+				"name": "Forward the caught message"
 			},
 			"honeypotKeepActive": {
 				"description": "WolfStar sends a message there every day, so the channel does not look abandoned.",
-				"name": "Keep Honeypot Active"
+				"name": "Keep honeypot active"
 			},
 			"honeypotLogChannel": {
 				"description": "Every member it caught, with what they sent. The case still goes to the moderation logs.",
-				"name": "Honeypot Catches Channel"
+				"name": "Honeypot catches channel"
 			},
 			"honeypotRandomName": {
 				"description": "The bots cannot avoid the channel by its name.",
-				"name": "Rename Honeypot Daily"
+				"name": "Rename honeypot daily"
 			},
 			"honeypotRecentDelete": {
 				"description": "A softban or a ban deletes what the member sent in the last 15 minutes instead of the last hour, which keeps more of the history of the channels.",
-				"name": "Delete Only Recent Messages"
+				"name": "Delete only recent messages"
 			},
 			"honeypotTimeoutFirst": {
 				"description": "Times the member out for an hour before the softban or the ban, so a hacked account that comes back at once still cannot write. A kick gets no timeout.",
-				"name": "Time Out First"
+				"name": "Time out first"
 			},
 			"honeypotWarning": {
 				"description": "Without it the channel says nothing, which is harder for a bot to learn to avoid, and for a member too.",
-				"name": "Honeypot Warning"
+				"name": "Honeypot warning"
 			},
 			"logsBoosts": {
 				"description": "Receives a log message when a member starts boosting the server and when they stop, with how long they boosted for.",
-				"name": "Boost Logs"
+				"name": "Boost logs"
 			},
 			"logsChannelCreate": {
 				"description": "Receives a log message when a new channel is created.",
-				"name": "Channel Create Logs"
+				"name": "Channel create logs"
 			},
 			"logsChannelDelete": {
 				"description": "Receives a log message when a channel is deleted.",
-				"name": "Channel Delete Logs"
+				"name": "Channel delete logs"
 			},
 			"logsChannelUpdate": {
 				"description": "Receives a log message when any channel is updated, including the changes made.",
-				"name": "Channel Update Logs"
+				"name": "Channel update logs"
 			},
 			"logsComponentsLayout": {
 				"description": "Experimental. The logs of the events of the server, such as members joining or leaving and changes to channels, roles and emojis, are sent in a new layout: a title, the changes and the images that changed. Off, they are sent as embeds. The moderation log, the reports, the honeypot and the auto-moderation logs are not changed.",
-				"name": "Experimental Logs Layout"
+				"name": "Experimental logs layout"
 			},
 			"logsEmojiCreate": {
 				"description": "Receives a log message when a new emoji is created.",
-				"name": "Emoji Create Logs"
+				"name": "Emoji create logs"
 			},
 			"logsEmojiDelete": {
 				"description": "Receives a log message when an emoji is deleted.",
-				"name": "Emoji Delete Logs"
+				"name": "Emoji delete logs"
 			},
 			"logsEmojiUpdate": {
 				"description": "Receives a log message when an emoji is updated, including the changes made.",
-				"name": "Emoji Update Logs"
+				"name": "Emoji update logs"
 			},
 			"logsEvents": {
 				"description": "Receives a log message when a scheduled event is created, changed, started, ended or deleted.",
-				"name": "Event Logs"
+				"name": "Event logs"
 			},
 			"logsExpressions": {
 				"description": "Receives a log message when a sticker or a soundboard sound is created, changed or deleted.",
-				"name": "Sticker and Sound Logs"
+				"name": "Sticker and sound logs"
 			},
 			"logsIgnoreAll": {
 				"description": "Channels excluded from all types of logging.",
@@ -2491,171 +2491,171 @@
 			},
 			"logsImage": {
 				"description": "Receives re-uploaded copies of images posted in the server.",
-				"name": "Image Logs"
+				"name": "Image logs"
 			},
 			"logsIntegrations": {
 				"description": "Receives a log message when an app is added or removed, and when the webhooks of a channel change.",
-				"name": "App and Webhook Logs"
+				"name": "App and webhook logs"
 			},
 			"logsInvites": {
 				"description": "Receives a log message when an invite is created or deleted.",
-				"name": "Invite Logs"
+				"name": "Invite logs"
 			},
 			"logsMemberAdd": {
 				"description": "Receives a log message when a member joins the server.",
-				"name": "Member Add Logs"
+				"name": "Member add logs"
 			},
 			"logsMemberNicknameUpdate": {
 				"description": "Receives a log message when a member changes their nickname.",
-				"name": "Member Nickname Update Logs"
+				"name": "Member nickname update logs"
 			},
 			"logsMemberRemove": {
 				"description": "Receives a log message when a member leaves, is kicked, or is banned.",
-				"name": "Member Remove Logs"
+				"name": "Member remove logs"
 			},
 			"logsMemberUsernameUpdate": {
 				"description": "Receives a log message when a member changes their username.",
-				"name": "Member Username Update Logs"
+				"name": "Member username update logs"
 			},
 			"logsMessageDelete": {
 				"description": "Receives a log message when a message is deleted.",
-				"name": "Message Delete Logs"
+				"name": "Message delete logs"
 			},
 			"logsMessageDeleteNsfw": {
 				"description": "Receives a log message when a message from an NSFW channel is deleted.",
-				"name": "NSFW Message Delete Logs"
+				"name": "NSFW message delete logs"
 			},
 			"logsMessageUpdate": {
 				"description": "Receives a log message when a message is edited.",
-				"name": "Message Update Logs"
+				"name": "Message update logs"
 			},
 			"logsMessageUpdateNsfw": {
 				"description": "Receives a log message when a message from an NSFW channel is edited.",
-				"name": "NSFW Message Update Logs"
+				"name": "NSFW message update logs"
 			},
 			"logsMessageUpdateStyle": {
 				"description": "How the log of an edited message shows what changed.",
-				"name": "Edited Messages"
+				"name": "Edited messages"
 			},
 			"logsPrune": {
 				"description": "Receives a log message when many messages are deleted at once, for example with a prune.",
-				"name": "Bulk Delete Logs"
+				"name": "Bulk delete logs"
 			},
 			"logsReactionEmojiAdd": {
 				"description": "Receives a log message when a reaction is added to a message.",
-				"name": "Reaction Add Logs"
+				"name": "Reaction add logs"
 			},
 			"logsReactionEmojiIncludeTwemoji": {
 				"description": "When a member reacts with a Twemoji, the reaction is sent to the reaction log channels.",
-				"name": "Twemoji Reactions"
+				"name": "Twemoji reactions"
 			},
 			"logsReactionEmojiRemove": {
 				"description": "Receives a log message when a reaction is removed from a message.",
-				"name": "Reaction Remove Logs"
+				"name": "Reaction remove logs"
 			},
 			"logsRoleCreate": {
 				"description": "Receives a log message when a new role is created.",
-				"name": "Role Create Logs"
+				"name": "Role create logs"
 			},
 			"logsRoleDelete": {
 				"description": "Receives a log message when a role is deleted.",
-				"name": "Role Delete Logs"
+				"name": "Role delete logs"
 			},
 			"logsRoleUpdate": {
 				"description": "Receives a log message when a role is updated, including the changes made.",
-				"name": "Role Update Logs"
+				"name": "Role update logs"
 			},
 			"logsServerUpdate": {
 				"description": "Receives a log message when the server settings are updated, including the changes made.",
-				"name": "Server Update Logs"
+				"name": "Server update logs"
 			},
 			"logsThreads": {
 				"description": "Receives a log message when a thread is created, deleted, renamed, archived or locked.",
-				"name": "Thread Logs"
+				"name": "Thread logs"
 			},
 			"logsWebhooks": {
 				"description": "WolfStar creates a webhook in each log channel, whose name and avatar you can change. Without Manage Webhooks a channel gets the logs as before; the moderation log and the reports are always WolfStar's own messages.",
-				"name": "Send Through Webhooks"
+				"name": "Send through webhooks"
 			},
 			"messagesResponseBan": {
 				"description": "After /ban add. The case number and the reason stay under it.",
-				"name": "Ban Response"
+				"name": "Ban response"
 			},
 			"messagesResponseKick": {
 				"description": "After /kick. The case number and the reason stay under it.",
-				"name": "Kick Response"
+				"name": "Kick response"
 			},
 			"messagesResponseMute": {
 				"description": "After /mute add. The case number and the reason stay under it.",
-				"name": "Mute Response"
+				"name": "Mute response"
 			},
 			"messagesResponseSoftban": {
 				"description": "After /softban. The case number and the reason stay under it.",
-				"name": "Softban Response"
+				"name": "Softban response"
 			},
 			"messagesResponseUnban": {
 				"description": "After /ban remove. The case number and the reason stay under it.",
-				"name": "Unban Response"
+				"name": "Unban response"
 			},
 			"messagesResponseUnmute": {
 				"description": "After /mute remove. The case number and the reason stay under it.",
-				"name": "Unmute Response"
+				"name": "Unmute response"
 			},
 			"moderationChannel": {
 				"description": "Receives all moderation case logs. Required for the options below to work.",
-				"name": "Moderation Logs"
+				"name": "Moderation logs"
 			},
 			"moderationConfirmRecentMinutes": {
 				"description": "Asks before acting on a member who got a case within these minutes, so two moderators do not punish twice. 0 never asks.",
-				"name": "Confirm a Second Action"
+				"name": "Confirm a second action"
 			},
 			"moderationDefaultWarnThresholds": {
 				"description": "While the server has no warning thresholds of its own, 3 warnings mute for 30 minutes, 5 kick and 7 ban. The ones added under Warning thresholds below, or with /warn-thresholds add, replace them.",
-				"name": "Default Warning Thresholds"
+				"name": "Default warning thresholds"
 			},
 			"moderationDehoist": {
 				"description": "Cleans the names of the members when they join or change them: what lists a name above the others goes, and fancy fonts, symbols and emojis become plain letters. Accents stay, and sticky nicknames and members who can manage nicknames are left alone.",
-				"name": "Dehoist Names"
+				"name": "Dehoist names"
 			},
 			"moderationLockdownChannels": {
 				"description": "The channels /lockdown channels:configured locks and unlocks together, up to 25: the ones a raid writes in, not the ones the staff and the bots work in. A deleted channel leaves the list.",
-				"name": "Lockdown Channels"
+				"name": "Lockdown channels"
 			},
 			"moderationMuteTimeout": {
 				"description": "A mute times the member out when its duration is 28 days at most. A permanent or longer mute gives the muted role. Turned off, a mute always gives the muted role.",
-				"name": "Use a Discord Timeout When the Duration Allows It"
+				"name": "Use a Discord timeout when the duration allows it"
 			},
 			"moderationTrackBans": {
 				"description": "Opens a moderation case when a member is banned or unbanned by hand.",
-				"name": "Track Manual Bans"
+				"name": "Track manual bans"
 			},
 			"moderationTrackKicks": {
 				"description": "Opens a moderation case when a member is kicked by hand. WolfStar reads the audit log for every member who leaves, so it needs View Audit Log.",
-				"name": "Track Manual Kicks"
+				"name": "Track manual kicks"
 			},
 			"moderationTrackRoles": {
 				"description": "Mutes or restricts a member, as the commands do, when someone gives them the muted role or a restriction role by hand.",
-				"name": "Track Manual Roles"
+				"name": "Track manual roles"
 			},
 			"moderationTrackTimeouts": {
 				"description": "Opens a moderation case when a member is timed out by hand.",
-				"name": "Track Manual Timeouts"
+				"name": "Track manual timeouts"
 			},
 			"reportsAnonymous": {
 				"description": "Hides who filed a report from the moderators reading it.",
-				"name": "Anonymous Reports"
+				"name": "Anonymous reports"
 			},
 			"reportsChannel": {
 				"description": "Receives the reports members file. Reports are off until a channel is set.",
-				"name": "Reports Channel"
+				"name": "Reports channel"
 			},
 			"reportsNotify": {
 				"description": "Tells the reporter when a moderator acts on or dismisses their report.",
-				"name": "Notify Reporter"
+				"name": "Notify reporter"
 			},
 			"reportsRole": {
 				"description": "Mentioned in the reports channel when a new report comes in.",
-				"name": "Notified Role"
+				"name": "Notified role"
 			},
 			"rolesAdmin": {
 				"description": "The administrator roles. Administrators have access to all moderation and management commands. Defaults to anyone with the \"Manage Server\" permission.",
@@ -2667,11 +2667,11 @@
 			},
 			"rolesInitialHumans": {
 				"description": "Assigned to human members as soon as they join.",
-				"name": "Initial (Humans)"
+				"name": "Initial (humans)"
 			},
 			"rolesInitialRobots": {
 				"description": "Assigned to bots as soon as they are added to the server.",
-				"name": "Initial (Bots)"
+				"name": "Initial (bots)"
 			},
 			"rolesModerator": {
 				"description": "The moderator roles. Moderators have access to almost all moderation commands. Defaults to anyone who can ban members",
@@ -2683,31 +2683,31 @@
 			},
 			"rolesPublic": {
 				"description": "The public roles. These can be claimed by any user using the \"roles\" command.",
-				"name": "Public Roles"
+				"name": "Public roles"
 			},
 			"rolesRemoveInitial": {
 				"description": "When enabled, claiming a public role automatically removes the initial roles.",
-				"name": "Remove Initial"
+				"name": "Remove initial"
 			},
 			"rolesRestrictedAttachment": {
 				"description": "Assigned to members who are restricted from uploading attachments.",
-				"name": "Restricted Attachment"
+				"name": "Restricted attachment"
 			},
 			"rolesRestrictedEmbed": {
 				"description": "Assigned to members who are restricted from embedding links.",
-				"name": "Restricted Embed"
+				"name": "Restricted embed"
 			},
 			"rolesRestrictedEmoji": {
 				"description": "Assigned to members who are restricted from using external emojis.",
-				"name": "Restricted Emoji"
+				"name": "Restricted emoji"
 			},
 			"rolesRestrictedReaction": {
 				"description": "Assigned to members whose reactions are restricted.",
-				"name": "Restricted Reaction"
+				"name": "Restricted reaction"
 			},
 			"rolesRestrictedVoice": {
 				"description": "Assigned to members who are restricted from joining voice channels.",
-				"name": "Restricted Voice"
+				"name": "Restricted voice"
 			}
 		}
 	},

@@ -3,7 +3,7 @@
 	"a11y": {
 		"main_content": "Contenido principal",
 		"opens_new_tab": "",
-		"scroll_to_top": "Scroll to top",
+		"scroll_to_top": "Volver arriba",
 		"skip_to_content": "Saltar al contenido principal"
 	},
 	"blog": {
@@ -72,7 +72,7 @@
 		"appearance": "Apariencia",
 		"cancel": "Cancelar",
 		"confirm": "Confirmar",
-		"copied": "¡Copiado!",
+		"copied": "Copiado",
 		"dark": "Oscuro",
 		"disabled": "Desactivado",
 		"enabled": "Activado",
@@ -83,7 +83,7 @@
 		"light": "Claro",
 		"loading": "Cargando...",
 		"midnight": "Midnight",
-		"midnight_experimental": "Midnight (experimental)",
+		"midnight_experimental": "Medianoche (experimental)",
 		"na": "N/D",
 		"none": "Ninguno",
 		"please_try_again": "Por favor, inténtalo de nuevo.",
@@ -96,7 +96,7 @@
 		"changelog": "Registro de cambios",
 		"column_links": "Enlaces del pie de página de {label}",
 		"community": "Comunidad",
-		"copyright": "WolfStar Project — Copyright © {year}. Todos los derechos reservados.",
+		"copyright": "© {year} WolfStar Project. Todos los derechos reservados.",
 		"discord_aria": "Únete al Discord de WolfStar - se abre en una pestaña nueva",
 		"features": "Funciones",
 		"github": "GitHub",

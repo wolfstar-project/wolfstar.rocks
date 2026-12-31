@@ -16,7 +16,7 @@ describe("AUDIT_FIELD_METADATA", () => {
 
 	it("logsMemberAdd is type channel, array false, verbatim label", () => {
 		expect(AUDIT_FIELD_METADATA["logsMemberAdd"]).toStrictEqual({
-			label: "Member Add Logs",
+			label: "Member add logs",
 			type: "channel",
 			array: false,
 		});
@@ -76,7 +76,7 @@ describe("getAuditFieldMetadata", () => {
 	// Rows written before the V7 move keep their V6 keys.
 	it("resolves a renamed V6 key to its V7 entry", () => {
 		expect(getAuditFieldMetadata("channelsLogsMemberAdd")).toStrictEqual({
-			label: "Member Add Logs",
+			label: "Member add logs",
 			type: "channel",
 			array: false,
 		});

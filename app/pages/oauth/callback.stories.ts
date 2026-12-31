@@ -18,10 +18,10 @@ export const NoCode = meta.story({
 	render: () => ({
 		template: `
 			<div>
-				<h1 class="sr-only">OAuth Callback</h1>
+				<h1 class="sr-only">OAuth callback</h1>
 				<OauthStatusPanel
 					tone="warning"
-					title="Sign In Required"
+					title="Sign in required"
 					icon="heroicons:exclamation-triangle"
 				>
 					<template #description>
@@ -47,7 +47,7 @@ export const SigningIn = meta.story({
 				<OauthStatusPanel
 					tone="info"
 					loading
-					title="Signing You In"
+					title="Signing you in"
 					icon="ph:discord-logo-fill"
 				>
 					<template #description>Connecting to Discord...</template>
@@ -63,7 +63,7 @@ export const SignInError = meta.story({
 			<div>
 				<OauthStatusPanel
 					tone="error"
-					title="Sign-In Failed"
+					title="Sign-in failed"
 					icon="heroicons:x-circle"
 				>
 					<template #description>
@@ -71,7 +71,7 @@ export const SignInError = meta.story({
 					</template>
 					<template #actions>
 						<UButton color="primary" to="/login" size="sm" class="w-full sm:w-auto">
-							Try Again
+							Try again
 						</UButton>
 					</template>
 				</OauthStatusPanel>
@@ -86,7 +86,7 @@ export const SessionNotFound = meta.story({
 			<div>
 				<OauthStatusPanel
 					tone="error"
-					title="Session Not Found"
+					title="Session not found"
 					icon="heroicons:x-circle"
 				>
 					<template #description>
@@ -94,7 +94,7 @@ export const SessionNotFound = meta.story({
 					</template>
 					<template #actions>
 						<UButton color="primary" to="/login" size="sm" class="w-full sm:w-auto">
-							Try Again
+							Try again
 						</UButton>
 					</template>
 				</OauthStatusPanel>

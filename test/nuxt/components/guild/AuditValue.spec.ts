@@ -9,7 +9,7 @@ describe("GuildAuditValue", () => {
 			props: {
 				strongClass: "strong",
 				parts: [
-					{ _tag: "text", strong: true, text: "Moderation Logs" },
+					{ _tag: "text", strong: true, text: "Moderation logs" },
 					{ _tag: "text", strong: false, text: ": " },
 					{ _tag: "channel", text: "#moderator-only", name: "moderator-only" },
 					{ _tag: "text", strong: false, text: " and " },
@@ -18,8 +18,8 @@ describe("GuildAuditValue", () => {
 			},
 		});
 
-		expect(wrapper.text()).toBe("Moderation Logs: #moderator-only and @Mods");
-		expect(wrapper.find(".strong").text()).toBe("Moderation Logs");
+		expect(wrapper.text()).toBe("Moderation logs: #moderator-only and @Mods");
+		expect(wrapper.find(".strong").text()).toBe("Moderation logs");
 
 		const channel = wrapper.get('[data-variant="channel"]');
 		expect(channel.element.tagName).toBe("SPAN");

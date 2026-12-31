@@ -86,8 +86,8 @@ describe("honeypot guild settings", () => {
 			expect(wrapper.text()).toContain("/honeypot setup in Discord");
 			const pickers = wrapper.findAllComponents(SelectChannel);
 			expect(pickers.map((picker) => picker.props("label"))).toStrictEqual([
-				"Honeypot Channel",
-				"Honeypot Catches Channel",
+				"Honeypot channel",
+				"Honeypot catches channel",
 			]);
 
 			pickers[0]!.vm.$emit("update:modelValue", TRAP_CHANNEL);
@@ -160,8 +160,8 @@ describe("honeypot guild settings", () => {
 			);
 			const pickers = wrapper.findAllComponents(SelectChannel);
 			expect(pickers.map((picker) => picker.props("label"))).toStrictEqual([
-				"Honeypot Channel",
-				"Honeypot Catches Channel",
+				"Honeypot channel",
+				"Honeypot catches channel",
 			]);
 		});
 
@@ -195,7 +195,7 @@ describe("honeypot guild settings", () => {
 				honeypotAction: "Kick",
 			});
 
-			await wrapper.find('[aria-label="Toggle Honeypot Warning"]').trigger("click");
+			await wrapper.find('[aria-label="Toggle Honeypot warning"]').trigger("click");
 			await nextTick();
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
 				honeypotAction: "Kick",
@@ -206,7 +206,7 @@ describe("honeypot guild settings", () => {
 		it("stages the switches the dashboard edits", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[aria-label="Toggle Tell Caught Members Why"]').trigger("click");
+			await wrapper.find('[aria-label="Toggle Tell caught members why"]').trigger("click");
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
@@ -215,11 +215,11 @@ describe("honeypot guild settings", () => {
 		});
 
 		it.each([
-			["Forward the Caught Message", "honeypotForwardMessage"],
-			["Time Out First", "honeypotTimeoutFirst"],
-			["Delete Only Recent Messages", "honeypotRecentDelete"],
-			["Random Characters as Name", "honeypotChaosName"],
-			["Ensure Deletion", "honeypotEnsureDeletion"],
+			["Forward the caught message", "honeypotForwardMessage"],
+			["Time out first", "honeypotTimeoutFirst"],
+			["Delete only recent messages", "honeypotRecentDelete"],
+			["Random characters as name", "honeypotChaosName"],
+			["Ensure deletion", "honeypotEnsureDeletion"],
 		])("stages %s, off until it is switched on", async (name, key) => {
 			const wrapper = await mountReady();
 

@@ -793,18 +793,51 @@
 							</div>
 
 							<div class="showcase-copy text-left">
-								<p class="text-base leading-relaxed text-base-content/70">
-									{{ ts("marketing.wolfstar.showcase.mod_copy_search") }}
-								</p>
-
-								<p class="mt-4 text-base leading-relaxed text-base-content/70">
+								<h3
+									class="mb-4 flex items-start gap-2 text-xl font-bold text-base-content"
+								>
 									<UIcon
-										name="ph:binoculars-duotone"
-										class="mr-1 inline size-4 text-highlighted"
+										name="ph:shield-fill"
+										class="mt-0.5 size-6 shrink-0 text-highlighted"
 										aria-hidden="true"
 									/>
-									{{ ts("marketing.wolfstar.showcase.mod_copy_audit") }}
+									<span class="min-w-0">
+										{{
+											ts("marketing.wolfstar.showcase.keep_track_of", {
+												subject: ts(
+													"marketing.wolfstar.showcase.mod_subject",
+												),
+											})
+										}}
+									</span>
+								</h3>
+
+								<p class="text-base leading-relaxed text-base-content/70">
+									{{ ts("marketing.wolfstar.showcase.mod_copy_record") }}
 								</p>
+
+								<ul class="mt-4 space-y-2 text-base text-base-content/70">
+									<li class="flex items-start gap-2">
+										<UIcon
+											name="ph:magnifying-glass-duotone"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
+											aria-hidden="true"
+										/>
+										<span>
+											{{ ts("marketing.wolfstar.showcase.mod_copy_search") }}
+										</span>
+									</li>
+									<li class="flex items-start gap-2">
+										<UIcon
+											name="ph:binoculars-duotone"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
+											aria-hidden="true"
+										/>
+										<span>
+											{{ ts("marketing.wolfstar.showcase.mod_copy_audit") }}
+										</span>
+									</li>
+								</ul>
 							</div>
 						</div>
 					</template>

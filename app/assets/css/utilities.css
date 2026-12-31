@@ -88,8 +88,7 @@
 }
 
 /* =============================================================================
-   Vercel/Turbo Inspired Effects
-   Modern gradients, patterns, and animations
+   Patterns and glass surfaces
    ============================================================================= */
 
 /* -----------------------------------------------------------------------------
@@ -113,94 +112,6 @@
 @utility bg-fade-pattern {
 	mask-image: linear-gradient(to bottom, white 0%, transparent 100%);
 	-webkit-mask-image: linear-gradient(to bottom, white 0%, transparent 100%);
-}
-
-/* -----------------------------------------------------------------------------
-   Gradient Text Effects
-   ----------------------------------------------------------------------------- */
-
-/* Hero gradient - vibrant pink to orange */
-@utility gradient-text-hero {
-	background: linear-gradient(
-		to bottom right,
-		oklch(100% 0 45) 0%,
-		oklch(75% 0.18 15) 50%,
-		var(--color-branding-wolfstar) 100%
-	);
-	background-clip: text;
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-}
-
-/* Alternative: Blue to purple gradient */
-@utility gradient-text-cool {
-	background: linear-gradient(to bottom right, oklch(70% 0.2 260) 0%, oklch(65% 0.25 300) 100%);
-	background-clip: text;
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-}
-
-/* Shimmer animation for text */
-@utility animate-shimmer {
-	animation: shimmer 3s ease-in-out infinite;
-	background-size: 200% 100%;
-}
-
-/* -----------------------------------------------------------------------------
-   Button Glow Effects
-   ----------------------------------------------------------------------------- */
-
-@utility btn-glow {
-	position: relative;
-	transition: all 0.3s ease;
-
-	&::before {
-		position: absolute;
-		opacity: 0;
-		z-index: -1;
-		filter: blur(12px);
-		transition: opacity 0.3s ease;
-		inset: -2px;
-		border-radius: inherit;
-		/* Default glow color if no specific button class is present */
-		background: var(--color-neutral);
-		content: "";
-	}
-
-	&:hover::before {
-		opacity: 0.6;
-	}
-
-	/* Adaptive colours from the button colour classes (components.css) */
-	&.btn-primary::before {
-		background: var(--color-primary);
-	}
-	&.btn-secondary::before {
-		background: var(--color-secondary);
-	}
-	&.btn-accent::before {
-		background: var(--color-accent);
-	}
-	&.btn-neutral::before {
-		background: var(--color-neutral);
-	}
-	&.btn-info::before {
-		background: var(--color-info);
-	}
-	&.btn-success::before {
-		background: var(--color-success);
-	}
-	&.btn-warning::before {
-		background: var(--color-warning);
-	}
-	&.btn-error::before {
-		background: var(--color-error);
-	}
-
-	/* Custom branding override if needed */
-	&.btn-branding::before {
-		background: var(--branding-wolfstar);
-	}
 }
 
 /* -----------------------------------------------------------------------------
@@ -381,54 +292,6 @@
    hero text paints immediately and does not delay Largest Contentful Paint. */
 @utility animate-fade-in-up-safe {
 	animation: fade-in-up-safe 0.6s ease-out both;
-}
-
-/* -----------------------------------------------------------------------------
-   Interactive Hover Effects
-   ----------------------------------------------------------------------------- */
-
-@utility hover-lift {
-	transition:
-		transform 0.3s ease,
-		box-shadow 0.3s ease;
-
-	/* Only where a pointer can hover: a tap leaves `:hover` on the element it hit,
-	   so a phone kept the row it last touched lifted or scaled. */
-	@media (hover: hover) {
-		&:hover {
-			transform: translateY(-4px);
-			box-shadow: 0 12px 40px oklch(0% 0 0 / 0.1);
-		}
-
-		@variant theme-dark {
-			&:hover {
-				box-shadow: 0 12px 40px oklch(0% 0 0 / 0.3);
-			}
-		}
-	}
-}
-
-/* Subtle scale on hover */
-@utility hover-scale {
-	transition: transform 0.2s ease;
-
-	@media (hover: hover) {
-		&:hover {
-			transform: scale(1.02);
-		}
-	}
-}
-
-/* Border glow on hover */
-@utility hover-border-glow {
-	transition:
-		border-color 0.3s ease,
-		box-shadow 0.3s ease;
-
-	&:hover {
-		box-shadow: 0 0 12px -2px oklch(70% 0.15 20 / 0.4);
-		border-color: oklch(70% 0.15 20 / 0.5);
-	}
 }
 
 /* -----------------------------------------------------------------------------

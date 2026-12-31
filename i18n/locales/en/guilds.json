@@ -1017,7 +1017,7 @@
 				"all_label": "Every log",
 				"cancel_selection": "Cancel selection",
 				"group_help": "Sets the channel of every log in this group.",
-				"group_label": "All {group} logs",
+				"group_label": "{group}: all logs",
 				"mixed": "Mixed",
 				"no_logs_selected": "No logs selected",
 				"remove_channel": "Remove channel",

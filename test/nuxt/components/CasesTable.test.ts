@@ -458,18 +458,18 @@ describe("CasesTable", () => {
 			element.dispatchEvent(new Event("input", { bubbles: true }));
 		}
 
-		it("offers Edit Case, Archive and Delete to a moderator, and nothing below that level", async () => {
+		it("offers Edit case, Archive and Delete to a moderator, and nothing below that level", async () => {
 			openDetail({ canEdit: false });
 			const component = await openDialog();
 			expect(dialogButton("History")).toBeDefined();
-			expect(dialogButton("Edit Case")).toBeUndefined();
+			expect(dialogButton("Edit case")).toBeUndefined();
 			expect(dialogButton("Archive")).toBeUndefined();
 			expect(dialogButton("Delete")).toBeUndefined();
 			component.unmount();
 
 			openDetail({ canEdit: true });
 			const moderator = await openDialog();
-			expect(dialogButton("Edit Case")).toBeDefined();
+			expect(dialogButton("Edit case")).toBeDefined();
 			expect(dialogButton("Archive")).toBeDefined();
 			expect(dialogButton("Delete")).toBeDefined();
 			moderator.unmount();
@@ -485,7 +485,7 @@ describe("CasesTable", () => {
 			openDetail({});
 			const component = await openDialog();
 
-			dialogButton("Edit Case")?.click();
+			dialogButton("Edit case")?.click();
 			await vi.waitFor(() => {
 				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
 			});
@@ -524,7 +524,7 @@ describe("CasesTable", () => {
 			const component = await openDialog();
 			mockCaseStatus.value = "error";
 
-			dialogButton("Edit Case")?.click();
+			dialogButton("Edit case")?.click();
 			await vi.waitFor(() => {
 				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
 			});
@@ -558,7 +558,7 @@ describe("CasesTable", () => {
 			openDetail({});
 			const component = await openDialog();
 
-			dialogButton("Edit Case")?.click();
+			dialogButton("Edit case")?.click();
 			await vi.waitFor(() => {
 				expect(document.querySelector('[role="dialog"] form')).not.toBeNull();
 			});

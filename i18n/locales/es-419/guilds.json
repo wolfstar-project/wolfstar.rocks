@@ -2667,7 +2667,7 @@
 			},
 			"rolesInitialHumans": {
 				"description": "Se asignan a los miembros humanos en cuanto se unen.",
-				"name": "Iniciales (Humanos)"
+				"name": "Iniciales (humanos)"
 			},
 			"rolesInitialRobots": {
 				"description": "Asignados a los bots en cuanto se agregan al servidor.",

@@ -1052,7 +1052,7 @@
 			},
 			"ignore_dialog_title": "",
 			"ignored_count": "",
-			"logging_channels": "Logging Channels",
+			"logging_channels": "Logging channels",
 			"logging_channels_help": "Leave a log without a channel to turn it off.",
 			"module_hint": "",
 			"not_logged": "",
@@ -1152,7 +1152,7 @@
 			"order": ""
 		},
 		"commands": {
-			"category_reset": "Category Reset",
+			"category_reset": "Category reset",
 			"category_reset_description": "{category} commands reverted to saved values.",
 			"channels_form_aria": "",
 			"disable_all": "Disable all",
@@ -1226,7 +1226,7 @@
 			"title": ""
 		},
 		"general": {
-			"copy_server_id": "Copy Server ID",
+			"copy_server_id": "Copy server ID",
 			"ephemeral_responses": "",
 			"ephemeral_responses_description": "",
 			"form_aria": "General server settings form",
@@ -1238,18 +1238,18 @@
 			"mod_actions_aria": "",
 			"mod_actions_title": "",
 			"mod_actions_total": "",
-			"need_help": "Need Help?",
+			"need_help": "Need help?",
 			"no_activity": "",
 			"no_activity_description": "",
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
 			"open_statistics": "",
 			"overview_title": "",
-			"recent_activity": "Recent Activity",
+			"recent_activity": "Recent activity",
 			"save_failed_message": "Couldn't save general settings. {message}",
 			"server_id_copied_description": "The server ID has been copied to your clipboard.",
-			"server_id_copied_title": "Server ID Copied",
-			"server_info": "Server Info",
+			"server_id_copied_title": "Server ID copied",
+			"server_info": "Server info",
 			"server_info_description": "Your server at a glance. Adjust settings below or explore sections in the sidebar.",
 			"server_stats_aria": "Server statistics",
 			"stat_cases": "",
@@ -1276,7 +1276,7 @@
 			"time_zone": "",
 			"time_zone_description": "",
 			"time_zone_now": "",
-			"title": "General Settings",
+			"title": "General settings",
 			"transfer": {
 				"becomes": "",
 				"cancel": "",
@@ -2012,10 +2012,10 @@
 			"title": ""
 		},
 		"roles": {
-			"configurable": "Configurable Roles",
+			"configurable": "Configurable roles",
 			"configurable_help": "Assign roles for core bot functions like moderation and auto-assignment.",
 			"form_aria": "Roles settings form",
-			"general_options": "General Options",
+			"general_options": "General options",
 			"groups": {
 				"join": "",
 				"moderation": "",
@@ -2023,11 +2023,11 @@
 				"staff": ""
 			},
 			"not_set": "",
-			"restricted": "Restricted Roles",
+			"restricted": "Restricted roles",
 			"restricted_help": "Roles applied when a restriction command is used.",
 			"title": "Roles"
 		},
-		"save_failed": "Save Failed",
+		"save_failed": "Save failed",
 		"setup": {
 			"back": "",
 			"channels": {
@@ -2443,15 +2443,15 @@
 			},
 			"logsChannelCreate": {
 				"description": "Receives a log message when a new channel is created.",
-				"name": "Channel Create Logs"
+				"name": "Channel create logs"
 			},
 			"logsChannelDelete": {
 				"description": "Receives a log message when a channel is deleted.",
-				"name": "Channel Delete Logs"
+				"name": "Channel delete logs"
 			},
 			"logsChannelUpdate": {
 				"description": "Receives a log message when any channel is updated, including the changes made.",
-				"name": "Channel Update Logs"
+				"name": "Channel update logs"
 			},
 			"logsComponentsLayout": {
 				"description": "",
@@ -2459,15 +2459,15 @@
 			},
 			"logsEmojiCreate": {
 				"description": "Receives a log message when a new emoji is created.",
-				"name": "Emoji Create Logs"
+				"name": "Emoji create logs"
 			},
 			"logsEmojiDelete": {
 				"description": "Receives a log message when an emoji is deleted.",
-				"name": "Emoji Delete Logs"
+				"name": "Emoji delete logs"
 			},
 			"logsEmojiUpdate": {
 				"description": "Receives a log message when an emoji is updated, including the changes made.",
-				"name": "Emoji Update Logs"
+				"name": "Emoji update logs"
 			},
 			"logsEvents": {
 				"description": "",
@@ -2491,7 +2491,7 @@
 			},
 			"logsImage": {
 				"description": "Receives re-uploaded copies of images posted in the server.",
-				"name": "Image Logs"
+				"name": "Image logs"
 			},
 			"logsIntegrations": {
 				"description": "",
@@ -2503,35 +2503,35 @@
 			},
 			"logsMemberAdd": {
 				"description": "Receives a log message when a member joins the server.",
-				"name": "Member Add Logs"
+				"name": "Member add logs"
 			},
 			"logsMemberNicknameUpdate": {
 				"description": "Receives a log message when a member changes their nickname.",
-				"name": "Member Nickname Update Logs"
+				"name": "Member nickname update logs"
 			},
 			"logsMemberRemove": {
 				"description": "Receives a log message when a member leaves, is kicked, or is banned.",
-				"name": "Member Remove Logs"
+				"name": "Member remove logs"
 			},
 			"logsMemberUsernameUpdate": {
 				"description": "Receives a log message when a member changes their username.",
-				"name": "Member Username Update Logs"
+				"name": "Member username update logs"
 			},
 			"logsMessageDelete": {
 				"description": "Receives a log message when a message is deleted.",
-				"name": "Message Delete Logs"
+				"name": "Message delete logs"
 			},
 			"logsMessageDeleteNsfw": {
 				"description": "Receives a log message when a message from an NSFW channel is deleted.",
-				"name": "NSFW Message Delete Logs"
+				"name": "NSFW message delete logs"
 			},
 			"logsMessageUpdate": {
 				"description": "Receives a log message when a message is edited.",
-				"name": "Message Update Logs"
+				"name": "Message update logs"
 			},
 			"logsMessageUpdateNsfw": {
 				"description": "Receives a log message when a message from an NSFW channel is edited.",
-				"name": "NSFW Message Update Logs"
+				"name": "NSFW message update logs"
 			},
 			"logsMessageUpdateStyle": {
 				"description": "",
@@ -2539,7 +2539,7 @@
 			},
 			"logsPrune": {
 				"description": "Receives a log message when many messages are deleted at once, for example with a prune.",
-				"name": "Bulk Delete Logs"
+				"name": "Bulk delete logs"
 			},
 			"logsReactionEmojiAdd": {
 				"description": "Receives a log message when a reaction is added to a message.",
@@ -2547,7 +2547,7 @@
 			},
 			"logsReactionEmojiIncludeTwemoji": {
 				"description": "",
-				"name": "Twemoji Reactions"
+				"name": "Twemoji reactions"
 			},
 			"logsReactionEmojiRemove": {
 				"description": "",
@@ -2555,19 +2555,19 @@
 			},
 			"logsRoleCreate": {
 				"description": "Receives a log message when a new role is created.",
-				"name": "Role Create Logs"
+				"name": "Role create logs"
 			},
 			"logsRoleDelete": {
 				"description": "Receives a log message when a role is deleted.",
-				"name": "Role Delete Logs"
+				"name": "Role delete logs"
 			},
 			"logsRoleUpdate": {
 				"description": "Receives a log message when a role is updated, including the changes made.",
-				"name": "Role Update Logs"
+				"name": "Role update logs"
 			},
 			"logsServerUpdate": {
 				"description": "Receives a log message when the server settings are updated, including the changes made.",
-				"name": "Server Update Logs"
+				"name": "Server update logs"
 			},
 			"logsThreads": {
 				"description": "",
@@ -2603,7 +2603,7 @@
 			},
 			"moderationChannel": {
 				"description": "",
-				"name": "Moderation Logs"
+				"name": "Moderation logs"
 			},
 			"moderationConfirmRecentMinutes": {
 				"description": "",
@@ -2683,31 +2683,31 @@
 			},
 			"rolesPublic": {
 				"description": "The public roles. These can be claimed by any user using the \"roles\" command.",
-				"name": "Public Roles"
+				"name": "Public roles"
 			},
 			"rolesRemoveInitial": {
 				"description": "",
-				"name": "Remove Initial"
+				"name": "Remove initial"
 			},
 			"rolesRestrictedAttachment": {
 				"description": "Assigned to members who are restricted from uploading attachments.",
-				"name": "Restricted Attachment"
+				"name": "Restricted attachment"
 			},
 			"rolesRestrictedEmbed": {
 				"description": "Assigned to members who are restricted from embedding links.",
-				"name": "Restricted Embed"
+				"name": "Restricted embed"
 			},
 			"rolesRestrictedEmoji": {
 				"description": "Assigned to members who are restricted from using external emojis.",
-				"name": "Restricted Emoji"
+				"name": "Restricted emoji"
 			},
 			"rolesRestrictedReaction": {
 				"description": "Assigned to members whose reactions are restricted.",
-				"name": "Restricted Reaction"
+				"name": "Restricted reaction"
 			},
 			"rolesRestrictedVoice": {
 				"description": "Assigned to members who are restricted from joining voice channels.",
-				"name": "Restricted Voice"
+				"name": "Restricted voice"
 			}
 		}
 	},

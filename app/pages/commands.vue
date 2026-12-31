@@ -139,7 +139,7 @@ useSeoMetadata({
 	description: "Browse all available WolfStar bot commands and their descriptions.",
 	ogImage: {
 		description: "Explore all bot commands",
-		title: "WolfStar Commands",
+		title: "WolfStar commands",
 	},
 	shouldOgImage: true,
 	title: "Commands",

@@ -117,7 +117,7 @@ describe("moderation guild settings", () => {
 			.find(
 				(section) => section.find("h2").exists() && section.find("h2").text() === "Cases",
 			);
-		expect(cases?.text()).toContain("Moderation Logs");
+		expect(cases?.text()).toContain("Moderation logs");
 	});
 
 	it("initializes toggle states from guildSettings", async () => {
@@ -129,8 +129,8 @@ describe("moderation guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(readSwitchState(wrapper, "Toggle Track Manual Bans")).toBe(false);
-		expect(readSwitchState(wrapper, "Toggle Track Manual Timeouts")).toBe(true);
+		expect(readSwitchState(wrapper, "Toggle Track manual bans")).toBe(false);
+		expect(readSwitchState(wrapper, "Toggle Track manual timeouts")).toBe(true);
 	});
 
 	it("stages only the key a toggle edits", async () => {
@@ -139,7 +139,7 @@ describe("moderation guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		await getSwitch(wrapper, "Toggle Track Manual Bans").trigger("click");
+		await getSwitch(wrapper, "Toggle Track manual bans").trigger("click");
 		await nextTick();
 
 		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
@@ -165,7 +165,7 @@ describe("moderation guild settings", () => {
 		const wrapper = await mountSuspended(Moderation);
 
 		await nextTick();
-		expect(readSwitchState(wrapper, "Toggle Track Manual Bans")).toBe(false);
+		expect(readSwitchState(wrapper, "Toggle Track manual bans")).toBe(false);
 
 		mockGuildSettings.value = createMockGuildData("123456789012345678", {
 			moderationTrackBans: true,
@@ -173,7 +173,7 @@ describe("moderation guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		expect(readSwitchState(wrapper, "Toggle Track Manual Bans")).toBe(true);
+		expect(readSwitchState(wrapper, "Toggle Track manual bans")).toBe(true);
 	});
 
 	it("has correct aria-labels for accessibility", async () => {
@@ -199,7 +199,7 @@ describe("moderation guild settings", () => {
 		await nextTick();
 
 		const field = wrapper.findComponent(NumberField);
-		expect(field.text()).toContain("Confirm a Second Action");
+		expect(field.text()).toContain("Confirm a second action");
 		expect(field.text()).toContain("minutes");
 		expect(field.find("input").element.value).toBe("5");
 	});
@@ -231,7 +231,7 @@ describe("moderation guild settings", () => {
 
 		const field = wrapper
 			.findAllComponents({ name: "UFormField" })
-			.find((candidate) => candidate.text().includes("Ban Response"));
+			.find((candidate) => candidate.text().includes("Ban response"));
 		const input = field?.find("input");
 		expect(input?.element.value).toBe("{user} was banned for {reason}.");
 		expect(field?.text()).toContain("31/200");
@@ -252,7 +252,7 @@ describe("moderation guild settings", () => {
 
 		const input = wrapper
 			.findAllComponents({ name: "UFormField" })
-			.find((candidate) => candidate.text().includes("Kick Response"))
+			.find((candidate) => candidate.text().includes("Kick response"))
 			?.find("input");
 		await input?.setValue("{user} is out ");
 		await nextTick();
@@ -274,7 +274,7 @@ describe("moderation guild settings", () => {
 				(section) =>
 					section.find("h2").exists() && section.find("h2").text() === "Lockdown",
 			);
-		expect(lockdown?.text()).toContain("Lockdown Channels");
+		expect(lockdown?.text()).toContain("Lockdown channels");
 		expect(lockdown?.text()).toContain("No lockdown channels");
 	});
 

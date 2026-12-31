@@ -48,7 +48,7 @@ describe("ErrorPage", () => {
 			const wrapper = await mountSuspended(ErrorPage, { props: { error } });
 
 			expect(wrapper.text()).toContain("500");
-			expect(wrapper.text()).toContain("Server Error");
+			expect(wrapper.text()).toContain("Server error");
 			expect(wrapper.text()).toContain("Something went wrong on our end");
 			// Vitest browser / CI runs with import.meta.dev === false; raw 5xx
 			// messages stay hidden outside development.
@@ -60,7 +60,7 @@ describe("ErrorPage", () => {
 			const labels = buttonLabels(wrapper);
 
 			expect(labels).toHaveLength(2);
-			expect(labels[0]).toContain("Try Again");
+			expect(labels[0]).toContain("Try again");
 			expect(labels[1]).toContain("Back to home");
 		});
 	});

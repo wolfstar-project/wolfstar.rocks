@@ -505,7 +505,7 @@ describe("disabledCommands", () => {
 			expect.objectContaining({
 				color: "info",
 				description: expect.stringContaining("Moderation"),
-				title: "Category Reset",
+				title: "Category reset",
 			}),
 		);
 	});
@@ -751,7 +751,7 @@ describe("disabledCommands", () => {
 		expect(wrapper.text()).toContain(
 			"Every command is ignored here, whatever its own settings say.",
 		);
-		expect(wrapper.find('button[aria-label="Add to Disabled Channels"]').exists()).toBe(true);
+		expect(wrapper.find('button[aria-label="Add to Disabled channels"]').exists()).toBe(true);
 	});
 
 	it("edits a command's rules from its tile and keeps both statuses in step", async () => {

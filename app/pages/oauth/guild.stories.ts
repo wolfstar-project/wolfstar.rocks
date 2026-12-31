@@ -18,10 +18,10 @@ export const NoGuildId = meta.story({
 	render: () => ({
 		template: `
 			<div>
-				<h1 class="sr-only">Server OAuth Callback</h1>
+				<h1 class="sr-only">Server OAuth callback</h1>
 				<OauthStatusPanel
 					tone="error"
-					title="Server Not Found"
+					title="Server not found"
 					icon="heroicons:exclamation-triangle"
 				>
 					<template #description>
@@ -41,7 +41,7 @@ export const SetupError = meta.story({
 			<div>
 				<OauthStatusPanel
 					tone="error"
-					title="Setup Failed"
+					title="Setup failed"
 					icon="heroicons:x-circle"
 				>
 					<template #description>

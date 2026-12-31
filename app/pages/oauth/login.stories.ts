@@ -24,7 +24,7 @@ export const Default = meta.story({
 	render: () => ({
 		template: `
 			<div>
-				<h1 class="sr-only">Sign In</h1>
+				<h1 class="sr-only">Sign in</h1>
 				<OauthStatusPanel
 					tone="info"
 					loading

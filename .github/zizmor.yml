@@ -13,11 +13,12 @@ rules:
       - lunaria.yml:41
       # The org's .github repository publishes no tags; its reusable workflows
       # stay pinned to a commit hash.
+      - labelsync.yml:16
       - milestone-preview.yml:17
       - tolgee-sync.yml:19
-  # The shared announce and label sync workflows follow the default branch of
-  # the org's .github repository on purpose, so a fix to them reaches every
-  # repository. Everything else stays pinned to a commit.
+  # The shared announce workflows follow the default branch of the org's
+  # .github repository on purpose, so a fix to them reaches every repository
+  # that posts announcements. Everything else stays pinned to a commit.
   unpinned-uses:
     config:
       policies:

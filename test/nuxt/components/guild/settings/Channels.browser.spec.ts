@@ -230,7 +230,7 @@ describe("channels guild settings", () => {
 			expect(all.props("stacked")).toBe(true);
 			expect(all.findComponent(SelectChannel).props("layout")).toBe("stacked");
 
-			const group = findBulkPicker(wrapper, "All Members Logs");
+			const group = findBulkPicker(wrapper, "Members: all logs");
 			expect(group.props("stacked")).toBe(false);
 			expect(group.findComponent(SelectChannel).props("layout")).toBe("row");
 		});
@@ -285,16 +285,16 @@ describe("channels guild settings", () => {
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Members: all logs").element)).toContain(
 				"Mixed",
 			);
-			expect(visibleText(findBulkPicker(wrapper, "All Messages Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Messages: all logs").element)).toContain(
 				"Not logged",
 			);
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), LOG_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), LOG_CHANNEL);
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Members: all logs").element)).toContain(
 				"join-log",
 			);
 		});
@@ -302,7 +302,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log of its group, and stages it", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -315,7 +315,7 @@ describe("channels guild settings", () => {
 		it("keeps the log of the messages deleted in bulk with the other logs of messages", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Messages Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Messages: all logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MESSAGE_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -325,8 +325,8 @@ describe("channels guild settings", () => {
 		it("removes the channel of every log of its group when cleared", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), null);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), null);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBeNull();

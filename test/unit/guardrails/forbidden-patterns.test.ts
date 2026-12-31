@@ -495,7 +495,11 @@ const RULES: Rule[] = [
 		roots: ["app", "shared"],
 		extensions: [".ts", ".vue"],
 		violations: (source) =>
-			matches(source, /import\s*[{*][^;"']*["']@discordjs\/rest["']/, "@discordjs/rest"),
+			matches(
+				source,
+				/\b(?:import|export)\b(?!\s+type\b)[^;"'()]*["']@discordjs\/rest["']/,
+				"@discordjs/rest",
+			),
 		bad: `import { CDN } from "@discordjs/rest";`,
 		good: `import type { ImageURLOptions } from "@discordjs/rest";\nimport { x } from "y";`,
 	},
@@ -571,6 +575,28 @@ const flag = "kept"; /* block */ const next = 1;`;
 			const config = stripComments(readFileSync(join(ROOT, "nuxt.config.ts"), "utf-8"));
 
 			expect(nuxtConfigBlock(config, "experimental")).toContain("early404");
+		});
+
+		describe("the @discordjs/rest rule", () => {
+			const restRule = RULES.find((rule) => rule.id === "no-discordjs-rest-in-client-code");
+
+			it.each([
+				`import "@discordjs/rest";`,
+				`import rest from "@discordjs/rest";`,
+				`import * as rest from "@discordjs/rest";`,
+				`import {\n\tCDN,\n} from "@discordjs/rest";`,
+				`export { CDN } from "@discordjs/rest";`,
+			])("refuses %j", (source) => {
+				expect(restRule?.violations(source)).toHaveLength(1);
+			});
+
+			it.each([
+				`import type { ImageURLOptions } from "@discordjs/rest";`,
+				`export type { ImageURLOptions } from "@discordjs/rest";`,
+				`import { x } from "y";\nimport type { ImageURLOptions } from "@discordjs/rest";`,
+			])("allows %j", (source) => {
+				expect(restRule?.violations(source)).toEqual([]);
+			});
 		});
 
 		it("names a root that matches no file", () => {

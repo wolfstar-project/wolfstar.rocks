@@ -33,18 +33,18 @@
 							<td class="truncate text-sm font-semibold text-highlighted">
 								{{ channelName(row.channelId) }}
 							</td>
-							<td class="font-mono text-[0.8125rem]">
+							<td class="text-[0.8125rem] tabular-nums">
 								{{ compactSeconds(row.interval, locale) }}
 							</td>
 							<td class="text-[0.8125rem]">
 								{{ ts(`guild_settings.auto.filters.${row.filter}`) }}
-								<span v-if="row.value" class="text-muted">
-									· <span class="font-mono">{{ row.value }}</span>
+								<span v-if="row.value" class="ml-1.5 font-mono text-muted">
+									{{ row.value }}
 								</span>
 							</td>
 							<td>
 								<time
-									class="font-mono text-xs whitespace-nowrap text-muted"
+									class="text-xs whitespace-nowrap text-muted tabular-nums"
 									:datetime="row.nextRunAt"
 									:title="fullDate(row.nextRunAt)"
 								>

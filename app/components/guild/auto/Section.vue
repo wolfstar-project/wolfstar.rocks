@@ -37,7 +37,7 @@
 			<h2 :id="listHeadingId" class="text-base font-semibold text-balance">
 				{{ ts(LIST_TITLE_KEYS[slug]) }}
 			</h2>
-			<span v-if="!isLoading && !error" class="font-mono text-xs text-muted tabular-nums">
+			<span v-if="!isLoading && !error" class="text-xs text-muted tabular-nums">
 				{{ ts("guild_settings.auto.count", { count: rows.length, maximum }) }}
 			</span>
 			<span class="flex-1"></span>

@@ -3181,9 +3181,6 @@
 						"search_text_channels": {
 							"type": "string"
 						},
-						"subtitle": {
-							"type": "string"
-						},
 						"title": {
 							"type": "string"
 						}
@@ -3737,9 +3734,6 @@
 							"type": "string"
 						},
 						"open_statistics": {
-							"type": "string"
-						},
-						"overview_subtitle": {
 							"type": "string"
 						},
 						"overview_title": {
@@ -5077,9 +5071,6 @@
 						"subscription_count": {
 							"type": "string"
 						},
-						"subtitle": {
-							"type": "string"
-						},
 						"summary_aria": {
 							"type": "string"
 						},
@@ -6086,9 +6077,6 @@
 							"type": "string"
 						},
 						"restricted_help": {
-							"type": "string"
-						},
-						"subtitle": {
 							"type": "string"
 						},
 						"title": {

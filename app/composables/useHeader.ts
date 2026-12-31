@@ -17,20 +17,14 @@ export function useHeader() {
 
 	const featureLinks = computed(() => [
 		{
-			description: ts("nav.moderation_tools_description"),
-			icon: "lucide:shield-check",
 			label: ts("nav.moderation_tools"),
 			to: "/wolfstar#moderation-tools",
 		},
 		{
-			description: ts("nav.advanced_logging_description"),
-			icon: "lucide:file-text",
 			label: ts("nav.advanced_logging"),
 			to: "/wolfstar#advanced-logging",
 		},
 		{
-			description: ts("nav.moderation_logs_description"),
-			icon: "lucide:search",
 			label: ts("nav.moderation_logs"),
 			to: "/wolfstar#moderation-logs",
 		},

@@ -25,7 +25,7 @@
 					<span class="grow"></span>
 					<time
 						v-if="edit.createdAt"
-						class="font-mono text-xs whitespace-nowrap text-muted"
+						class="text-xs whitespace-nowrap text-muted tabular-nums"
 						:datetime="edit.createdAt"
 					>
 						{{ new Date(edit.createdAt).toLocaleString(timeLocale) }}

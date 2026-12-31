@@ -3107,7 +3107,6 @@ describe("component accessibility audits", () => {
 			it("should have no accessibility violations", async () => {
 				const component = await mountSuspended(SectionHeader, {
 					props: {
-						eyebrow: "Features",
 						title: "And more than moderation.",
 						description: "Every tool your moderation team needs.",
 						headingId: "home-features-heading",
@@ -3122,8 +3121,6 @@ describe("component accessibility audits", () => {
 			it("should have no accessibility violations", async () => {
 				const component = await mountSuspended(WolfstarHeroSection, {
 					props: {
-						buildTime: new Date("2024-06-01T12:00:00Z"),
-						buildVersion: "7.0.0",
 						inviteUrl,
 					},
 				});
@@ -3295,7 +3292,7 @@ describe("component accessibility audits", () => {
 				const component = await mountSuspended(OauthStatusPanel, {
 					props: {
 						tone: "success",
-						title: "Welcome redstar!",
+						title: "Welcome, redstar",
 						icon: "heroicons:check-circle",
 					},
 					slots: {

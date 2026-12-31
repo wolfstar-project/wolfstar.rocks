@@ -115,7 +115,7 @@
 			<div>
 				<p class="mb-2 flex justify-between text-[0.8125rem] font-semibold">
 					<span :id="angleLabelId">{{ ts("profile.themes.direction") }}</span>
-					<span class="font-mono">{{ theme.angle }}°</span>
+					<span class="tabular-nums">{{ theme.angle }}°</span>
 				</p>
 				<USlider
 					:model-value="theme.angle"
@@ -129,7 +129,7 @@
 			<div>
 				<p class="mb-2 flex justify-between text-[0.8125rem] font-semibold">
 					<span :id="intensityLabelId">{{ ts("profile.themes.intensity") }}</span>
-					<span class="font-mono">{{ theme.intensity }}%</span>
+					<span class="tabular-nums">{{ theme.intensity }}%</span>
 				</p>
 				<USlider
 					:model-value="theme.intensity"

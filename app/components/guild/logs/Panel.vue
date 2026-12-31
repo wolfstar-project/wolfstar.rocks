@@ -1,8 +1,5 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_logs.page_title')"
-		:description="ts('guild_logs.page_subtitle')"
-	/>
+	<DashboardPageHeader :title="ts('guild_logs.page_title')" />
 
 	<!-- The theme draws the active tab's indicator 1px below the list (`-bottom-px`), over
 	     its border. The list scrolls sideways, which makes `overflow-y` auto, so that pixel
@@ -24,7 +21,10 @@
 		}"
 	>
 		<template #trailing="{ item }">
-			<span v-if="counts[item.value] !== null" class="font-mono text-[0.6875rem] text-muted">
+			<span
+				v-if="counts[item.value] !== null"
+				class="text-[0.6875rem] text-muted tabular-nums"
+			>
 				{{ counts[item.value] }}
 			</span>
 		</template>

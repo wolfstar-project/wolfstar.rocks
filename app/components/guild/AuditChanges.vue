@@ -30,7 +30,10 @@
 				<UAvatar v-bind="avatar" size="md" class="shrink-0" />
 				<div class="min-w-0 grow">
 					<p class="truncate text-[0.9375rem] font-bold">{{ title }}</p>
-					<p class="truncate text-xs text-muted">@{{ username }} · {{ when }}</p>
+					<p class="flex gap-x-3 text-xs text-muted">
+						<span class="truncate">@{{ username }}</span>
+						<span class="shrink-0">{{ when }}</span>
+					</p>
 				</div>
 				<ManaButton
 					variant="icon-only"

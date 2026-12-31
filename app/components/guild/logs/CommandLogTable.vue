@@ -59,9 +59,9 @@
 					row.result
 				}}</span>
 				<div class="logs-line">
-					<span class="logs-mono" :class="row.latencyClass">{{ row.latency }}</span>
+					<span class="logs-figure" :class="row.latencyClass">{{ row.latency }}</span>
 					<span class="grow"></span>
-					<time class="logs-mono" :datetime="row.datetime" :title="row.fullDate">
+					<time class="logs-figure" :datetime="row.datetime" :title="row.fullDate">
 						{{ row.at }}
 					</time>
 				</div>
@@ -189,7 +189,7 @@ function memberCell(avatar: Row["avatar"], name: string, strong: boolean) {
 }
 
 function dateCell(row: Row) {
-	return h("time", { class: "logs-mono", datetime: row.datetime, title: row.fullDate }, row.at);
+	return h("time", { class: "logs-figure", datetime: row.datetime, title: row.fullDate }, row.at);
 }
 
 const columns = computed<TableColumn<Row>[]>(() => [
@@ -237,7 +237,7 @@ const columns = computed<TableColumn<Row>[]>(() => [
 		header: ts("guild_logs.columns.latency"),
 		meta: logsColumnWidth("w-22"),
 		cell: ({ row }) =>
-			h("span", { class: ["logs-mono", row.original.latencyClass] }, row.original.latency),
+			h("span", { class: ["logs-figure", row.original.latencyClass] }, row.original.latency),
 	},
 	{
 		accessorKey: "at",

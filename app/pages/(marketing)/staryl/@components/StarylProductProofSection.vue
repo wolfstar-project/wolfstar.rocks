@@ -7,11 +7,6 @@
 		class="pb-28"
 	>
 		<div class="mb-12 max-w-190">
-			<p
-				class="mb-4 font-mono text-xs font-semibold tracking-(--home-ls-label) text-primary uppercase"
-			>
-				{{ ts("marketing.staryl.proof.eyebrow") }}
-			</p>
 			<h2
 				id="staryl-product-heading"
 				class="text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
@@ -32,7 +27,7 @@
 					<span class="staryl-proof-icon">
 						<UIcon :name="step.icon" class="size-5.5" aria-hidden="true" />
 					</span>
-					<span class="font-mono text-sm text-muted" aria-hidden="true">{{
+					<span class="text-sm text-muted tabular-nums" aria-hidden="true">{{
 						step.index
 					}}</span>
 				</div>

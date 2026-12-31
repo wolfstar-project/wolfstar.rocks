@@ -11,11 +11,6 @@
 			class="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
 		>
 			<div>
-				<p
-					class="mb-4 font-mono text-xs font-semibold tracking-(--home-ls-label) text-primary uppercase"
-				>
-					{{ ts("marketing.other_apps.eyebrow") }}
-				</p>
 				<h2
 					id="home-apps-heading"
 					class="text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
@@ -41,11 +36,6 @@
 						class="size-24 shrink-0 rounded-[1.25rem]"
 					/>
 					<div class="flex flex-col gap-2.5">
-						<p
-							class="font-mono text-xs tracking-(--home-ls-label) text-muted uppercase"
-						>
-							{{ ts("marketing.other_apps.also_from") }}
-						</p>
 						<h3 class="text-3xl font-bold tracking-(--home-ls-tight) text-base-content">
 							{{ app.name }}
 						</h3>

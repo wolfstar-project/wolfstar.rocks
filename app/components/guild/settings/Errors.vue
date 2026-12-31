@@ -69,7 +69,7 @@
 				<h2 class="min-w-0 flex-1 text-sm font-semibold">{{ row.words.title }}</h2>
 				<GuildLogsPill tone="neutral">{{ row.count }}</GuildLogsPill>
 				<time
-					class="font-mono text-xs whitespace-nowrap text-muted"
+					class="text-xs whitespace-nowrap text-muted tabular-nums"
 					:datetime="row.datetime"
 					:title="row.fullDate"
 				>

@@ -112,9 +112,9 @@ const verdictHint = computed(() =>
 <style scoped>
 @reference "@/assets/css/main.css";
 
-/* The design system's soft badge: a blurple tint, the count in monospace. */
+/* The design system's soft badge: a blurple tint. */
 .ob-badge {
-	@apply inline-flex h-6.5 items-center rounded-full bg-primary/15 px-2.5 font-mono text-xs font-semibold text-primary theme-light:text-default;
+	@apply inline-flex h-6.5 items-center rounded-full bg-primary/15 px-2.5 text-xs font-semibold text-primary tabular-nums theme-light:text-default;
 }
 
 .ob-empty {

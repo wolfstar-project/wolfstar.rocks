@@ -159,5 +159,5 @@ delete it from this list.
 
 1. **A "free" claim.** No page says WolfStar.rocks is free. If it should, `VISION.md` money posture is the
    first thing to confirm, because the claim would bind future pricing.
-2. **Name for the whole project in marketing.** "WolfStar Project" appears in the Staryl description and
-   "Also from WolfStar Project". Decide whether the homepage names the project or only the two bots.
+2. **Name for the whole project in marketing.** "WolfStar Project" appears in the Staryl description.
+   Decide whether the homepage names the project or only the two bots.

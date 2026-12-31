@@ -36,27 +36,15 @@
 				}"
 			>
 				<template #features-content>
-					<ul class="app-navbar-panel w-105">
+					<ul class="app-navbar-panel w-75">
 						<li v-for="feature of featureLinks" :key="feature.to">
 							<NuxtLink
 								:to="feature.to"
-								class="app-navbar-row items-start"
+								class="app-navbar-row items-center"
 								@click="closeMenu"
 							>
-								<span class="app-navbar-row-icon">
-									<UIcon
-										:name="feature.icon"
-										class="size-4.5"
-										aria-hidden="true"
-									/>
-								</span>
-								<span class="flex min-w-0 flex-col gap-0.5">
-									<span class="text-sm font-semibold text-base-content">
-										{{ feature.label }}
-									</span>
-									<span class="app-navbar-row-description">
-										{{ feature.description }}
-									</span>
+								<span class="text-sm font-semibold text-base-content">
+									{{ feature.label }}
 								</span>
 							</NuxtLink>
 						</li>
@@ -165,7 +153,6 @@ const mobileMenuUi = {
  */
 const mobileNavigationUi = {
 	childLink: "rounded-lg px-3 py-2.5 text-sm",
-	childLinkIcon: "size-5 shrink-0 text-primary group-hover:text-primary",
 	childList: "ms-2 border-s border-default ps-2",
 	content: "bg-transparent",
 	link: "rounded-lg px-3 py-3 text-base font-medium aria-[current=page]:shadow-none aria-[current=page]:before:bg-(--home-blurple-soft)",
@@ -231,11 +218,6 @@ function closeMenu() {
 .app-navbar-row:hover,
 .app-navbar-row:focus-visible {
 	background-color: var(--color-base-200);
-}
-
-.app-navbar-row-icon {
-	@apply flex size-9 shrink-0 items-center justify-center rounded-lg text-primary;
-	background: var(--home-blurple-soft);
 }
 
 .app-navbar-row-description {

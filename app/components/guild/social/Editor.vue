@@ -75,7 +75,7 @@
 						:aria-label="ts('guild_settings.social.editor.message')"
 					/>
 					<template #hint>
-						<span class="font-mono text-xs text-muted">
+						<span class="text-xs text-muted tabular-nums">
 							{{ draft.message.length }} / {{ state.limits.messageLength }}
 						</span>
 					</template>

@@ -109,7 +109,7 @@ export const SignInSuccess = meta.story({
 			<div>
 				<OauthStatusPanel
 					tone="success"
-					title="Welcome redstar!"
+					title="Welcome, redstar"
 					icon="heroicons:check-circle"
 				>
 					<template #description>Redirecting you to the dashboard...</template>

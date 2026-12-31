@@ -368,7 +368,7 @@ describe("general guild settings", () => {
 			});
 		});
 
-		it("shows Copied! label when copied is true", async () => {
+		it("shows the Copied label when copied is true", async () => {
 			mockCopied.value = true;
 
 			const wrapper = await mountSuspended(General, {
@@ -377,7 +377,7 @@ describe("general guild settings", () => {
 
 			await nextTick();
 
-			expect(wrapper.html()).toContain("Copied!");
+			expect(wrapper.html()).toContain("Copied");
 		});
 
 		it("renders Need Help? link pointing to support Discord", async () => {

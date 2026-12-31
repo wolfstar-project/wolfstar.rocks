@@ -6,8 +6,8 @@
 			</span>
 			<p :id="titleId" class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold">
 				{{ ts("guild_settings.appeals.editor.question_title", { index: index + 1 }) }}
-				<span class="font-normal text-muted">
-					· {{ ts(APPEAL_QUESTION_KIND_NAME_KEYS[question.kind]) }}
+				<span class="ml-1.5 font-normal text-muted">
+					{{ ts(APPEAL_QUESTION_KIND_NAME_KEYS[question.kind]) }}
 				</span>
 			</p>
 			<ManaButton

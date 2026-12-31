@@ -4,16 +4,7 @@
 		:aria-label="ts('marketing.commands.details_label', { command: command.name })"
 	>
 		<section v-if="help.usages?.length" class="flex flex-col gap-2.5">
-			<h3 class="flex items-center gap-2.5 text-[0.9375rem] font-bold text-default">
-				<span
-					class="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-(--home-blurple-soft)"
-				>
-					<UIcon
-						name="i-heroicons-pencil-square"
-						class="size-3.5 text-primary"
-						aria-hidden="true"
-					/>
-				</span>
+			<h3 class="text-[0.9375rem] font-bold text-default">
 				{{ ts("marketing.commands.usage") }}
 			</h3>
 			<ul class="flex flex-col gap-2">
@@ -30,16 +21,7 @@
 		</section>
 
 		<section v-if="help.extendedHelp" class="flex flex-col gap-2.5">
-			<h3 class="flex items-center gap-2.5 text-[0.9375rem] font-bold text-default">
-				<span
-					class="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-(--home-blurple-soft)"
-				>
-					<UIcon
-						name="i-heroicons-question-mark-circle"
-						class="size-3.5 text-primary"
-						aria-hidden="true"
-					/>
-				</span>
+			<h3 class="text-[0.9375rem] font-bold text-default">
 				{{ ts("marketing.commands.extended_help") }}
 			</h3>
 			<div
@@ -91,13 +73,8 @@
 				<li
 					v-for="(example, idx) in help.examples"
 					:key="idx"
-					class="flex items-start gap-2.5 rounded-[10px] border border-(--home-blurple-soft) bg-primary/5 px-3.5 py-3 font-mono text-[0.78125rem] text-default"
+					class="rounded-[10px] border border-(--home-blurple-soft) bg-primary/5 px-3.5 py-3 font-mono text-[0.78125rem] text-default"
 				>
-					<UIcon
-						name="i-heroicons-chevron-right-20-solid"
-						class="mt-0.5 size-3.5 shrink-0 text-primary"
-						aria-hidden="true"
-					/>
 					<span>
 						<span class="font-bold text-primary">WolfStar</span>,
 						<span class="text-primary/80">{{ command.name }}</span

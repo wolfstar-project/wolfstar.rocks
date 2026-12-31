@@ -33,7 +33,7 @@
 							<td class="truncate text-sm font-semibold text-highlighted">
 								{{ channelName(row.channelId) }}
 							</td>
-							<td class="font-mono text-[0.8125rem]">
+							<td class="text-[0.8125rem] tabular-nums">
 								{{
 									row.delay === 0
 										? ts("guild_settings.autodelete.at_once")

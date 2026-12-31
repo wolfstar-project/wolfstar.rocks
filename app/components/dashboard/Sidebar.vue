@@ -288,7 +288,7 @@ function groupHasCurrent(id: string) {
 }
 
 .dashboard-nav-count {
-	@apply shrink-0 font-mono text-[0.6875rem] tabular-nums;
+	@apply shrink-0 text-[0.6875rem] tabular-nums;
 	color: var(--text-muted);
 }
 

@@ -11,18 +11,12 @@
 				class="staryl-cta-watermark"
 			/>
 			<div class="relative flex flex-col items-center text-center">
-				<p class="mb-4 font-mono text-sm font-medium text-primary">
-					{{ ts("marketing.staryl.cta.eyebrow") }}
-				</p>
 				<h2
 					id="staryl-cta-heading"
 					class="max-w-190 text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
 				>
 					{{ ts("marketing.staryl.cta.title") }}
 				</h2>
-				<p class="mt-5 max-w-140 text-base leading-relaxed text-base-content/65">
-					{{ ts("marketing.staryl.cta.subtitle") }}
-				</p>
 				<div class="mt-7 flex flex-col gap-3 sm:flex-row">
 					<UButton
 						:to="inviteUrl"
@@ -62,7 +56,6 @@ const { ts } = useI18n();
 .staryl-cta {
 	background-color: var(--color-base-300);
 	border: 1px solid var(--home-border-subtle);
-	border-top: 3px solid var(--color-primary);
 }
 
 .staryl-cta-watermark {

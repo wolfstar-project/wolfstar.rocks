@@ -1039,7 +1039,7 @@
 				"title": "Entrega"
 			},
 			"excluded_channels": "",
-			"excluded_channels_help": "Selecciona los canales que deben ignorarse para eventos de registro específicos. Los mensajes y eventos de estos canales no se registrarán.",
+			"excluded_channels_help": "Los mensajes y eventos de estos canales no se registran.",
 			"form_aria": "Formulario de configuración del canal",
 			"groups": {
 				"channels": "Canales",
@@ -1053,7 +1053,7 @@
 			"ignore_dialog_title": "Ignorar canales",
 			"ignored_count": "Ningún canal ignorado | 1 canal ignorado | {count} canales ignorados",
 			"logging_channels": "Canales de registros",
-			"logging_channels_help": "Selecciona qué canales deben recibir eventos de registro específicos. Déjalo vacío para desactivar el registro de ese evento.",
+			"logging_channels_help": "Deja un registro sin canal para desactivarlo.",
 			"module_hint": "Desactivar esto conserva los canales de abajo, pero detiene todos los registros de eventos. El registro de moderación, los reportes y el registro del honeypot siguen publicándose.",
 			"not_logged": "no registrado",
 			"nothing_ignored": "Nada ignorado.",
@@ -1234,9 +1234,9 @@
 			"language_aria": "Seleccionar idioma del bot",
 			"language_description": "El idioma que WolfStar usa para responder en este servidor.",
 			"language_placeholder": "Seleccionar idioma...",
-			"last_change": "Último cambio {when} · {name}",
+			"last_change": "Último cambio {when} por {name}",
 			"mod_actions_aria": "Acciones de moderación por día: {days}",
-			"mod_actions_title": "Acciones de moderación · últimos 7 días",
+			"mod_actions_title": "Acciones de moderación, últimos 7 días",
 			"mod_actions_total": "{count} en total",
 			"need_help": "¿Necesitas ayuda?",
 			"no_activity": "",
@@ -1367,7 +1367,7 @@
 				"channel_help": "Dónde se encuentra el botón. El rol pendiente debe poder verlo.",
 				"checks_title": "Verificaciones en la página",
 				"connections": "Cuentas vinculadas",
-				"connections_help": "La página solicita el alcance de conexiones y consulta qué cuentas están vinculadas en Discord, nunca su contenido. Estas aumentan el factor de confianza.",
+				"connections_help": "La página solicita el alcance de conexiones y consulta qué cuentas están vinculadas en Discord. Nunca lee su contenido. Estas cuentas aumentan el factor de confianza.",
 				"copied_description": "Compártelo con un miembro que fue detenido o fíjalo en el canal de verificación.",
 				"copied_title": "Enlace del punto de control copiado",
 				"copy_link": "Copiar enlace",
@@ -1397,7 +1397,7 @@
 				"title": "Punto de control de verificación",
 				"trust_help": {
 					"1": "Una cuenta con una antigüedad superior a la mínima que no está en la lista de bloqueos compartida.",
-					"2": "También al menos una cuenta vinculada a Discord — Steam, GitHub, Twitch, X, Reddit…",
+					"2": "También al menos una cuenta vinculada en Discord, como Steam, GitHub, Twitch, X o Reddit.",
 					"3": "También insignias y un avatar propio."
 				},
 				"trust_scale": "La misma escala que el miembro ve en la página: 0 No confiable · 1 Confianza baja · 2 Confiable · 3 Muy confiable. Por debajo del mínimo, la página indica qué corregir.",
@@ -2054,7 +2054,7 @@
 				"title": "Elige un idioma"
 			},
 			"modules": {
-				"description": "Elige qué debe hacer WolfStar aquí. Cada módulo es un interruptor que puedes activar o desactivar después, así que nada de lo siguiente es permanente.",
+				"description": "Elige los módulos con los que empieza WolfStar.",
 				"recommended": "Recomendado",
 				"title": "Configuremos {name}",
 				"turn_on": "Activar {name}"
@@ -2082,7 +2082,7 @@
 					"modules": "Módulos",
 					"muted": "Rol silenciado"
 				},
-				"title": "Listo cuando tú lo estés"
+				"title": "Revisa tu configuración"
 			},
 			"roles": {
 				"admin_help": "Los administradores pueden usar todos los comandos de moderación y administración. Si no se establece ninguno, cualquiera con el permiso Administrar servidor será administrador.",
@@ -2715,7 +2715,7 @@
 		"a_server": "Un servidor de Discord",
 		"captcha_failed": "El captcha no se cargó. Recarga la página para volver a intentarlo.",
 		"done_body": "WolfStar te permitió entrar a {server}.",
-		"done_title": "Ya estás dentro — vuelve a Discord",
+		"done_title": "Ya estás dentro. Vuelve a Discord.",
 		"gaps": {
 			"account_age": "Tu cuenta es demasiado nueva para este servidor. Vuelve cuando tenga más antigüedad.",
 			"avatar": "Usa un avatar propio.",

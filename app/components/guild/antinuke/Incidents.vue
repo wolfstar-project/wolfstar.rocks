@@ -49,7 +49,7 @@
 					<span class="flex items-center gap-2.5">
 						<GuildLogsPill :tone="row.outcomeTone">{{ row.outcome }}</GuildLogsPill>
 						<time
-							class="font-mono text-xs whitespace-nowrap text-muted"
+							class="text-xs whitespace-nowrap text-muted tabular-nums"
 							:datetime="row.datetime"
 							:title="row.fullDate"
 						>

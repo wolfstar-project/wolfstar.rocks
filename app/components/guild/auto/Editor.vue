@@ -106,7 +106,7 @@
 							:placeholder="ts('guild_settings.auto.editor.message_placeholder')"
 						/>
 						<template #hint>
-							<span class="font-mono text-xs text-muted">
+							<span class="text-xs text-muted tabular-nums">
 								{{ draft.content.length }} / {{ MAXIMUM_AUTO_MESSAGE_LENGTH }}
 							</span>
 						</template>

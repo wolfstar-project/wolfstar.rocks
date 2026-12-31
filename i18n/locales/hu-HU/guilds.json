@@ -1059,7 +1059,6 @@
 			"nothing_ignored": "",
 			"routed_count": "",
 			"search_text_channels": "",
-			"subtitle": "",
 			"title": ""
 		},
 		"command_rules": {
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
 			"open_statistics": "",
-			"overview_subtitle": "",
 			"overview_title": "",
 			"recent_activity": "",
 			"save_failed_message": "",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",
-			"subtitle": "",
 			"summary_aria": "",
 			"title": "",
 			"toggle_aria": "",
@@ -2028,7 +2025,6 @@
 			"not_set": "",
 			"restricted": "",
 			"restricted_help": "",
-			"subtitle": "",
 			"title": ""
 		},
 		"save_failed": "",

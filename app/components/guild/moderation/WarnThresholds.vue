@@ -160,7 +160,7 @@
 						</thead>
 						<tbody>
 							<tr v-for="threshold in shown" :key="threshold.count">
-								<td class="font-mono text-sm font-semibold text-highlighted">
+								<td class="text-sm font-semibold text-highlighted tabular-nums">
 									{{ threshold.count }}
 								</td>
 								<td class="text-[0.8125rem]">

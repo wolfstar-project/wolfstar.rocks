@@ -10,7 +10,7 @@
 				<div class="max-w-190 animate-fade-in-up-safe">
 					<AppStarylLogoMark class="mb-10 h-14 w-auto text-base-content md:h-16" />
 
-					<p class="staryl-hero-kicker mb-6 font-mono text-sm font-medium text-primary">
+					<p class="mb-6 text-sm font-medium text-muted">
 						{{ ts("marketing.staryl.hero.kicker") }}
 					</p>
 
@@ -39,24 +39,23 @@
 							color="neutral"
 							variant="outline"
 							class="staryl-hero-outline-btn justify-center sm:min-w-48"
-							trailing-icon="ph:arrow-down"
 						>
 							{{ ts("marketing.staryl.hero.see_work") }}
 						</UButton>
 					</div>
 
 					<!-- Staryl's own version, not the site's build. -->
-					<p class="mt-6 text-sm text-muted">
+					<p class="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
 						<template v-if="release">
-							{{ ts("marketing.staryl.hero.release", { version: release.version }) }}
-							·
+							<span>{{
+								ts("marketing.staryl.hero.release", { version: release.version })
+							}}</span>
 							<NuxtTime
 								:datetime="release.time"
 								month="short"
 								day="numeric"
 								year="numeric"
 							/>
-							·
 						</template>
 						<NuxtLink
 							to="https://github.com/wolfstar-project/staryl"
@@ -73,21 +72,6 @@
 					class="staryl-hero-brief animate-fade-in-up-safe [animation-delay:0.08s]"
 					:aria-label="ts('marketing.staryl.hero.brief_aria')"
 				>
-					<div class="staryl-hero-brief-header">
-						<NuxtImg
-							src="/avatars/staryl.png"
-							width="44"
-							height="44"
-							alt=""
-							aria-hidden="true"
-							class="size-11 rounded-lg"
-						/>
-						<span
-							class="font-mono text-xs tracking-(--home-ls-label) text-muted uppercase"
-						>
-							{{ ts("marketing.staryl.hero.brief_label") }}
-						</span>
-					</div>
 					<dl>
 						<div class="staryl-hero-brief-row">
 							<dt>{{ ts("marketing.staryl.hero.sources_term") }}</dt>
@@ -139,38 +123,27 @@ const SETUP_COMMAND = "/settings";
 	@apply text-lg leading-relaxed font-normal text-base-content/70 md:text-xl;
 }
 
-.staryl-hero-kicker::before {
-	display: inline-block;
-	width: 2.5rem;
-	height: 1px;
-	margin-right: 0.75rem;
-	vertical-align: middle;
-	background: currentColor;
-	content: "";
-}
-
 .staryl-hero-outline-btn {
 	border-color: oklch(from var(--color-base-content) l c h / 0.2);
 	color: var(--color-base-content);
 }
 
 .staryl-hero-brief {
-	@apply rounded-xl p-7 shadow-lg;
+	@apply rounded-xl px-7 py-2 shadow-lg;
 	background-color: var(--color-base-300);
 	border: 1px solid var(--home-border-subtle);
 }
 
-.staryl-hero-brief-header {
-	@apply flex items-center gap-4 pb-5;
+.staryl-hero-brief-row {
+	@apply grid gap-2 py-5 sm:grid-cols-[6.5rem_1fr];
 }
 
-.staryl-hero-brief-row {
-	@apply grid gap-2 border-t py-5 sm:grid-cols-[6.5rem_1fr];
-	border-color: var(--home-border-subtle);
+.staryl-hero-brief-row + .staryl-hero-brief-row {
+	border-top: 1px solid var(--home-border-subtle);
 }
 
 .staryl-hero-brief-row dt {
-	@apply font-mono text-sm font-semibold text-primary;
+	@apply text-base font-semibold text-base-content;
 }
 
 .staryl-hero-brief-row dd {

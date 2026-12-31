@@ -88,15 +88,6 @@
 						"server_only": {
 							"type": "string"
 						},
-						"subtitle_highlight": {
-							"type": "string"
-						},
-						"subtitle_lead": {
-							"type": "string"
-						},
-						"subtitle_tail": {
-							"type": "string"
-						},
 						"title": {
 							"type": "string"
 						},
@@ -118,13 +109,7 @@
 				"other_apps": {
 					"type": "object",
 					"properties": {
-						"also_from": {
-							"type": "string"
-						},
 						"explore": {
-							"type": "string"
-						},
-						"eyebrow": {
 							"type": "string"
 						},
 						"invite": {
@@ -151,12 +136,6 @@
 						"commands": {
 							"type": "object",
 							"properties": {
-								"description": {
-									"type": "string"
-								},
-								"eyebrow": {
-									"type": "string"
-								},
 								"title": {
 									"type": "string"
 								}
@@ -169,13 +148,7 @@
 								"ask_in_support": {
 									"type": "string"
 								},
-								"eyebrow": {
-									"type": "string"
-								},
 								"invite": {
-									"type": "string"
-								},
-								"subtitle": {
 									"type": "string"
 								},
 								"title": {
@@ -193,9 +166,6 @@
 								"description": {
 									"type": "string"
 								},
-								"eyebrow": {
-									"type": "string"
-								},
 								"feed_body": {
 									"type": "string"
 								},
@@ -209,12 +179,6 @@
 									"type": "string"
 								},
 								"next": {
-									"type": "string"
-								},
-								"notifications_description": {
-									"type": "string"
-								},
-								"notifications_title": {
 									"type": "string"
 								},
 								"offline_body": {
@@ -266,9 +230,6 @@
 							"type": "object",
 							"properties": {
 								"brief_aria": {
-									"type": "string"
-								},
-								"brief_label": {
 									"type": "string"
 								},
 								"invite": {
@@ -379,9 +340,6 @@
 						"proof": {
 							"type": "object",
 							"properties": {
-								"eyebrow": {
-									"type": "string"
-								},
 								"step_1_body": {
 									"type": "string"
 								},
@@ -421,9 +379,6 @@
 						"setup": {
 							"type": "object",
 							"properties": {
-								"eyebrow": {
-									"type": "string"
-								},
 								"general_body": {
 									"type": "string"
 								},
@@ -556,9 +511,6 @@
 								"description": {
 									"type": "string"
 								},
-								"eyebrow": {
-									"type": "string"
-								},
 								"title": {
 									"type": "string"
 								}
@@ -610,13 +562,7 @@
 								"ask_in_support": {
 									"type": "string"
 								},
-								"eyebrow": {
-									"type": "string"
-								},
 								"invite": {
-									"type": "string"
-								},
-								"subtitle": {
 									"type": "string"
 								},
 								"title": {
@@ -629,9 +575,6 @@
 							"type": "object",
 							"properties": {
 								"browse_commands": {
-									"type": "string"
-								},
-								"eyebrow": {
 									"type": "string"
 								},
 								"index_label": {
@@ -668,9 +611,6 @@
 									"type": "string"
 								},
 								"title": {
-									"type": "string"
-								},
-								"views_count": {
 									"type": "string"
 								}
 							},
@@ -1039,9 +979,6 @@
 								"brief_aria": {
 									"type": "string"
 								},
-								"brief_label": {
-									"type": "string"
-								},
 								"dashboard_term": {
 									"type": "string"
 								},
@@ -1058,9 +995,6 @@
 									"type": "string"
 								},
 								"kicker": {
-									"type": "string"
-								},
-								"release": {
 									"type": "string"
 								},
 								"see_work": {
@@ -1081,9 +1015,6 @@
 						"proof": {
 							"type": "object",
 							"properties": {
-								"eyebrow": {
-									"type": "string"
-								},
 								"step_1_body": {
 									"type": "string"
 								},
@@ -1135,19 +1066,10 @@
 								"act_on": {
 									"type": "string"
 								},
-								"action_alert_body": {
-									"type": "string"
-								},
 								"action_alert_label": {
 									"type": "string"
 								},
-								"action_delete_body": {
-									"type": "string"
-								},
 								"action_delete_label": {
-									"type": "string"
-								},
-								"action_log_body": {
 									"type": "string"
 								},
 								"action_log_label": {
@@ -1294,28 +1216,13 @@
 								"escalation_threshold_label": {
 									"type": "string"
 								},
-								"feature_automod_description": {
-									"type": "string"
-								},
 								"feature_automod_title": {
-									"type": "string"
-								},
-								"feature_logging_description": {
 									"type": "string"
 								},
 								"feature_logging_title": {
 									"type": "string"
 								},
-								"feature_moderation_description": {
-									"type": "string"
-								},
 								"feature_moderation_title": {
-									"type": "string"
-								},
-								"header_description": {
-									"type": "string"
-								},
-								"header_eyebrow": {
 									"type": "string"
 								},
 								"header_title": {
@@ -1339,7 +1246,13 @@
 								"mod_copy_audit": {
 									"type": "string"
 								},
+								"mod_copy_record": {
+									"type": "string"
+								},
 								"mod_copy_search": {
+									"type": "string"
+								},
+								"mod_subject": {
 									"type": "string"
 								},
 								"msg_attachments": {
@@ -1397,12 +1310,6 @@
 									"type": "string"
 								},
 								"server_suffix": {
-									"type": "string"
-								},
-								"suite_for": {
-									"type": "string"
-								},
-								"suite_subject": {
 									"type": "string"
 								}
 							},

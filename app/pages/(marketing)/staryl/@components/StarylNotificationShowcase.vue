@@ -2,7 +2,6 @@
 	<div class="w-full">
 		<div class="relative mx-auto w-full max-w-7xl">
 			<SectionHeader
-				:eyebrow="ts('marketing.staryl.features.eyebrow')"
 				:title="ts('marketing.staryl.features.title')"
 				:description="ts('marketing.staryl.features.description')"
 				heading-id="staryl-features-heading"
@@ -11,26 +10,11 @@
 			/>
 
 			<div id="notifications" class="scroll-mt-24">
-				<div class="mb-8 text-left">
-					<h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-base-content">
-						<span
-							class="flex size-10 items-center justify-center rounded-lg bg-primary/10"
-							aria-hidden="true"
-						>
-							<UIcon name="ph:broadcast-fill" class="size-5 text-primary" />
-						</span>
-						{{ ts("marketing.staryl.features.notifications_title") }}
-					</h3>
-					<p class="max-w-prose text-base leading-relaxed text-base-content/70">
-						{{ ts("marketing.staryl.features.notifications_description") }}
-					</p>
-				</div>
-
 				<div class="grid grid-cols-1 items-center gap-8 md:gap-12 lg:grid-cols-2 lg:gap-12">
 					<div
 						class="flex flex-col-reverse items-center gap-4 max-lg:order-last lg:flex-row"
 					>
-						<SurfaceCard padding="none" class="w-full overflow-hidden shadow-glow">
+						<SurfaceCard padding="none" class="w-full overflow-hidden">
 							<div class="staryl-showcase-channel">
 								<UIcon
 									name="ph:hash-bold"
@@ -131,18 +115,8 @@
 					</div>
 
 					<div class="text-left" aria-live="polite">
-						<h3
-							class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content"
-						>
-							<UIcon
-								:name="active.icon"
-								class="size-6 text-primary"
-								aria-hidden="true"
-							/>
-							<span
-								class="text-primary underline decoration-primary/30 underline-offset-4"
-								>{{ active.title }}</span
-							>
+						<h3 class="mb-4 text-xl font-bold text-base-content">
+							{{ active.title }}
 						</h3>
 						<p class="text-base leading-relaxed text-base-content/70">
 							{{ active.body }}
@@ -176,42 +150,36 @@ const { locale } = useAppLocale();
 const kinds = computed(() => [
 	{
 		id: "live",
-		icon: "ph:broadcast-fill",
 		title: ts("marketing.staryl.features.live_title"),
 		body: ts("marketing.staryl.features.live_body"),
 		command: "/subscriptions twitch add event:Stream goes live",
 	},
 	{
 		id: "ping",
-		icon: "ph:at-bold",
 		title: ts("marketing.staryl.features.ping_title"),
 		body: ts("marketing.staryl.features.ping_body"),
 		command: "/subscriptions twitch add message:",
 	},
 	{
 		id: "offline",
-		icon: "ph:moon-stars-fill",
 		title: ts("marketing.staryl.features.offline_title"),
 		body: ts("marketing.staryl.features.offline_body"),
 		command: "/subscriptions twitch add event:Stream goes offline",
 	},
 	{
 		id: "feed",
-		icon: "ph:rss-fill",
 		title: ts("marketing.staryl.features.feed_title"),
 		body: ts("marketing.staryl.features.feed_body"),
 		command: "/subscriptions rss add keywords:",
 	},
 	{
 		id: "post",
-		icon: "ph:chat-circle-text-fill",
 		title: ts("marketing.staryl.features.post_title"),
 		body: ts("marketing.staryl.features.post_body"),
 		command: "/subscriptions bluesky add exclude_replies:True",
 	},
 	{
 		id: "test",
-		icon: "ph:flask-fill",
 		title: ts("marketing.staryl.features.test_title"),
 		body: ts("marketing.staryl.features.test_body"),
 		command: "/subscriptions twitch test",

@@ -400,9 +400,6 @@
 				"advanced_logging": {
 					"type": "string"
 				},
-				"advanced_logging_description": {
-					"type": "string"
-				},
 				"applications": {
 					"type": "string"
 				},
@@ -430,13 +427,7 @@
 				"moderation_logs": {
 					"type": "string"
 				},
-				"moderation_logs_description": {
-					"type": "string"
-				},
 				"moderation_tools": {
-					"type": "string"
-				},
-				"moderation_tools_description": {
 					"type": "string"
 				},
 				"staryl_description": {

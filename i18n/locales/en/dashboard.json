@@ -440,7 +440,6 @@
 			"failure": "Failed",
 			"success": "Success"
 		},
-		"page_subtitle": "Every record WolfStar keeps for this server, in one place.",
 		"page_title": "Logs",
 		"permanent": "Permanent",
 		"refresh_activity": "Refresh activity log",

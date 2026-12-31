@@ -379,7 +379,7 @@ function onInvalid() {
 }
 
 .feedback-counter {
-	@apply pointer-events-none absolute right-3 bottom-2 font-mono text-xs tabular-nums;
+	@apply pointer-events-none absolute right-3 bottom-2 text-xs tabular-nums;
 	color: var(--text-subtle);
 }
 

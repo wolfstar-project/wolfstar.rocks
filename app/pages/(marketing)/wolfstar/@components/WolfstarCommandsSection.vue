@@ -1,7 +1,6 @@
 <template>
 	<Section labelled-by="home-commands-heading" spacing="none" class="commands-section pb-24">
 		<SectionHeader
-			:eyebrow="ts('marketing.wolfstar.commands.eyebrow')"
 			:title="ts('marketing.wolfstar.commands.title')"
 			:description="ts('marketing.wolfstar.commands.description')"
 			heading-id="home-commands-heading"

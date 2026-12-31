@@ -13,7 +13,7 @@
 		:required="question.required"
 		:error="isMissing ? ts('dashboard.my_appeals.dialog.required_field') : undefined"
 		:hint="`${text.length}/${question.maxLength}`"
-		:ui="{ hint: 'font-mono text-xs' }"
+		:ui="{ hint: 'tabular-nums text-xs' }"
 	>
 		<ManaTextArea
 			v-if="question.long"

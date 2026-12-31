@@ -2,7 +2,6 @@
 	"$schema": "../../schemas/profile.schema.json",
 	"profile": {
 		"accessibility": "Accesibilidad",
-		"accessibility_description": "Personaliza el movimiento y la comodidad visual",
 		"back": "Volver a configuración",
 		"close": "Cerrar configuración",
 		"connections": "Conexiones",

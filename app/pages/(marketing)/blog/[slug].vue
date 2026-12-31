@@ -8,7 +8,7 @@
 			"
 		>
 			<header class="flex flex-col gap-6 pb-8 xl:col-start-2">
-				<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+				<p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
 					<NuxtLink
 						:to="{
 							path: '/updates',
@@ -18,12 +18,10 @@
 					>
 						{{ categoryTabLabels[post.category] }}
 					</NuxtLink>
-					<span aria-hidden="true">·</span>
 					<time :datetime="post.date">{{
 						formatDateByLocale(locale, post.date, "short")
 					}}</time>
 					<template v-if="post.readingTime">
-						<span aria-hidden="true">·</span>
 						<span>{{ ts("blog.reading_time", { minutes: post.readingTime }) }}</span>
 					</template>
 				</p>

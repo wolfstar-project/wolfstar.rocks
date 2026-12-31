@@ -7,7 +7,7 @@
 						<h3 class="text-sm font-semibold text-highlighted">
 							{{ channelName(row.channelId) }}
 						</h3>
-						<UBadge color="neutral" variant="subtle" class="font-mono">
+						<UBadge color="neutral" variant="subtle" class="tabular-nums">
 							{{
 								ts("guild_settings.automessage.every", {
 									duration: spellSeconds(row.interval, locale),

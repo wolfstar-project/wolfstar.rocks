@@ -434,7 +434,6 @@ const sections = computed(() => {
 		},
 		{ icon: "ic:round-palette", id: "appearance", label: ts("common.appearance") },
 		{
-			description: ts("profile.accessibility_description"),
 			icon: "ic:round-accessibility-new",
 			id: "accessibility",
 			label: ts("profile.accessibility"),
@@ -697,7 +696,7 @@ async function logOut() {
 
 .settings-banner {
 	@apply h-26;
-	background-image: linear-gradient(100deg, var(--color-primary), var(--color-error));
+	background-color: var(--color-primary);
 }
 
 .settings-rows {

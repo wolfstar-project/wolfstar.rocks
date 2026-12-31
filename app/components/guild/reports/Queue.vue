@@ -35,7 +35,7 @@
 				@click="filtersOpen = !filtersOpen"
 			>
 				{{ ts("guild_cases.filters.button") }}
-				<span v-if="activeFilters.length > 0" class="font-mono text-xs text-muted">
+				<span v-if="activeFilters.length > 0" class="text-xs text-muted tabular-nums">
 					{{ activeFilters.length }}
 				</span>
 			</ManaButton>
@@ -123,7 +123,7 @@
 						{{ ts("guild_logs.by_moderator", { name: row.moderator }) }}
 					</span>
 					<span class="grow"></span>
-					<time class="logs-mono" :datetime="row.datetime" :title="row.fullDate">
+					<time class="logs-figure" :datetime="row.datetime" :title="row.fullDate">
 						{{ row.at }}
 					</time>
 				</div>
@@ -511,7 +511,7 @@ const columns = computed<Array<TableColumn<Row>>>(() => [
 			h(
 				"time",
 				{
-					class: "logs-mono",
+					class: "logs-figure",
 					datetime: row.original.datetime,
 					title: row.original.fullDate,
 				},

@@ -2,7 +2,7 @@
 	<section class="console-card flex flex-col" :aria-labelledby="headingId">
 		<div class="mb-4.5 flex items-baseline justify-between gap-3">
 			<h3 :id="headingId" class="text-base font-semibold">{{ title }}</h3>
-			<span class="font-mono text-xs text-muted tabular-nums">{{ total }}</span>
+			<span class="text-xs text-muted tabular-nums">{{ total }}</span>
 		</div>
 		<div class="mt-auto">
 			<!-- The bars are one image to a screen reader; the table below holds every day. -->
@@ -75,7 +75,6 @@ const height = computed(() => {
 @reference "@/assets/css/main.css";
 
 .daily-chart :deep(text) {
-	font-family: var(--font-mono);
 	font-size: 0.6875rem;
 }
 </style>

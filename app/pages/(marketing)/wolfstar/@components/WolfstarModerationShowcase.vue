@@ -3,9 +3,7 @@
 	<div class="w-full">
 		<div class="relative mx-auto min-h-100 w-full max-w-7xl">
 			<SectionHeader
-				:eyebrow="ts('marketing.wolfstar.showcase.header_eyebrow')"
 				:title="ts('marketing.wolfstar.showcase.header_title')"
-				:description="ts('marketing.wolfstar.showcase.header_description')"
 				heading-id="home-showcase-heading"
 				align="start"
 				class="mb-12"
@@ -13,26 +11,19 @@
 			<div
 				v-for="(feature, index) in features"
 				:key="feature.id"
-				class="animate-fade-in"
 				:class="{ 'mt-12': index > 0 }"
 			>
 				<div :id="feature.id" class="scroll-mt-24">
-					<div class="mb-8 text-left">
-						<h3
-							class="mb-4 flex items-center gap-3 text-2xl font-bold text-base-content"
-						>
-							<span
-								class="flex size-10 items-center justify-center rounded-lg bg-primary/10"
-								aria-hidden="true"
-							>
-								<UIcon :name="feature.icon" class="size-5 text-primary" />
-							</span>
-							{{ feature.title }}
-						</h3>
-						<p class="max-w-prose text-base leading-relaxed text-base-content/70">
-							{{ feature.description }}
-						</p>
-					</div>
+					<h3
+						class="mb-8 flex items-start gap-3 text-left text-2xl font-bold text-base-content"
+					>
+						<UIcon
+							:name="feature.icon"
+							class="mt-1 size-6 shrink-0 text-highlighted"
+							aria-hidden="true"
+						/>
+						{{ feature.title }}
+					</h3>
 
 					<template v-if="feature.id === 'moderation-tools'">
 						<div
@@ -43,7 +34,7 @@
 							>
 								<SurfaceCard
 									padding="none"
-									class="showcase-surface-shield w-full overflow-hidden shadow-glow"
+									class="showcase-surface-shield w-full overflow-hidden"
 								>
 									<div class="showcase-channel-header">
 										<UIcon
@@ -106,7 +97,7 @@
 														>
 															<UIcon
 																name="ph:image-duotone"
-																class="size-16 animate-pulse text-base-content/20 sm:size-24"
+																class="size-16 text-base-content/20 sm:size-24"
 																aria-hidden="true"
 															/>
 														</div>
@@ -333,21 +324,16 @@
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="mt-0.5 size-6 shrink-0 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-highlighted"
 										aria-hidden="true"
 									/>
-									<i18n-t
-										keypath="marketing.wolfstar.showcase.act_on"
-										tag="span"
-										class="min-w-0"
-									>
-										<template #subject>
-											<span
-												class="text-primary underline decoration-primary/30 underline-offset-4"
-												>{{ texts[featureIndex]!.title }}</span
-											>
-										</template>
-									</i18n-t>
+									<span class="min-w-0">
+										{{
+											ts("marketing.wolfstar.showcase.act_on", {
+												subject: texts[featureIndex]!.title,
+											})
+										}}
+									</span>
 								</h3>
 
 								<p class="text-base leading-relaxed text-base-content/70">
@@ -361,49 +347,26 @@
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:arrow-u-up-left"
-											class="mt-0.5 size-4 shrink-0"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
-										<span
-											><strong class="text-base-content">{{
-												ts("marketing.wolfstar.showcase.action_alert_label")
-											}}</strong>
-											{{
-												ts("marketing.wolfstar.showcase.action_alert_body")
-											}}</span
-										>
+										{{ ts("marketing.wolfstar.showcase.action_alert_label") }}
 									</li>
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:flag-fill"
-											class="mt-0.5 size-4 shrink-0 text-warning"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
-										<span
-											><strong class="text-base-content">{{
-												ts("marketing.wolfstar.showcase.action_log_label")
-											}}</strong>
-											{{
-												ts("marketing.wolfstar.showcase.action_log_body")
-											}}</span
-										>
+										{{ ts("marketing.wolfstar.showcase.action_log_label") }}
 									</li>
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:trash-simple-fill"
-											class="mt-0.5 size-4 shrink-0 text-error"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
-										<span
-											><strong class="text-base-content">{{
-												ts(
-													"marketing.wolfstar.showcase.action_delete_label",
-												)
-											}}</strong>
-											{{
-												ts("marketing.wolfstar.showcase.action_delete_body")
-											}}</span
-										>
+										{{ ts("marketing.wolfstar.showcase.action_delete_label") }}
 									</li>
 								</ul>
 
@@ -414,7 +377,7 @@
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:shield-check-duotone"
-											class="mt-0.5 size-4 shrink-0 text-primary"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
 										<span>
@@ -433,7 +396,7 @@
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:hourglass-duotone"
-											class="mt-0.5 size-4 shrink-0"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
 										<span>
@@ -461,7 +424,7 @@
 							<div class="flex flex-col items-center gap-4 lg:flex-row">
 								<SurfaceCard
 									padding="none"
-									class="showcase-surface-shield w-full overflow-hidden shadow-glow"
+									class="showcase-surface-shield w-full overflow-hidden"
 								>
 									<div class="showcase-channel-header">
 										<UIcon
@@ -607,21 +570,16 @@
 											loggingEvents[loggingIndex]!.icon ??
 											'ph:binoculars-duotone'
 										"
-										class="mt-0.5 size-6 shrink-0 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-highlighted"
 										aria-hidden="true"
 									/>
-									<i18n-t
-										keypath="marketing.wolfstar.showcase.keep_track_of"
-										tag="span"
-										class="min-w-0"
-									>
-										<template #subject>
-											<span
-												class="text-primary underline decoration-primary/30 underline-offset-4"
-												>{{ loggingEvents[loggingIndex]!.title }}</span
-											>
-										</template>
-									</i18n-t>
+									<span class="min-w-0">
+										{{
+											ts("marketing.wolfstar.showcase.keep_track_of", {
+												subject: loggingEvents[loggingIndex]!.title,
+											})
+										}}
+									</span>
 								</h3>
 
 								<p class="text-base leading-relaxed text-base-content/70">
@@ -635,7 +593,7 @@
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:magnifying-glass-duotone"
-											class="mt-0.5 size-4 shrink-0 text-primary"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
 										<span>
@@ -649,7 +607,7 @@
 									<li class="flex items-start gap-2">
 										<UIcon
 											name="ph:clock-duotone"
-											class="mt-0.5 size-4 shrink-0 text-info"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
 											aria-hidden="true"
 										/>
 										<span>
@@ -673,7 +631,7 @@
 								<div class="flex w-full flex-col items-start">
 									<SurfaceCard
 										padding="none"
-										class="showcase-surface-shield w-full overflow-hidden shadow-glow"
+										class="showcase-surface-shield w-full overflow-hidden"
 									>
 										<div class="showcase-channel-header">
 											<UIcon
@@ -840,37 +798,46 @@
 								>
 									<UIcon
 										name="ph:shield-fill"
-										class="mt-0.5 size-6 shrink-0 text-primary"
+										class="mt-0.5 size-6 shrink-0 text-highlighted"
 										aria-hidden="true"
 									/>
-									<i18n-t
-										keypath="marketing.wolfstar.showcase.suite_for"
-										tag="span"
-										class="min-w-0"
-									>
-										<template #subject>
-											<span
-												class="text-primary underline decoration-primary/30 underline-offset-4"
-												>{{
-													ts("marketing.wolfstar.showcase.suite_subject")
-												}}</span
-											>
-										</template>
-									</i18n-t>
+									<span class="min-w-0">
+										{{
+											ts("marketing.wolfstar.showcase.keep_track_of", {
+												subject: ts(
+													"marketing.wolfstar.showcase.mod_subject",
+												),
+											})
+										}}
+									</span>
 								</h3>
 
 								<p class="text-base leading-relaxed text-base-content/70">
-									{{ ts("marketing.wolfstar.showcase.mod_copy_search") }}
+									{{ ts("marketing.wolfstar.showcase.mod_copy_record") }}
 								</p>
 
-								<p class="mt-4 text-base leading-relaxed text-base-content/70">
-									<UIcon
-										name="ph:binoculars-duotone"
-										class="mr-1 inline size-4 text-primary"
-										aria-hidden="true"
-									/>
-									{{ ts("marketing.wolfstar.showcase.mod_copy_audit") }}
-								</p>
+								<ul class="mt-4 space-y-2 text-base text-base-content/70">
+									<li class="flex items-start gap-2">
+										<UIcon
+											name="ph:magnifying-glass-duotone"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
+											aria-hidden="true"
+										/>
+										<span>
+											{{ ts("marketing.wolfstar.showcase.mod_copy_search") }}
+										</span>
+									</li>
+									<li class="flex items-start gap-2">
+										<UIcon
+											name="ph:binoculars-duotone"
+											class="mt-0.5 size-4 shrink-0 text-highlighted"
+											aria-hidden="true"
+										/>
+										<span>
+											{{ ts("marketing.wolfstar.showcase.mod_copy_audit") }}
+										</span>
+									</li>
+								</ul>
 							</div>
 						</div>
 					</template>
@@ -900,19 +867,16 @@ const { ts } = useI18n();
 
 const features = computed(() => [
 	{
-		description: ts("marketing.wolfstar.showcase.feature_automod_description"),
 		icon: "ph:shield-fill",
 		id: "moderation-tools",
 		title: ts("marketing.wolfstar.showcase.feature_automod_title"),
 	},
 	{
-		description: ts("marketing.wolfstar.showcase.feature_logging_description"),
 		icon: "ph:binoculars-duotone",
 		id: "advanced-logging",
 		title: ts("marketing.wolfstar.showcase.feature_logging_title"),
 	},
 	{
-		description: ts("marketing.wolfstar.showcase.feature_moderation_description"),
 		icon: "ph:shield-fill",
 		id: "moderation-logs",
 		title: ts("marketing.wolfstar.showcase.feature_moderation_title"),
@@ -1131,20 +1095,5 @@ onUnmounted(cleanup);
 
 .radio-feature {
 	transition: background-color 0.25s linear;
-}
-
-.animate-fade-in {
-	animation: fadeIn 0.3s ease-out forwards;
-}
-
-@keyframes fadeIn {
-	from {
-		transform: translateY(10px);
-		opacity: 0;
-	}
-	to {
-		transform: translateY(0);
-		opacity: 1;
-	}
 }
 </style>

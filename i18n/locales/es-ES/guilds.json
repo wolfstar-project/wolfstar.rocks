@@ -1039,7 +1039,7 @@
 				"title": ""
 			},
 			"excluded_channels": "",
-			"excluded_channels_help": "Canales omitidos por tipos específicos de registro.",
+			"excluded_channels_help": "Los mensajes y eventos de estos canales no se registran.",
 			"form_aria": "Formulario de configuración de canales",
 			"groups": {
 				"channels": "",
@@ -1053,7 +1053,7 @@
 			"ignore_dialog_title": "",
 			"ignored_count": "",
 			"logging_channels": "Canales de registro",
-			"logging_channels_help": "Elige dónde WolfStar publica cada tipo de registro.",
+			"logging_channels_help": "Deja un registro sin canal para desactivarlo.",
 			"module_hint": "",
 			"not_logged": "",
 			"nothing_ignored": "",
@@ -1166,7 +1166,7 @@
 			"on": "",
 			"reset": "Restablecer",
 			"save_failed": "No se pudieron guardar los ajustes de comandos. {message}",
-			"subtitle": "Elige qué comandos activar o desactivar en tu servidor",
+			"subtitle": "Abre un comando para configurar sus reglas, en WolfStar y en Discord.",
 			"title": "Comandos"
 		},
 		"errors": {

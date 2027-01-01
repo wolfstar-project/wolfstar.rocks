@@ -79,8 +79,8 @@ describe("GuildVerificationTrustCheck", () => {
 
 		const radios = wrapper.findAll('input[type="radio"]');
 		expect(radios).toHaveLength(3);
-		expect(wrapper.text()).toContain("Low Trust");
-		expect(wrapper.text()).toContain("Very Trusted");
+		expect(wrapper.text()).toContain("Low trust");
+		expect(wrapper.text()).toContain("Very trusted");
 		const picked = radios.filter((radio) => (radio.element as HTMLInputElement).checked);
 		expect(picked).toHaveLength(1);
 		expect(radios.indexOf(picked[0]!)).toBe(1);

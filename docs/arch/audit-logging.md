@@ -70,7 +70,7 @@ log.audit(
 - `shared/audit/persisted.ts` — reconstructs chain order from `prevHash` linkage (timestamps are not assumed unique) and reports topology problems (forks, cycles, multiple/no roots, unreachable rows, head mismatch) plus hash/link failures
 - `scripts/audit-verify.ts` — offline hash-chain verifier run with `pnpm audit:verify`; loads all `AuditEvent` rows and the `AuditChainHead` row, then delegates to `verifyPersistedAuditChain()` in `shared/audit/persisted.ts`
 
-## Dashboard Activity Feed
+## Dashboard activity feed
 
 - `DASHBOARD_AUDIT_ACTIONS` controls which audit actions appear in the dashboard activity feed
 - Add new dashboard-visible actions to `guildAudit`; `DASHBOARD_AUDIT_ACTIONS` is derived from it

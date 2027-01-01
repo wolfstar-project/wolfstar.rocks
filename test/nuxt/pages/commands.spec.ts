@@ -98,7 +98,7 @@ describe("commands page", () => {
 		const wrapper = await mountPage();
 
 		expect(wrapper.text()).toContain("No commands available");
-		const retry = wrapper.findAll("button").find((button) => button.text() === "Try Again");
+		const retry = wrapper.findAll("button").find((button) => button.text() === "Try again");
 		await retry?.trigger("click");
 
 		expect(mockRefresh).toHaveBeenCalledOnce();

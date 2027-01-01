@@ -118,7 +118,7 @@ export const pwa: Partial<ModuleOptions> = {
 						type: "image/png",
 					},
 				],
-				name: "WolfStar Commands",
+				name: "WolfStar commands",
 				short_name: "Commands",
 				url: "/commands",
 			},

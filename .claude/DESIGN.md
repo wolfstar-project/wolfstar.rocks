@@ -586,10 +586,6 @@ Reusable `@utility` classes defined in `app/assets/css/utilities.css`. Prefer th
 
 | Utility                   | Description                                                          |
 | ------------------------- | -------------------------------------------------------------------- |
-| `gradient-text-hero`      | Pink-to-orange-to-WolfStar-Ember gradient as text fill               |
-| `gradient-text-cool`      | Blue-to-purple gradient text fill                                    |
-| `animate-shimmer`         | Looping shimmer animation (3s, ease-in-out)                          |
-| `btn-glow`                | Glow pseudo-element on hover; adapts to btn-primary/secondary/accent |
 | `card-glass`              | Frosted glass card with themed backdrop-filter                       |
 | `card-glass-soft`         | Lighter frosted glass variant                                        |
 | `card-glass-bordered`     | Frosted glass card with border                                       |

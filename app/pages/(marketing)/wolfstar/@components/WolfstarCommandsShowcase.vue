@@ -1,7 +1,7 @@
 <template>
 	<div class="mx-auto w-full max-w-250">
 		<div class="flex flex-col items-stretch gap-4">
-			<SurfaceCard padding="none" class="commands-showcase-card overflow-hidden shadow-glow">
+			<SurfaceCard padding="none" class="commands-showcase-card overflow-hidden">
 				<div class="showcase-discord-shell">
 					<DiscordChannelHeader
 						v-model:members-open="membersOpen"

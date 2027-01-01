@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import type { VerificationTrust } from "#shared/utils/verification";
 /**
- * The four trust levels of the trust check, from Not Trusted to Very Trusted,
+ * The four trust levels of the trust check, from Not trusted to Very trusted,
  * filled up to the member's and with the server's minimum marked.
  */
 defineProps<{

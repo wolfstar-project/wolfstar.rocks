@@ -94,7 +94,7 @@ describe("GuildVerificationQueue", () => {
 
 		const text = wrapper.text();
 		expect(text).toContain("@sunny.art");
-		expect(text).toContain("Not Trusted");
+		expect(text).toContain("Not trusted");
 		expect(text).toContain("created 5 days ago");
 		expect(text).toContain("Stopped by Fresh accounts");
 		expect(text).toContain("Stage Trust check");

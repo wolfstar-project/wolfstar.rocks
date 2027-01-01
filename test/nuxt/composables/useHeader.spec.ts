@@ -83,9 +83,9 @@ describe("useHeader", () => {
 		const { desktopLinks } = await setup();
 		const features = desktopLinks.value.find((l: any) => l.label === "Features");
 		expect(features?.children?.map((child: any) => child.label)).toEqual([
-			"Moderation Tools",
-			"Advanced Logging",
-			"Moderation Logs",
+			"Moderation tools",
+			"Advanced logging",
+			"Moderation logs",
 		]);
 	});
 

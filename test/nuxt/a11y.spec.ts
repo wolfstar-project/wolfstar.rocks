@@ -1101,7 +1101,7 @@ describe("component accessibility audits", () => {
 	describe("GuildSettingsSection", () => {
 		it("should have no accessibility violations with title", async () => {
 			const component = await mountSuspended(GuildSettingsSection, {
-				props: { title: "General Settings" },
+				props: { title: "General settings" },
 				slots: { default: "<p>Settings content</p>" },
 			});
 			const results = await runAxe(component);
@@ -1161,7 +1161,7 @@ describe("component accessibility audits", () => {
 					description: "Opens a moderation case when a member is banned by hand.",
 					modelValue: true,
 					name: "moderationTrackBans",
-					title: "Track Manual Bans",
+					title: "Track manual bans",
 				},
 			});
 			const results = await runAxe(component);
@@ -3340,7 +3340,7 @@ describe("component accessibility audits", () => {
 				const component = await mountSuspended(OauthStatusPanel, {
 					props: {
 						tone: "info",
-						title: "Signing You In",
+						title: "Signing you in",
 						loading: true,
 						icon: "ph:discord-logo-fill",
 					},

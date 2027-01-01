@@ -1039,7 +1039,7 @@
 				"title": ""
 			},
 			"excluded_channels": "",
-			"excluded_channels_help": "Canales omitidos por tipos específicos de registro.",
+			"excluded_channels_help": "Los mensajes y eventos de estos canales no se registran.",
 			"form_aria": "Formulario de configuración de canales",
 			"groups": {
 				"channels": "",
@@ -1053,13 +1053,12 @@
 			"ignore_dialog_title": "",
 			"ignored_count": "",
 			"logging_channels": "Canales de registro",
-			"logging_channels_help": "Elige dónde WolfStar publica cada tipo de registro.",
+			"logging_channels_help": "Deja un registro sin canal para desactivarlo.",
 			"module_hint": "",
 			"not_logged": "",
 			"nothing_ignored": "",
 			"routed_count": "",
 			"search_text_channels": "",
-			"subtitle": "Elige dónde publica WolfStar los registros y qué canales ignorar.",
 			"title": ""
 		},
 		"command_rules": {
@@ -1167,7 +1166,7 @@
 			"on": "",
 			"reset": "Restablecer",
 			"save_failed": "No se pudieron guardar los ajustes de comandos. {message}",
-			"subtitle": "Elige qué comandos activar o desactivar en tu servidor",
+			"subtitle": "Abre un comando para configurar sus reglas, en WolfStar y en Discord.",
 			"title": "Comandos"
 		},
 		"errors": {
@@ -1245,7 +1244,6 @@
 			"no_activity_yet": "",
 			"no_activity_yet_description": "",
 			"open_statistics": "",
-			"overview_subtitle": "",
 			"overview_title": "",
 			"recent_activity": "Actividad reciente",
 			"save_failed_message": "No se pudieron guardar los ajustes generales. {message}",
@@ -1691,7 +1689,6 @@
 			"staryl_subtitle": "",
 			"staryl_title": "",
 			"subscription_count": "",
-			"subtitle": "",
 			"summary_aria": "",
 			"title": "",
 			"toggle_aria": "",
@@ -2028,7 +2025,6 @@
 			"not_set": "",
 			"restricted": "Roles restringidos",
 			"restricted_help": "Roles aplicados cuando se utiliza un comando de restricción.",
-			"subtitle": "Configura los roles que WolfStar usa para moderación, permisos y automatización.",
 			"title": "Roles"
 		},
 		"save_failed": "Error al guardar",

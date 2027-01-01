@@ -3,18 +3,12 @@
 		<div class="home-cta relative overflow-hidden rounded-2xl px-6 py-14 sm:px-14 sm:py-16">
 			<IconsWolfstar class="home-cta-watermark" aria-hidden="true" />
 			<div class="relative flex flex-col items-center text-center">
-				<p class="mb-4 font-mono text-sm font-medium text-primary">
-					{{ ts("marketing.wolfstar.cta.eyebrow") }}
-				</p>
 				<h2
 					id="home-cta-heading"
 					class="max-w-190 text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
 				>
 					{{ ts("marketing.wolfstar.cta.title") }}
 				</h2>
-				<p class="mt-5 max-w-140 text-base leading-relaxed text-base-content/65">
-					{{ ts("marketing.wolfstar.cta.subtitle") }}
-				</p>
 				<div class="mt-7 flex flex-col gap-3 sm:flex-row">
 					<UButton
 						:to="inviteUrl"
@@ -54,7 +48,6 @@ const { ts } = useI18n();
 .home-cta {
 	background-color: var(--color-base-300);
 	border: 1px solid var(--home-border-subtle);
-	border-top: 3px solid var(--color-primary);
 }
 
 .home-cta-watermark {

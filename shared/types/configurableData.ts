@@ -26,34 +26,30 @@ export interface SettingEntry<Key extends keyof GuildData = keyof GuildData> {
 	description: string;
 }
 
-export namespace Roles {
-	interface RoleGroup {
-		group: "standard" | "restricted";
-	}
-
-	/** A setting that holds several roles. */
-	export interface ManyRole
-		extends SettingEntry<Extract<ListSettingKey, `roles${string}`>>, RoleGroup {
-		many: true;
-	}
-
-	/** A setting that holds one role, or nothing. */
-	export interface OneRole
-		extends SettingEntry<Extract<SingleSettingKey, `roles${string}`>>, RoleGroup {
-		many: false;
-	}
-
-	export type Role = ManyRole | OneRole;
+interface RoleGroup {
+	group: "standard" | "restricted";
 }
 
-export namespace DisableCommands {
-	export interface Command {
-		category: string;
+/** A setting that holds several roles. */
+export interface ManyRoleEntry
+	extends SettingEntry<Extract<ListSettingKey, `roles${string}`>>, RoleGroup {
+	many: true;
+}
 
-		description: string;
+/** A setting that holds one role, or nothing. */
+export interface OneRoleEntry
+	extends SettingEntry<Extract<SingleSettingKey, `roles${string}`>>, RoleGroup {
+	many: false;
+}
 
-		isEnabled: boolean;
+export type RoleEntry = ManyRoleEntry | OneRoleEntry;
 
-		name: string;
-	}
+export interface DisabledCommandEntry {
+	category: string;
+
+	description: string;
+
+	isEnabled: boolean;
+
+	name: string;
 }

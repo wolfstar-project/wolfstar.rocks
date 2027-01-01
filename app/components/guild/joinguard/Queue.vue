@@ -30,7 +30,7 @@
 				@click="filter = option.value"
 			>
 				{{ option.label }}
-				<span class="font-mono text-[0.6875rem] text-muted">{{ option.count }}</span>
+				<span class="text-[0.6875rem] text-muted tabular-nums">{{ option.count }}</span>
 			</button>
 		</div>
 
@@ -73,7 +73,7 @@
 					<span class="flex items-center gap-2.5">
 						<GuildLogsPill :tone="row.statusTone">{{ row.statusLabel }}</GuildLogsPill>
 						<time
-							class="font-mono text-xs whitespace-nowrap text-muted"
+							class="text-xs whitespace-nowrap text-muted tabular-nums"
 							:datetime="row.datetime"
 							:title="row.fullDate"
 						>
@@ -81,10 +81,14 @@
 						</time>
 					</span>
 				</div>
-				<p class="jg-row-indent text-[0.8125rem] leading-normal text-toned">
-					{{ ts("guild_settings.joinguard.queue.stopped_by") }}
-					<strong class="text-highlighted">{{ row.entry.ruleName }}</strong>
-					· {{ row.signals }}
+				<p
+					class="jg-row-indent flex flex-wrap gap-x-3 text-[0.8125rem] leading-normal text-toned"
+				>
+					<span>
+						{{ ts("guild_settings.joinguard.queue.stopped_by") }}
+						<strong class="text-highlighted">{{ row.entry.ruleName }}</strong>
+					</span>
+					<span class="text-muted">{{ row.signals }}</span>
 				</p>
 
 				<div
@@ -168,7 +172,7 @@
 							:placeholder="ts('guild_settings.joinguard.queue.reason_placeholder')"
 						/>
 						<template #hint>
-							<span class="font-mono text-xs text-muted">
+							<span class="text-xs text-muted tabular-nums">
 								{{
 									ts("guild_settings.joinguard.notices.count", {
 										count: kickReason.length,

@@ -4,11 +4,6 @@
 			<h2 class="text-xl font-bold tracking-[0.01em]">
 				{{ ts("guild_settings.general.overview_title") }}
 			</h2>
-			<p class="mt-1 text-[0.8125rem] leading-normal text-muted">
-				{{
-					ts("guild_settings.general.overview_subtitle", { name: guildData?.name ?? "" })
-				}}
-			</p>
 		</div>
 		<div class="flex shrink-0 items-center gap-1">
 			<ManaButton
@@ -34,7 +29,6 @@
 
 	<!-- Setup was skipped: it is offered again here, not in the admin's way. -->
 	<div v-if="setupSkipped" role="status" class="setup-resume">
-		<UIcon name="ic:round-star" class="size-5 shrink-0 text-primary" aria-hidden="true" />
 		<div class="min-w-0 grow basis-55">
 			<p class="text-sm font-bold">
 				{{ ts("guild_settings.setup.resume_title", { name: guildData?.name ?? "" }) }}
@@ -63,7 +57,7 @@
 				:class="{ 'stat-card--placeholder': stat.placeholder }"
 			>
 				<dt class="truncate text-xs font-semibold text-toned">{{ stat.label }}</dt>
-				<dd class="mt-1 font-mono text-xl font-bold tabular-nums">{{ stat.value }}</dd>
+				<dd class="mt-1 text-xl font-bold tabular-nums">{{ stat.value }}</dd>
 				<dd class="mt-0.5 min-h-4 text-xs" :class="stat.noteClass ?? 'text-muted'">
 					{{ stat.note }}
 				</dd>
@@ -77,7 +71,7 @@
 				<h3 :id="chartHeadingId" class="text-base font-semibold">
 					{{ ts("guild_settings.general.mod_actions_title") }}
 				</h3>
-				<span class="font-mono text-xs text-muted tabular-nums">
+				<span class="text-xs text-muted tabular-nums">
 					{{ ts("guild_settings.general.mod_actions_total", { count: moderationTotal }) }}
 				</span>
 			</div>
@@ -227,7 +221,7 @@
 					<tr v-for="entry in auditEntries" :key="entry.id">
 						<td class="activity-cell-date">
 							<time
-								class="font-mono text-xs whitespace-nowrap text-toned"
+								class="text-xs whitespace-nowrap text-toned tabular-nums"
 								:datetime="new Date(entry.timestamp).toISOString()"
 								:title="new Date(entry.timestamp).toLocaleString(timeLocale)"
 							>
@@ -549,9 +543,8 @@ async function onError(event: FormErrorEvent) {
 <style scoped>
 @reference "@/assets/css/main.css";
 
-/* The days under the bars and the counts over them, as the mockup sets them. */
+/* The days under the bars and the counts over them. */
 .activity-chart :deep(text) {
-	font-family: var(--font-mono);
 	font-size: 0.6875rem;
 }
 

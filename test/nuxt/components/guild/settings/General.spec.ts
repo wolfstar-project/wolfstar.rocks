@@ -345,7 +345,7 @@ describe("general guild settings", () => {
 			});
 		});
 
-		it("calls copy with server id and toast options when Copy Server ID is clicked", async () => {
+		it("calls copy with server id and toast options when Copy server ID is clicked", async () => {
 			const wrapper = await mountSuspended(General, {
 				props: { languages: ["en-US"] },
 			});
@@ -354,7 +354,7 @@ describe("general guild settings", () => {
 
 			const copyButton = wrapper
 				.findAll("button")
-				.find((b) => b.text().includes("Copy Server ID"));
+				.find((b) => b.text().includes("Copy server ID"));
 			expect(copyButton?.exists()).toBeTruthy();
 
 			await copyButton!.trigger("click");
@@ -364,11 +364,11 @@ describe("general guild settings", () => {
 				color: "success",
 				description: "The server ID has been copied to your clipboard.",
 				icon: "heroicons:check",
-				title: "Server ID Copied",
+				title: "Server ID copied",
 			});
 		});
 
-		it("shows Copied! label when copied is true", async () => {
+		it("shows the Copied label when copied is true", async () => {
 			mockCopied.value = true;
 
 			const wrapper = await mountSuspended(General, {
@@ -377,10 +377,10 @@ describe("general guild settings", () => {
 
 			await nextTick();
 
-			expect(wrapper.html()).toContain("Copied!");
+			expect(wrapper.html()).toContain("Copied");
 		});
 
-		it("renders Need Help? link pointing to support Discord", async () => {
+		it("renders Need help? link pointing to support Discord", async () => {
 			const wrapper = await mountSuspended(General, {
 				props: { languages: ["en-US"] },
 			});
@@ -388,7 +388,7 @@ describe("general guild settings", () => {
 			await nextTick();
 
 			const links = wrapper.findAll("a");
-			const helpLink = links.find((a) => a.text().includes("Need Help?"));
+			const helpLink = links.find((a) => a.text().includes("Need help?"));
 			expect(helpLink?.exists()).toBeTruthy();
 			expect(helpLink?.attributes("href")).toBe("https://discord.gg/gqAnRyUXG8");
 		});

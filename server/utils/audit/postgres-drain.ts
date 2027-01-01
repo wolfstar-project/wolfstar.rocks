@@ -1,7 +1,6 @@
-import type { Models } from "#server/database/prisma";
 import type { DrainContext, DrainFn } from "evlog";
 import { randomUUID } from "node:crypto";
-import { db, type Database } from "#server/database/prisma";
+import { type Models, db, type Database } from "#server/database/prisma";
 import { asTimestampString } from "#server/utils/timestamp-string";
 import { type AuditEnvelope, hashEnvelope } from "#shared/audit/envelope";
 

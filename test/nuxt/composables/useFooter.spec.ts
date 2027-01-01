@@ -58,10 +58,10 @@ describe("useFooter", () => {
 		expect(columns.value[2]!.children).toHaveLength(2);
 	});
 
-	it("should include Support Server in Community", async () => {
+	it("should include Support server in Community", async () => {
 		const { columns } = await setup();
 		const labels = columns.value[1]!.children!.map((c) => c.label);
-		expect(labels).toContain("Support Server");
+		expect(labels).toContain("Support server");
 	});
 
 	it("should include Terms of Use in Legal", async () => {

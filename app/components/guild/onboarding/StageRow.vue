@@ -22,17 +22,16 @@
 					{{ chip.text }}
 				</li>
 			</ul>
-			<p class="mt-2 font-mono text-xs text-muted">
-				{{
+			<p class="mt-2 flex flex-wrap gap-x-3 text-xs text-muted tabular-nums">
+				<span>{{
 					ts("guild_settings.onboarding.stages.stats", {
 						failed: counts.failed,
 						passed: counts.passed,
 					})
-				}}
-				<template v-if="counts.waiting > 0">
-					·
+				}}</span>
+				<span v-if="counts.waiting > 0">
 					{{ tc("guild_settings.onboarding.stages.stats_waiting", counts.waiting) }}
-				</template>
+				</span>
 			</p>
 		</div>
 		<div class="ob-actions">
@@ -146,7 +145,7 @@ const statusLabel = computed(() => ts(STATUS_KEYS[status]));
 }
 
 .ob-number {
-	@apply flex size-7 items-center justify-center rounded-full font-mono text-[0.8125rem] font-bold text-highlighted;
+	@apply flex size-7 items-center justify-center rounded-full text-[0.8125rem] font-bold text-highlighted tabular-nums;
 	background-color: var(--console-active);
 }
 

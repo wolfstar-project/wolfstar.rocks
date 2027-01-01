@@ -31,7 +31,7 @@
 				<article class="prose prose-lg max-w-none space-y-12">
 					<!-- Welcome Section -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Welcome to WolfStar Project
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -64,7 +64,7 @@
 
 					<!-- Information We Collect -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Information we collect
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -82,7 +82,7 @@
 
 					<!-- What Are Cookies -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							What are cookies?
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -94,7 +94,7 @@
 
 					<!-- What Cookies Do We Use -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							What cookies do we use?
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -176,9 +176,7 @@
 
 					<!-- Local Storage -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Local storage
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Local storage</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
 							In addition to cookies, the Site uses your browser's Local Storage. What
 							it keeps there stays on your device, is never sent to us as a cookie,
@@ -220,7 +218,7 @@
 
 					<!-- Managing Cookies -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Managing cookies
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -280,9 +278,7 @@
 
 					<!-- Analytics -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Analytics
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Analytics</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
 							Cloudflare, our hosting provider, keeps aggregated statistics about
 							traffic to the site, which we use to understand how it is used and to
@@ -293,7 +289,7 @@
 
 					<!-- Error Tracking -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Error tracking and monitoring
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -349,7 +345,7 @@
 
 					<!-- Authenticated Users -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Authenticated users
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -389,7 +385,7 @@
 
 					<!-- Data We Collect Automatically -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Data we collect automatically
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -438,7 +434,7 @@
 
 					<!-- Where Information is Processed -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Where information is processed
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -453,7 +449,7 @@
 
 					<!-- Our Use of Your Information -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Our use of your information
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -481,7 +477,7 @@
 
 					<!-- Legal Bases -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Our legal bases for handling of your personal data
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -543,7 +539,7 @@
 
 					<!-- Our Disclosure of Your Information -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Our disclosure of your information
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -592,7 +588,7 @@
 
 					<!-- Unsolicited Information -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Unsolicited information
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -607,9 +603,7 @@
 
 					<!-- Children -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Children
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Children</h2>
 						<p class="leading-relaxed text-base-content">
 							Our Services are for users age 13 and over and we do not knowingly
 							collect personal information from children under the age of 13. If you
@@ -631,7 +625,7 @@
 
 					<!-- Links to Other Websites -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Links to other web sites
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -647,9 +641,7 @@
 
 					<!-- Data Retention -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Data retention
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Data retention</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
 							We retain different types of data for different periods, based on the
 							purpose of collection and legal requirements:
@@ -728,9 +720,7 @@
 
 					<!-- Security -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Security
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Security</h2>
 						<p class="leading-relaxed text-base-content">
 							We take reasonable steps to protect the information provided via the
 							Services from loss, misuse, and unauthorized access, disclosure,
@@ -744,7 +734,7 @@
 
 					<!-- Your Data Rights and Choices -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Your data rights and choices
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -832,7 +822,7 @@
 
 					<!-- EEA Representative -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Who is WolfStar Project's EEA representative?
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -848,7 +838,7 @@
 
 					<!-- California Privacy Rights -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Your California Privacy Rights
 						</h2>
 						<p class="mb-4 leading-relaxed text-base-content">
@@ -907,7 +897,7 @@
 
 					<!-- Changes to Privacy Policy -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Changes to this Privacy Policy
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -923,9 +913,7 @@
 
 					<!-- Contact -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Contacting us
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Contacting us</h2>
 						<p class="leading-relaxed text-base-content">
 							Please also feel free to contact us if you have any questions about this
 							Privacy Policy or the information practices of the Services. You may

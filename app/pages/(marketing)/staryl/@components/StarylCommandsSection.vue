@@ -7,9 +7,7 @@
 		class="staryl-commands-section pb-24"
 	>
 		<SectionHeader
-			:eyebrow="ts('marketing.staryl.commands.eyebrow')"
 			:title="ts('marketing.staryl.commands.title')"
-			:description="ts('marketing.staryl.commands.description')"
 			heading-id="staryl-commands-heading"
 			align="start"
 			class="mb-10"

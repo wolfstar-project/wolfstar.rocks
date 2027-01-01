@@ -30,7 +30,7 @@
 					@click="selected = option.value"
 				>
 					{{ option.label }}
-					<span class="ma-filter-count">· {{ option.count }}</span>
+					<span class="ma-filter-count">{{ option.count }}</span>
 				</button>
 			</div>
 
@@ -227,7 +227,7 @@ watchEffect(() => {
 }
 
 .ma-filter {
-	@apply inline-flex h-7.5 cursor-pointer items-center gap-1 rounded-full bg-transparent px-3 text-[0.8125rem] font-semibold text-toned;
+	@apply inline-flex h-7.5 cursor-pointer items-center gap-1.5 rounded-full bg-transparent px-3 text-[0.8125rem] font-semibold text-toned;
 	border: 1px solid var(--console-border, var(--ink-400));
 	transition: background-color 150ms ease;
 }

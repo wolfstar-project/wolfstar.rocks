@@ -1097,7 +1097,7 @@ describe("component accessibility audits", () => {
 	describe("GuildSettingsSection", () => {
 		it("should have no accessibility violations with title", async () => {
 			const component = await mountSuspended(GuildSettingsSection, {
-				props: { title: "General Settings" },
+				props: { title: "General settings" },
 				slots: { default: "<p>Settings content</p>" },
 			});
 			const results = await runAxe(component);
@@ -1157,7 +1157,7 @@ describe("component accessibility audits", () => {
 					description: "Opens a moderation case when a member is banned by hand.",
 					modelValue: true,
 					name: "moderationTrackBans",
-					title: "Track Manual Bans",
+					title: "Track manual bans",
 				},
 			});
 			const results = await runAxe(component);
@@ -3107,7 +3107,6 @@ describe("component accessibility audits", () => {
 			it("should have no accessibility violations", async () => {
 				const component = await mountSuspended(SectionHeader, {
 					props: {
-						eyebrow: "Features",
 						title: "And more than moderation.",
 						description: "Every tool your moderation team needs.",
 						headingId: "home-features-heading",
@@ -3122,8 +3121,6 @@ describe("component accessibility audits", () => {
 			it("should have no accessibility violations", async () => {
 				const component = await mountSuspended(WolfstarHeroSection, {
 					props: {
-						buildTime: new Date("2024-06-01T12:00:00Z"),
-						buildVersion: "7.0.0",
 						inviteUrl,
 					},
 				});
@@ -3279,7 +3276,7 @@ describe("component accessibility audits", () => {
 				const component = await mountSuspended(OauthStatusPanel, {
 					props: {
 						tone: "info",
-						title: "Signing You In",
+						title: "Signing you in",
 						loading: true,
 						icon: "ph:discord-logo-fill",
 					},
@@ -3295,7 +3292,7 @@ describe("component accessibility audits", () => {
 				const component = await mountSuspended(OauthStatusPanel, {
 					props: {
 						tone: "success",
-						title: "Welcome redstar!",
+						title: "Welcome, redstar",
 						icon: "heroicons:check-circle",
 					},
 					slots: {

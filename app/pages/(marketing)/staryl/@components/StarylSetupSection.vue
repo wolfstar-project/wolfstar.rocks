@@ -10,11 +10,6 @@
 			class="grid grid-cols-1 items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(28rem,1.2fr)] lg:gap-20"
 		>
 			<div class="lg:sticky lg:top-28">
-				<p
-					class="mb-4 font-mono text-xs font-semibold tracking-(--home-ls-label) text-primary uppercase"
-				>
-					{{ ts("marketing.staryl.setup.eyebrow") }}
-				</p>
 				<h2
 					id="staryl-setup-heading"
 					class="text-4xl leading-[1.05] font-bold tracking-(--home-ls-tight) text-base-content md:text-5xl"
@@ -53,22 +48,12 @@
 
 			<!-- What the `/settings` menu holds (staryl, src/locales/en-US/commands/settings.json). -->
 			<div class="staryl-setup-index border-t">
-				<div class="staryl-setup-index-header">
-					<span class="font-mono text-xs tracking-(--home-ls-label) text-muted uppercase">
-						{{ ts("marketing.staryl.setup.index_label") }}
-					</span>
-				</div>
-				<ol>
-					<li v-for="(page, index) of pages" :key="page.title" class="staryl-setup-row">
-						<span class="staryl-setup-number">{{
-							String(index + 1).padStart(2, "0")
-						}}</span>
-						<div>
-							<h3>{{ page.title }}</h3>
-							<p>{{ page.body }}</p>
-						</div>
+				<ul :aria-label="ts('marketing.staryl.setup.index_label')">
+					<li v-for="page of pages" :key="page.title" class="staryl-setup-row">
+						<h3>{{ page.title }}</h3>
+						<p>{{ page.body }}</p>
 					</li>
-				</ol>
+				</ul>
 			</div>
 		</div>
 	</Section>
@@ -111,18 +96,9 @@ const pages = computed(() => [
 	border-color: var(--home-border-subtle);
 }
 
-.staryl-setup-index-header {
-	@apply flex items-center justify-between border-b py-4;
-	border-color: var(--home-border-subtle);
-}
-
 .staryl-setup-row {
-	@apply grid grid-cols-[2.5rem_1fr] gap-4 border-b py-7 sm:grid-cols-[3.5rem_1fr] sm:gap-6;
+	@apply border-b py-7;
 	border-color: var(--home-border-subtle);
-}
-
-.staryl-setup-number {
-	@apply pt-1 font-mono text-xs text-primary;
 }
 
 .staryl-setup-row h3 {

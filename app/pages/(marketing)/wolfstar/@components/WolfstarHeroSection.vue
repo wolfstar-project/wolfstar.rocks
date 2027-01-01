@@ -10,7 +10,7 @@
 				<div class="max-w-190 animate-fade-in-up-safe">
 					<AppLogoMark class="mb-8 h-18 w-auto text-base-content md:h-20" />
 
-					<p class="home-hero-kicker mb-6 font-mono text-sm font-medium text-primary">
+					<p class="mb-6 text-sm font-medium text-muted">
 						{{ ts("marketing.wolfstar.hero.kicker") }}
 					</p>
 
@@ -39,21 +39,12 @@
 							color="neutral"
 							variant="outline"
 							class="hero-outline-btn justify-center sm:min-w-48"
-							trailing-icon="ph:arrow-down"
 						>
 							{{ ts("marketing.wolfstar.hero.see_work") }}
 						</UButton>
 					</div>
 
 					<p class="mt-6 text-sm text-muted">
-						{{ ts("marketing.wolfstar.hero.release", { version: buildVersion }) }} ·
-						<NuxtTime
-							:datetime="buildTime"
-							month="short"
-							day="numeric"
-							year="numeric"
-						/>
-						·
 						<NuxtLink
 							to="https://github.com/wolfstar-project/wolfstar.rocks"
 							target="_blank"
@@ -69,14 +60,6 @@
 					class="home-hero-brief animate-fade-in-up-safe [animation-delay:0.08s]"
 					:aria-label="ts('marketing.wolfstar.hero.brief_aria')"
 				>
-					<div class="home-hero-brief-header">
-						<IconsWolfstar class="size-11 text-primary" aria-hidden="true" />
-						<span
-							class="font-mono text-xs tracking-(--home-ls-label) text-muted uppercase"
-						>
-							{{ ts("marketing.wolfstar.hero.brief_label") }}
-						</span>
-					</div>
 					<dl>
 						<div class="home-hero-brief-row">
 							<dt>{{ ts("marketing.wolfstar.hero.automod_term") }}</dt>
@@ -98,9 +81,7 @@
 </template>
 
 <script setup lang="ts">
-const { buildTime, buildVersion, inviteUrl } = defineProps<{
-	buildTime: Date;
-	buildVersion: string;
+const { inviteUrl } = defineProps<{
 	inviteUrl: string;
 }>();
 
@@ -120,38 +101,27 @@ const { ts } = useI18n();
 	@apply text-lg leading-relaxed font-normal text-base-content/70 md:text-xl;
 }
 
-.home-hero-kicker::before {
-	display: inline-block;
-	width: 2.5rem;
-	height: 1px;
-	margin-right: 0.75rem;
-	vertical-align: middle;
-	background: currentColor;
-	content: "";
-}
-
 .hero-outline-btn {
 	border-color: oklch(from var(--color-base-content) l c h / 0.2);
 	color: var(--color-base-content);
 }
 
 .home-hero-brief {
-	@apply rounded-xl p-7 shadow-lg;
+	@apply rounded-xl px-7 py-2 shadow-lg;
 	background-color: var(--color-base-300);
 	border: 1px solid var(--home-border-subtle);
 }
 
-.home-hero-brief-header {
-	@apply flex items-center gap-4 pb-5;
+.home-hero-brief-row {
+	@apply grid gap-2 py-5 sm:grid-cols-[6.5rem_1fr];
 }
 
-.home-hero-brief-row {
-	@apply grid gap-2 border-t py-5 sm:grid-cols-[6.5rem_1fr];
-	border-color: var(--home-border-subtle);
+.home-hero-brief-row + .home-hero-brief-row {
+	border-top: 1px solid var(--home-border-subtle);
 }
 
 .home-hero-brief-row dt {
-	@apply font-mono text-sm font-semibold text-primary;
+	@apply text-base font-semibold text-base-content;
 }
 
 .home-hero-brief-row dd {

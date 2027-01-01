@@ -2,9 +2,9 @@
 	"$schema": "../../schemas/dashboard.schema.json",
 	"dashboard": {
 		"access_denied_description": "You don't have permission to access this server's dashboard.",
-		"access_denied_title": "Access Denied",
+		"access_denied_title": "Access denied",
 		"changes_reset_description": "All changes have been reverted to the last saved state.",
-		"changes_reset_title": "Changes Reset",
+		"changes_reset_title": "Changes reset",
 		"coming_soon": {
 			"badge": "Coming soon",
 			"body": "{name} already works in the bot. Its settings will be editable here in a later update.",
@@ -12,7 +12,7 @@
 			"stat_automod_hits": "AutoMod hits",
 			"title": "Not available yet"
 		},
-		"discard_changes": "Discard Changes",
+		"discard_changes": "Discard changes",
 		"dm": {
 			"actions": "Message actions",
 			"app_invite": "Invite {name}",
@@ -36,7 +36,7 @@
 			"reactions": "Reactions",
 			"search": "Find a conversation",
 			"staryl_intro": "Staryl has not sent anything here yet.",
-			"title": "Direct Messages",
+			"title": "Direct messages",
 			"unread": "{count} unread messages",
 			"wolfstar_intro": "Posts from WolfStar's announcement channel land here.",
 			"zoom_close": "Close the image",
@@ -47,7 +47,7 @@
 		"error_aria": "Error loading dashboard",
 		"error_fallback": "Something went wrong while loading the dashboard. Please try again, or contact support if the problem continues.",
 		"error_forbidden": "You don't have permission to access this server's dashboard. Make sure you have the Manage Server permission and try again.",
-		"error_title": "Error Loading Dashboard",
+		"error_title": "Error loading dashboard",
 		"invalid_guild_fix": "Please check the URL and ensure the server ID is correct.",
 		"invalid_guild_message": "The provided server ID is not valid.",
 		"invalid_guild_why": "Server IDs must be 17-19 digit numbers.",
@@ -197,7 +197,7 @@
 			"roles": "Roles",
 			"social": "Social",
 			"statistics": "Statistics",
-			"support_server": "Support Server"
+			"support_server": "Support server"
 		},
 		"build_commit": "Commit {commit} on GitHub",
 		"nav_aria": "Server settings",
@@ -225,19 +225,19 @@
 			"empty": "No servers you can manage yet. You need the Manage Server permission on a server to set WolfStar up there.",
 			"error": "Your servers could not be loaded. Check your connection and try again."
 		},
-		"reset_changes": "Reset Changes",
-		"save_changes": "Save Changes",
+		"reset_changes": "Reset changes",
+		"save_changes": "Save changes",
 		"server_rail_add": "Add WolfStar to another server",
 		"server_rail_aria": "Your servers",
 		"settings_saved_description": "Your server settings have been saved.",
-		"settings_saved_title": "Settings Saved",
-		"stay_on_page": "Stay on Page",
+		"settings_saved_title": "Settings saved",
+		"stay_on_page": "Stay on page",
 		"unauthorized_description": "Your session has expired or you are not authorized. Please sign in again to access the dashboard.",
 		"unauthorized_title": "Unauthorized",
 		"unsaved_bar": "Careful, you have unsaved changes.",
 		"unsaved_description": "You have unsaved changes that will be lost if you leave this page.",
 		"status_saved": "All changes saved",
-		"unsaved_title": "Unsaved Changes",
+		"unsaved_title": "Unsaved changes",
 		"update_failed_fix": "Please try again later. If the issue persists, contact support.",
 		"update_failed_message": "Failed to update server settings",
 		"update_failed_why": "Something went wrong while saving your settings.",
@@ -292,7 +292,7 @@
 			"staff_note_hint": "Only moderators see this note. The member is never told."
 		},
 		"edit": {
-			"action": "Edit Case",
+			"action": "Edit case",
 			"done": "The case was updated.",
 			"duration": "Duration",
 			"duration_hint": "Now: {current}. Leave it empty to keep it, write 0 to remove it, or write a new one such as 2h or 3d.",
@@ -440,7 +440,6 @@
 			"failure": "Failed",
 			"success": "Success"
 		},
-		"page_subtitle": "Every record WolfStar keeps for this server, in one place.",
 		"page_title": "Logs",
 		"permanent": "Permanent",
 		"refresh_activity": "Refresh activity log",
@@ -454,7 +453,7 @@
 		"status_all": "All results",
 		"status_failed": "Failed",
 		"status_success": "Success",
-		"tab_activity": "Dashboard Activity",
+		"tab_activity": "Dashboard activity",
 		"tab_commands": "Commands",
 		"tabs_aria": "Log type",
 		"undo_action": "Undo {action}",
@@ -462,9 +461,9 @@
 	},
 	"guild_manage": {
 		"commands_unavailable_description": "Couldn't load the command list. Try refreshing.",
-		"commands_unavailable_title": "Commands Unavailable",
+		"commands_unavailable_title": "Commands unavailable",
 		"general": "General",
 		"languages_unavailable_description": "Couldn't load the language list. Try refreshing.",
-		"languages_unavailable_title": "Languages Unavailable"
+		"languages_unavailable_title": "Languages unavailable"
 	}
 }

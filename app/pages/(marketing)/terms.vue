@@ -31,9 +31,7 @@
 				<article class="prose prose-lg max-w-none space-y-12">
 					<!-- Terms -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Terms
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Terms</h2>
 						<p class="leading-relaxed text-base-content">
 							By accessing this service, accessible through the
 							<NuxtLink
@@ -53,9 +51,7 @@
 
 					<!-- Use License -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Use License
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Use License</h2>
 						<p class="mb-3 leading-relaxed text-base-content">
 							To view what license applies to the Service please consult their
 							respective LICENSE documents:
@@ -75,9 +71,7 @@
 
 					<!-- Disclaimer -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Disclaimer
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Disclaimer</h2>
 						<p class="leading-relaxed text-base-content">
 							All the materials in the Service is provided "as is". WolfStar Project
 							makes no warranties, may it be expressed or implied, therefore negates
@@ -90,9 +84,7 @@
 
 					<!-- Limitations -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Limitations
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Limitations</h2>
 						<p class="leading-relaxed text-base-content">
 							WolfStar Project or its suppliers will not be hold accountable for any
 							damages that will arise with the use or inability to use the materials
@@ -106,7 +98,7 @@
 
 					<!-- Revisions and Errata -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Revisions and errata
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -121,9 +113,7 @@
 
 					<!-- Links -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Links
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Links</h2>
 						<p class="leading-relaxed text-base-content">
 							WolfStar Project has not reviewed all of the sites linked to its Service
 							and is not responsible for the contents of any such linked site. The
@@ -134,7 +124,7 @@
 
 					<!-- Terms of Service Modifications -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
+						<h2 class="mb-4 text-xl font-semibold text-base-content">
 							Terms of Service modifications
 						</h2>
 						<p class="leading-relaxed text-base-content">
@@ -146,9 +136,7 @@
 
 					<!-- Your Privacy -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Your Privacy
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Your Privacy</h2>
 						<p class="leading-relaxed text-base-content">
 							Please read our
 							<NuxtLink to="/privacy" class="underline hover:opacity-70"
@@ -159,9 +147,7 @@
 
 					<!-- Governing Law -->
 					<section>
-						<h2 class="mb-4 text-lg tracking-wider text-base-content/60 uppercase">
-							Governing law
-						</h2>
+						<h2 class="mb-4 text-xl font-semibold text-base-content">Governing law</h2>
 						<p class="leading-relaxed text-base-content">
 							Any claim related to WolfStar Project's Service shall be governed by the
 							laws of Italy without regards to its conflict of law provisions.

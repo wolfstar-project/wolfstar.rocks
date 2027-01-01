@@ -1,7 +1,7 @@
 <template>
 	<div class="mx-auto w-full max-w-250">
 		<div class="flex flex-col items-stretch gap-4">
-			<SurfaceCard padding="none" class="commands-showcase-card overflow-hidden shadow-glow">
+			<SurfaceCard padding="none" class="commands-showcase-card overflow-hidden">
 				<div class="showcase-discord-shell">
 					<DiscordChannelHeader
 						v-model:members-open="membersOpen"
@@ -100,8 +100,7 @@
 												/>{{ " " }}{{ moderationReply.before
 												}}<code class="showcase-inline-code">{{
 													activeDisplayCommand.target
-												}}</code
-												>{{ moderationReply.after }}<br />{{
+												}}</code>{{ moderationReply.after }}<br />{{
 													ts(
 														"marketing.wolfstar.fixtures.reply_moderation_reason",
 														{
@@ -286,8 +285,7 @@
 														/>{{ " " }}{{ settingsExpires.before
 														}}<span class="showcase-timestamp">{{
 															activeDisplayCommand.expiresTime
-														}}</span
-														>{{ settingsExpires.after }}
+														}}</span>{{ settingsExpires.after }}
 													</p>
 												</DiscordV2Container>
 											</div>

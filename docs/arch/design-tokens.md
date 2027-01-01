@@ -46,5 +46,4 @@ Prefer these semantic classes before reaching for palette colors:
 | Muted / subdued text | `text-muted`                                           |
 | Success indicator    | `bg-success`, `text-success`                           |
 | Error state          | `text-error`, `border-error`                           |
-| Gradient hero text   | `gradient-text-hero`, `gradient-text-cool`             |
 | Card surfaces        | `card-glass`, `card-glass-soft`, `card-glass-bordered` |

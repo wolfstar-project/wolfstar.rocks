@@ -1,5 +1,6 @@
 import {
 	WolfstarCommandsSection,
+	WolfstarDashboardSection,
 	WolfstarCommandsShowcase,
 	StarylCommandsShowcase,
 	StarylHeroSection,
@@ -73,7 +74,7 @@ describe("component SSR rendering", () => {
 					props: {
 						name: "mod-commands",
 						type: "text",
-						topic: "WolfStar moderation commands — try a slash command below.",
+						topic: "WolfStar moderation commands. Try a slash command below.",
 						searchPlaceholder: "Search",
 						onlineCount: 19,
 						notificationCount: 48,
@@ -83,7 +84,7 @@ describe("component SSR rendering", () => {
 				expect(wrapper.find("div.discord-channel-header").exists()).toBe(true);
 				expect(wrapper.text()).toContain("mod-commands");
 				expect(wrapper.text()).toContain(
-					"WolfStar moderation commands — try a slash command below.",
+					"WolfStar moderation commands. Try a slash command below.",
 				);
 				expect(wrapper.text()).toContain("Search");
 				// The search, the back control and the other actions are decoration.
@@ -147,13 +148,13 @@ describe("component SSR rendering", () => {
 						channelName: "mod-commands",
 						date: "July 16, 2026",
 						dateTime: "2026-07-16",
-						topic: "WolfStar moderation commands — try a slash command below.",
+						topic: "WolfStar moderation commands. Try a slash command below.",
 					},
 				});
 
 				expect(wrapper.text()).toContain("Welcome to #mod-commands!");
 				expect(wrapper.text()).toContain(
-					"This is the start of the #mod-commands channel. WolfStar moderation commands — try a slash command below.",
+					"This is the start of the #mod-commands channel. WolfStar moderation commands. Try a slash command below.",
 				);
 				// The showcase cannot edit the channel: the action is decoration, out of the tab order.
 				const hidden = wrapper
@@ -832,12 +833,12 @@ describe("component SSR rendering", () => {
 	describe("GuildSettingsSection", () => {
 		it("renders heading with title prop", async () => {
 			const wrapper = await mountSuspended(GuildSettingsSection, {
-				props: { title: "General Settings" },
+				props: { title: "General settings" },
 				slots: { default: "<p>Settings content</p>" },
 			});
 			const heading = wrapper.find("h2");
 			expect(heading.exists()).toBe(true);
-			expect(heading.text()).toBe("General Settings");
+			expect(heading.text()).toBe("General settings");
 			expect(wrapper.text()).toContain("Settings content");
 		});
 
@@ -873,7 +874,7 @@ describe("component SSR rendering", () => {
 		it("renders section header in full section mode", async () => {
 			const wrapper = await mountSuspended(WolfstarCommandsSection);
 
-			expect(wrapper.text()).toContain("The demo below behaves like Discord.");
+			expect(wrapper.text()).toContain("Try WolfStar’s commands.");
 			expect(wrapper.find("#home-commands-heading").exists()).toBe(true);
 		});
 	});
@@ -889,9 +890,9 @@ describe("component SSR rendering", () => {
 				},
 			});
 
-			expect(hero.text().replace(/\s+/g, " ")).toContain(
-				"Release v1.0.0 · Oct 28, 2026 · View source",
-			);
+			expect(hero.text()).toContain("Release v1.0.0");
+			expect(hero.get("time").text()).toBe("Oct 28, 2026");
+			expect(hero.text()).toContain("View source");
 		});
 
 		// GitHub could not be reached at build time.
@@ -911,8 +912,6 @@ describe("component SSR rendering", () => {
 		it("renders a specific hero proposition and product evidence on SSR", async () => {
 			const hero = await mountSuspended(WolfstarHeroSection, {
 				props: {
-					buildTime: new Date("2026-08-06T12:00:00Z"),
-					buildVersion: "7.0.0",
 					inviteUrl: "https://discord.com/oauth2/authorize?client_id=test",
 				},
 			});
@@ -929,6 +928,22 @@ describe("component SSR rendering", () => {
 			expect(proof.find("a[href='#moderation-tools']").exists()).toBe(true);
 			expect(proof.find("a[href='#advanced-logging']").exists()).toBe(true);
 			expect(proof.find("a[href='#dashboard']").exists()).toBe(true);
+		});
+	});
+
+	describe("Dashboard section", () => {
+		it("starts with every view open and closes one without the others", async () => {
+			const wrapper = await mountSuspended(WolfstarDashboardSection);
+			const triggers = wrapper.findAll("button[aria-expanded]");
+			const expanded = () => triggers.map((trigger) => trigger.attributes("aria-expanded"));
+
+			expect(expanded()).toStrictEqual(["true", "true", "true", "true"]);
+			// The rows stay reachable by heading for a screen reader.
+			expect(wrapper.findAll("h3 > button[aria-expanded]")).toHaveLength(4);
+
+			await triggers[1]!.trigger("click");
+
+			expect(expanded()).toStrictEqual(["true", "false", "true", "true"]);
 		});
 	});
 
@@ -951,7 +966,7 @@ describe("component SSR rendering", () => {
 			expect(wrapper.find(".showcase-discord-main").exists()).toBe(true);
 			expect(wrapper.find(".discord-channel-welcome").exists()).toBe(true);
 			expect(wrapper.text()).toContain(
-				"This is the start of the #mod-commands channel. WolfStar moderation commands — try a slash command below.",
+				"This is the start of the #mod-commands channel. WolfStar moderation commands. Try a slash command below.",
 			);
 			// The phone's header first (Mana's NavigatorHeader), then the desktop one.
 			const channelHeaders = wrapper.findAll(".discord-channel-header");
@@ -960,7 +975,7 @@ describe("component SSR rendering", () => {
 			const channelHeader = channelHeaders[1];
 			if (!channelHeader) throw new Error("expected the desktop header");
 			expect(channelHeader.text()).toContain(
-				"WolfStar moderation commands — try a slash command below.",
+				"WolfStar moderation commands. Try a slash command below.",
 			);
 			expect(channelHeader.text()).toContain("Search WolfStar HQ");
 			expect(wrapper.find(".discord-chat-messages[role='log']").exists()).toBe(true);
@@ -1156,7 +1171,7 @@ describe("component SSR rendering", () => {
 				wrapper.find(".showcase-desktop-command-response .discord-embed").text(),
 			).toMatch(/Created case 5\s*\|\s*baddie\./);
 			expect(wrapper.text()).toContain(
-				"This is the start of the #mod-commands channel. WolfStar moderation commands — try a slash command below.",
+				"This is the start of the #mod-commands channel. WolfStar moderation commands. Try a slash command below.",
 			);
 		});
 

@@ -1,8 +1,5 @@
 <template>
-	<DashboardPageHeader
-		:title="ts('guild_settings.roles.title')"
-		:description="ts('guild_settings.roles.subtitle')"
-	/>
+	<DashboardPageHeader :title="ts('guild_settings.roles.title')" />
 
 	<GuildSettingsForm
 		:state="state"
@@ -61,14 +58,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Roles } from "#shared/types";
+import type { ManyRoleEntry, OneRoleEntry, RoleEntry } from "#shared/types";
 
 const { ts } = useI18n();
 const { translateEntry } = useSettingsEntryI18n();
 const { guildData } = useGuildData();
 
-const isManyRole = (role: Roles.Role): role is Roles.ManyRole => role.many;
-const isOneRole = (role: Roles.Role): role is Roles.OneRole => !role.many;
+const isManyRole = (role: RoleEntry): role is ManyRoleEntry => role.many;
+const isOneRole = (role: RoleEntry): role is OneRoleEntry => !role.many;
 
 const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	one: ConfigurableRoles.filter(isOneRole).map((role) => role.key),

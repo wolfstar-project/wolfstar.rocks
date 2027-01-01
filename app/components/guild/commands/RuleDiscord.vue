@@ -46,7 +46,7 @@
 
 		<div v-else-if="state.kind === 'registered' && hasDetails" class="rule-discord-details">
 			<template v-if="on">
-				<span class="font-mono text-xs text-muted">
+				<span class="text-xs text-muted tabular-nums">
 					{{
 						ts("guild_settings.command_rules.discord.count", {
 							count,

@@ -440,7 +440,6 @@
 			"failure": "Error",
 			"success": "Éxito"
 		},
-		"page_subtitle": "Todos los registros que WolfStar guarda para este servidor, en un solo lugar.",
 		"page_title": "Registros",
 		"permanent": "Permanente",
 		"refresh_activity": "Actualizar registro de actividad",

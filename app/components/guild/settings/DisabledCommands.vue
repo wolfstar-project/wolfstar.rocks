@@ -67,7 +67,7 @@
 							<span class="truncate text-[1.0625rem] font-medium">{{
 								category
 							}}</span>
-							<span class="ml-auto font-mono text-xs text-muted">
+							<span class="ml-auto text-xs text-muted tabular-nums">
 								{{
 									ts("guild_settings.commands.enabled_count", {
 										enabled: enabledIn(category),
@@ -232,7 +232,7 @@
 
 <script setup lang="ts">
 import type { GuildData } from "#server/database";
-import type { DisableCommands } from "#shared/types";
+import type { DisabledCommandEntry } from "#shared/types";
 import type { CommandRuleSaved } from "#shared/utils/command-rules";
 import type { FormErrorEvent } from "@nuxt/ui";
 import type * as v from "valibot";
@@ -295,7 +295,7 @@ function createDefaultState(
 	cmdList: DisableableCommand[],
 	disabledCommands: string[] | undefined,
 ): Schema {
-	const result: Record<string, DisableCommands.Command> = {};
+	const result: Record<string, DisabledCommandEntry> = {};
 
 	for (const command of cmdList) {
 		result[command.name] = {

@@ -8,8 +8,8 @@
 			"empty_description": "Try adjusting your search or browse other categories.",
 			"empty_title": "No commands found",
 			"examples": "Examples",
-			"explained_usage": "Explained Usage",
-			"extended_help": "Extended Help",
+			"explained_usage": "Explained usage",
+			"extended_help": "Extended help",
 			"guarded": "Cannot be disabled",
 			"loading": "Loading commands",
 			"no_description": "No description yet",
@@ -17,7 +17,7 @@
 			"permission_administrator": "Administrators only",
 			"permission_moderator": "Moderators & admins only",
 			"permission_staff": "Staff only",
-			"possible_formats": "Possible Formats",
+			"possible_formats": "Possible formats",
 			"properties_label": "Command properties",
 			"refresh": "Refresh",
 			"refresh_label": "Refresh commands list",
@@ -28,19 +28,14 @@
 			"search_label": "Search for commands by name or description",
 			"search_placeholder": "Search commands...",
 			"server_only": "Server only",
-			"subtitle_highlight": "Powerful moderation",
-			"subtitle_lead": "Browse and search through all available bot commands.",
-			"subtitle_tail": "at your fingertips.",
-			"title": "WolfStar Commands",
-			"try_again": "Try Again",
+			"title": "WolfStar commands",
+			"try_again": "Try again",
 			"unavailable_description": "Couldn't load commands right now. Try refreshing.",
 			"unavailable_title": "No commands available",
-			"usage": "Command Usage"
+			"usage": "Command usage"
 		},
 		"other_apps": {
-			"also_from": "Also from WolfStar Project",
 			"explore": "Explore {app}",
-			"eyebrow": "Other Apps",
 			"invite": "Invite {app}",
 			"logo_alt": "{app} logo",
 			"staryl_description": "Staryl brings Twitch, feed, and social account notifications into Discord.",
@@ -49,28 +44,21 @@
 		},
 		"staryl": {
 			"commands": {
-				"description": "Use Staryl’s commands to send Twitch, feed, and social account notifications to the right channel.",
-				"eyebrow": "Command flow preview",
-				"title": "Configure notifications with Staryl."
+				"title": "Try Staryl’s commands."
 			},
 			"cta": {
 				"ask_in_support": "Ask in support",
-				"eyebrow": "Staryl for Discord",
 				"invite": "Invite Staryl",
-				"subtitle": "Invite Staryl now, or join the support server if you want to ask a question first.",
 				"title": "Bring your streamers, feeds, and accounts into your server."
 			},
 			"features": {
 				"command_hint": "With {command}",
 				"description": "A live alert with the stream's title, game and preview, an offline note in your own words, a card for each new article or post, and a test whenever you want to check the channel.",
-				"eyebrow": "What lands in the channel",
 				"feed_body": "An RSS or Atom subscription posts each new item. The title links to the item, above its summary and a button to read it. Keywords choose which items reach the channel.",
 				"feed_title": "New article",
 				"live_body": "The stream's title links to the channel, next to the game and its box art, above a preview of the stream and a button to watch.",
 				"live_title": "Going live",
 				"next": "Next notification",
-				"notifications_description": "Each subscription sends one streamer, feed, or account to one channel. Pick a kind to see what lands there.",
-				"notifications_title": "Notifications",
 				"offline_body": "An offline subscription posts the message you wrote for it, with the time the stream ended. Offline subscriptions need that message.",
 				"offline_message": "Stella's stream is over, thanks for watching!",
 				"offline_title": "Stream over",
@@ -88,7 +76,6 @@
 			},
 			"hero": {
 				"brief_aria": "Staryl capability summary",
-				"brief_label": "What your server gets",
 				"invite": "Invite Staryl",
 				"kicker": "Open-source social notifications",
 				"release": "Release v{version}",
@@ -125,7 +112,6 @@
 				"watch": "Watch Stream"
 			},
 			"proof": {
-				"eyebrow": "What Staryl does",
 				"step_1_body": "Choose a Twitch streamer, a YouTube channel, an RSS or Atom feed, or a Bluesky or Mastodon account.",
 				"step_1_title": "Pick the source",
 				"step_2_body": "Each subscription sends its updates to one channel, with its own message. Feeds and accounts can also filter by keyword.",
@@ -139,7 +125,6 @@
 				"title": "Staryl"
 			},
 			"setup": {
-				"eyebrow": "No dashboard needed",
 				"general_body": "How many notifications the server has, and where to go next.",
 				"general_title": "General",
 				"index_label": "The /settings menu",
@@ -184,11 +169,10 @@
 		"wolfstar": {
 			"commands": {
 				"description": "Type a slash command, move through autocomplete with the keyboard, and submit it to see WolfStar’s response.",
-				"eyebrow": "Try the command flow",
-				"title": "The demo below behaves like Discord."
+				"title": "Try WolfStar’s commands."
 			},
 			"commands_showcase": {
-				"channel_topic": "WolfStar moderation commands — try a slash command below.",
+				"channel_topic": "WolfStar moderation commands. Try a slash command below.",
 				"composer_placeholder": "Message #{channel}",
 				"mock_catbot_cat": "Send a random cat picture.",
 				"mock_dyno_modlogs": "View moderation logs for a member.",
@@ -202,14 +186,11 @@
 			},
 			"cta": {
 				"ask_in_support": "Ask in support",
-				"eyebrow": "WolfStar for Discord",
 				"invite": "Invite WolfStar",
-				"subtitle": "Invite WolfStar now, or join the support server if you want to ask a question first.",
 				"title": "Put the rules and the record in one place."
 			},
 			"dashboard": {
 				"browse_commands": "Browse commands",
-				"eyebrow": "Dashboard",
 				"index_label": "Inside the dashboard",
 				"row_1_body": "General behavior, channels, roles, events, and command access.",
 				"row_1_title": "Server settings",
@@ -221,8 +202,7 @@
 				"row_4_title": "Settings activity",
 				"sign_in": "Sign in to dashboard",
 				"subtitle": "Sign in with Discord, choose a server you manage, and configure WolfStar without editing files or memorizing setup commands.",
-				"title": "The control room is part of the product.",
-				"views_count": "04 views"
+				"title": "The control room is part of the product."
 			},
 			"fixtures": {
 				"action_ban": "Ban",
@@ -345,21 +325,18 @@
 				"automod_term": "AutoMod",
 				"automod_value": "Configurable message filters and escalation rules",
 				"brief_aria": "WolfStar capability summary",
-				"brief_label": "What your team gets",
 				"dashboard_term": "Dashboard",
 				"dashboard_value": "Roles, channels, events, commands, and filters",
 				"history_term": "History",
 				"history_value": "Moderation, command, and settings activity",
 				"invite": "Invite WolfStar",
 				"kicker": "Open-source Discord moderation",
-				"release": "Release v{version}",
 				"see_work": "See WolfStar work",
 				"subtitle": "WolfStar filters disruptive messages, records moderation and command history, and gives your team one place to manage server settings.",
 				"title": "Moderation, with a paper trail.",
 				"view_source": "View source"
 			},
 			"proof": {
-				"eyebrow": "What WolfStar does",
 				"step_1_body": "Choose which messages WolfStar should catch, what happens to the message, and when repeated infractions become a warning, timeout, kick, or ban.",
 				"step_1_cta": "Test an AutoMod rule",
 				"step_1_title": "Set the rule",
@@ -377,12 +354,9 @@
 			},
 			"showcase": {
 				"act_on": "WolfStar can act on {subject}",
-				"action_alert_body": "send a message notifying the user of their infraction.",
-				"action_alert_label": "Alert the user:",
-				"action_delete_body": "delete the message that triggered the infraction, keeping your channels clean.",
-				"action_delete_label": "Delete the message:",
-				"action_log_body": "send a message to the moderation log channel for moderators to see.",
-				"action_log_label": "Post moderation log:",
+				"action_alert_label": "Alert the user",
+				"action_delete_label": "Delete the message",
+				"action_log_label": "Post moderation log",
 				"alert": "Dear {user}, {reason}",
 				"automod_actions_intro": "For each infraction, WolfStar can:",
 				"automod_attachments_alert": "file attachments aren't allowed in this channel.",
@@ -430,14 +404,9 @@
 				"escalation_intro": "Repeated infractions can trigger a separate escalation rule:",
 				"escalation_threshold_body": "choose how many infractions within a time window trigger the action.",
 				"escalation_threshold_label": "Set the threshold:",
-				"feature_automod_description": "Move through real filter examples and see the message, response, and escalation controls together.",
 				"feature_automod_title": "Configure the rule before it fires",
-				"feature_logging_description": "Choose which server events reach Discord, then search moderation, command, and settings history in the dashboard.",
 				"feature_logging_title": "Keep live events and reviewable history",
-				"feature_moderation_description": "Every moderation action keeps the details your team needs to review it.",
 				"feature_moderation_title": "Every action keeps its context.",
-				"header_description": "Use the controls to inspect the same moderation flow your team configures and reviews.",
-				"header_eyebrow": "Product walkthrough",
 				"header_title": "Follow a rule from trigger to review.",
 				"keep_track_of": "Keep track of {subject}",
 				"logging_dashboard_intro": "In the dashboard, you can:",
@@ -445,7 +414,9 @@
 				"logging_item_filter": "Filter moderation history by member, moderator, action, date, or search text.",
 				"logging_item_views": "Keep command outcomes and dashboard settings activity in their own reviewable views.",
 				"mod_copy_audit": "WolfStar can also record supported moderation actions performed directly in Discord, including their audit-log reason.",
-				"mod_copy_search": "Search moderation history by member, moderator, action, date, or text. Each entry keeps the action and reason together.",
+				"mod_copy_record": "Each entry keeps the action and reason together.",
+				"mod_copy_search": "Search moderation history by member, moderator, action, date, or text.",
+				"mod_subject": "moderation actions",
 				"msg_attachments": "Have you seen this????",
 				"msg_capitals": "I CAN TALK IN ALL UPPER CASES,",
 				"msg_capitals_strong": "AND WOLFSTAR WILL NOT STOP ME!",
@@ -464,9 +435,7 @@
 				"prev_automod": "Previous automod feature",
 				"prev_logging": "Previous logging event",
 				"prev_moderation": "Previous moderation action",
-				"server_suffix": "— WolfStar HQ",
-				"suite_for": "A complete suite for {subject}",
-				"suite_subject": "moderation logs"
+				"server_suffix": "WolfStar HQ"
 			},
 			"commands_catalogue": {
 				"archive_create": {

@@ -7,14 +7,12 @@
 		:ui="{ header: 'shadow-none ring ring-default', body: 'p-0 pt-4 sm:p-0 sm:pt-4' }"
 	>
 		<template #body>
-			<p class="mb-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+			<p class="mb-1.5 flex flex-wrap items-center gap-x-4 text-sm text-muted">
 				<span>{{ categoryLabels[post.category] }}</span>
-				<span aria-hidden="true">·</span>
 				<time :datetime="post.date">{{
 					formatDateByLocale(locale, post.date, "short")
 				}}</time>
 				<template v-if="post.readingTime">
-					<span aria-hidden="true">·</span>
 					<span>{{ ts("blog.reading_time", { minutes: post.readingTime }) }}</span>
 				</template>
 			</p>

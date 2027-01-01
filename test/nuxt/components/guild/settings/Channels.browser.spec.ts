@@ -184,7 +184,7 @@ describe("channels guild settings", () => {
 		await nextTick();
 		await nextTick();
 
-		await wrapper.find('[aria-label="Toggle Twemoji Reactions"]').trigger("click");
+		await wrapper.find('[aria-label="Toggle Twemoji reactions"]').trigger("click");
 		await nextTick();
 
 		expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({
@@ -230,7 +230,7 @@ describe("channels guild settings", () => {
 			expect(all.props("stacked")).toBe(true);
 			expect(all.findComponent(SelectChannel).props("layout")).toBe("stacked");
 
-			const group = findBulkPicker(wrapper, "All Members Logs");
+			const group = findBulkPicker(wrapper, "Members: all logs");
 			expect(group.props("stacked")).toBe(false);
 			expect(group.findComponent(SelectChannel).props("layout")).toBe("row");
 		});
@@ -285,16 +285,16 @@ describe("channels guild settings", () => {
 		it("tells whether the logs of a group share a channel", async () => {
 			const wrapper = await mountReady();
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Members: all logs").element)).toContain(
 				"Mixed",
 			);
-			expect(visibleText(findBulkPicker(wrapper, "All Messages Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Messages: all logs").element)).toContain(
 				"Not logged",
 			);
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), LOG_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), LOG_CHANNEL);
 
-			expect(visibleText(findBulkPicker(wrapper, "All Members Logs").element)).toContain(
+			expect(visibleText(findBulkPicker(wrapper, "Members: all logs").element)).toContain(
 				"join-log",
 			);
 		});
@@ -302,7 +302,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log of its group, and stages it", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -315,7 +315,7 @@ describe("channels guild settings", () => {
 		it("keeps the log of the messages deleted in bulk with the other logs of messages", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Messages Logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Messages: all logs"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const key of MESSAGE_LOGS) expect(state[key]).toBe(OTHER_CHANNEL);
@@ -325,8 +325,8 @@ describe("channels guild settings", () => {
 		it("removes the channel of every log of its group when cleared", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), OTHER_CHANNEL);
-			await pickChannel(findBulkPicker(wrapper, "All Members Logs"), null);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Members: all logs"), null);
 
 			const state = getState(wrapper);
 			for (const key of MEMBER_LOGS) expect(state[key]).toBeNull();
@@ -335,7 +335,7 @@ describe("channels guild settings", () => {
 		it("sets the channel of every log at once", async () => {
 			const wrapper = await mountReady();
 
-			await pickChannel(findBulkPicker(wrapper, "Every Log"), OTHER_CHANNEL);
+			await pickChannel(findBulkPicker(wrapper, "Every log"), OTHER_CHANNEL);
 
 			const state = getState(wrapper);
 			for (const entry of ConfigurableLoggingChannels) {
@@ -349,20 +349,20 @@ describe("channels guild settings", () => {
 	describe("mass edit", () => {
 		it("shows a checkbox per log only while selecting", async () => {
 			const wrapper = await mountReady();
-			expect(wrapper.find('[aria-label="Select Message Delete Logs"]').exists()).toBe(false);
+			expect(wrapper.find('[aria-label="Select Message delete logs"]').exists()).toBe(false);
 
 			const toggle = await startSelecting(wrapper);
 
 			expect(toggle.attributes("aria-pressed")).toBe("true");
-			expect(wrapper.find('[aria-label="Select Message Delete Logs"]').exists()).toBe(true);
+			expect(wrapper.find('[aria-label="Select Message delete logs"]').exists()).toBe(true);
 			expect(wrapper.find('[role="status"]').text()).toBe("No logs selected");
 		});
 
 		it("sets, then removes, the channel of the ticked logs only", async () => {
 			const wrapper = await mountReady();
 			await startSelecting(wrapper);
-			await tick(wrapper, "Select Message Delete Logs");
-			await tick(wrapper, "Select Role Create Logs");
+			await tick(wrapper, "Select Message delete logs");
+			await tick(wrapper, "Select Role create logs");
 
 			expect(wrapper.find('[role="status"]').text()).toBe("2 logs selected");
 
@@ -397,7 +397,7 @@ describe("channels guild settings", () => {
 			expect(group().checked).toBe(true);
 			expect(group().indeterminate).toBe(false);
 
-			await tick(wrapper, "Select Role Update Logs");
+			await tick(wrapper, "Select Role update logs");
 
 			expect(group().indeterminate).toBe(true);
 			expect(wrapper.find('[role="status"]').text()).toBe("2 logs selected");
@@ -406,7 +406,7 @@ describe("channels guild settings", () => {
 		it("forgets the selection when leaving the mode", async () => {
 			const wrapper = await mountReady();
 			await startSelecting(wrapper);
-			await tick(wrapper, "Select Message Delete Logs");
+			await tick(wrapper, "Select Message delete logs");
 
 			const cancel = wrapper
 				.findComponent(LogsSelectionBar)
@@ -416,7 +416,7 @@ describe("channels guild settings", () => {
 			await nextTick();
 
 			expect(wrapper.findComponent(LogsSelectionBar).exists()).toBe(false);
-			expect(wrapper.find('[aria-label="Select Message Delete Logs"]').exists()).toBe(false);
+			expect(wrapper.find('[aria-label="Select Message delete logs"]').exists()).toBe(false);
 
 			await startSelecting(wrapper);
 			expect(wrapper.find('[role="status"]').text()).toBe("No logs selected");
@@ -436,12 +436,12 @@ describe("channels guild settings", () => {
 			expect(delivery.find("h3").text()).toBe("Delivery");
 			expect(
 				delivery
-					.find('[aria-label="Toggle Send Through Webhooks"]')
+					.find('[aria-label="Toggle Send through webhooks"]')
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
 				delivery
-					.find('[aria-label="Toggle Experimental Logs Layout"]')
+					.find('[aria-label="Toggle Experimental logs layout"]')
 					.attributes("aria-checked"),
 			).toBe("true");
 			expect(
@@ -457,16 +457,16 @@ describe("channels guild settings", () => {
 			mockExperimentSettings.value = [];
 			const wrapper = await mountReady();
 
-			expect(wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').exists()).toBe(
+			expect(wrapper.find('[aria-label="Toggle Experimental logs layout"]').exists()).toBe(
 				false,
 			);
-			expect(wrapper.find('[aria-label="Toggle Send Through Webhooks"]').exists()).toBe(true);
+			expect(wrapper.find('[aria-label="Toggle Send through webhooks"]').exists()).toBe(true);
 		});
 
 		it("stages the experimental logs layout that is switched on", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[aria-label="Toggle Experimental Logs Layout"]').trigger("click");
+			await wrapper.find('[aria-label="Toggle Experimental logs layout"]').trigger("click");
 			await flushPromises();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

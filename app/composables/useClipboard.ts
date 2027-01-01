@@ -18,7 +18,7 @@ export const useClipboard = () => {
 				color: "error",
 				description: "Failed to copy to clipboard.",
 				icon: "heroicons:x-circle",
-				title: "Copy Failed",
+				title: "Copy failed",
 			});
 		}
 	};

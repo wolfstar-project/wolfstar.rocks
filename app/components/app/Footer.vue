@@ -60,7 +60,7 @@
 						:key="column.label"
 						:aria-label="ts('footer.column_links', { label: column.label })"
 					>
-						<div class="mb-4 text-xs font-bold tracking-wider text-muted uppercase">
+						<div class="mb-4 text-sm font-semibold text-default">
 							{{ column.label }}
 						</div>
 						<div class="flex flex-col gap-2.5">

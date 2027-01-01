@@ -11,7 +11,8 @@ permissions:
 jobs:
   label_sync:
     permissions:
+      contents: read # the labeler reads .github/labels.yml through the API
       issues: write # required by reusable-labelsync to create/update labels
-    uses: wolfstar-project/.github/.github/workflows/reusable-labelsync.yml@fb3b0e52ddb109fec8a64f26a9295c9e72528dc8
+    uses: wolfstar-project/.github/.github/workflows/reusable-labelsync.yml@bf9fbf6393698e4f858664f6e340e3c50c196f0f
     with:
       merge-labels: true

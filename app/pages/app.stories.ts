@@ -33,7 +33,7 @@ export const Default = meta.story({
 			await canvas.findByRole("button", { name: "WolfStar Dev" }, { timeout: 15_000 }),
 		).toBeInTheDocument();
 		await expect(
-			await canvas.findByRole("heading", { name: "General Settings" }, { timeout: 30_000 }),
+			await canvas.findByRole("heading", { name: "General settings" }, { timeout: 30_000 }),
 		).toBeInTheDocument();
 		await expect(await canvas.findByText("Preview Moderator")).toBeInTheDocument();
 	},

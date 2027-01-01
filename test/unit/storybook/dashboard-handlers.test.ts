@@ -27,19 +27,19 @@ afterAll(() => server.close());
 
 describe("dashboard preview APIs", () => {
 	it.each([
-		["joinguard/rules", { name: "Demo guard", defaultAvatar: true, hardAction: "Kick" }],
+		["verification/rules", { name: "Demo guard", defaultAvatar: true, hardAction: "Kick" }],
 		["appeals/forms", { name: "Demo appeal" }],
 	])("creates, edits and removes %s", async (slug, body) => {
 		const created = await json(`${base}/${slug}`, "POST", body);
 		expect(created).toMatchObject({ ...body, enabled: true });
 		await json(`${base}/${slug}/${created.id}`, "PATCH", { enabled: false });
 		const result = await json(`${base}/${slug}`);
-		expect(slug === "joinguard/rules" ? result.rules : result).toEqual([
+		expect(slug === "verification/rules" ? result.rules : result).toEqual([
 			expect.objectContaining({ ...body, enabled: false }),
 		]);
 		await json(`${base}/${slug}/${created.id}`, "DELETE");
 		const empty = await json(`${base}/${slug}`);
-		expect(slug === "joinguard/rules" ? empty.rules : empty).toEqual([]);
+		expect(slug === "verification/rules" ? empty.rules : empty).toEqual([]);
 	});
 
 	it("keeps reordered appeal forms in the requested order", async () => {
@@ -130,13 +130,13 @@ describe("dashboard preview APIs", () => {
 		["autopurge", []],
 		["automessage", []],
 		["automod/rules", []],
-		["joinguard/rules", { rules: [] }],
+		["verification/rules", { rules: [] }],
 		[
-			"joinguard/checkpoints",
+			"verification/members",
 			{
 				entries: [],
 				nextCursor: null,
-				counts: { Waiting: 0, Verified: 0, Kicked: 0, Banned: 0, all: 0 },
+				counts: { Waiting: 0, Verified: 0, Kicked: 0, Banned: 0, Failed: 0, all: 0 },
 				waiting: 0,
 			},
 		],
@@ -157,8 +157,8 @@ describe("dashboard preview APIs", () => {
 		expect(await json(`${base}/${path}`)).toEqual(expected);
 	});
 
-	it("loads the onboarding configuration", async () => {
-		expect(await json(`${base}/onboarding`)).toMatchObject({
+	it("loads the verification configuration", async () => {
+		expect(await json(`${base}/verification`)).toMatchObject({
 			revision: 0,
 			stages: [],
 			blockers: [],
@@ -223,19 +223,20 @@ describe("dashboard preview APIs", () => {
 		"?revision=0.5",
 		"?revision=-1",
 		"?revision=1000000000",
-	])("refuses an onboarding deletion with an invalid revision: %s", async (query) => {
-		const response = await fetch(`${base}/onboarding/stages/1${query}`, {
+	])("refuses a verification deletion with an invalid revision: %s", async (query) => {
+		const response = await fetch(`${base}/verification/stages/1${query}`, {
 			method: "DELETE",
 		});
 		expect(response.status).toBe(400);
 		expect(await response.json()).toMatchObject({ data: { code: "invalid" } });
-		expect(await json(`${base}/onboarding`)).toMatchObject({ revision: 0, stages: [] });
+		expect(await json(`${base}/verification`)).toMatchObject({ revision: 0, stages: [] });
 	});
 
-	it("keeps onboarding writes, revisions and server state separate", async () => {
+	it("keeps verification stage writes, revisions and server state separate", async () => {
 		const stage = {
 			name: "Demo stage",
 			enabled: true,
+			audience: "Everyone",
 			trigger: "Join",
 			challenge: "Button",
 			question: null,
@@ -246,26 +247,26 @@ describe("dashboard preview APIs", () => {
 			failureAction: "None",
 			failureTimeout: null,
 		};
-		const created = await json(`${base}/onboarding/stages`, "POST", { revision: 0, stage });
+		const created = await json(`${base}/verification/stages`, "POST", { revision: 0, stage });
 		expect(created).toMatchObject({ revision: 1, stages: [expect.objectContaining(stage)] });
 		const id = created.stages[0].id;
-		await json(`${base}/onboarding/stages/${id}`, "PATCH", {
+		await json(`${base}/verification/stages/${id}`, "PATCH", {
 			revision: 1,
 			stage: { enabled: false },
 		});
-		expect(await json(`${base}/onboarding`)).toMatchObject({
+		expect(await json(`${base}/verification`)).toMatchObject({
 			revision: 2,
 			stages: [expect.objectContaining({ enabled: false })],
 		});
-		expect(await json(`${other}/onboarding`)).toMatchObject({ revision: 0, stages: [] });
-		const stale = await fetch(`${base}/onboarding`, {
+		expect(await json(`${other}/verification`)).toMatchObject({ revision: 0, stages: [] });
+		const stale = await fetch(`${base}/verification/stages/${id}`, {
 			method: "PATCH",
 			headers: { "content-type": "application/json" },
-			body: JSON.stringify({ revision: 0, logChannelId: null }),
+			body: JSON.stringify({ revision: 0, stage: { enabled: true } }),
 		});
 		expect(stale.status).toBe(409);
-		await json(`${base}/onboarding/stages/${id}?revision=2`, "DELETE");
-		expect(await json(`${base}/onboarding`)).toMatchObject({ revision: 3, stages: [] });
+		await json(`${base}/verification/stages/${id}?revision=2`, "DELETE");
+		expect(await json(`${base}/verification`)).toMatchObject({ revision: 3, stages: [] });
 	});
 
 	it("adds, edits and removes a Social subscription", async () => {

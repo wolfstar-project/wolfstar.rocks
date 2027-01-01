@@ -77,7 +77,7 @@ describe("ModulesSummary", () => {
 		const wrapper = await mountSuspended(ModulesSummary);
 		const shown = wrapper.findAll(".module-row .bg-success").length;
 
-		expect(wrapper.text()).toContain(`${shown} / 15 enabled`);
+		expect(wrapper.text()).toContain(`${shown} / 14 enabled`);
 	});
 
 	// The Anti-Nuke and the Anti-Raid are the modules still being tried out.
@@ -106,7 +106,7 @@ describe("ModulesSummary", () => {
 			"Auto Moderation",
 			"Moderation",
 			"Reports",
-			"Join Guard",
+			"Verification",
 			"Anti-Nuke",
 			"Anti-Raid",
 			"Honeypot",
@@ -116,7 +116,6 @@ describe("ModulesSummary", () => {
 			"Events",
 			"Roles",
 			"Auto-Message",
-			"Onboarding",
 			"Social",
 		]);
 	});

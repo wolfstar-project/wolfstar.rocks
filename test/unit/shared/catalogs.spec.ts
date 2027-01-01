@@ -3,7 +3,7 @@ import {
 	commandPermissionErrors,
 	commandRuleErrors,
 	honeypotErrors,
-	joinGuardErrors,
+	verificationErrors,
 } from "#shared/errors";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ const ERROR_CATALOGS = {
 	commandPermissionErrors,
 	commandRuleErrors,
 	honeypotErrors,
-	joinGuardErrors,
+	verificationErrors,
 };
 
 /** The keys of a catalog; its `_prefix` and `_codes` are not enumerable. */

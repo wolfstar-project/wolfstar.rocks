@@ -16,6 +16,7 @@ import {
 	isLegacySetting,
 	type LegacyConversion,
 } from "#server/utils/settings-transfer/legacy";
+import { upgradeVerificationSettings } from "#server/utils/settings-transfer/verification";
 import {
 	AutoModerationRuleTypes,
 	getDefaultAutoModerationRule,
@@ -133,7 +134,8 @@ function parseSettings(section: unknown, version: number, issues: ConfigurationI
 
 	// The settings of the bot before V7, which only a file of version 1 has, are converted after the others:
 	const legacy: Record<string, unknown> = {};
-	for (const [name, value] of Object.entries(section as Record<string, unknown>)) {
+	const upgraded = upgradeVerificationSettings(section as Record<string, unknown>);
+	for (const [name, value] of Object.entries(upgraded)) {
 		if (RemovedSettings.has(name)) continue;
 
 		const path = `settings.${name}`;

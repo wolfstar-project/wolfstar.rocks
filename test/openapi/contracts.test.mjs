@@ -15,10 +15,10 @@ test("Twitch subscriptions accept online and offline events", () => {
 });
 
 for (const [suffix, method] of [
-	["/joinguard/rules", "post"],
-	["/joinguard/rules/{rule}", "patch"],
+	["/verification/rules", "post"],
+	["/verification/rules/{rule}", "patch"],
 ]) {
-	test(method + " Join Guard rules accept Kick, Ban and explicit null", () => {
+	test(method + " Verification rules accept Kick, Ban and explicit null", () => {
 		const schema = jsonBody(guild + suffix, method);
 		assert.deepEqual(
 			new Set(schema.properties.hardAction.enum),
@@ -28,13 +28,10 @@ for (const [suffix, method] of [
 	});
 }
 
-test("onboarding captcha requires the JSON body and both fields", () => {
-	const path = "/api/verify/{guild}/onboarding";
+test("passing a stage requires the JSON body, the row and the stage", () => {
+	const path = "/api/verify/{guild}";
 	assert.equal(paths[path].post.requestBody.required, true);
-	assert.deepEqual(jsonBody(path, "post").required.toSorted(), [
-		"turnstileToken",
-		"verificationId",
-	]);
+	assert.deepEqual(jsonBody(path, "post").required.toSorted(), ["memberRowId", "stageId"]);
 });
 
 test("operation descriptions contain no source comments or declarations", () => {

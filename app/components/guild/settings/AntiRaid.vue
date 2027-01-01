@@ -147,22 +147,24 @@
 				</div>
 
 				<div
-					v-if="needsCheckpoint || needsLockdownChannels"
+					v-if="needsFlaggedStage || needsLockdownChannels"
 					class="mt-4 flex flex-col gap-3"
 				>
 					<UAlert
-						v-if="needsCheckpoint"
+						v-if="needsFlaggedStage"
 						color="warning"
 						variant="subtle"
 						icon="ic:round-warning-amber"
-						:title="ts('guild_settings.antiraid.notices.checkpoint_title')"
-						:description="ts('guild_settings.antiraid.notices.checkpoint_description')"
+						:title="ts('guild_settings.antiraid.notices.verification_title')"
+						:description="
+							ts('guild_settings.antiraid.notices.verification_description')
+						"
 						:actions="[
 							{
-								label: ts('guild_settings.antiraid.notices.checkpoint_action'),
+								label: ts('guild_settings.antiraid.notices.verification_action'),
 								color: 'neutral',
 								variant: 'outline',
-								onClick: () => goToSection('joinguard'),
+								onClick: () => goToSection('verification'),
 							},
 						]"
 					/>
@@ -189,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasFlaggedStage } from "#shared/utils/verification-stages";
 /**
  * The Anti-Raid section: the module's switch, when a burst of joins is a raid,
  * where raid mode is reported, and what raid mode does to the server. Every
@@ -217,14 +220,17 @@ const { mapToGuildData, onError, schema, state } = useSettingsForm({
 	],
 });
 
-// Members who join in raid mode wait at the checkpoint unless they are kicked,
-// and the bot cannot hold them there while the checkpoint is off.
-const needsCheckpoint = computed(
+// Raid mode flags the members who join unless it kicks them, and the bot holds
+// them only while the verification is on with a stage for the flagged members.
+const { activeGuildId } = useActiveGuild();
+const { state: verification } = useVerificationStages(activeGuildId);
+const needsFlaggedStage = computed(
 	() =>
 		state.antiRaidEnabled &&
 		!state.antiRaidKickMembers &&
 		guildSettings.value !== undefined &&
-		!guildSettings.value.joinGuardCheckpoint,
+		(!guildSettings.value.verificationEnabled ||
+			(verification.value !== null && !hasFlaggedStage(verification.value.stages))),
 );
 
 // The lockdown and the slowmode act on the lockdown channels of Moderation.

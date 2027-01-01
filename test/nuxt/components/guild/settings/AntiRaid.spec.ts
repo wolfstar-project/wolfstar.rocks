@@ -39,7 +39,7 @@ async function mountWith(settings: Partial<GuildData>) {
 	return wrapper;
 }
 
-const CHECKPOINT_NOTICE = "The Join Guard checkpoint is off";
+const VERIFICATION_NOTICE = "Verification cannot hold members";
 const CHANNELS_NOTICE = "No lockdown channels";
 
 describe("anti-raid guild settings", () => {
@@ -54,7 +54,7 @@ describe("anti-raid guild settings", () => {
 		const wrapper = await mountWith({ antiRaidLockdown: true });
 
 		expect(wrapper.text()).toContain("Off. The Anti-Raid counts no joins");
-		expect(wrapper.text()).not.toContain(CHECKPOINT_NOTICE);
+		expect(wrapper.text()).not.toContain(VERIFICATION_NOTICE);
 		expect(wrapper.text()).not.toContain(CHANNELS_NOTICE);
 	});
 
@@ -71,26 +71,26 @@ describe("anti-raid guild settings", () => {
 		);
 	});
 
-	// Held members wait at the checkpoint, so it has to be on unless they are kicked.
-	it("asks for the checkpoint while new members are held, and opens the Join Guard", async () => {
-		const wrapper = await mountWith({ antiRaidEnabled: true, joinGuardCheckpoint: false });
+	// Held members wait at a stage, so the verification has to be on unless they are kicked.
+	it("asks for the verification while new members are held, and opens the Verification", async () => {
+		const wrapper = await mountWith({ antiRaidEnabled: true, verificationEnabled: false });
 
-		expect(wrapper.text()).toContain(CHECKPOINT_NOTICE);
+		expect(wrapper.text()).toContain(VERIFICATION_NOTICE);
 		const open = wrapper
 			.findAll("button")
-			.find((button) => button.text() === "Open Join Guard");
+			.find((button) => button.text() === "Open Verification");
 		await open?.trigger("click");
-		expect(mockGoToSection).toHaveBeenCalledWith("joinguard");
+		expect(mockGoToSection).toHaveBeenCalledWith("verification");
 	});
 
-	it("needs no checkpoint when new members are kicked", async () => {
+	it("needs no verification when new members are kicked", async () => {
 		const wrapper = await mountWith({
 			antiRaidEnabled: true,
 			antiRaidKickMembers: true,
-			joinGuardCheckpoint: false,
+			verificationEnabled: false,
 		});
 
-		expect(wrapper.text()).not.toContain(CHECKPOINT_NOTICE);
+		expect(wrapper.text()).not.toContain(VERIFICATION_NOTICE);
 	});
 
 	it("asks for lockdown channels when the lockdown or the slowmode has none to act on", async () => {

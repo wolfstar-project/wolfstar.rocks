@@ -1,7 +1,6 @@
 import type { GuildData } from "#server/database";
 import { http, HttpResponse } from "msw/http";
 import { createMockGuildData } from "~~/test/mocks/guildData";
-import { createDashboardOnboardingHandlers } from "./dashboard-onboarding";
 import {
 	createDashboardAutoChannelHandlers,
 	createDashboardDirectory,
@@ -10,6 +9,7 @@ import {
 } from "./dashboard-resources";
 import { createDashboardCommandHandlers, createDashboardRuleHandlers } from "./dashboard-rules";
 import { createDashboardSocialHandlers } from "./dashboard-social";
+import { createDashboardVerificationHandlers } from "./dashboard-verification";
 import { mockGuild, mockUser } from "./fixtures";
 
 export const dashboardGuildId = mockGuild.id;
@@ -42,7 +42,7 @@ export function createDashboardHandlers() {
 		...createDashboardThresholdHandlers(guilds.map(({ id }) => id)),
 		...createDashboardAutoChannelHandlers(guilds),
 		...createDashboardRuleHandlers(guilds.map(({ id }) => id)),
-		...createDashboardOnboardingHandlers(guilds.map(({ id }) => id)),
+		...createDashboardVerificationHandlers(guilds.map(({ id }) => id)),
 		...createDashboardCommandHandlers(settings),
 		...createDashboardSocialHandlers(guilds.map(({ id }) => id)),
 		http.get("*/api/auth/get-session", () =>

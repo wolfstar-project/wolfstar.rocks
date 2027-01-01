@@ -565,9 +565,6 @@
 						"honeypot": {
 							"type": "string"
 						},
-						"joinguard": {
-							"type": "string"
-						},
 						"logs": {
 							"type": "string"
 						},
@@ -575,9 +572,6 @@
 							"type": "string"
 						},
 						"modules": {
-							"type": "string"
-						},
-						"onboarding": {
 							"type": "string"
 						},
 						"overview": {
@@ -596,6 +590,9 @@
 							"type": "string"
 						},
 						"support_server": {
+							"type": "string"
+						},
+						"verification": {
 							"type": "string"
 						}
 					},

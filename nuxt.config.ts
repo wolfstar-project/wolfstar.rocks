@@ -441,7 +441,7 @@ export default defineNuxtConfig({
 		},
 		// Legacy entry points that forward into `/app`: sign-in gated, never indexed.
 		"/guilds/**": { auth: { only: "user", redirectTo: "/login" }, robots: false },
-		// The join guard's verification page: public, about one member, and
+		// The verification page of a server: public, about one member, and
 		// drawn in the browser from their session, so never prerendered or indexed.
 		"/verify/**": { prerender: false, robots: false },
 		"/privacy": { appLayout: "default", prerender: true, robots: true },

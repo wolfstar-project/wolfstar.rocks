@@ -1,5 +1,5 @@
-import type { JoinGuardVerifyPage } from "#shared/utils/join-guard";
-import type { JoinGuardPassState } from "~/composables/useJoinGuardVerify";
+import type { VerificationVerifyPage, VerificationVerifyStep } from "#shared/utils/verification";
+import type { VerificationPassState } from "~/composables/useVerifyPage";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,10 +10,10 @@ import { jsonResolver, server } from "~~/test/nuxt/msw";
 const GUILD_ID = "254360814063058944";
 
 const mockLoggedIn = ref(true);
-const mockPage = ref<JoinGuardVerifyPage | null>(null);
+const mockPage = ref<VerificationVerifyPage | null>(null);
 // What the route answers whoever asks: the guild and its checks.
-const mockGuest = ref<Pick<JoinGuardVerifyPage, "guild" | "checks"> | null>(null);
-const mockPass = ref<JoinGuardPassState>({ state: "idle" });
+const mockGuest = ref<Pick<VerificationVerifyPage, "guild" | "checks"> | null>(null);
+const mockPass = ref<VerificationPassState>({ state: "idle" });
 const mockStatus = ref<"idle" | "pending" | "success" | "error">("success");
 const mockVerify = vi.fn();
 const mockError = ref<{ statusCode: number } | null>(null);
@@ -33,7 +33,7 @@ server.use(
 	),
 );
 
-mockNuxtImport("useJoinGuardVerify", () => () => ({
+mockNuxtImport("useVerifyPage", () => () => ({
 	error: mockError,
 	guest: computed(() =>
 		mockGuest.value ? { checks: mockGuest.value.checks, guild: mockGuest.value.guild } : null,
@@ -47,18 +47,33 @@ mockNuxtImport("useJoinGuardVerify", () => () => ({
 	verify: mockVerify,
 }));
 
-function page(overrides: Partial<JoinGuardVerifyPage> = {}): JoinGuardVerifyPage {
+type TrustStep = Extract<VerificationVerifyStep, { kind: "trust" }>;
+
+/** The trust check, as the page shows it to a member who has enough. */
+function trustStep(overrides: Partial<TrustStep> = {}): TrustStep {
 	return {
+		captcha: false,
 		captchaSiteKey: null,
-		checks: { captcha: false, connections: true, sharedBans: true },
-		guild: { iconUrl: null, id: GUILD_ID, name: "WolfStar HQ" },
+		expiresAt: null,
+		kind: "trust",
+		memberRowId: "9",
 		minimumTrust: 2,
 		needsConnections: false,
-		onboarding: null,
-		state: "waiting",
+		stageId: "4",
+		stageName: "Trust check",
 		trust: { level: 2, linkedAccounts: 1, missing: [] },
 		...overrides,
 	};
+}
+
+const SERVER = {
+	checks: { captcha: false, connections: true, sharedBans: true },
+	guild: { iconUrl: null, id: GUILD_ID, name: "WolfStar HQ" },
+	signedIn: true,
+} as const;
+
+function waiting(step: VerificationVerifyStep): VerificationVerifyPage {
+	return { ...SERVER, state: "waiting", step };
 }
 
 // Unmounted after each test, so a page left from an earlier one does not hear
@@ -88,42 +103,53 @@ describe("verification page", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockLoggedIn.value = true;
-		mockPage.value = page();
-		mockGuest.value = page();
+		mockPage.value = waiting(trustStep());
+		mockGuest.value = SERVER;
 		mockPass.value = { state: "idle" };
 		mockStatus.value = "success";
 		mockError.value = null;
 	});
 
-	describe("a Captcha stage of the onboarding", () => {
-		const prompt = {
-			expiresAt: "2026-11-27T12:10:00.000Z",
-			siteKey: "site-key",
+	it("serves a captcha stage, which asks for no trust", async () => {
+		mockPage.value = waiting({
+			captchaSiteKey: "1x00000000000000000000AA",
+			expiresAt: Date.parse("2026-11-27T12:10:00.000Z"),
+			kind: "captcha",
+			memberRowId: "9",
+			stageId: "5",
 			stageName: "Human check",
-			verificationId: "40",
-		};
-
-		it("is served once the checkpoint does not hold the member", async () => {
-			mockPage.value = page({ onboarding: prompt, state: "unavailable", trust: null });
-			const wrapper = await mountPage();
-
-			expect(wrapper.find("h2").text()).toBe("Pass the stage Human check");
 		});
+		const wrapper = await mountPage();
 
-		it("follows the checkpoint once the member passed it", async () => {
-			mockPass.value = { state: "done" };
-			mockPage.value = page({ onboarding: prompt, state: "verified", trust: null });
-			const wrapper = await mountPage();
+		expect(wrapper.find("h2").text()).toBe("Pass the stage Human check");
+		expect(wrapper.text()).toContain("Pass it before");
+		expect(wrapper.text()).not.toContain("Your trust:");
+		expect(wrapper.text()).toContain("Solve the captcha first.");
+		expect(verifyButton(wrapper)!.attributes("disabled")).toBeDefined();
+	});
 
-			expect(wrapper.find("h2").text()).toBe("Pass the stage Human check");
-		});
+	it.each([
+		["discord", "is in Discord. Press the button of the verification message."],
+		["nativeOnboarding", "Finish Discord's onboarding of WolfStar HQ first."],
+	] as const)("sends a member to Discord for a %s step", async (kind, body) => {
+		mockPage.value = waiting({ kind, stageName: "Pick an emoji" });
+		const wrapper = await mountPage();
 
-		it("waits for the checkpoint first", async () => {
-			mockPage.value = page({ onboarding: prompt });
-			const wrapper = await mountPage();
+		expect(wrapper.find("h2").text()).toBe("Pass the stage Pick an emoji");
+		expect(wrapper.text()).toContain(body);
+		expect(wrapper.find(`a[href="https://discord.com/channels/${GUILD_ID}"]`).exists()).toBe(
+			true,
+		);
+		expect(verifyButton(wrapper)).toBeUndefined();
+	});
 
-			expect(wrapper.find("h2").text()).toBe("Show the guard your account");
-		});
+	it("shows the next stage to a member who passed one and still waits", async () => {
+		mockPass.value = { state: "done" };
+		mockPage.value = waiting({ kind: "discord", stageName: "Server rules" });
+		const wrapper = await mountPage();
+
+		expect(wrapper.find('[role="status"]').text()).toContain("Stage passed.");
+		expect(wrapper.find("h2").text()).toBe("Pass the stage Server rules");
 	});
 
 	it("asks a visitor to sign in with Discord, and comes back here", async () => {
@@ -158,14 +184,16 @@ describe("verification page", () => {
 		expect(wrapper.find('[aria-current="step"]').text()).toContain("Trusted");
 
 		await verifyButton(wrapper)!.trigger("click");
-		expect(mockVerify).toHaveBeenCalledExactlyOnceWith(null);
+		expect(mockVerify).toHaveBeenCalledExactlyOnceWith({ memberRowId: "9", stageId: "4" });
 	});
 
 	it("says what is missing below the minimum, and holds the Verify button", async () => {
-		mockPage.value = page({
-			needsConnections: true,
-			trust: { level: 1, linkedAccounts: 0, missing: ["linkedAccount", "avatar"] },
-		});
+		mockPage.value = waiting(
+			trustStep({
+				needsConnections: true,
+				trust: { level: 1, linkedAccounts: 0, missing: ["linkedAccount", "avatar"] },
+			}),
+		);
 		const wrapper = await mountPage();
 
 		expect(wrapper.text()).toContain("To reach Trusted:");
@@ -183,9 +211,9 @@ describe("verification page", () => {
 	});
 
 	it("measures the trust again when a member below the minimum fixed it", async () => {
-		mockPage.value = page({
-			trust: { level: 1, linkedAccounts: 0, missing: ["avatar"] },
-		});
+		mockPage.value = waiting(
+			trustStep({ trust: { level: 1, linkedAccounts: 0, missing: ["avatar"] } }),
+		);
 		const wrapper = await mountPage();
 
 		const again = wrapper.findAll("button").find((b) => b.text() === "Check again");
@@ -205,10 +233,9 @@ describe("verification page", () => {
 	});
 
 	it("waits for the captcha before it lets the member verify", async () => {
-		mockPage.value = page({
-			captchaSiteKey: "1x00000000000000000000AA",
-			checks: { captcha: true, connections: false, sharedBans: true },
-		});
+		mockPage.value = waiting(
+			trustStep({ captcha: true, captchaSiteKey: "1x00000000000000000000AA" }),
+		);
 		const wrapper = await mountPage();
 
 		expect(wrapper.text()).toContain("Solve the captcha first.");
@@ -217,6 +244,7 @@ describe("verification page", () => {
 
 	it("tells the member they are in once the bot let them in", async () => {
 		mockPass.value = { state: "done" };
+		mockPage.value = { ...SERVER, state: "verified" };
 		const wrapper = await mountPage();
 
 		expect(wrapper.find("h2").text()).toBe("You're in. Head back to Discord.");
@@ -230,19 +258,20 @@ describe("verification page", () => {
 		const wrapper = await mountPage();
 
 		expect(wrapper.find('[role="alert"]').text()).toBe(
-			"WolfStar couldn't let you in: the pending or verified role is above WolfStar's highest role.",
+			"WolfStar couldn't give you the role of this stage. Tell the moderators, then try again.",
 		);
 	});
 
 	it.each([
-		["unavailable", "There's no checkpoint here"],
-		["notStopped", "You weren't stopped"],
+		["unavailable", "There's no verification here"],
+		["notStopped", "Nothing to verify"],
 		["verified", "You're already verified"],
+		["failed", "You didn't pass"],
 		["kicked", "You were removed from the server"],
 		["banned", "You were banned from the server"],
 		["left", "You left the server"],
 	] as const)("words the %s state", async (state, title) => {
-		mockPage.value = page({ state, trust: null });
+		mockPage.value = { ...SERVER, state };
 		const wrapper = await mountPage();
 
 		expect(wrapper.find("h2").text()).toBe(title);
@@ -254,6 +283,47 @@ describe("verification page", () => {
 		const wrapper = await mountPage();
 
 		expect(wrapper.find('[role="alert"]').text()).toContain("shared ban list");
+	});
+
+	it("moves the focus to the next stage when the one it was on goes away", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		mockPass.value = { code: "notWaiting", state: "refused" };
+		await vi.waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("alert"));
+
+		mockPage.value = waiting(trustStep({ stageId: "5", stageName: "Second look" }));
+		mockPass.value = { state: "idle" };
+
+		await vi.waitFor(() =>
+			expect(document.activeElement?.textContent?.trim()).toBe("Pass the stage Second look"),
+		);
+	});
+
+	it("moves the focus to where the member stands when no stage is left", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		mockPass.value = { code: "notWaiting", state: "refused" };
+		await vi.waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("alert"));
+
+		mockPage.value = { ...SERVER, state: "verified" };
+
+		await vi.waitFor(() =>
+			expect(document.activeElement?.textContent?.trim()).toBe("You're already verified"),
+		);
+	});
+
+	it("leaves the focus where it is when the page is only read again", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		verifyButton(wrapper)!.element.focus();
+
+		mockPage.value = waiting(
+			trustStep({ trust: { level: 3, linkedAccounts: 2, missing: [] } }),
+		);
+		await nextTick();
+		await nextTick();
+
+		expect(document.activeElement).toBe(verifyButton(wrapper)!.element);
 	});
 
 	it("offers a retry when the page cannot load", async () => {

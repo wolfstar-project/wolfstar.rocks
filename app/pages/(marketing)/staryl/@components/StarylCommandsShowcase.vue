@@ -1,6 +1,6 @@
 <template>
 	<div class="mx-auto w-full max-w-250">
-		<SurfaceCard padding="none" class="staryl-showcase-card overflow-hidden shadow-glow">
+		<SurfaceCard padding="none" class="staryl-showcase-card overflow-hidden">
 			<div class="staryl-discord-shell">
 				<DiscordChannelHeader
 					:name="CHANNEL_NAME"

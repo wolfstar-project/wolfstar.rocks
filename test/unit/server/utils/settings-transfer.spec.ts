@@ -185,7 +185,25 @@ describe("parseConfigurationFile", () => {
 		expect(parsed.settings.map(({ name }) => name)).toStrictEqual(["language"]);
 	});
 
-	it("imports the join guard's settings the bot writes, as the dashboard saves them", () => {
+	it("imports the verification's settings the bot writes, as the dashboard saves them", () => {
+		const parsed = read({
+			version: 2,
+			settings: {
+				"verification.enabled": true,
+				"verification.minimum-trust": 2,
+				"verification.direct-message-content": "Verify on {server}.",
+			},
+		});
+
+		expect(parsed.unsupported).toStrictEqual([]);
+		expect(parsed.settings.map(({ name }) => name)).toStrictEqual([
+			"verification.enabled",
+			"verification.minimum-trust",
+			"verification.direct-message-content",
+		]);
+	});
+
+	it("reads the settings of the Join Guard as the verification's, and leaves its checkpoint out", () => {
 		const parsed = read({
 			version: 2,
 			settings: {
@@ -193,29 +211,24 @@ describe("parseConfigurationFile", () => {
 				"join-guard.checkpoint": true,
 				"join-guard.checkpoint-timeout": 7200,
 				"join-guard.minimum-trust": 2,
-				"join-guard.direct-message-content": "Verify on {server}.",
 			},
 		});
 
 		expect(parsed.unsupported).toStrictEqual([]);
-		expect(parsed.settings.map(({ name }) => name)).toStrictEqual([
-			"join-guard.enabled",
-			"join-guard.checkpoint",
-			"join-guard.checkpoint-timeout",
-			"join-guard.minimum-trust",
-			"join-guard.direct-message-content",
+		expect(parsed.settings.map(({ name, value }) => [name, value])).toStrictEqual([
+			["verification.enabled", true],
+			["verification.minimum-trust", 2],
 		]);
 	});
 
-	it("refuses a join guard setting the bot could not run", () => {
+	it("refuses a verification setting the bot could not run", () => {
 		const issues = issuesOf({
 			version: 2,
-			settings: { "join-guard.checkpoint-timeout": 60, "join-guard.minimum-trust": 9 },
+			settings: { "verification.minimum-trust": 9 },
 		});
 
 		expect(issues.map((issue) => issue.path)).toStrictEqual([
-			"settings.join-guard.checkpoint-timeout",
-			"settings.join-guard.minimum-trust",
+			"settings.verification.minimum-trust",
 		]);
 	});
 

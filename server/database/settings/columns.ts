@@ -17,13 +17,12 @@ export const Tables = [
 	"GuildAutoModeration",
 	"GuildCommands",
 	"GuildHoneypot",
-	"GuildJoinGuard",
+	"GuildVerification",
 	"GuildAntiNuke",
 	"GuildAntiRaid",
 	"GuildLogs",
 	"GuildLogsOptions",
 	"GuildModeration",
-	"GuildOnboarding",
 	"GuildPermissions",
 	"GuildReports",
 	"GuildRoles",
@@ -144,24 +143,21 @@ export const Columns = {
 		honeypotChaosName: ["chaosName", "value"],
 		honeypotEnsureDeletion: ["ensureDeletion", "value"],
 	}),
-	...columns("GuildJoinGuard", {
-		joinGuardEnabled: ["enabled", "value"],
-		joinGuardLogChannel: ["logChannelId", "snowflake"],
-		joinGuardDirectMessage: ["directMessage", "value"],
-		joinGuardDirectMessageContent: ["directMessageContent", "value"],
-		joinGuardCheckpoint: ["checkpoint", "value"],
-		joinGuardPendingRole: ["pendingRoleId", "snowflake"],
-		joinGuardVerifiedRole: ["verifiedRoleId", "snowflake"],
-		joinGuardCheckpointChannel: ["checkpointChannelId", "snowflake"],
-		// The bot's own: the message of the checkpoint button it posted.
-		joinGuardCheckpointMessage: ["checkpointMessageId", "snowflake"],
-		joinGuardCheckpointTimeout: ["checkpointTimeout", "value"],
-		joinGuardMinimumTrust: ["minimumTrust", "value"],
-		joinGuardCaptcha: ["captcha", "value"],
-		joinGuardConnections: ["connections", "value"],
-		joinGuardSharedBans: ["sharedBans", "value"],
-		joinGuardAllowedUsers: ["allowedUsers", "snowflakes"],
-		joinGuardAllowedRoles: ["allowedRoles", "snowflakes"],
+	// The rules, the stages and the verification message are written at once by
+	// routes of their own, the last two against a revision.
+	...columns("GuildVerification", {
+		verificationEnabled: ["enabled", "value"],
+		verificationLogChannel: ["logChannelId", "snowflake"],
+		verificationDirectMessage: ["directMessage", "value"],
+		verificationDirectMessageContent: ["directMessageContent", "value"],
+		verificationPendingRole: ["pendingRoleId", "snowflake"],
+		verificationVerifiedRole: ["verifiedRoleId", "snowflake"],
+		verificationMinimumTrust: ["minimumTrust", "value"],
+		verificationCaptcha: ["captcha", "value"],
+		verificationConnections: ["connections", "value"],
+		verificationSharedBans: ["sharedBans", "value"],
+		verificationAllowedUsers: ["allowedUsers", "snowflakes"],
+		verificationAllowedRoles: ["allowedRoles", "snowflakes"],
 	}),
 	// The policies and the incidents are rows of their own, see
 	// `settings/antinuke/storage.ts`. Only the owner and the immune users write
@@ -188,11 +184,6 @@ export const Columns = {
 		antiRaidLockdown: ["lockdown", "value"],
 		antiRaidRaiseVerification: ["raiseVerification", "value"],
 		antiRaidSlowmode: ["slowmode", "value"],
-	}),
-	// The stages and the log channel of the onboarding are written at once by
-	// routes of their own, against a revision: only its switch is a setting.
-	...columns("GuildOnboarding", {
-		onboardingEnabled: ["enabled", "value"],
 	}),
 	...columns("GuildLogs", {
 		logsMemberAdd: ["memberAdd", "snowflake"],

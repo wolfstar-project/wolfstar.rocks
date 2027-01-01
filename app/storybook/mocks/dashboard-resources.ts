@@ -179,12 +179,19 @@ export function createDashboardDirectoryHandlers(
 					})
 				: dashboardNotFound(),
 		),
-		http.get("*/api/guilds/:guildId/joinguard/checkpoints", ({ params }) =>
+		http.get("*/api/guilds/:guildId/verification/members", ({ params }) =>
 			find(params.guildId)
 				? HttpResponse.json({
 						entries: [],
 						nextCursor: null,
-						counts: { Waiting: 0, Verified: 0, Kicked: 0, Banned: 0, all: 0 },
+						counts: {
+							Waiting: 0,
+							Verified: 0,
+							Kicked: 0,
+							Banned: 0,
+							Failed: 0,
+							all: 0,
+						},
 						waiting: 0,
 					})
 				: dashboardNotFound(),

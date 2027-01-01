@@ -27,8 +27,9 @@ identifiers" at the end.
 | case                | the bot's moderation record        | server 1—N case                       | "case"                |
 | appeal              | the bot's `Appeal`                 | case 1—1 appeal (unique index)        | "appeal"              |
 | honeypot            | the bot's `GuildHoneypot`          | server 1—1 honeypot channel           | "Honeypot"            |
-| Onboarding          | the bot's `GuildOnboarding`        | server 1—N stage (max 5)              | "Onboarding"          |
-| stage               | the bot's `GuildOnboardingStage`   | stage 1—1 challenge                   | "stage"               |
+| Verification        | the bot's `GuildVerification`      | server 1—N stage (max 6)              | "Verification"        |
+| stage               | the bot's `GuildVerificationStage` | stage 1—1 challenge                   | "stage"               |
+| flagged member      | the bot's `VerificationMember`     | server 1—N flagged member             | "flagged member"      |
 | Auto-Delete         | the bot's `GuildAutoDelete`        | channel 1—1 (unique index)            | "Auto-Delete"         |
 | Auto-Purge          | the bot's `GuildAutoPurge`         | channel 1—1 (unique index)            | "Auto-Purge"          |
 | Auto-Message        | the bot's `GuildAutoMessage`       | channel 1—1 (unique index)            | "Auto-Message"        |
@@ -64,10 +65,11 @@ Collisions
   is an Auto Moderation rule with soft and hard actions.
 - An appeal is about a case and is not one. Accepting it makes a new case (an unban, an unmute, a timeout
   end) that undoes the first.
-- "Onboarding" is WolfStar's module. Discord has a feature of the same name in Server Settings: always
-  write that one as "Discord's onboarding", never as "Onboarding" alone.
-- A "challenge" is what an Onboarding stage asks of a member. The Join Guard's "checkpoint" is a place a
-  stopped member waits at. One is a question, the other a queue.
+- "Onboarding" is Discord's own feature in Server Settings. Always write "Discord's onboarding". Our module is
+  the Verification.
+- "Verification level" is Discord's own setting, which raid mode can raise. Never shorten it to "verification".
+- A "challenge" is what a stage asks of a member. A Verification "rule" looks at the account of who joins. One
+  asks the member, the other does not.
 - "Language" names the dashboard's own language. A bot's server language is a separate setting. Always say
   which one.
 
@@ -191,42 +193,68 @@ sentence; it is not its name.
 
 **Casing:** `Honeypot` as the section and module name, `honeypot` in prose.
 
-### Onboarding
+### Verification
 
-**Is:** the sequence of stages a new member must pass before they are in. WolfStar runs the stages in
-Discord. The dashboard and WolfStar's panel in Discord edit the same configuration.
+**Is:** the module that checks the members who join. Its rules flag, kick or ban an account as it joins. Its
+stages are what a member passes before they are in. WolfStar runs them in Discord. The dashboard and WolfStar's
+panel in Discord edit the same stages.
 
-**Use for:** the "Onboarding" section and module, "the onboarding" of a server.
+**Use for:** the "Verification" section and module, "the verification of a server".
 
-**Never:** welcome flow, member gate, verification flow, entry flow. Never "Onboarding" alone for Discord's
-own feature: that one is "Discord's onboarding".
+**Never:** Join Guard, Onboarding (the two modules it replaced), checkpoint, welcome flow, member gate.
 
-**Casing:** `Onboarding` as the section and module name, `onboarding` in prose.
+**Casing:** `Verification` as the section and module name, `verification` in prose.
 
 ### stage
 
-**Is:** one step of the Onboarding: when it starts, the challenge it asks, the role it gives on a pass, and
-what WolfStar does when the member fails. A server has 5 stages at most, and they run in order.
+**Is:** one part of the Verification: who passes it (everybody, or only the flagged members), when it starts, the
+challenge it asks, the role it gives on a pass, and what WolfStar does when the member fails. A server has 6
+stages at most, and they run in order.
 
 **Use for:** "New stage", "Stage 2", "the stages run in order".
 
 **Never:** step, phase, level, gate.
 
+### flagged member
+
+**Is:** a member a rule or raid mode marked as they joined. They wait, with the pending role, until they pass the
+stages or a moderator lets them in.
+
+**Use for:** "flagged members", "a stage for the flagged members".
+
+**Never:** stopped member, suspect, quarantined member.
+
+### pending role, verified role
+
+**Is:** the role a flagged member has while they wait, and the one they get once they are in. Members nobody
+flagged get neither.
+
+**Never:** unverified role, quarantine role, member role.
+
 ### challenge
 
-**Is:** what a stage asks of the member: a button to press, an emoji to pick, a question to answer, or a
-captcha on WolfStar.rocks.
+**Is:** what a stage asks of the member: a button to press, an emoji to pick, a question to answer, a captcha on
+WolfStar.rocks, or the trust check.
 
 **Use for:** "Challenge" in the stage editor, "the captcha challenge".
 
-**Never:** test, puzzle, quiz, check. "Check" belongs to the Join Guard, which checks accounts.
+**Never:** test, puzzle, quiz. "Check" is only for the trust check.
+
+### trust check
+
+**Is:** the challenge where the member signs in on WolfStar.rocks and WolfStar measures how much their Discord
+account can be trusted: its age, its badges, its linked accounts and the shared ban list. One stage has it at most.
+
+**Use for:** "Trust check" in the stage editor and its card, "trust level" for what it measures.
+
+**Never:** checkpoint, trust score, background check.
 
 ### verification message
 
 **Is:** the message WolfStar posts in a channel, with the button a member presses to start a stage. The
-administrator posts or moves it from the Onboarding section, which posts it as WolfStar.
+administrator posts or moves it from the Verification section, which posts it as WolfStar.
 
-**Use for:** "Verification message" in the Onboarding section.
+**Use for:** "Verification message" in the Verification section.
 
 **Never:** panel, verify button, gate message. "Panel" is WolfStar's own configuration panel in Discord.
 
@@ -282,7 +310,7 @@ it starts raid mode. Set with `/antiraid`.
 
 **Use for:** the "Anti-Raid" section and module, "the Anti-Raid of a server".
 
-**Never:** raid protection, raid shield, join flood guard. The Join Guard checks each member who joins; the
+**Never:** raid protection, raid shield, join flood guard. The Verification checks each member who joins; the
 Anti-Raid counts the joins.
 
 **Casing:** `Anti-Raid` in the UI, `antiraid` in identifiers and the section slug, `antiRaid` in settings keys.
@@ -290,7 +318,7 @@ Anti-Raid counts the joins.
 ### raid mode
 
 **Is:** the state the Anti-Raid puts a server in for a set duration. New members are kicked or wait at the
-Join Guard checkpoint, and the server can be locked down. It starts on its own or with `/antiraid start`, and
+stages for flagged members, and the server can be locked down. It starts on its own or with `/antiraid start`, and
 ends on its own or with `/antiraid end`. Each change it made is undone when it ends.
 
 **Use for:** "raid mode starts", "raid mode ends", "while raid mode lasts".
@@ -306,7 +334,7 @@ the default of the bot, and "Restore default" removes the policy.
 **Use for:** "policy", "category", "threshold" and "window" in the Anti-Nuke section. "Punishment" is the label
 of the field, as in the bot.
 
-**Never:** rule (a rule is an Auto Moderation rule or a Join Guard rule), preset, profile.
+**Never:** rule (a rule is an Auto Moderation rule or a Verification rule), preset, profile.
 
 ### incident
 
@@ -321,7 +349,7 @@ returning the roles and dismissing it are buttons in Discord.
 **Is:** a member or a role the Anti-Nuke never counts and never acts on. A member who is immune also changes the
 Anti-Nuke. Only the owner changes who is immune.
 
-**Never:** whitelist, allowlist (the Join Guard has an allow list, which is another thing), exempt, trusted.
+**Never:** whitelist, allowlist (the Verification has an allow list, which is another thing), exempt, trusted.
 
 ### moderation action
 

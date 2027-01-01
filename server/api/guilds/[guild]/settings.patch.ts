@@ -11,9 +11,9 @@ import {
 import { getGuild, getCurrentMember, canManage } from "#server/utils/discord/index";
 import { assertExperimentsEligible } from "#server/utils/experiments";
 import { assertHoneypotIsUsable } from "#server/utils/honeypot/permissions";
-import { assertJoinGuardRolesManageable } from "#server/utils/join-guard/roles";
-import { assertJoinGuardRolesDiffer } from "#server/utils/join-guard/settings";
 import { getGuildParam } from "#server/utils/shared";
+import { assertVerificationRolesManageable } from "#server/utils/verification/roles";
+import { assertVerificationRolesDiffer } from "#server/utils/verification/settings";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
 import { guildAudit } from "#shared/audit/actions";
 import { SettingsUpdateSchema } from "#shared/schemas";
@@ -206,9 +206,9 @@ export default defineWrappedResponseHandler(
 		// a channel it could not use is refused here, as `/honeypot setup` refuses it.
 		await assertHoneypotIsUsable(guild, trx.settings, settingsData);
 		// The bot's `manageableRole` serializer refuses one role for both, as this does:
-		assertJoinGuardRolesDiffer(trx.settings, settingsData);
+		assertVerificationRolesDiffer(trx.settings, settingsData);
 		// And a role it could not give: the pickers list every role of the server.
-		await assertJoinGuardRolesManageable(guild, settingsData);
+		await assertVerificationRolesManageable(guild, settingsData);
 
 		const beforeSettings = JSON.parse(serializeSettings(trx.settings)) as Record<
 			string,

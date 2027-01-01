@@ -231,12 +231,12 @@ const moduleCards: AnyModuleCard[] = [
 		section: "honeypot",
 	},
 	{
-		descriptionKey: "guild_settings.modules.descriptions.joinguard",
+		descriptionKey: "guild_settings.modules.descriptions.verification",
 		icon: "lucide:shield-check",
-		key: "joinGuardEnabled",
+		key: "verificationEnabled",
 		kind: "switch",
-		labelKey: "dashboard.nav.joinguard",
-		section: "joinguard",
+		labelKey: "dashboard.nav.verification",
+		section: "verification",
 	},
 	{
 		descriptionKey: "guild_settings.modules.descriptions.antinuke",
@@ -253,14 +253,6 @@ const moduleCards: AnyModuleCard[] = [
 		kind: "switch",
 		labelKey: "dashboard.nav.antiraid",
 		section: "antiraid",
-	},
-	{
-		descriptionKey: "guild_settings.modules.descriptions.onboarding",
-		icon: "lucide:list-checks",
-		key: "onboardingEnabled",
-		kind: "switch",
-		labelKey: "dashboard.nav.onboarding",
-		section: "onboarding",
 	},
 	{
 		descriptionKey: "guild_settings.modules.descriptions.appeals",

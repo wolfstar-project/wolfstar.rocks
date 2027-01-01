@@ -169,10 +169,10 @@
 		"wolfstar": {
 			"commands": {
 				"description": "Digita un comando slash, naviga tra i suggerimenti di completamento automatico con la tastiera e invialo per vedere la risposta di WolfStar.",
-				"title": "La demo qui sotto si comporta come Discord."
+				"title": "Prova i comandi di WolfStar."
 			},
 			"commands_showcase": {
-				"channel_topic": "Comandi di moderazione di WolfStar — prova un comando slash qui sotto.",
+				"channel_topic": "Comandi di moderazione di WolfStar. Prova un comando slash qui sotto.",
 				"composer_placeholder": "Messaggio in #{channel}",
 				"mock_catbot_cat": "Invia una foto di gatto a caso.",
 				"mock_dyno_modlogs": "Mostra i log di moderazione di un membro.",

@@ -162,7 +162,7 @@
 		"send_failed_title": "Invio del feedback non riuscito",
 		"sent_description": "Grazie per aver contribuito a migliorare WolfStar.",
 		"sent_title": "Feedback inviato",
-		"sent_toast_description": "Il tuo feedback è stato inviato. Grazie!",
+		"sent_toast_description": "Il tuo feedback è stato inviato.",
 		"submit": "Invia",
 		"title": "Invia feedback",
 		"unavailable": ""

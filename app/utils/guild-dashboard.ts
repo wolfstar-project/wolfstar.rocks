@@ -152,6 +152,8 @@ export function resolveLegacyDashboardSection(slug: string): string {
 	if (slug === "events") return "moderation";
 	// Reports had a page of their own before they moved in with the cases.
 	if (slug === "reports") return "moderation";
+	// The Join Guard and the Onboarding became one module.
+	if (slug === "joinguard" || slug === "onboarding") return "verification";
 	return slug;
 }
 

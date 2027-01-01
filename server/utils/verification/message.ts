@@ -7,6 +7,7 @@ import type { VerificationMessageState } from "#shared/utils/verification-stages
 import type { API } from "@discordjs/core/http-only";
 import { DiscordAPIError } from "@discordjs/rest";
 import {
+	type APIMessage,
 	type Snowflake,
 	ButtonStyle,
 	ComponentType,
@@ -86,6 +87,10 @@ const GONE_CODES: ReadonlySet<number> = new Set([
 	RESTJSONErrorCodes.MissingAccess,
 ]);
 
+function isDiscordCode(error: unknown, code: RESTJSONErrorCodes): boolean {
+	return error instanceof DiscordAPIError && Number(error.code) === Number(code);
+}
+
 /** Runs a call to Discord, and answers `null` when what it asked for is gone. */
 async function orGone<Value>(call: Promise<Value>): Promise<Value | null> {
 	try {
@@ -99,7 +104,9 @@ async function orGone<Value>(call: Promise<Value>): Promise<Value | null> {
 /**
  * What the verification message of a guild is now, read from Discord: one that
  * was deleted, or is in a channel the bot no longer sees, is no message, and
- * the one the Join Guard posted has a link where the button should be.
+ * the one the Join Guard posted has a link where the button should be. Posting
+ * does not need Read Message History and reading does: a message the bot may
+ * not read is taken to be right.
  */
 export async function readVerificationMessageState(
 	api: Pick<API, "channels">,
@@ -108,7 +115,13 @@ export async function readVerificationMessageState(
 	const { messageChannelId, messageId } = record;
 	if (messageChannelId === null || messageId === null) return "None";
 
-	const message = await orGone(api.channels.getMessage(messageChannelId, messageId));
+	let message: APIMessage | null;
+	try {
+		message = await orGone(api.channels.getMessage(messageChannelId, messageId));
+	} catch (error) {
+		if (isDiscordCode(error, RESTJSONErrorCodes.MissingPermissions)) return "Button";
+		throw error;
+	}
 	if (message === null) return "None";
 
 	const hasButton = (message.components ?? []).some(
@@ -160,9 +173,10 @@ export async function postVerificationMessage(input: {
 	if (before.revision !== revision) return { error: { code: "conflict" }, ok: false };
 
 	if (before.messageChannelId === channelId && before.messageId !== null) {
-		const standing = await orGone(api.channels.getMessage(channelId, before.messageId));
+		const standing = await orGone(
+			api.channels.editMessage(channelId, before.messageId, message),
+		);
 		if (standing !== null) {
-			await api.channels.editMessage(channelId, before.messageId, message);
 			return {
 				ok: true,
 				value: {

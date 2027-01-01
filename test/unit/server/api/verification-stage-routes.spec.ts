@@ -484,7 +484,7 @@ describe("PUT …/verification/message", () => {
 
 	it("audits a message posted again in the same channel", async () => {
 		open({ messageChannelId: VERIFY, messageId: "500000000000000001", revision: 1 });
-		mocks.channels.getMessage.mockRejectedValue(
+		mocks.channels.editMessage.mockRejectedValueOnce(
 			new DiscordAPIError({ code: 10_008, message: "gone" }, 10_008, 404, "GET", "", {}),
 		);
 		const { handler } = await load(ROUTES.message);

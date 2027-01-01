@@ -303,7 +303,12 @@ function resolveWaiting(input: {
 	// While the module is off no time runs out, for the bot either.
 	if (enabled && hasFailedStage(stage, row, now)) return { state: "failed" };
 
-	const completed = membership.kind === "member" && membership.completedNativeOnboarding;
+	// The bot starts such a stage once the onboarding is completed, so one that
+	// started says so when Discord cannot.
+	const completed =
+		membership.kind === "member"
+			? membership.completedNativeOnboarding
+			: row.stageStartedAt !== null;
 	if (!canStartStage(stage, completed)) {
 		return { state: "waiting", row, stage, next: "nativeOnboarding" };
 	}

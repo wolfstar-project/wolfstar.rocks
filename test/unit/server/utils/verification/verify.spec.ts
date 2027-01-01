@@ -324,6 +324,15 @@ describe("readVerificationVerifyPage", () => {
 		expect((await readStep()).kind).toBe("trust");
 	});
 
+	it("goes by the row when Discord cannot say whether its onboarding is completed", async () => {
+		stages({ trigger: "NativeOnboarding" });
+		mocks.botApi.getMember.mockRejectedValue(new Error("Discord is down"));
+		expect((await readStep()).kind).toBe("trust");
+
+		mocks.fetchLatestVerificationMember.mockResolvedValue(waitingRow({ stageStartedAt: null }));
+		expect((await readStep()).kind).toBe("nativeOnboarding");
+	});
+
 	it("tells a member with no time or no attempt left that they failed", async () => {
 		stages({ timeLimit: 600 });
 		expect((await readVerificationVerifyPage(event, GUILD, NOW)).state).toBe("failed");

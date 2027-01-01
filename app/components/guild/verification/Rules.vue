@@ -114,6 +114,10 @@ const { canHold } = defineProps<{
 	/** Whether a stage that is on holds the members a rule flags. */
 	canHold: boolean;
 }>();
+const emit = defineEmits<{
+	/** A rule was created, changed or deleted: what is blocked may be different now. */
+	changed: [];
+}>();
 
 /**
  * The rules of the open server. A rule is a row of its own, written at
@@ -179,6 +183,7 @@ async function saveRule(body: VerificationRuleInput) {
 	}
 
 	editorOpen.value = false;
+	emit("changed");
 	notifySuccess(
 		target
 			? "guild_settings.verification.rules.toasts.saved"
@@ -191,7 +196,8 @@ async function toggleRule(rule: VerificationRule, enabled: boolean) {
 	busyRuleId.value = rule.id;
 	const result = await updateRule(rule.id, { enabled });
 	busyRuleId.value = null;
-	if (!result.ok) notifyFailure(result.code);
+	if (result.ok) emit("changed");
+	else notifyFailure(result.code);
 }
 
 function askDeleteFromEditor() {
@@ -210,6 +216,7 @@ async function confirmDelete() {
 	ruleToDelete.value = null;
 
 	if (result.ok) {
+		emit("changed");
 		notifySuccess("guild_settings.verification.rules.toasts.deleted", rule.name);
 	} else {
 		notifyFailure(result.code);

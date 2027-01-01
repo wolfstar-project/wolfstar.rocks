@@ -90,6 +90,14 @@ describe("readVerificationMessageState", () => {
 		expect(channels.getMessage).not.toHaveBeenCalled();
 	});
 
+	it("takes a message it may not read, without Read Message History, as standing", async () => {
+		channels.getMessage.mockRejectedValueOnce(
+			discordError(RESTJSONErrorCodes.MissingPermissions),
+		);
+
+		expect(await read(record)).toBe("Button");
+	});
+
 	it("lets another failure of Discord through", async () => {
 		channels.getMessage.mockRejectedValueOnce(new Error("Discord is down"));
 
@@ -173,7 +181,7 @@ describe("postVerificationMessage()", () => {
 	});
 
 	it("posts a new message when the one in the channel was deleted", async () => {
-		channels.getMessage.mockRejectedValue(discordError(RESTJSONErrorCodes.UnknownMessage));
+		channels.editMessage.mockRejectedValueOnce(discordError(RESTJSONErrorCodes.UnknownMessage));
 		const memory = createMemoryVerificationStageStore({
 			messageChannelId: VERIFY,
 			messageId: OLD_MESSAGE,
@@ -183,7 +191,6 @@ describe("postVerificationMessage()", () => {
 
 		expect(result.ok).toBe(true);
 		expect(channels.createMessage).toHaveBeenCalledOnce();
-		expect(channels.editMessage).not.toHaveBeenCalled();
 		expect(memory.record().messageId).toBe(NEW_MESSAGE);
 	});
 

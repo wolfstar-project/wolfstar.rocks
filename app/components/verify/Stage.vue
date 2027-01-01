@@ -217,6 +217,7 @@ function failureKey(code: VerificationRequestError["code"]): string {
 		case "UnknownGuild":
 			return "verify.result.unavailable";
 		case "MissingPermissions":
+		case "Refused":
 		case "RoleNotManageable":
 			return "verify.failures.role_refused";
 		case "Stale":

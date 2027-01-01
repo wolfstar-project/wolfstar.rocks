@@ -68,6 +68,15 @@ export function useVerifyPage(
 
 	const pass = ref<VerificationPassState>({ state: "idle" });
 
+	/** Whether the page shows a stage that is not the one of `body`: why that one was refused is not about it. */
+	function showsAnotherStage(body: VerificationVerifyBody): boolean {
+		const current = page.value;
+		if (current?.state !== "waiting" || !("stageId" in current.step)) return false;
+		return (
+			current.step.stageId !== body.stageId || current.step.memberRowId !== body.memberRowId
+		);
+	}
+
 	/** Asks the bot to pass the member at a stage of the page. */
 	async function verify(body: VerificationVerifyBody): Promise<VerificationPassState> {
 		const guild = id.value;
@@ -82,7 +91,11 @@ export function useVerifyPage(
 			pass.value = { code: readRefusal(error), state: "refused" };
 			// What keeps the account below the minimum, or where the member
 			// stands, may have changed.
-			void asyncData.refresh();
+			void asyncData.refresh().then(() => {
+				if (pass.value.state === "refused" && showsAnotherStage(body)) {
+					pass.value = { state: "idle" };
+				}
+			});
 			return pass.value;
 		}
 		const outcome = await settleVerificationRequest(

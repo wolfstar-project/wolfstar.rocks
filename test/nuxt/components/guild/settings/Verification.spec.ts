@@ -1,4 +1,4 @@
-import type { VerificationQueuePage } from "#shared/utils/verification";
+import type { VerificationQueuePage, VerificationRule } from "#shared/utils/verification";
 import type { VerificationStagesState } from "#shared/utils/verification-stages";
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
@@ -434,6 +434,54 @@ describe("GuildSettingsVerification", () => {
 				"WolfStar cannot post in #verify: it lacks Send Messages. The verification message was not posted.",
 			),
 		);
+	});
+
+	it("reads what is blocked again once a rule is turned on", async () => {
+		const rule: VerificationRule = {
+			accountAgeMax: null,
+			alertChannelId: null,
+			createdAt: 0,
+			defaultAvatar: true,
+			directMessage: false,
+			enabled: false,
+			generatedName: false,
+			hardAction: null,
+			id: "9",
+			name: "No avatar",
+			nameContains: null,
+			roleId: null,
+			unverifiedBot: false,
+			verify: true,
+		};
+		let enabled = false;
+		answer = () =>
+			createMockVerificationStagesState({
+				blockers: enabled ? [{ code: "flaggedRole", role: "pending" }] : [],
+				stages: [createMockVerificationStage()],
+			});
+		server.use(
+			http.get(`/api/guilds/${guildId}/verification/rules`, () =>
+				HttpResponse.json({ rules: [{ ...rule, enabled }] }),
+			),
+			http.patch(`/api/guilds/${guildId}/verification/rules/9`, () => {
+				enabled = true;
+				return HttpResponse.json({ ...rule, enabled });
+			}),
+		);
+
+		const wrapper = await mountSection();
+		await vi.waitFor(() => expect(wrapper.find("h4").exists()).toBe(true));
+		expect(wrapper.text()).not.toContain("What needs fixing");
+		const tab = wrapper
+			.findAll('[role="tab"]')
+			.find((entry) => entry.text().startsWith("Rules"));
+		await tab?.trigger("click");
+		const toggle = '[aria-label="Turn the rule No avatar on or off"]';
+		await vi.waitFor(() => expect(wrapper.find(toggle).exists()).toBe(true));
+
+		await wrapper.get(toggle).trigger("click");
+
+		await vi.waitFor(() => expect(wrapper.text()).toContain("What needs fixing"));
 	});
 
 	it("offers to try again when the verification cannot be read", async () => {

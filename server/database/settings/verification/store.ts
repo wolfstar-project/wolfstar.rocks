@@ -211,10 +211,12 @@ const NO_COUNTS: VerificationStageCounts = { failed: 0, passed: 0, waiting: 0 };
  * Counts the members who passed each stage: the ones who wait now, and the
  * ones whose verification ended since. A row holds the stages its member
  * passed and not when, so a member who waits for long counts as long as they do.
+ * A member who tries again has a new row that keeps the stages of the one that
+ * failed, so members are counted and not rows.
  */
 async function countPassedStages(guildId: Snowflake, since: string) {
 	const plan = db.raw.sql`
-		SELECT passed."stage" AS "stageId", count(*) AS "total"
+		SELECT passed."stage" AS "stageId", count(DISTINCT member."user_id") AS "total"
 		FROM "public"."VerificationMember" AS member
 		CROSS JOIN LATERAL unnest(member."passed_stages") AS passed("stage")
 		WHERE member."guild_id" = ${BigInt(guildId)}::bigint

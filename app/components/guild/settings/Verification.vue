@@ -65,7 +65,7 @@
 					<GuildVerificationTrustCheck />
 				</template>
 				<template v-else-if="item.id === 'rules'">
-					<GuildVerificationRules :can-hold="canHold" />
+					<GuildVerificationRules :can-hold="canHold" @changed="refresh()" />
 					<GuildVerificationFlaggedRoles />
 					<GuildVerificationNotices />
 					<GuildVerificationAllowList />

@@ -71,6 +71,7 @@ describe("VerifyStage", () => {
 		["Expired", "Your time for this stage ran out."],
 		["Stale", "This stage changed."],
 		["NotMember", "You're not a member of this server."],
+		["Refused", "WolfStar couldn't give you the role of this stage."],
 		["Failed", "Something went wrong."],
 	] as const)("words the bot's %s", async (code, message) => {
 		const wrapper = await mountStage({ error: { code, detail: "" }, state: "failed" });

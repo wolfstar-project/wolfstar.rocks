@@ -1,0 +1,46 @@
+diff --git a/dist/runtime/app/composables/useUserSession.js b/dist/runtime/app/composables/useUserSession.js
+index 0a1989b59469d0f13d09d0c576b42ed2a7e5734f..31ee2b0c21a202ec2631cf796905e9693c11f357 100644
+--- a/dist/runtime/app/composables/useUserSession.js
++++ b/dist/runtime/app/composables/useUserSession.js
+@@ -8,6 +8,10 @@ import { wrapAuthMethod } from "../internal/wrap-auth-method.js";
+ import { getAuthRuntimeFlags, useRawAuthClient } from "./useAuthClient.js";
+ let _signOutPromise = null;
+ const _sessionSyncApps = new WeakSet();
++// Apps whose session was fetched in this tab. The answer can come before
++// `app:suspense:resolve`: resetting `auth:ready` after it would leave it `false`
++// for good, since nothing fetches the session again.
++const _sessionFetchedApps = new WeakSet();
+ function createServerOnlyActionNamespace(path) {
+ 	return new Proxy({}, { get(_target, prop) {
+ 		if (isAuthProxyProbeKey(prop)) return undefined;
+@@ -43,11 +47,11 @@ export function useUserSession() {
+ 		if (!nuxtApp.isHydrating || !nuxtApp.payload.serverRendered || !isPrerenderedPayload.value) return false;
+ 		return !session.value && !user.value;
+ 	});
+-	if (isPrerenderHydrationEmptySnapshot.value && authReady.value && !prerenderReadyResetQueued.value) {
++	if (isPrerenderHydrationEmptySnapshot.value && authReady.value && !prerenderReadyResetQueued.value && !_sessionFetchedApps.has(nuxtApp)) {
+ 		prerenderReadyResetQueued.value = true;
+ 		nuxtApp.hook("app:suspense:resolve", () => {
+ 			try {
+-				if (!session.value && !user.value && authReady.value) authReady.value = false;
++				if (!session.value && !user.value && authReady.value && !_sessionFetchedApps.has(nuxtApp)) authReady.value = false;
+ 			} finally {
+ 				prerenderReadyResetQueued.value = false;
+ 			}
+@@ -59,7 +63,15 @@ export function useUserSession() {
+ 	}
+ 	async function fetchSession(options = {}) {
+ 		if (runtimeFlags.server) return fetchSessionServer(session, user, authReady, options);
+-		if (rawClient) return fetchSessionClient(rawClient, session, user, authReady, options);
++		if (rawClient) {
++			try {
++				return await fetchSessionClient(rawClient, session, user, authReady, options);
++			} finally {
++				_sessionFetchedApps.add(nuxtApp);
++				// A reset that ran just before the line above is undone here.
++				if (!authReady.value) authReady.value = true;
++			}
++		}
+ 	}
+ 	async function updateUser(updates) {
+ 		if (!user.value) return;

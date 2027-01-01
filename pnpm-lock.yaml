@@ -238,6 +238,7 @@ overrides:
 patchedDependencies:
   '@i18n-micro/path-strategy@^2.1.0': 55e3f259a3c3963862856707a3f1be9a6322036d103a205130eef9c19ff23bb1
   '@nuxt/test-utils@^4.5.0': 877d57d291205a3be52eb586a52a32a25570718ccd3c6e740447e0b69ca25755
+  '@nuxtjs/better-auth@^0.3.19': cdc03fe5f7ea7e6ee7b86da98c54b44a7fdd454aeea7fd2a1817d665cf1e0e36
   nuxt-i18n-micro@^4.1.4: 3e15676c6a5a72d9dcdbb492f5a00fd2a3549c41dff8f1e74132e02d871be251
   nuxt-studio@^1.8.2: 4277d31bab9ebc1bb1543793883aeffd5673c7595f2a33ecd30329e55dac11c9
   ocache@^0.3.2: 912bde292109b09b0200244d7b1823ddd950e5215c69eec5f22c214692def278
@@ -290,7 +291,7 @@ importers:
         version: 4.13.3(7494a778e880dd83033a7e853d4f1d75)
       '@nuxtjs/better-auth':
         specifier: ^0.3.19
-        version: 0.3.19(48cf13a4a290010b096917fe5d7ff332)
+        version: 0.3.19(patch_hash=cdc03fe5f7ea7e6ee7b86da98c54b44a7fdd454aeea7fd2a1817d665cf1e0e36)(48cf13a4a290010b096917fe5d7ff332)
       '@nuxtjs/html-validator':
         specifier: 2.2.0
         version: 2.2.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@vitejs/devtools@0.9.3)(@volar/typescript@2.4.28(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))(vitest@5.1.2)
@@ -15158,7 +15159,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxtjs/better-auth@0.3.19(48cf13a4a290010b096917fe5d7ff332)':
+  '@nuxtjs/better-auth@0.3.19(patch_hash=cdc03fe5f7ea7e6ee7b86da98c54b44a7fdd454aeea7fd2a1817d665cf1e0e36)(48cf13a4a290010b096917fe5d7ff332)':
     dependencies:
       '@nuxt/devtools-kit': 4.4.0(eb0c1e40083d315c475caf40909f883e)
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@vitejs/devtools@0.9.3)(@volar/typescript@2.4.28(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(@vue/language-core@3.4.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2)(vue-tsc@3.3.9(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))

@@ -773,7 +773,6 @@ export default defineConfig({
 						},
 						include: ["test/nuxt/**/*.browser.spec.ts"],
 						setupFiles: ["test/nuxt/setup-browser.ts"],
-						hookTimeout: NUXT_HOOK_TIMEOUT,
 						name: "nuxt-browser",
 					},
 				}),

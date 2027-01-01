@@ -62,18 +62,18 @@
 				>
 					<AccordionHeader as="h3" class="flex">
 						<AccordionTrigger
-							class="group flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-6 text-start text-lg font-semibold text-base-content outline-primary/25 focus-visible:outline-3 data-[state=open]:pb-1.5"
+							class="group flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-6 text-start text-lg font-semibold text-base-content outline-primary/25 transition-[padding] duration-200 ease-out focus-visible:outline-3 data-[state=open]:pb-1.5"
 						>
 							{{ view.label }}
 							<UIcon
 								name="lucide:chevron-down"
-								class="size-5 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+								class="size-5 shrink-0 text-muted transition-transform duration-200 ease-out group-data-[state=open]:rotate-180"
 								aria-hidden="true"
 							/>
 						</AccordionTrigger>
 					</AccordionHeader>
 					<AccordionContent
-						class="overflow-hidden text-base leading-relaxed text-base-content/60"
+						class="overflow-hidden text-base leading-relaxed text-base-content/60 data-[state=closed]:animate-(--animate-accordion-up) data-[state=open]:animate-(--animate-accordion-down)"
 					>
 						<p class="pb-6">{{ view.content }}</p>
 					</AccordionContent>

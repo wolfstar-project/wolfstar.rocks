@@ -69,30 +69,30 @@ function fields(
 
 /** English labels of the module flags, which have no entry list of their own. */
 const MODULE_LABELS: Record<(typeof GUILD_MODULES)[number]["key"], string> = {
-	modulesAutomod: "Auto-moderation Module",
-	modulesModeration: "Moderation Module",
-	modulesRoles: "Roles Module",
-	modulesLogs: "Events Module",
+	modulesAutomod: "Auto-moderation module",
+	modulesModeration: "Moderation module",
+	modulesRoles: "Roles module",
+	modulesLogs: "Events module",
 };
 
 /** The flags of `Modules` of the modules that are set up in a table of their own. */
 const AUTO_MODULE_LABELS = {
-	modulesAutodelete: "Auto-Delete Module",
-	modulesAutopurge: "Auto-Purge Module",
-	modulesAutomessage: "Auto-Message Module",
-	modulesHoneypot: "Honeypot Module",
-	modulesReports: "Reports Module",
+	modulesAutodelete: "Auto-Delete module",
+	modulesAutopurge: "Auto-Purge module",
+	modulesAutomessage: "Auto-Message module",
+	modulesHoneypot: "Honeypot module",
+	modulesReports: "Reports module",
 };
 
 /**
  * The settings of what the moderation commands tell, which no section edits:
- * an import of the settings can change them. The labels are the bot's.
+ * an import of the settings can change them. The labels are the bot's, in sentence case.
  */
 const MODERATION_MESSAGE_LABELS = {
-	messagesModerationDm: "Direct Message the Members",
-	messagesModerationReasonDisplay: "Show the Reason",
-	messagesModerationMessageDisplay: "Answer in the Channel",
-	messagesModeratorNameDisplay: "Show the Moderator",
+	messagesModerationDm: "Direct message the members",
+	messagesModerationReasonDisplay: "Show the reason",
+	messagesModerationMessageDisplay: "Answer in the channel",
+	messagesModeratorNameDisplay: "Show the moderator",
 };
 
 /**
@@ -100,7 +100,7 @@ const MODERATION_MESSAGE_LABELS = {
  * in the activity feed.
  */
 const LEGACY_MODULE_LABELS = {
-	modulesCommands: "Commands Module",
+	modulesCommands: "Commands module",
 } as const;
 
 export const AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> =
@@ -152,10 +152,10 @@ export const AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> 
 			{ label, type: "boolean", array: false },
 		]),
 		["language", { label: "Language", type: "language", array: false }],
-		["timezone", { label: "Time Zone", type: "string", array: false }],
-		["timeFormat", { label: "Time Format", type: "string", array: false }],
-		["ephemeralResponses", { label: "Ephemeral Responses", type: "boolean", array: false }],
-		["commandsDisabled", { label: "Disabled Commands", type: "command-name", array: true }],
+		["timezone", { label: "Time zone", type: "string", array: false }],
+		["timeFormat", { label: "Time format", type: "string", array: false }],
+		["ephemeralResponses", { label: "Ephemeral responses", type: "boolean", array: false }],
+		["commandsDisabled", { label: "Disabled commands", type: "command-name", array: true }],
 	] satisfies [string, AuditFieldMetadata][]);
 
 /**
@@ -197,12 +197,12 @@ const LEGACY_AUDIT_FIELD_ALIASES: Readonly<Record<string, string>> = {
 /** Settings the schema no longer has, kept so old rows stay readable. */
 const LEGACY_AUDIT_FIELD_METADATA: Readonly<Record<string, AuditFieldMetadata>> = {
 	prefix: { label: "Prefix", type: "string", array: false },
-	logsCommand: { label: "Command Logs", type: "channel", array: false },
-	logsSettings: { label: "Settings Logs", type: "channel", array: false },
+	logsCommand: { label: "Command logs", type: "channel", array: false },
+	logsSettings: { label: "Settings logs", type: "channel", array: false },
 	// The questions of the appeals became forms: rows written before still carry the key.
-	appealsQuestions: { label: "Appeal Form Questions", type: "string", array: true },
+	appealsQuestions: { label: "Appeal form questions", type: "string", array: true },
 	// Timeouts are appealed with the mutes now: rows written before still carry the key.
-	appealsTimeouts: { label: "Appealable Timeouts", type: "boolean", array: false },
+	appealsTimeouts: { label: "Appealable timeouts", type: "boolean", array: false },
 };
 
 export function humanizeKey(key: string): string {

@@ -78,7 +78,7 @@ describe("AppHeaderAuth", () => {
 				const dialog = document.body.querySelector('[role="dialog"]');
 				expect(dialog?.textContent).toContain("Settings");
 				expect(dialog?.textContent).toContain("Theme");
-				expect(dialog?.textContent).toContain("Reduce Motion");
+				expect(dialog?.textContent).toContain("Reduce motion");
 				// The dashboard's message display has no place on the pages around it.
 				expect(dialog?.textContent).not.toContain("Message display");
 			});

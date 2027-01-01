@@ -2667,7 +2667,7 @@
 			},
 			"rolesInitialHumans": {
 				"description": "Assegnati ai membri umani appena entrano.",
-				"name": "Iniziale (Umani)"
+				"name": "Iniziale (umani)"
 			},
 			"rolesInitialRobots": {
 				"description": "Assegnati ai bot appena vengono aggiunti al server.",
@@ -2687,7 +2687,7 @@
 			},
 			"rolesRemoveInitial": {
 				"description": "Se attivo, richiedere un ruolo pubblico rimuove automaticamente i ruoli iniziali.",
-				"name": "Rimuovi Iniziale"
+				"name": "Rimuovi iniziale"
 			},
 			"rolesRestrictedAttachment": {
 				"description": "Assegnato ai membri a cui è vietato caricare allegati.",

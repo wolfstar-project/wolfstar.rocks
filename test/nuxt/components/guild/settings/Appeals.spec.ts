@@ -111,7 +111,7 @@ describe("appeals guild settings", () => {
 
 			const field = wrapper
 				.findAllComponents(NumberField)
-				.find((candidate) => candidate.text().includes("Appeal Cooldown"));
+				.find((candidate) => candidate.text().includes("Appeal cooldown"));
 			expect(field!.text()).toContain("days");
 			expect(field!.find("input").element.value).toBe("14");
 
@@ -127,7 +127,7 @@ describe("appeals guild settings", () => {
 		it("stages the block on denial", async () => {
 			const wrapper = await mountReady();
 
-			await wrapper.find('[aria-label="Toggle Block on Denial"]').trigger("click");
+			await wrapper.find('[aria-label="Toggle Block on denial"]').trigger("click");
 			await nextTick();
 
 			expect(mockSetGuildSettingsChanges).toHaveBeenLastCalledWith({

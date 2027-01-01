@@ -16,7 +16,7 @@ describe("AUDIT_FIELD_METADATA", () => {
 
 	it("logsMemberAdd is type channel, array false, verbatim label", () => {
 		expect(AUDIT_FIELD_METADATA["logsMemberAdd"]).toStrictEqual({
-			label: "Member Add Logs",
+			label: "Member add logs",
 			type: "channel",
 			array: false,
 		});
@@ -76,7 +76,7 @@ describe("getAuditFieldMetadata", () => {
 	// Rows written before the V7 move keep their V6 keys.
 	it("resolves a renamed V6 key to its V7 entry", () => {
 		expect(getAuditFieldMetadata("channelsLogsMemberAdd")).toStrictEqual({
-			label: "Member Add Logs",
+			label: "Member add logs",
 			type: "channel",
 			array: false,
 		});
@@ -97,7 +97,7 @@ describe("getAuditFieldMetadata", () => {
 	// The questions became forms, but audit rows written before still carry the key.
 	it("still reads the appeal questions of an audit row written before the forms", () => {
 		expect(getAuditFieldMetadata("appealsQuestions")).toStrictEqual({
-			label: "Appeal Form Questions",
+			label: "Appeal form questions",
 			type: "string",
 			array: true,
 		});
@@ -105,7 +105,7 @@ describe("getAuditFieldMetadata", () => {
 
 	it("still reads the appealable timeouts of an audit row written before they joined the mutes", () => {
 		expect(getAuditFieldMetadata("appealsTimeouts")).toStrictEqual({
-			label: "Appealable Timeouts",
+			label: "Appealable timeouts",
 			type: "boolean",
 			array: false,
 		});

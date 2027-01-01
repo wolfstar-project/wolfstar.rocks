@@ -270,12 +270,12 @@ describe("DashboardSidebar", () => {
 		expect(usePreferencesDialog().isOpen.value).toBe(true);
 		await vi.waitFor(() => {
 			expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(
-				"Report a Bug",
+				"Report a bug",
 			);
 		});
 		const report = [
 			...document.body.querySelectorAll<HTMLButtonElement>(".settings-nav-item"),
-		].find((item) => item.textContent?.includes("Report a Bug"));
+		].find((item) => item.textContent?.includes("Report a bug"));
 		report!.click();
 		await vi.waitFor(() => {
 			expect(document.body.querySelector('[role="dialog"] textarea')).not.toBeNull();

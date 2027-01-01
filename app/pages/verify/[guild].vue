@@ -22,7 +22,7 @@
 
 		<ClientOnly>
 			<!-- The heading takes the focus once the page knows where the member stands. -->
-			<div :aria-busy="isLoading || undefined">
+			<div ref="contentRef" :aria-busy="isLoading || undefined">
 				<section v-if="isLoading" class="verify-card" :aria-label="ts('verify.loading')">
 					<USkeleton class="h-5 w-2/3" />
 					<USkeleton class="h-4 w-full" />
@@ -34,7 +34,7 @@
 					class="verify-card"
 					:aria-labelledby="stateHeadingId"
 				>
-					<h2 :id="stateHeadingId" class="text-base font-bold">
+					<h2 :id="stateHeadingId" tabindex="-1" class="verify-heading">
 						{{ ts("verify.guest.title") }}
 					</h2>
 					<p class="text-sm leading-relaxed text-toned">
@@ -70,7 +70,7 @@
 					role="alert"
 					:aria-labelledby="stateHeadingId"
 				>
-					<h2 :id="stateHeadingId" class="text-base font-bold">
+					<h2 :id="stateHeadingId" tabindex="-1" class="verify-heading">
 						{{
 							unknownGuild
 								? ts("verify.unknown_title")
@@ -149,7 +149,7 @@
 					/>
 
 					<section v-else class="verify-card" :aria-labelledby="stateHeadingId">
-						<h2 :id="stateHeadingId" class="text-base font-bold">
+						<h2 :id="stateHeadingId" tabindex="-1" class="verify-heading">
 							{{
 								page.step.stageName === null
 									? ts("verify.stage.discord_title")
@@ -178,7 +178,7 @@
 				</div>
 
 				<section v-else class="verify-card" :aria-labelledby="stateHeadingId">
-					<h2 :id="stateHeadingId" class="text-base font-bold">
+					<h2 :id="stateHeadingId" tabindex="-1" class="verify-heading">
 						{{ ts(STATE_COPY[page.state].title) }}
 					</h2>
 					<p class="text-sm leading-relaxed text-toned">
@@ -238,6 +238,7 @@ const {
 const stateHeadingId = useId();
 const headingRef = useTemplateRef<HTMLElement>("headingRef");
 const resultRef = useTemplateRef<HTMLElement>("resultRef");
+const contentRef = useTemplateRef<HTMLElement>("contentRef");
 
 const isLoading = computed(
 	() =>
@@ -301,6 +302,28 @@ watch(isLoading, async (loading, wasLoading) => {
 	}
 });
 
+/** What the page shows of the member: the stage they are on, or where they stand. */
+const shown = computed(() => {
+	const current = page.value;
+	if (!current) return null;
+	if (current.state !== "waiting") return current.state;
+	const { step } = current;
+	return "stageId" in step
+		? `${step.memberRowId}:${step.stageId}`
+		: `${step.kind}:${step.stageName}`;
+});
+
+// A stage that goes away takes the focus with it: the heading of what took its
+// place gets it, and says what that is. A stage passed here has its own result.
+watch(shown, async (now, before) => {
+	if (now === null || before === null) return;
+	if (pass.value.state === "sending" || pass.value.state === "done") return;
+	await nextTick();
+	if (document.activeElement === null || document.activeElement === document.body) {
+		contentRef.value?.querySelector<HTMLElement>("h2")?.focus();
+	}
+});
+
 // Signs in again with Discord and comes back here; asks for `connections`
 // when the server counts the linked accounts.
 const signInDiscord = useSignIn("social");
@@ -340,6 +363,10 @@ useSeoMeta({
 
 .verify-note {
 	@apply flex items-start gap-2 text-[0.8125rem] leading-normal text-muted;
+}
+
+.verify-heading {
+	@apply text-base font-bold focus:outline-none;
 }
 
 .verify-result {

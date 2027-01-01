@@ -285,6 +285,47 @@ describe("verification page", () => {
 		expect(wrapper.find('[role="alert"]').text()).toContain("shared ban list");
 	});
 
+	it("moves the focus to the next stage when the one it was on goes away", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		mockPass.value = { code: "notWaiting", state: "refused" };
+		await vi.waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("alert"));
+
+		mockPage.value = waiting(trustStep({ stageId: "5", stageName: "Second look" }));
+		mockPass.value = { state: "idle" };
+
+		await vi.waitFor(() =>
+			expect(document.activeElement?.textContent?.trim()).toBe("Pass the stage Second look"),
+		);
+	});
+
+	it("moves the focus to where the member stands when no stage is left", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		mockPass.value = { code: "notWaiting", state: "refused" };
+		await vi.waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("alert"));
+
+		mockPage.value = { ...SERVER, state: "verified" };
+
+		await vi.waitFor(() =>
+			expect(document.activeElement?.textContent?.trim()).toBe("You're already verified"),
+		);
+	});
+
+	it("leaves the focus where it is when the page is only read again", async () => {
+		const wrapper = await mountPage();
+		document.body.append(wrapper.element);
+		verifyButton(wrapper)!.element.focus();
+
+		mockPage.value = waiting(
+			trustStep({ trust: { level: 3, linkedAccounts: 2, missing: [] } }),
+		);
+		await nextTick();
+		await nextTick();
+
+		expect(document.activeElement).toBe(verifyButton(wrapper)!.element);
+	});
+
 	it("offers a retry when the page cannot load", async () => {
 		mockPage.value = null;
 		mockGuest.value = null;

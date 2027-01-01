@@ -1,6 +1,6 @@
 <template>
 	<section class="verify-card" :aria-labelledby="headingId">
-		<h2 :id="headingId" class="text-base font-bold">
+		<h2 :id="headingId" tabindex="-1" class="text-base font-bold focus:outline-none">
 			{{ ts("verify.stage.title", { stage: step.stageName }) }}
 		</h2>
 		<p class="text-sm leading-relaxed text-toned">

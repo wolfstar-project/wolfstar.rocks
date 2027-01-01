@@ -111,6 +111,7 @@ patchedDependencies:
     nuxt-i18n-micro@^4.1.4: patches/nuxt-i18n-micro@4.1.7.patch
     ocache@^0.3.2: patches/ocache@0.3.2.patch
     "@nuxt/test-utils@^4.5.0": patches/@nuxt__test-utils@4.5.0.patch
+    "@nuxtjs/better-auth@^0.3.19": patches/@nuxtjs__better-auth@0.3.19.patch
 permissions:
     "@cloudflare/oxlint-config":
         skills: true

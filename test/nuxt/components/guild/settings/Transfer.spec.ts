@@ -114,7 +114,7 @@ describe("guild settings transfer", () => {
 					removed: ["Old"],
 					unchanged: 0,
 				},
-				unsupported: ["join-guard.enabled"],
+				unsupported: ["honeypot.unknown"],
 				notices: [],
 				isEmpty: false,
 			},
@@ -130,7 +130,7 @@ describe("guild settings transfer", () => {
 		expect(dialogText()).toContain(
 			"The rules of this server that are not in the file are deleted.",
 		);
-		expect(dialogText()).toContain("join-guard.enabled");
+		expect(dialogText()).toContain("honeypot.unknown");
 		expect(dialogText()).not.toContain("Not imported");
 		expect(mockSetGuildSettings).not.toHaveBeenCalled();
 	});

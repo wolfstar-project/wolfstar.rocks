@@ -74,13 +74,14 @@ import {
 	GuildAuditChanges,
 	GuildAutomodDurationInput,
 	GuildAutomodWordsEditor,
-	GuildJoinguardAllowList,
-	GuildJoinguardCheckpoint,
-	GuildJoinguardNotices,
-	GuildJoinguardQueue,
-	GuildJoinguardRuleCard,
-	GuildJoinguardRuleEditor,
-	GuildJoinguardRules,
+	GuildVerificationAllowList,
+	GuildVerificationFlaggedRoles,
+	GuildVerificationTrustCheck,
+	GuildVerificationNotices,
+	GuildVerificationQueue,
+	GuildVerificationRuleCard,
+	GuildVerificationRuleEditor,
+	GuildVerificationRules,
 	GuildCommandsRuleEditor,
 	GuildCommandsRuleList,
 	GuildCasesArchiveForm,
@@ -100,16 +101,15 @@ import {
 	GuildSettingsAutoPurge,
 	GuildSettingsDisabledCommands,
 	GuildSettingsHoneypot,
-	GuildSettingsJoinGuard,
+	GuildSettingsVerification,
 	GuildSettingsLogsBulkChannel,
 	GuildSettingsLogsSelectionBar,
 	GuildSettingsModeration,
 	GuildSettingsReports,
 	GuildReportsQueue,
 	GuildModerationWarnThresholds,
-	GuildOnboardingConflict,
-	GuildOnboardingStageEditor,
-	GuildSettingsOnboarding,
+	GuildVerificationConflict,
+	GuildVerificationStageEditor,
 	GuildSettingsSection,
 	GuildSettingsSocial,
 	GuildSetupWizard,
@@ -137,6 +137,7 @@ import {
 	SectionHeader,
 	SelectChips,
 	Separator,
+	VerifyStage,
 	VerifyTrustMeter,
 
 	// #region Staryl components
@@ -167,7 +168,10 @@ import {
 import { MOCK_AUDIT_ENTRY, MOCK_MODERATION_ENTRY } from "~~/test/mocks/auditLogs";
 import { createMockOauthFlattenedGuild, createMockRole } from "~~/test/mocks/discord";
 import { createMockGuildData } from "~~/test/mocks/guildData";
-import { createMockOnboardingStage, createMockOnboardingState } from "~~/test/mocks/onboarding";
+import {
+	createMockVerificationStage,
+	createMockVerificationStagesState,
+} from "~~/test/mocks/verification";
 import { errorResponse, exactPath, jsonResolver, server } from "~~/test/nuxt/msw";
 import { runAxe } from "./utils/axe";
 
@@ -1701,7 +1705,7 @@ describe("component accessibility audits", () => {
 				"on and ready",
 				{
 					antiRaidEnabled: true,
-					joinGuardCheckpoint: true,
+					verificationEnabled: true,
 					moderationLockdownChannels: ["234567890123456789"],
 				},
 			],
@@ -1798,7 +1802,7 @@ describe("component accessibility audits", () => {
 		});
 	});
 
-	describe("Join Guard", () => {
+	describe("Verification", () => {
 		const GUILD_ID = "123456789012345670";
 		const ROLE_ID = "300000000000000001";
 		const now = Date.now();
@@ -1815,7 +1819,7 @@ describe("component accessibility audits", () => {
 			name: "Fresh accounts",
 			nameContains: null,
 			roleId: ROLE_ID,
-			sendToCheckpoint: true,
+			verify: true,
 			unverifiedBot: false,
 		} as const;
 		const entry = {
@@ -1824,6 +1828,7 @@ describe("component accessibility audits", () => {
 			createdAt: now - 3_600_000,
 			defaultAvatar: true,
 			expiresAt: null,
+			flagged: true,
 			generatedName: true,
 			id: "c1",
 			linkedAccounts: 0,
@@ -1833,17 +1838,18 @@ describe("component accessibility audits", () => {
 			resolvedAt: null,
 			ruleId: "r1",
 			ruleName: "Fresh accounts",
+			stageName: "Trust check",
 			status: "Waiting",
 			trust: 1,
 		} as const;
 		const queuePage = {
-			counts: { all: 2, Banned: 0, Kicked: 0, Verified: 1, Waiting: 1 },
+			counts: { all: 2, Banned: 0, Failed: 0, Kicked: 0, Verified: 1, Waiting: 1 },
 			entries: [
 				entry,
 				{
 					...entry,
 					id: "c2",
-					resolution: "Checkpoint",
+					resolution: "Stages",
 					status: "Verified",
 					trust: 2,
 				},
@@ -1854,7 +1860,7 @@ describe("component accessibility audits", () => {
 
 		function openGuild(settings: Record<string, unknown> = {}) {
 			server.use(
-				http.get(`/api/guilds/${GUILD_ID}/joinguard/rules`, () =>
+				http.get(`/api/guilds/${GUILD_ID}/verification/rules`, () =>
 					HttpResponse.json({
 						rules: [
 							rule,
@@ -1865,22 +1871,27 @@ describe("component accessibility audits", () => {
 								name: "Bots",
 								hardAction: "Kick",
 								roleId: null,
-								sendToCheckpoint: false,
+								verify: false,
 							},
 						],
 					}),
 				),
 			);
 			server.use(
-				http.get(`/api/guilds/${GUILD_ID}/joinguard/checkpoints`, () =>
+				http.get(`/api/guilds/${GUILD_ID}/verification/members`, () =>
 					HttpResponse.json(queuePage),
 				),
 			);
 			server.use(
 				http.get(`/api/guilds/${GUILD_ID}/members/search`, () => HttpResponse.json([])),
 			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/verification`, () =>
+					HttpResponse.json(createMockVerificationStagesState()),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
-			useState("app:joinguard-tab").value = "rules";
+			useState("app:verification-tab").value = "rules";
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({
 					id: GUILD_ID,
@@ -1889,9 +1900,8 @@ describe("component accessibility audits", () => {
 			);
 			useGuildSettings().setGuildSettings(
 				createMockGuildData(GUILD_ID, {
-					joinGuardCheckpoint: true,
-					joinGuardEnabled: true,
-					joinGuardAllowedUsers: ["200000000000000099"],
+					verificationEnabled: true,
+					verificationAllowedUsers: ["200000000000000099"],
 					...settings,
 				}),
 			);
@@ -1905,62 +1915,62 @@ describe("component accessibility audits", () => {
 			await tab?.trigger("click");
 		}
 
-		it("GuildSettingsJoinGuard has no accessibility violations while on", async () => {
+		it("GuildSettingsVerification has no accessibility violations while on", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildSettingsJoinGuard);
+			const component = await mountSuspended(GuildSettingsVerification);
 			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildSettingsJoinGuard has no accessibility violations on the Checkpoint tab", async () => {
+		it("GuildSettingsVerification has no accessibility violations on the Stages tab", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildSettingsJoinGuard);
-			await openTab(component, "Checkpoint");
-			await vi.waitFor(() => expect(component.text()).toContain("Allow list"));
+			const component = await mountSuspended(GuildSettingsVerification);
+			await openTab(component, "Stages");
+			await vi.waitFor(() => expect(component.text()).toContain("No stage yet"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildSettingsJoinGuard has no accessibility violations on the Queue tab", async () => {
+		it("GuildSettingsVerification has no accessibility violations on the Queue tab", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildSettingsJoinGuard);
+			const component = await mountSuspended(GuildSettingsVerification);
 			await openTab(component, "Queue");
 			await vi.waitFor(() => expect(component.text()).toContain("@sunny.art"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildSettingsJoinGuard has no accessibility violations while off", async () => {
-			openGuild({ joinGuardEnabled: false });
-			const component = await mountSuspended(GuildSettingsJoinGuard);
+		it("GuildSettingsVerification has no accessibility violations while off", async () => {
+			openGuild({ verificationEnabled: false });
+			const component = await mountSuspended(GuildSettingsVerification);
 			// Switched off, the tabs stay on view.
 			await vi.waitFor(() => expect(component.text()).toContain("Fresh accounts"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildJoinguardRules has no accessibility violations", async () => {
+		it("GuildVerificationRules has no accessibility violations", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildJoinguardRules);
+			const component = await mountSuspended(GuildVerificationRules);
 			await vi.waitFor(() => expect(component.text()).toContain("Bots"));
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildJoinguardRuleCard has no accessibility violations", async () => {
+		it("GuildVerificationRuleCard has no accessibility violations", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildJoinguardRuleCard, { props: { rule } });
+			const component = await mountSuspended(GuildVerificationRuleCard, { props: { rule } });
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildJoinguardRuleEditor has no accessibility violations while open", async () => {
+		it("GuildVerificationRuleEditor has no accessibility violations while open", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildJoinguardRuleEditor, {
+			const component = await mountSuspended(GuildVerificationRuleEditor, {
 				attachTo: document.body,
 				props: {
-					checkpointOn: false,
+					canHold: false,
 					errorCode: "limit",
 					guild: createMockOauthFlattenedGuild({ id: GUILD_ID }),
 					open: true,
@@ -1975,33 +1985,65 @@ describe("component accessibility audits", () => {
 			component.unmount();
 		});
 
-		it("GuildJoinguardCheckpoint has no accessibility violations", async () => {
-			openGuild({ joinGuardCheckpointTimeout: 86_400 });
-			const component = await mountSuspended(GuildJoinguardCheckpoint);
-			const results = await runAxe(component);
-			expect(results.violations).toEqual([]);
-		});
-
-		it("GuildJoinguardAllowList has no accessibility violations", async () => {
-			openGuild({ joinGuardAllowedRoles: [ROLE_ID] });
-			const component = await mountSuspended(GuildJoinguardAllowList);
-			const results = await runAxe(component);
-			expect(results.violations).toEqual([]);
-		});
-
-		it("GuildJoinguardNotices has no accessibility violations", async () => {
-			openGuild({ joinGuardDirectMessageContent: "{server} checks new accounts." });
-			const component = await mountSuspended(GuildJoinguardNotices);
-			const results = await runAxe(component);
-			expect(results.violations).toEqual([]);
-		});
-
-		it("GuildJoinguardQueue has no accessibility violations with a request in flight", async () => {
+		it("GuildVerificationTrustCheck has no accessibility violations", async () => {
 			openGuild();
-			const queue = useJoinGuardQueue({ filter: "all", guildId: GUILD_ID });
+			const component = await mountSuspended(GuildVerificationTrustCheck);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildVerificationFlaggedRoles has no accessibility violations", async () => {
+			openGuild({ verificationPendingRole: ROLE_ID });
+			const component = await mountSuspended(GuildVerificationFlaggedRoles);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("VerifyStage has no accessibility violations below the minimum trust", async () => {
+			const component = await mountSuspended(VerifyStage, {
+				props: {
+					guildName: "WolfStar HQ",
+					pass: { code: "trust", state: "refused" },
+					refreshing: false,
+					signingIn: false,
+					step: {
+						captcha: false,
+						captchaSiteKey: null,
+						expiresAt: now + 3_600_000,
+						kind: "trust",
+						memberRowId: "9",
+						minimumTrust: 2,
+						needsConnections: true,
+						stageId: "4",
+						stageName: "Trust check",
+						trust: { level: 1, linkedAccounts: 0, missing: ["linkedAccount"] },
+					},
+				},
+			});
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildVerificationAllowList has no accessibility violations", async () => {
+			openGuild({ verificationAllowedRoles: [ROLE_ID] });
+			const component = await mountSuspended(GuildVerificationAllowList);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildVerificationNotices has no accessibility violations", async () => {
+			openGuild({ verificationDirectMessageContent: "{server} checks new accounts." });
+			const component = await mountSuspended(GuildVerificationNotices);
+			const results = await runAxe(component);
+			expect(results.violations).toEqual([]);
+		});
+
+		it("GuildVerificationQueue has no accessibility violations with a request in flight", async () => {
+			openGuild();
+			const queue = useVerificationQueue({ filter: "all", guildId: GUILD_ID });
 			await vi.waitFor(() => expect(queue.entries.value).toHaveLength(2));
 			queue.rowRequests.value = { c1: { kind: "Verify", state: "sending" } };
-			const component = await mountSuspended(GuildJoinguardQueue, {
+			const component = await mountSuspended(GuildVerificationQueue, {
 				props: { filter: "all", queue },
 			});
 			const results = await runAxe(component);
@@ -2029,10 +2071,10 @@ describe("component accessibility audits", () => {
 		});
 	});
 
-	describe("Onboarding", () => {
+	describe("the stages of the Verification", () => {
 		const GUILD_ID = "123456789012345671";
 		const ROLE_ID = "300000000000000002";
-		const stage = createMockOnboardingStage({
+		const stage = createMockVerificationStage({
 			answers: ["yes"],
 			challenge: "Question",
 			failureAction: "Timeout",
@@ -2047,17 +2089,21 @@ describe("component accessibility audits", () => {
 
 		function openGuild() {
 			server.use(
-				http.get(`/api/guilds/${GUILD_ID}/onboarding`, () =>
+				http.get(`/api/guilds/${GUILD_ID}/verification`, () =>
 					HttpResponse.json(
-						createMockOnboardingState({
+						createMockVerificationStagesState({
 							blockers: [
 								{ code: "communityOff", stageIds: ["2"] },
-								{ code: "logPermissions", missing: ["SendMessages"] },
+								{
+									channelId: "400000000000000001",
+									code: "logPermissions",
+									missing: ["SendMessages"],
+								},
 							],
 							stages: [
-								createMockOnboardingStage({ failureAction: "Kick", id: "1" }),
+								createMockVerificationStage({ failureAction: "Kick", id: "1" }),
 								stage,
-								createMockOnboardingStage({
+								createMockVerificationStage({
 									enabled: false,
 									id: "3",
 									name: "Quick check",
@@ -2070,7 +2116,25 @@ describe("component accessibility audits", () => {
 					),
 				),
 			);
+			server.use(
+				http.get(`/api/guilds/${GUILD_ID}/verification/members`, () =>
+					HttpResponse.json({
+						counts: {
+							all: 0,
+							Banned: 0,
+							Failed: 0,
+							Kicked: 0,
+							Verified: 0,
+							Waiting: 0,
+						},
+						entries: [],
+						nextCursor: null,
+						waiting: 0,
+					}),
+				),
+			);
 			useActiveGuild().selectGuild(GUILD_ID);
+			useState("app:verification-tab").value = "stages";
 			useGuildData().setGuildData(
 				createMockOauthFlattenedGuild({
 					id: GUILD_ID,
@@ -2078,22 +2142,22 @@ describe("component accessibility audits", () => {
 				}),
 			);
 			useGuildSettings().setGuildSettings(
-				createMockGuildData(GUILD_ID, { onboardingEnabled: true }),
+				createMockGuildData(GUILD_ID, { verificationEnabled: true }),
 			);
 		}
 
-		it("GuildSettingsOnboarding has no accessibility violations with stages and blockers", async () => {
+		it("GuildSettingsVerification has no accessibility violations with stages and blockers", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildSettingsOnboarding);
+			const component = await mountSuspended(GuildSettingsVerification);
 			await vi.waitFor(() => expect(component.text()).toContain("Server rules"));
-			expect(component.text()).toContain("What is blocked");
+			expect(component.text()).toContain("What needs fixing");
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);
 		});
 
-		it("GuildOnboardingStageEditor has no accessibility violations while open", async () => {
+		it("GuildVerificationStageEditor has no accessibility violations while open", async () => {
 			openGuild();
-			const component = await mountSuspended(GuildOnboardingStageEditor, {
+			const component = await mountSuspended(GuildVerificationStageEditor, {
 				attachTo: document.body,
 				props: {
 					errorMessage:
@@ -2111,9 +2175,9 @@ describe("component accessibility audits", () => {
 			component.unmount();
 		});
 
-		it("GuildOnboardingConflict has no accessibility violations", async () => {
-			const component = await mountSuspended(GuildOnboardingConflict, {
-				props: { onboarding: { reload: () => Promise.resolve() } },
+		it("GuildVerificationConflict has no accessibility violations", async () => {
+			const component = await mountSuspended(GuildVerificationConflict, {
+				props: { stagesModule: { reload: () => Promise.resolve() } },
 			});
 			const results = await runAxe(component);
 			expect(results.violations).toEqual([]);

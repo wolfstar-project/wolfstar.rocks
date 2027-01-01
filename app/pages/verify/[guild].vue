@@ -90,7 +90,7 @@
 				</section>
 
 				<section
-					v-else-if="pass.state === 'done' && !page.onboarding"
+					v-else-if="pass.state === 'done' && page.state !== 'waiting'"
 					class="verify-card verify-card--success"
 					:aria-labelledby="stateHeadingId"
 				>
@@ -118,128 +118,64 @@
 					</div>
 				</section>
 
-				<section
-					v-else-if="page.state === 'waiting'"
-					class="verify-card"
-					:aria-labelledby="stateHeadingId"
-				>
-					<h2 :id="stateHeadingId" class="text-base font-bold">
-						{{ ts("verify.waiting.title") }}
-					</h2>
-					<p class="text-sm leading-relaxed text-toned">
-						{{ ts("verify.waiting.body", { server: page.guild.name }) }}
-					</p>
-
-					<VerifyTrustMeter
-						v-if="page.trust"
-						:level="page.trust.level"
-						:minimum="page.minimumTrust"
-					/>
-
-					<div v-if="missing.length > 0" class="flex flex-col gap-1.5">
-						<h3 class="text-sm font-semibold">
-							{{
-								ts("verify.waiting.to_reach", {
-									level: ts(JOIN_GUARD_TRUST_KEYS[page.minimumTrust]),
-								})
-							}}
-						</h3>
-						<ul class="list-disc pl-5 text-sm text-toned">
-							<li v-for="gap in missing" :key="gap">
-								{{ ts(JOIN_GUARD_GAP_KEYS[gap]) }}
-							</li>
-						</ul>
-					</div>
-
-					<div v-if="page.needsConnections" class="verify-note">
-						<UIcon
-							name="ic:round-link"
-							class="mt-0.5 size-4 shrink-0 text-primary"
-							aria-hidden="true"
-						/>
-						<div class="flex flex-col items-start gap-2">
-							<span>{{ ts("verify.waiting.connections") }}</span>
-							<UButton
-								color="neutral"
-								variant="outline"
-								size="sm"
-								:loading="signingIn"
-								@click="signIn(true)"
-							>
-								{{ ts("verify.waiting.link_accounts") }}
-							</UButton>
-						</div>
-					</div>
-
-					<VerifyTurnstile
-						v-if="needsCaptcha && page.captchaSiteKey"
-						ref="turnstile"
-						:site-key="page.captchaSiteKey"
-						@token="captchaToken = $event"
-					/>
-
+				<div v-else-if="page.state === 'waiting'" class="flex flex-col gap-4">
+					<!-- They passed a stage here, and the next one is below. -->
 					<p
-						v-if="passMessage"
+						v-if="pass.state === 'done'"
 						ref="resultRef"
 						tabindex="-1"
-						class="verify-error"
-						role="alert"
+						class="verify-passed"
+						role="status"
 					>
-						{{ passMessage }}
-					</p>
-
-					<div class="flex flex-wrap items-center gap-3">
-						<UButton
-							color="primary"
-							:loading="pass.state === 'sending'"
-							:disabled="!canVerify"
-							@click="submit"
-						>
-							{{ ts("verify.waiting.verify") }}
-						</UButton>
-						<span v-if="pass.state === 'sending'" class="text-[0.8125rem] text-muted">
-							{{ ts("verify.waiting.sending") }}
-						</span>
-						<template v-else-if="belowMinimum">
-							<span class="text-[0.8125rem] text-muted">
-								{{ ts("verify.waiting.below_minimum") }}
-							</span>
-							<UButton
-								color="neutral"
-								variant="outline"
-								size="sm"
-								:loading="status === 'pending'"
-								@click="refresh()"
-							>
-								{{ ts("verify.waiting.check_again") }}
-							</UButton>
-						</template>
-						<span
-							v-else-if="needsCaptcha && !captchaToken"
-							class="text-[0.8125rem] text-muted"
-						>
-							{{ ts("verify.waiting.captcha_first") }}
-						</span>
-					</div>
-
-					<p class="verify-note">
 						<UIcon
-							name="ic:round-info"
-							class="mt-0.5 size-4 shrink-0 text-primary"
+							name="heroicons:check-circle"
+							class="size-5 shrink-0 text-success"
 							aria-hidden="true"
 						/>
-						<span>{{ ts("verify.reads") }}</span>
+						{{ ts("verify.stage.passed") }}
 					</p>
-				</section>
 
-				<!-- Once the checkpoint does not hold them, or they just passed it, the member passes a Captcha stage of the onboarding here. -->
-				<VerifyOnboardingCaptcha
-					v-else-if="page.onboarding"
-					:key="page.onboarding.verificationId"
-					:guild-id="guildId"
-					:guild-name="page.guild.name"
-					:prompt="page.onboarding"
-				/>
+					<VerifyStage
+						v-if="page.step.kind === 'trust' || page.step.kind === 'captcha'"
+						:key="`${page.step.memberRowId}:${page.step.stageId}`"
+						:guild-name="page.guild.name"
+						:step="page.step"
+						:pass="pass"
+						:refreshing="status === 'pending'"
+						:signing-in="signingIn"
+						@verify="submit"
+						@refresh="refresh()"
+						@link-accounts="signIn(true)"
+					/>
+
+					<section v-else class="verify-card" :aria-labelledby="stateHeadingId">
+						<h2 :id="stateHeadingId" class="text-base font-bold">
+							{{
+								page.step.stageName === null
+									? ts("verify.stage.discord_title")
+									: ts("verify.stage.title", { stage: page.step.stageName })
+							}}
+						</h2>
+						<p class="text-sm leading-relaxed text-toned">
+							{{
+								page.step.kind === "nativeOnboarding"
+									? ts("verify.stage.native_body", { server: page.guild.name })
+									: ts("verify.stage.discord_body", { server: page.guild.name })
+							}}
+						</p>
+						<div>
+							<UButton
+								color="primary"
+								:to="discordLink"
+								target="_blank"
+								rel="noopener"
+								icon="ph:discord-logo-fill"
+							>
+								{{ ts("verify.open_discord") }}
+							</UButton>
+						</div>
+					</section>
+				</div>
 
 				<section v-else class="verify-card" :aria-labelledby="stateHeadingId">
 					<h2 :id="stateHeadingId" class="text-base font-bold">
@@ -248,7 +184,7 @@
 					<p class="text-sm leading-relaxed text-toned">
 						{{ ts(STATE_COPY[page.state].body, { server: page.guild.name }) }}
 					</p>
-					<div v-if="page.state === 'verified' || page.state === 'notStopped'">
+					<div v-if="OPENS_DISCORD.has(page.state)">
 						<UButton
 							color="neutral"
 							variant="outline"
@@ -274,8 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import type { JoinGuardVerifyState } from "#shared/utils/join-guard";
-import type { JoinGuardPassRefusal } from "~/composables/useJoinGuardVerify";
+import type { VerificationVerifyBody, VerificationVerifyState } from "#shared/utils/verification";
 // A sign-in leaves for Discord and comes back here; the transition would
 // freeze the page mid-flight.
 definePageMeta({ viewTransition: false });
@@ -298,12 +233,11 @@ const {
 	signedIn: loggedIn,
 	status,
 	verify,
-} = useJoinGuardVerify(guildId);
+} = useVerifyPage(guildId);
 
 const stateHeadingId = useId();
 const headingRef = useTemplateRef<HTMLElement>("headingRef");
 const resultRef = useTemplateRef<HTMLElement>("resultRef");
-const turnstile = useTemplateRef<{ reset: () => void }>("turnstile");
 
 const isLoading = computed(
 	() =>
@@ -312,7 +246,7 @@ const isLoading = computed(
 );
 
 // A server WolfStar is not in has no page at all.
-const unknownGuild = computed(() => readJoinGuardRouteStatus(error.value) === 404);
+const unknownGuild = computed(() => readVerificationRouteStatus(error.value) === 404);
 
 // Signed out too, the route names the server.
 const guild = computed(() => guest.value?.guild ?? null);
@@ -327,10 +261,11 @@ const initials = computed(() =>
 const discordLink = computed(() => `https://discord.com/channels/${guildId.value}`);
 
 const STATE_COPY: Record<
-	Exclude<JoinGuardVerifyState, "waiting">,
+	Exclude<VerificationVerifyState, "waiting">,
 	{ title: string; body: string }
 > = {
 	banned: { body: "verify.states.banned_body", title: "verify.states.banned_title" },
+	failed: { body: "verify.states.failed_body", title: "verify.states.failed_title" },
 	kicked: { body: "verify.states.kicked_body", title: "verify.states.kicked_title" },
 	left: { body: "verify.states.left_body", title: "verify.states.left_title" },
 	notStopped: {
@@ -344,68 +279,16 @@ const STATE_COPY: Record<
 	verified: { body: "verify.states.verified_body", title: "verify.states.verified_title" },
 };
 
-const missing = computed(() => page.value?.trust?.missing ?? []);
-const belowMinimum = computed(() => {
-	const current = page.value;
-	return !current?.trust || current.trust.level < current.minimumTrust;
-});
-const needsCaptcha = computed(
-	() => page.value?.checks.captcha === true && page.value.captchaSiteKey !== null,
-);
-const captchaToken = ref<string | null>(null);
+/** The states a member goes on from in the server. */
+const OPENS_DISCORD: ReadonlySet<VerificationVerifyState> = new Set([
+	"verified",
+	"notStopped",
+	"failed",
+]);
 
-// A member below the minimum fixes it on Discord, in another tab: the trust is
-// measured again when they come back, so Verify opens without a reload.
-useEventListener(
-	() => (import.meta.client ? window : undefined),
-	"focus",
-	() => {
-		if (page.value?.state === "waiting" && belowMinimum.value && status.value !== "pending")
-			void refresh();
-	},
-);
-
-const canVerify = computed(
-	() =>
-		pass.value.state !== "sending" &&
-		!belowMinimum.value &&
-		(!needsCaptcha.value || captchaToken.value !== null),
-);
-
-const PASS_REFUSAL_KEYS: Record<JoinGuardPassRefusal, string> = {
-	captcha: "verify.result.captcha",
-	captchaUnavailable: "verify.result.captcha_unavailable",
-	generic: "verify.result.refused",
-	notWaiting: "verify.result.not_waiting",
-	rateLimited: "verify.result.rate_limited",
-	sharedBan: "verify.result.shared_ban",
-	trust: "verify.result.trust",
-	unavailable: "verify.result.unavailable",
-};
-
-const passMessage = computed(() => {
-	const current = pass.value;
-	switch (current.state) {
-		case "failed":
-			return ts("verify.result.failed", {
-				reason: ts(joinGuardFailureKey(current.error.code)),
-			});
-		case "timeout":
-			return ts("verify.result.timeout");
-		case "unreachable":
-			return ts("verify.result.unreachable");
-		case "refused":
-			return ts(PASS_REFUSAL_KEYS[current.code]);
-		default:
-			return null;
-	}
-});
-
-async function submit() {
-	if (!canVerify.value) return;
-	const result = await verify(captchaToken.value);
-	// A token is good once: a refusal or a failure needs a new one.
-	if (result.state !== "done") turnstile.value?.reset();
+async function submit(body: VerificationVerifyBody) {
+	const result = await verify(body);
+	if (result.state !== "done") return;
 	await nextTick();
 	resultRef.value?.focus();
 }
@@ -463,9 +346,7 @@ useSeoMeta({
 	@apply text-lg font-bold focus:outline-none;
 }
 
-.verify-error {
-	@apply rounded-lg px-3 py-2.5 text-[0.8125rem] leading-normal focus:outline-none;
-	background-color: color-mix(in oklab, var(--color-error) 12%, transparent);
-	border: 1px solid color-mix(in oklab, var(--color-error) 40%, transparent);
+.verify-passed {
+	@apply flex items-center gap-2 text-sm font-semibold text-toned focus:outline-none;
 }
 </style>

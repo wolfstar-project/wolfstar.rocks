@@ -48,7 +48,7 @@ describe("DASHBOARD_NAV", () => {
 			"automod",
 			"moderation",
 			"reports",
-			"joinguard",
+			"verification",
 			"antinuke",
 			"antiraid",
 			"honeypot",
@@ -58,7 +58,7 @@ describe("DASHBOARD_NAV", () => {
 			"channels",
 		]);
 		expect(slugsOf("utility")).toStrictEqual(["roles", "automessage"]);
-		expect(slugsOf("engagement")).toStrictEqual(["onboarding", "social"]);
+		expect(slugsOf("engagement")).toStrictEqual(["social"]);
 		expect(slugsOf("tools")).toStrictEqual(["commands", "access", "logs", "errors"]);
 		expect(findDashboardNavItem("commands")?.moduleKey).toBeUndefined();
 	});
@@ -69,9 +69,8 @@ describe("DASHBOARD_NAV", () => {
 	it("knows what turns the events, the honeypot and the appeals on", () => {
 		expect(findDashboardNavItem("channels")?.moduleKey).toBe("modulesLogs");
 		expect(findDashboardNavItem("appeals")?.moduleKey).toBe("appealsEnabled");
-		expect(findDashboardNavItem("joinguard")?.moduleKey).toBe("joinGuardEnabled");
+		expect(findDashboardNavItem("verification")?.moduleKey).toBe("verificationEnabled");
 		expect(findDashboardNavItem("antinuke")?.moduleKey).toBe("antiNukeEnabled");
-		expect(findDashboardNavItem("onboarding")?.moduleKey).toBe("onboardingEnabled");
 		expect(findDashboardNavItem("honeypot")?.requiredKey).toBe("honeypotChannel");
 	});
 

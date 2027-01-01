@@ -97,9 +97,9 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{
 		group: "moderation",
 		icon: "ic:round-verified-user",
-		labelKey: "dashboard.nav.joinguard",
-		moduleKey: "joinGuardEnabled",
-		slug: "joinguard",
+		labelKey: "dashboard.nav.verification",
+		moduleKey: "verificationEnabled",
+		slug: "verification",
 	},
 	{
 		badge: "beta",
@@ -166,13 +166,6 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 		labelKey: "dashboard.nav.automessage",
 		moduleKey: "modulesAutomessage",
 		slug: "automessage",
-	},
-	{
-		group: "engagement",
-		icon: "ic:round-checklist",
-		labelKey: "dashboard.nav.onboarding",
-		moduleKey: "onboardingEnabled",
-		slug: "onboarding",
 	},
 	// Staryl's module, after WolfStar's: its switch is Staryl's own, so it has no `moduleKey`.
 	{

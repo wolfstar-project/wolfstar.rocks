@@ -1,4 +1,4 @@
-import { JoinGuardConnectionsScope } from "#shared/utils/join-guard";
+import { VerificationConnectionsScope } from "#shared/utils/verification";
 
 /** What Better Auth's `signIn.social()` is called with for the verification page. */
 export interface VerifySignInOptions {
@@ -41,6 +41,6 @@ export function verifySignInOptions(
 		provider: "discord",
 		callbackURL: `/oauth/callback?next=${encodeURIComponent(next)}`,
 		errorCallbackURL: "/oauth/callback",
-		...(options.connections ? { scopes: [JoinGuardConnectionsScope] } : {}),
+		...(options.connections ? { scopes: [VerificationConnectionsScope] } : {}),
 	};
 }

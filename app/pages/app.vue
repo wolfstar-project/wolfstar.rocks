@@ -161,14 +161,13 @@ const asyncComponentMap: Record<string, ReturnType<typeof defineAsyncComponent>>
 		"form",
 	),
 	honeypot: sectionComponent(() => import("~/components/guild/settings/Honeypot.vue"), "form"),
-	joinguard: sectionComponent(() => import("~/components/guild/settings/JoinGuard.vue"), "form"),
 	modules: sectionComponent(() => import("~/components/guild/settings/Modules.vue"), "modules"),
-	onboarding: sectionComponent(
-		() => import("~/components/guild/settings/Onboarding.vue"),
-		"form",
-	),
 	reports: sectionComponent(() => import("~/components/guild/settings/Reports.vue"), "form"),
 	roles: sectionComponent(() => import("~/components/guild/settings/Roles.vue"), "form"),
+	verification: sectionComponent(
+		() => import("~/components/guild/settings/Verification.vue"),
+		"form",
+	),
 	social: sectionComponent(() => import("~/components/guild/settings/Social.vue"), "table"),
 	statistics: sectionComponent(
 		() => import("~/components/guild/settings/Statistics.vue"),

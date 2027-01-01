@@ -85,13 +85,13 @@ An error with a `code` is a contract: the client reads it from the response (`er
 | `shared/errors/command-permissions.ts` | `commandPermissionErrors` | `command.permissions` | `PUT …/command-permissions/:command` and its editor requirements |
 | `shared/errors/command-rules.ts`       | `commandRuleErrors`       | `command.rules`       | `PUT …/command-rules/:command`                                   |
 | `shared/errors/honeypot.ts`            | `honeypotErrors`          | `honeypot`            | a settings change of the honeypot's channels or action           |
-| `shared/errors/join-guard.ts`          | `joinGuardErrors`         | `joinguard`           | a settings change of the Join Guard's roles                      |
+| `shared/errors/verification.ts`        | `verificationErrors`      | `verification`        | a settings change of the Verification's roles                    |
 
 - Keys are `UPPER_SNAKE_CASE`, the prefix is `lower.dot.case`, and the wire code is `${prefix}.${KEY}` (`command.permissions.SCOPE_MISSING`). One catalog is one context, one prefix and one file; `test/unit/shared/catalogs.spec.ts` pins the convention.
 - Import from `#shared/errors`, whose `index.ts` re-exports every catalog and carries the one `declare module "evlog"` augmentation (`RegisteredErrorCatalogs`) that types `createError({ code })` and `parseError(err).code`. Never put a `declare module` block in a test file.
 - Throw the factory: `throw commandRuleErrors.PROTECTED({ why: `${command} is …` })`. A call site overrides `message`, `status`, `why`, `fix`, `internal` and `cause`, never the `code`. A pure check that decides which error to throw returns the factory (`{ error: honeypotErrors.SAME_CHANNEL }`), not a code string.
 - The client compares on the constant: `case honeypotErrors.SAME_CHANNEL.code:`. Tests do the same (`expect(error).toMatchObject({ code: honeypotErrors.SAME_CHANNEL.code })`).
-- Not catalogued: the refusal codes of the domain classes (`AppealQueueError`, `AutoChannelError`, onboarding's `ERROR_RESPONSES` and the like). They are closed unions with an exhaustive `Record<code, [status, message]>` table, so a rename is already a type error, and their `data.code` is part of the composables' result type. Move one into a catalog only together with the client code that reads it.
+- Not catalogued: the refusal codes of the domain classes (`AppealQueueError`, `AutoChannelError`, the verification's `ERROR_RESPONSES` and the like). They are closed unions with an exhaustive `Record<code, [status, message]>` table, so a rename is already a type error, and their `data.code` is part of the composables' result type. Move one into a catalog only together with the client code that reads it.
 - A new error for an existing context is one entry in its catalog; a new context is a new file, a new prefix, and a line in `shared/errors/index.ts`. The forbidden-pattern test `error-codes-from-catalogs` fails on a `code` written as a string in `createError()` under `server/`.
 - A catalog becomes an npm package only when a second repository needs the same codes; nothing here is shared yet, so they stay in the site.
 

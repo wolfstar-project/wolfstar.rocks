@@ -6,6 +6,10 @@ import baseline from "./oxlint-baseline.ts";
 
 const rootDir = import.meta.dirname;
 
+// Nuxt starts in a `beforeAll`, and the first spec of a run pays for a cold transform of the
+// whole app. On a CI runner that takes about 10 seconds, the default limit of a hook.
+const NUXT_HOOK_TIMEOUT = 60_000;
+
 /** Every package that re-exports h3's helpers to server code. */
 const H3_MODULES = ["h3", "nitro/h3", "nuxt/server", "nitropack/runtime"];
 
@@ -729,6 +733,7 @@ export default defineConfig({
 						include: ["test/nuxt/**/*.{test,spec}.ts"],
 						exclude: ["test/nuxt/**/*.browser.spec.ts"],
 						setupFiles: ["test/nuxt/setup.ts"],
+						hookTimeout: NUXT_HOOK_TIMEOUT,
 						name: "nuxt",
 					},
 				}),

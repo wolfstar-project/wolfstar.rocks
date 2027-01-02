@@ -451,6 +451,76 @@ describe("Form - Reset Behavior", () => {
 			expect(inputValue(wrapper, "#language-input")).toBe("it-IT");
 		});
 
+		// WOLFSTAR-ROCKS-8H and 8J: a partial rebase must not leave reactive
+		// proxies in the baseline, which `structuredClone` refuses to copy.
+		it("resets a list to its own copy after a save moved another key", async () => {
+			const errors: Array<unknown> = [];
+			let formState = { commandsDisabled: [] as Array<string>, language: "" };
+			const ListForm = defineComponent({
+				components: { Form },
+				setup() {
+					formState = reactive({ commandsDisabled: ["ban"], language: "en-US" });
+					onErrorCaptured((error) => {
+						errors.push(error);
+						return false;
+					});
+					return { state: formState, testSchema: v.any() };
+				},
+				template: `<Form :schema="testSchema" :state="state" />`,
+			});
+			await mountSuspended(ListForm);
+			await nextTick();
+			await nextTick();
+
+			formState.language = "it-IT";
+			mockOriginalGuildSettings.value = {
+				...mockOriginalGuildSettings.value,
+				language: "it-IT",
+			};
+			await nextTick();
+
+			formState.commandsDisabled.push("kick");
+			await reset();
+			expect(errors).toStrictEqual([]);
+			expect(formState.commandsDisabled).toStrictEqual(["ban"]);
+
+			// The restored list is a copy: editing it leaves what Reset goes back to.
+			formState.commandsDisabled.push("kick");
+			await reset();
+			expect(formState.commandsDisabled).toStrictEqual(["ban"]);
+		});
+
+		// Changing server moves the stored settings and the reset counter at once.
+		it("resets a list when the stored settings and the reset arrive together", async () => {
+			const errors: Array<unknown> = [];
+			let formState = { commandsDisabled: [] as Array<string>, language: "" };
+			const ListForm = defineComponent({
+				components: { Form },
+				setup() {
+					formState = reactive({ commandsDisabled: ["ban"], language: "en-US" });
+					onErrorCaptured((error) => {
+						errors.push(error);
+						return false;
+					});
+					return { state: formState, testSchema: v.any() };
+				},
+				template: `<Form :schema="testSchema" :state="state" />`,
+			});
+			await mountSuspended(ListForm);
+			await nextTick();
+			await nextTick();
+
+			formState.language = "it-IT";
+			mockOriginalGuildSettings.value = {
+				...mockOriginalGuildSettings.value,
+				language: "it-IT",
+			};
+			await reset();
+
+			expect(errors).toStrictEqual([]);
+			expect(formState).toStrictEqual({ commandsDisabled: ["ban"], language: "it-IT" });
+		});
+
 		it("moves everything when its state is not shaped like the settings", async () => {
 			let formState: Record<string, unknown> = {};
 			const NestedForm = defineComponent({

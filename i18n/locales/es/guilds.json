@@ -2504,7 +2504,7 @@
 				"name": "Registros de cambio de apodo"
 			},
 			"logsMemberRemove": {
-				"description": "Recibe un mensaje de registro cuando un miembro abandona el servidor, es expulsado o baneado.",
+				"description": "Recibe un mensaje de registro cuando un miembro abandona el servidor, es expulsado o bloqueado.",
 				"name": "Registros de miembro eliminado"
 			},
 			"logsMemberUsernameUpdate": {
@@ -2668,7 +2668,7 @@
 				"name": ""
 			},
 			"rolesModerator": {
-				"description": "Los roles de moderador. Los moderadores tienen acceso a casi todos los comandos de moderación. Por defecto, cualquiera que pueda banear miembros.",
+				"description": "Los roles de moderador. Los moderadores tienen acceso a casi todos los comandos de moderación. Por defecto, cualquiera que pueda bloquear miembros.",
 				"name": "Moderador"
 			},
 			"rolesMuted": {

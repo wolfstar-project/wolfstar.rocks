@@ -126,7 +126,7 @@ const { timeLocale, locale } = useAppLocale();
 const { activeGuildId } = useActiveGuild();
 const { goToSection } = useDashboardNavigation();
 const { translateEntry } = useSettingsEntryI18n();
-const names = useJoinGuardNames();
+const names = useVerificationNames();
 const toast = useToast();
 const { clear, entries, error, refresh, remove, removing, status } = useGuildErrors(activeGuildId);
 

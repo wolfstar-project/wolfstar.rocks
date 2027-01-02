@@ -11,7 +11,14 @@ const reference = {
 		server_required: "Server ID is required.",
 		expired: "Timed out {time}",
 	},
-	common: { system: "System", dash: "—", security: "Your login security lives on Discord." },
+	common: {
+		system: "System",
+		dash: "—",
+		security: "Your login security lives on Discord.",
+		captcha: "Captcha",
+		status: "Current status:",
+		online: "{count} Online",
+	},
 	feedback: { email_placeholder: "your@email.com" },
 };
 
@@ -114,6 +121,35 @@ describe("mergePulledDictionary", () => {
 			{ common: { system: "" } },
 		);
 		expect(dictionary.common).toEqual({ system: "" });
+	});
+
+	it("keeps the repository value over an English copy in another letter case", () => {
+		const { dictionary, kept } = merge(
+			"it-IT",
+			{ common: { status: "Current Status:", system: "SYSTEM" } },
+			{ common: { status: "Stato attuale:", system: "Sistema" } },
+		);
+		expect(dictionary.common).toEqual({ status: "Stato attuale:", system: "Sistema" });
+		expect(kept.map((entry) => entry.reason)).toEqual(["english-copy", "english-copy"]);
+	});
+
+	it("leaves an empty placeholder empty when Tolgee has an English sentence in another letter case", () => {
+		const { dictionary } = merge(
+			"it-IT",
+			{ common: { status: "Current Status:" } },
+			{ common: { status: "" } },
+		);
+		expect(dictionary.common).toEqual({ status: "" });
+	});
+
+	it("takes a loanword the locale writes in another letter case", () => {
+		const { dictionary, kept } = merge(
+			"it-IT",
+			{ common: { captcha: "CAPTCHA", online: "{count} online" } },
+			{ common: { captcha: "", online: "{count} Online" } },
+		);
+		expect(dictionary.common).toEqual({ captcha: "CAPTCHA", online: "{count} online" });
+		expect(kept).toEqual([]);
 	});
 
 	it("allows a value equal to English in English-family locales and without letters", () => {

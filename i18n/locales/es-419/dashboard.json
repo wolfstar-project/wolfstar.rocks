@@ -67,7 +67,7 @@
 				"maxActive": "Tienes tantas apelaciones en espera en {server} como permite. Espera a que el personal decida sobre una.",
 				"noForm": "{server} no tiene ningún formulario con el que puedas apelar.",
 				"off": "{server} no acepta apelaciones.",
-				"type_ban": "{server} no acepta apelaciones por prohibiciones.",
+				"type_ban": "{server} no acepta apelaciones por bloqueos.",
 				"type_mute": "{server} no acepta apelaciones por silenciamientos.",
 				"type_timeout": "{server} no acepta apelaciones por suspensiones temporales.",
 				"type_warning": ""
@@ -132,7 +132,7 @@
 				"pending": "Pendiente"
 			},
 			"form_builtin": "Apelación",
-			"intro": "Tus prohibiciones, silenciamientos y suspensiones temporales en los servidores que usan WolfStar, y las apelaciones que enviaste. Cada servidor decide qué se puede apelar y hace sus propias preguntas.",
+			"intro": "Tus bloqueos, silenciamientos y suspensiones temporales en los servidores que usan WolfStar, y las apelaciones que enviaste. Cada servidor decide qué se puede apelar y hace sus propias preguntas.",
 			"length": {
 				"ended": "Finalizadas",
 				"ends": "Finaliza {time}",
@@ -155,18 +155,18 @@
 				"open": "Se puede apelar",
 				"pending": "Pendiente"
 			},
-			"subtitle": "Tus prohibiciones, silenciamientos y suspensiones temporales",
+			"subtitle": "Tus bloqueos, silenciamientos y suspensiones temporales",
 			"summary_many": "Se pueden apelar {count} casos",
 			"summary_one": "Se puede apelar 1 caso",
 			"title": "Apelaciones",
 			"types": {
-				"ban": "Suspensión",
+				"ban": "Bloqueo",
 				"mute": "Silenciamiento",
 				"timeout": "Tiempo de espera agotado",
 				"warning": ""
 			},
 			"when": {
-				"banned": "Suspendido {time}",
+				"banned": "Bloqueado {time}",
 				"muted": "Silenciado {time}",
 				"timed_out": "Se te aplicó una suspensión temporal {time}",
 				"warned": ""
@@ -187,17 +187,16 @@
 			"errors": "",
 			"home": "Inicio",
 			"honeypot": "Señuelo",
-			"joinguard": "Unirse a Guard",
 			"logs": "Registros",
 			"moderation": "Moderación",
 			"modules": "Módulos",
-			"onboarding": "",
 			"overview": "Descripción general",
 			"reports": "",
 			"roles": "Roles",
 			"social": "",
 			"statistics": "",
-			"support_server": "Servidor de soporte"
+			"support_server": "Servidor de soporte",
+			"verification": ""
 		},
 		"build_commit": "",
 		"nav_aria": "Configuración del servidor",
@@ -380,7 +379,7 @@
 			"open": "Abierto"
 		},
 		"case_types": {
-			"ban": "Suspensión",
+			"ban": "Bloqueo",
 			"kick": "Expulsar",
 			"mute": "Silenciamiento",
 			"restricted_attachment": "Restricción de archivos adjuntos",
@@ -391,7 +390,7 @@
 			"role_add": "Rol agregado",
 			"role_remove": "Rol eliminado",
 			"set_nickname": "Cambio de apodo",
-			"softban": "Expulsión temporal",
+			"softban": "Bloqueo y desbloqueo",
 			"timeout": "Tiempo de espera agotado",
 			"voice_kick": "Expulsión de voz",
 			"voice_mute": "Silenciamiento de voz",

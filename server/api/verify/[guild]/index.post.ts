@@ -1,10 +1,13 @@
-import { readJoinGuardVerifyGuildParam, parseJoinGuardInput } from "#server/utils/join-guard/route";
 import {
-	submitJoinGuardVerification,
-	throwJoinGuardVerifyError,
-} from "#server/utils/join-guard/verify";
+	readVerificationVerifyGuildParam,
+	parseVerificationInput,
+} from "#server/utils/verification/route";
+import {
+	submitVerificationStage,
+	throwVerificationVerifyError,
+} from "#server/utils/verification/verify";
 import { defineWrappedResponseHandler } from "#server/utils/wrappedEventHandler";
-import { JoinGuardVerifyBodySchema } from "#shared/schemas/join-guard";
+import { VerificationVerifyBodySchema } from "#shared/schemas/verification";
 import { useLogger } from "evlog";
 import { defineRouteMeta } from "nitro";
 import { readBody } from "nuxt/server";
@@ -13,19 +16,24 @@ defineRouteMeta({
 	openAPI: {
 		operationId: "postVerifyGuild",
 		description:
-			"`POST /api/verify/:guild` (signed in): lets the member who waits at the checkpoint pass, with `{ turnstileToken? }` (a `JoinGuardVerifyBody`). Answers 202 `{ id }` of the `Pass` request; see `GET /api/verify/:guild/requests/:request` for how it went. Refusals, with `{ code }`: 409 `unavailable` or `notWaiting`; 403 `sharedBan`, `captcha`, or `trust` (with `level` and `missing`, the `JoinGuardTrustGap`s); 503 `captchaUnavailable` when the guild asks for a captcha the site cannot check (no Turnstile secret, or Cloudflare unreachable).",
+			"`POST /api/verify/:guild` (signed in): lets the member who waits pass the `Trust` or the `Captcha` stage the page showed, with `{ memberRowId, stageId, turnstileToken? }` (a `VerificationVerifyBody`). Answers 202 `{ id }` of the request; see `GET /api/verify/:guild/requests/:request` for how it went. Refusals, with `{ code }`: 409 `unavailable` or `notWaiting`; 403 `sharedBan`, `captcha`, or `trust` (with `level` and `missing`, the `VerificationTrustGap`s); 503 `captchaUnavailable` when the stage asks for a captcha the site cannot check (no Turnstile secret, or Cloudflare unreachable).",
 		security: [{ secureSession: [] }, { localSession: [] }],
 		requestBody: {
-			required: false,
+			required: true,
 			content: {
 				"application/json": {
 					schema: {
 						type: "object",
-						properties: { turnstileToken: { type: "string", maxLength: 2048 } },
+						properties: {
+							memberRowId: { type: "string", pattern: String.raw`^\d{1,18}$` },
+							stageId: { type: "string", pattern: String.raw`^\d{1,18}$` },
+							turnstileToken: { type: "string", maxLength: 2048 },
+						},
+						required: ["memberRowId", "stageId"],
 					},
 				},
 			},
-			description: "Validated by JoinGuardVerifyBodySchema.",
+			description: "Validated by VerificationVerifyBodySchema.",
 		},
 		responses: {
 			"202": {
@@ -43,25 +51,26 @@ defineRouteMeta({
 });
 
 /**
- * `POST /api/verify/:guild` (signed in): lets the member who waits at the
- * checkpoint pass, with `{ turnstileToken? }` (a `JoinGuardVerifyBody`).
- * Answers 202 `{ id }` of the `Pass` request; see
+ * `POST /api/verify/:guild` (signed in): lets the member who waits pass the
+ * `Trust` or the `Captcha` stage the page showed, with
+ * `{ memberRowId, stageId, turnstileToken? }` (a `VerificationVerifyBody`).
+ * Answers 202 `{ id }` of the request; see
  * `GET /api/verify/:guild/requests/:request` for how it went. Refusals, with
  * `{ code }`: 409 `unavailable` or `notWaiting`; 403 `sharedBan`, `captcha`,
- * or `trust` (with `level` and `missing`, the `JoinGuardTrustGap`s); 503
- * `captchaUnavailable` when the guild asks for a captcha the site cannot
+ * or `trust` (with `level` and `missing`, the `VerificationTrustGap`s); 503
+ * `captchaUnavailable` when the stage asks for a captcha the site cannot
  * check (no Turnstile secret, or Cloudflare unreachable).
  */
 export default defineWrappedResponseHandler(
 	async (event) => {
-		const guildId = readJoinGuardVerifyGuildParam(event);
-		const body = parseJoinGuardInput(JoinGuardVerifyBodySchema, (await readBody(event)) ?? {});
+		const guildId = readVerificationVerifyGuildParam(event);
+		const body = parseVerificationInput(VerificationVerifyBodySchema, await readBody(event));
 
-		const { requestId, trust } = await submitJoinGuardVerification(event, guildId, body).catch(
-			throwJoinGuardVerifyError,
+		const { requestId, trust } = await submitVerificationStage(event, guildId, body).catch(
+			throwVerificationVerifyError,
 		);
 
-		useLogger(event).set({ joinGuard: { guildId, requestId, trust: trust.level } });
+		useLogger(event).set({ verification: { guildId, requestId, trust } });
 		event.res.status = 202;
 		return { id: requestId };
 	},

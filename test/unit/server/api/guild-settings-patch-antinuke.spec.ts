@@ -43,8 +43,8 @@ vi.mock("#server/utils/dashboard-access", () => ({
 	assertKeepsDashboardAccess: vi.fn(),
 }));
 vi.mock("#server/utils/honeypot/permissions", () => ({ assertHoneypotIsUsable: vi.fn() }));
-vi.mock("#server/utils/join-guard/roles", () => ({ assertJoinGuardRolesManageable: vi.fn() }));
-vi.mock("#server/utils/join-guard/settings", () => ({ assertJoinGuardRolesDiffer: vi.fn() }));
+vi.mock("#server/utils/verification/roles", () => ({ assertVerificationRolesManageable: vi.fn() }));
+vi.mock("#server/utils/verification/settings", () => ({ assertVerificationRolesDiffer: vi.fn() }));
 vi.mock("#server/utils/audit/patch-to-changes", () => ({
 	compactSettingsChanges: () => ({ v: 2, patch: [] }),
 }));

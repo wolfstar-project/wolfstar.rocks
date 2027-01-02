@@ -282,6 +282,11 @@ describe("resolveLegacyDashboardSection", () => {
 		expect(resolveLegacyLogsTab("cases")).toBe("cases");
 	});
 
+	it("sends the Join Guard and the Onboarding to the module that replaced them", () => {
+		expect(resolveLegacyDashboardSection("joinguard")).toBe("verification");
+		expect(resolveLegacyDashboardSection("onboarding")).toBe("verification");
+	});
+
 	it("names no tab of the logs for the other sections", () => {
 		for (const slug of ["", "logs", "moderation", "commands"]) {
 			expect(resolveLegacyLogsTab(slug)).toBeNull();

@@ -41,15 +41,13 @@ export const TransferableSettings = [
 	["honeypot.recent-delete", "honeypotRecentDelete"],
 	["honeypot.chaos-name", "honeypotChaosName"],
 	["honeypot.ensure-deletion", "honeypotEnsureDeletion"],
-	["join-guard.enabled", "joinGuardEnabled"],
-	["join-guard.direct-message", "joinGuardDirectMessage"],
-	["join-guard.direct-message-content", "joinGuardDirectMessageContent"],
-	["join-guard.checkpoint", "joinGuardCheckpoint"],
-	["join-guard.checkpoint-timeout", "joinGuardCheckpointTimeout"],
-	["join-guard.minimum-trust", "joinGuardMinimumTrust"],
-	["join-guard.captcha", "joinGuardCaptcha"],
-	["join-guard.connections", "joinGuardConnections"],
-	["join-guard.shared-bans", "joinGuardSharedBans"],
+	["verification.enabled", "verificationEnabled"],
+	["verification.direct-message", "verificationDirectMessage"],
+	["verification.direct-message-content", "verificationDirectMessageContent"],
+	["verification.minimum-trust", "verificationMinimumTrust"],
+	["verification.captcha", "verificationCaptcha"],
+	["verification.connections", "verificationConnections"],
+	["verification.shared-bans", "verificationSharedBans"],
 	["anti-raid.enabled", "antiRaidEnabled"],
 	["anti-raid.threshold", "antiRaidThreshold"],
 	["anti-raid.window", "antiRaidWindow"],
@@ -122,11 +120,15 @@ export const BotOnlySettings: ReadonlySet<string> = new Set([
  * hold: an import leaves them out instead of reporting them. The questions of
  * the appeals became the first form of the guild, which a file does not carry.
  * `appeals.timeouts` is `appeals.mutes` now: a timeout is a mute that Discord
- * keeps.
+ * keeps. The checkpoint of the Join Guard is a `Trust` stage of the
+ * verification, which a file does not carry; its other settings are renamed
+ * (`upgradeVerificationSettings`).
  */
 export const RemovedSettings: ReadonlySet<string> = new Set([
 	"appeals.questions",
 	"appeals.timeouts",
+	"join-guard.checkpoint",
+	"join-guard.checkpoint-timeout",
 	"modules.commands",
 ]);
 

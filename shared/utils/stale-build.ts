@@ -100,7 +100,7 @@ export interface EditorProbeDocument {
 /**
  * True when the page shows something a person may be in the middle of: an open
  * dialog, or a text field with focus that holds a value. Several editors (the
- * automod rule editor, the onboarding stages, the join guard rules, the command
+ * automod rule editor, the verification stages, the verification rules, the command
  * rule editor) keep a draft of their own until their Save, outside the staged
  * settings `hasUnsavedEdits()` reads, and a reload would drop it.
  */

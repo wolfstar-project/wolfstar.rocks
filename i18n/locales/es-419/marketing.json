@@ -205,10 +205,10 @@
 				"title": "La sala de control es parte del producto."
 			},
 			"fixtures": {
-				"action_ban": "Suspender",
+				"action_ban": "Bloquear",
 				"action_kick": "Expulsar",
 				"action_mute": "Silenciar",
-				"action_softban": "Expulsión temporal",
+				"action_softban": "Bloqueo y desbloqueo",
 				"action_timeout": "Tiempo de espera agotado",
 				"action_voice_kick": "Expulsión de voz",
 				"action_voice_mute": "Silenciamiento de voz",
@@ -223,8 +223,8 @@
 				"channel_update_action": "Canal actualizado",
 				"channel_update_title": "actualizaciones del canal",
 				"channel_update_tooltip": "Actualización del canal",
-				"cmd_ban_description": "Golpea a alguien con el martillo de baneo.",
-				"cmd_ban_tooltip": "Suspender",
+				"cmd_ban_description": "Golpea a alguien con el martillo de bloqueo.",
+				"cmd_ban_tooltip": "Bloquear",
 				"cmd_case_archive_description": "Archivar un caso de moderación.",
 				"cmd_case_archive_tooltip": "Archivar caso",
 				"cmd_case_delete_description": "Eliminar un caso de moderación.",
@@ -399,7 +399,7 @@
 				"embed_reason_value": "spam",
 				"embed_type": "Tipo",
 				"embed_user": "Usuario",
-				"escalation_action_body": "advertir, silenciar temporalmente, expulsar o banear, con una duración temporal o permanente cuando sea compatible.",
+				"escalation_action_body": "advertir, silenciar temporalmente, expulsar o bloquear, con una duración temporal o permanente cuando sea compatible.",
 				"escalation_action_label": "Establece la acción:",
 				"escalation_intro": "Las infracciones reiteradas pueden activar una regla de escalamiento independiente:",
 				"escalation_threshold_body": "elige cuántas infracciones dentro de un período activan la acción.",
@@ -557,12 +557,12 @@
 				},
 				"ban_remove": {
 					"tooltip": "Eliminar bloqueo",
-					"description": "Quitarle el veto a alguien de este servidor.",
+					"description": "Quitarle el bloqueo a alguien de este servidor.",
 					"reason": "Apelación aceptada"
 				},
 				"softban": {
-					"tooltip": "Expulsión temporal",
-					"description": "Golpea a alguien con el martillo de baneo, elimina todos sus mensajes de los últimos días y luego desbanéalo.",
+					"tooltip": "Bloqueo y desbloqueo",
+					"description": "Golpea a alguien con el martillo de bloqueo, elimina todos sus mensajes de los últimos días y luego desbloquéalo.",
 					"reason": "Cuenta comprometida publicando enlaces fraudulentos"
 				},
 				"note": {
@@ -693,13 +693,13 @@
 					"tooltip": "Configurar señuelo",
 					"description": "Convierte un canal en el señuelo: quien escriba ahí será atrapado. Creo el canal si no se especifica ninguno.",
 					"title": "Señuelo",
-					"reply": "✅ <#honeypot> ahora es el canal trampa: actúo contra cualquiera que escriba allí, excepto los moderadores.\n**Acción del canal trampa**: Expulsión temporal\n**Canal de registros del canal trampa**: <#mod-logs>"
+					"reply": "✅ <#honeypot> ahora es el canal trampa: actúo contra cualquiera que escriba allí, excepto los moderadores.\n**Acción del canal trampa**: Bloqueo y desbloqueo\n**Canal de registros del canal trampa**: <#mod-logs>"
 				},
 				"honeypot_show": {
 					"tooltip": "Mostrar señuelo",
 					"description": "Mostrar cómo está configurado el señuelo.",
 					"title": "Señuelo",
-					"reply": "**Canal señuelo**: <#honeypot>\n**Acción del señuelo**: Expulsión temporal\n**Canal de registros del señuelo**: <#mod-logs>\n**Avisar quién fue atrapado**: Activado\n**Advertencia en el canal**: Activada\n**Nombre aleatorio del canal**: Desactivado"
+					"reply": "**Canal señuelo**: <#honeypot>\n**Acción del señuelo**: Bloqueo y desbloqueo\n**Canal de registros del señuelo**: <#mod-logs>\n**Avisar quién fue atrapado**: Activado\n**Advertencia en el canal**: Activada\n**Nombre aleatorio del canal**: Desactivado"
 				},
 				"lockdown": {
 					"tooltip": "Confinamiento",
@@ -960,7 +960,7 @@
 					"tooltip": "Rol de Whois",
 					"description": "Obtén información sobre un rol.",
 					"title": "Moderadores [1012345678901234500]",
-					"reply": "Nombre: **Moderadores**\nColor: **#5865f2**\nDestacado: **Sí**\nPosición: **12**\nMencionable: **No**\n**Permisos**\n+ Expulsar miembros\n+ Banear miembros\n+ Administrar mensajes"
+					"reply": "Nombre: **Moderadores**\nColor: **#5865f2**\nDestacado: **Sí**\nPosición: **12**\nMencionable: **No**\n**Permisos**\n+ Expulsar miembros\n+ Bloquear miembros\n+ Administrar mensajes"
 				},
 				"whois_server": {
 					"tooltip": "Servidor Whois",

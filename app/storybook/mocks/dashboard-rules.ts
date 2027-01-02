@@ -33,7 +33,7 @@ function collection(
 		http.get(path, ({ params }) => {
 			const rows = state.get(String(params.guildId));
 			return rows
-				? HttpResponse.json(slug === "joinguard/rules" ? { rules: rows } : rows)
+				? HttpResponse.json(slug === "verification/rules" ? { rules: rows } : rows)
 				: dashboardNotFound();
 		}),
 		http.post(path, async ({ params, request }) => {
@@ -98,14 +98,14 @@ export function createDashboardRuleHandlers(guildIds: string[]) {
 			),
 		})),
 		...collection(guildIds, "appeals/forms", () => ({ ...getDefaultAppealForm() })),
-		...collection(guildIds, "joinguard/rules", () => ({
+		...collection(guildIds, "verification/rules", () => ({
 			enabled: true,
 			accountAgeMax: null,
 			defaultAvatar: false,
 			generatedName: false,
 			nameContains: null,
 			unverifiedBot: false,
-			sendToCheckpoint: false,
+			verify: false,
 			roleId: null,
 			directMessage: false,
 			alertChannelId: null,

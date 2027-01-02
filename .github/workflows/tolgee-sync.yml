@@ -16,7 +16,7 @@ jobs:
   sync-translations:
     permissions:
       contents: read # checkout only; the App token pushes the sync branch
-    uses: wolfstar-project/.github/.github/workflows/reusable-tolgee-sync.yml@8744c98686f0834e81c5a551b12f9d4546f7eb80
+    uses: wolfstar-project/.github/.github/workflows/reusable-tolgee-sync.yml@75a61a07d1f80cf0977bd322a2739afcf1562e0c
     with:
       app-client-id: ${{ vars.APP_CLIENT_ID }}
       branch: i18n-app
@@ -29,7 +29,6 @@ jobs:
       # scripts/tolgee-pull-remap.ts, which remaps Tolgee language tags
       # (cs, zh-Hans, …) onto the Nuxt locale directories under i18n/locales.
       pull-command: pnpm tolgee:pull
-      # Kodiak merges only labelled pull requests here
       labels: automerge
       # Format like the repository, so a format-only pull opens no pull request
       format-command: pnpm exec vp fmt i18n/locales

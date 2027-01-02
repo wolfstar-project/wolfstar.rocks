@@ -10,7 +10,9 @@ import { withoutSchemaPointer } from "./tolgee-dictionary.ts";
  *   the translation answers an older sentence. It stays out until `tolgee push`
  *   brings the platform's source up to date.
  * - `placeholders`: the `{name}` set differs from the English source.
- * - `english-copy`: the value is the English text stored as a translation.
+ * - `english-copy`: the value is the English text stored as a translation, in any
+ *   letter case. A loanword may differ only by case (`CAPTCHA`), so a single word
+ *   still lands when it replaces no translation.
  * - `banned-term`: the value brings in a word `GLOSSARY.md` bans (guild, login).
  */
 export type KeptReason = "blank" | "stale-source" | "placeholders" | "english-copy" | "banned-term";
@@ -93,6 +95,24 @@ function isEnglishFamily(locale: string): boolean {
 	return locale === "en" || locale.startsWith("en-");
 }
 
+function sameIgnoringCase(a: string, b: string): boolean {
+	return a.toLowerCase() === b.toLowerCase();
+}
+
+function wordCount(value: string): number {
+	return value
+		.replaceAll(PLACEHOLDER, " ")
+		.split(/\s+/)
+		.filter((word) => /\p{L}/u.test(word)).length;
+}
+
+function isEnglishCopy(value: string, reference: string, kept: string): boolean {
+	if (value === reference) return /\p{L}/u.test(value);
+	if (!sameIgnoringCase(value, reference)) return false;
+	const replacesTranslation = kept !== "" && !sameIgnoringCase(kept, reference);
+	return replacesTranslation || wordCount(value) > 1;
+}
+
 function asString(value: unknown): string | undefined {
 	return typeof value === "string" ? value : undefined;
 }
@@ -128,7 +148,7 @@ function resolveLeaf(
 		return keep("stale-source");
 	}
 	if (placeholdersOf(pulled) !== placeholdersOf(reference)) return keep("placeholders");
-	if (!isEnglishFamily(locale) && pulled === reference && /\p{L}/u.test(pulled)) {
+	if (!isEnglishFamily(locale) && isEnglishCopy(pulled, reference, kept)) {
 		return keep("english-copy");
 	}
 	if (introducesBannedTerm(pulled, reference)) return keep("banned-term");

@@ -264,7 +264,7 @@
 		"appeals": {
 			"appealable_title": "Qué se puede apelar",
 			"case_types": {
-				"ban": "Prohibiciones",
+				"ban": "Bloqueos",
 				"mute": "Silenciamientos",
 				"warning": ""
 			},
@@ -306,7 +306,7 @@
 				"move_down_aria": "Mover la pregunta {index} hacia abajo",
 				"move_up_aria": "Mover la pregunta {index} hacia arriba",
 				"name": "Nombre",
-				"name_placeholder": "p. ej., Apelación de expulsión",
+				"name_placeholder": "p. ej., Apelación de bloqueo",
 				"no_role": "Sin rol",
 				"option_aria": "Opción {index}",
 				"options": "Opciones",
@@ -492,7 +492,7 @@
 			},
 			"review_title": "Revisión",
 			"settings_title": "Configuración",
-			"subtitle": "Los miembros apelan sus expulsiones, silenciamientos y tiempos de espera en WolfStar.rocks mediante el enlace del mensaje directo de la sanción.",
+			"subtitle": "Los miembros apelan sus bloqueos, silenciamientos y tiempos de espera en WolfStar.rocks mediante el enlace del mensaje directo de la sanción.",
 			"switch_aria": "Permitir que los miembros apelen",
 			"thread": {
 				"none": "Ninguno",
@@ -652,11 +652,11 @@
 		"automod": {
 			"form_aria": "Formulario de configuración de moderación automática",
 			"hard_actions": {
-				"Ban": "Suspender",
+				"Ban": "Bloquear",
 				"Kick": "Expulsar",
 				"Mute": "Silenciar",
 				"None": "Ninguna acción",
-				"Softban": "Expulsión temporal",
+				"Softban": "Bloqueo y desbloqueo",
 				"VoiceKick": "Expulsión de voz",
 				"Warning": "Advertencia"
 			},
@@ -1321,12 +1321,12 @@
 			"action_help": "Lo que hace WolfStar con quien escribe en el canal señuelo. La advertencia en el canal cambia para coincidir.",
 			"action_title": "Acción",
 			"actions": {
-				"ban": "Suspender",
+				"ban": "Bloquear",
 				"ban_help": "No podrán volver hasta que se les quite el bloqueo.",
 				"kick": "Expulsar",
 				"kick_help": "Pueden volver a unirse con una invitación.",
-				"softban": "Expulsión temporal",
-				"softban_help": "Un baneo y un desbaneo: también elimina lo que enviaron en los otros canales durante la última hora."
+				"softban": "Bloqueo y desbloqueo",
+				"softban_help": "Un bloqueo y un desbloqueo: también elimina lo que enviaron en los otros canales durante la última hora."
 			},
 			"behaviour_title": "Comportamiento",
 			"catching": "Detectando a quienes escriben en #{channel}, excepto a los moderadores.",
@@ -1374,7 +1374,7 @@
 			"descriptions": {
 				"antinuke": "",
 				"antiraid": "",
-				"appeals": "Los miembros apelan sus expulsiones, silenciamientos y tiempos de espera en WolfStar.rocks.",
+				"appeals": "Los miembros apelan sus bloqueos, silenciamientos y tiempos de espera en WolfStar.rocks.",
 				"autodelete": "Elimina los mensajes de un canal a medida que se envíen o después de un tiempo.",
 				"automessage": "Envía un mensaje en un canal una y otra vez.",
 				"automod": "Filtros de mensajes y sus reglas de escalamiento.",
@@ -1558,7 +1558,7 @@
 				"description": "Elige los canales para los módulos que activaste. Deja uno vacío y ese registro permanecerá desactivado.",
 				"events_help": "Ingresos, salidas, mensajes eliminados y editados, cambios de roles y canales. Cada evento puede tener su propio canal más adelante, en Eventos.",
 				"events_label": "Registro de eventos",
-				"moderation_help": "Las expulsiones, los vetos, las suspensiones temporales y las advertencias se publican aquí como casos.",
+				"moderation_help": "Las expulsiones, los bloqueos, las suspensiones temporales y las advertencias se publican aquí como casos.",
 				"moderation_label": "Registro de moderación",
 				"none": "Ninguno de los módulos que elegiste publica en un canal. Regresa para activar uno o continúa.",
 				"note": "Reserva estos canales para el personal. WolfStar necesita los permisos Ver canal y Enviar mensajes en cada uno.",
@@ -1610,7 +1610,7 @@
 				"admin_help": "Los administradores pueden usar todos los comandos de moderación y administración. Si no se establece ninguno, cualquiera con el permiso Administrar servidor será administrador.",
 				"admin_label": "Roles de administrador",
 				"description": "WolfStar usa estos roles para decidir quién puede ejecutar sus comandos de personal.",
-				"moderator_help": "Los moderadores pueden usar casi todos los comandos de moderación. Si no se establece ninguno, cualquiera que pueda expulsar miembros será moderador.",
+				"moderator_help": "Los moderadores pueden usar casi todos los comandos de moderación. Si no se establece ninguno, cualquiera que pueda bloquear miembros será moderador.",
 				"moderator_label": "Roles de moderador",
 				"muted_help": "Se asigna a los miembros silenciados. Si no se configura ninguno, WolfStar ofrece crear uno la primera vez que silencias a alguien.",
 				"muted_label": "Rol silenciado",
@@ -1816,7 +1816,7 @@
 			"chips": {
 				"account_age": "< {count} días | < 1 día | < {count} días",
 				"alert": "Alertar a {channel}",
-				"ban": "Suspender",
+				"ban": "Bloquear",
 				"default_avatar": "Avatar predeterminado",
 				"direct_message": "MD",
 				"flag": "",
@@ -1832,7 +1832,7 @@
 				"alert": "Alertar a un canal",
 				"alert_aria": "Canal al que alertar",
 				"alert_help": "",
-				"ban": "Suspender",
+				"ban": "Bloquear",
 				"ban_help": "Se abre un caso, como con /ban.",
 				"cancel": "Cancelar",
 				"conditions": "Cuando la cuenta tiene todo lo siguiente",
@@ -1936,7 +1936,7 @@
 				"filter_aria": "Filtrar la cola por estado",
 				"filters": {
 					"all": "Todos",
-					"banned": "Suspendido",
+					"banned": "Bloqueado",
 					"failed": "",
 					"kicked": "Expulsado",
 					"verified": "Verificado",
@@ -1965,7 +1965,7 @@
 				},
 				"stage": "",
 				"status": {
-					"banned": "Suspendido",
+					"banned": "Bloqueado",
 					"failed": "",
 					"kicked": "Expulsado",
 					"left": "Abandonó",
@@ -2028,7 +2028,7 @@
 			"subtitle": "",
 			"summary": {
 				"account_age": "una cuenta con menos de {count} días de antigüedad | una cuenta con menos de 1 día de antigüedad | una cuenta con menos de {count} días de antigüedad",
-				"ban": "se prohíbe y se abre un caso",
+				"ban": "se bloquea y se abre un caso",
 				"default_avatar": "un avatar predeterminado",
 				"direct_message": "recibe un mensaje directo explicándole el motivo",
 				"flag": "",
@@ -2072,8 +2072,8 @@
 				},
 				"minimum_trust": "Factor de confianza mínimo",
 				"note": "",
-				"shared_bans": "Lista de baneos compartida",
-				"shared_bans_help": "Una cuenta baneada en otros servidores que usan WolfStar por incursiones o estafas nunca pasa.",
+				"shared_bans": "Lista de bloqueos compartida",
+				"shared_bans_help": "Una cuenta bloqueada en otros servidores que usan WolfStar por incursiones o estafas nunca pasa.",
 				"title": "",
 				"trust_scale": "La misma escala que el miembro ve en la página: 0 No confiable · 1 Confianza baja · 2 Confiable · 3 Muy confiable. Por debajo del mínimo, la página indica qué corregir."
 			},
@@ -2329,7 +2329,7 @@
 			},
 			"appealsBans": {
 				"description": "Los miembros bloqueados pueden apelar; no necesitan estar en el servidor.",
-				"name": "Expulsiones apelables"
+				"name": "Bloqueos apelables"
 			},
 			"appealsBlockOnDenial": {
 				"description": "Un rechazo impide que el miembro vuelva a apelar hasta que el personal lo desbloquee con /appeal unblock.",
@@ -2344,7 +2344,7 @@
 				"name": "Período de espera para apelaciones"
 			},
 			"appealsEnabled": {
-				"description": "Permite que los miembros apelen sus expulsiones, silenciamientos y tiempos de espera.",
+				"description": "Permite que los miembros apelen sus bloqueos, silenciamientos y tiempos de espera.",
 				"name": "Apelaciones"
 			},
 			"appealsManagerRoles": {
@@ -2396,7 +2396,7 @@
 				"name": "Caracteres aleatorios como nombre"
 			},
 			"honeypotDirectMessage": {
-				"description": "Le informa al miembro detectado el motivo mediante un mensaje directo. Una cuenta hackeada que tenga un bloqueo temporal puede volver una vez que su propietario la recupere.",
+				"description": "Le informa al miembro detectado el motivo mediante un mensaje directo. Una cuenta hackeada a la que se bloquea y desbloquea puede volver una vez que su propietario la recupere.",
 				"name": "Decirles a los miembros atrapados por qué"
 			},
 			"honeypotEnsureDeletion": {
@@ -2420,11 +2420,11 @@
 				"name": "Renombrar el honeypot diariamente"
 			},
 			"honeypotRecentDelete": {
-				"description": "Un veto temporal o permanente elimina lo que el miembro envió en los últimos 15 minutos en lugar de en la última hora, lo que conserva una mayor parte del historial de los canales.",
+				"description": "Un bloqueo, con o sin desbloqueo inmediato, elimina lo que el miembro envió en los últimos 15 minutos en lugar de en la última hora, lo que conserva una mayor parte del historial de los canales.",
 				"name": "Eliminar solo mensajes recientes"
 			},
 			"honeypotTimeoutFirst": {
-				"description": "Silencia al miembro durante una hora antes del bloqueo temporal o del bloqueo, para que una cuenta hackeada que regrese de inmediato siga sin poder escribir. Una expulsión no aplica ningún silencio.",
+				"description": "Silencia al miembro durante una hora antes del bloqueo, con o sin desbloqueo inmediato, para que una cuenta hackeada que regrese de inmediato siga sin poder escribir. Una expulsión no aplica ningún silencio.",
 				"name": "Tiempo de espera primero"
 			},
 			"honeypotWarning": {
@@ -2585,7 +2585,7 @@
 			},
 			"messagesResponseSoftban": {
 				"description": "Después de /softban. El número de caso y el motivo permanecen debajo.",
-				"name": "Respuesta de bloqueo temporal"
+				"name": "Respuesta de bloqueo y desbloqueo"
 			},
 			"messagesResponseUnban": {
 				"description": "Después de quitar /ban. El número de caso y el motivo permanecen debajo.",
@@ -2604,7 +2604,7 @@
 				"name": "Confirmar una segunda acción"
 			},
 			"moderationDefaultWarnThresholds": {
-				"description": "Mientras el servidor no tenga sus propios umbrales de advertencias, 3 advertencias silencian durante 30 minutos, 5 expulsan y 7 banean. Los que se agreguen en Umbrales de advertencias a continuación, o con /warn-thresholds add, los reemplazan.",
+				"description": "Mientras el servidor no tenga sus propios umbrales de advertencias, 3 advertencias silencian durante 30 minutos, 5 expulsan y 7 bloquean. Los que se agreguen en Umbrales de advertencias a continuación, o con /warn-thresholds add, los reemplazan.",
 				"name": "Umbrales de advertencia predeterminados"
 			},
 			"moderationDehoist": {
@@ -2620,7 +2620,7 @@
 				"name": "Usar un tiempo de espera de Discord cuando la duración lo permita"
 			},
 			"moderationTrackBans": {
-				"description": "Abre un caso de moderación cuando se banea o desbanea manualmente a un miembro.",
+				"description": "Abre un caso de moderación cuando se bloquea o desbloquea manualmente a un miembro.",
 				"name": "Registrar bloqueos manuales"
 			},
 			"moderationTrackKicks": {
@@ -2668,7 +2668,7 @@
 				"name": "Iniciales (Bots)"
 			},
 			"rolesModerator": {
-				"description": "Los roles de moderador. Los moderadores tienen acceso a casi todos los comandos de moderación. De forma predeterminada, se asigna a cualquier persona que pueda expulsar miembros",
+				"description": "Los roles de moderador. Los moderadores tienen acceso a casi todos los comandos de moderación. De forma predeterminada, se asigna a cualquier persona que pueda bloquear miembros",
 				"name": "Moderador"
 			},
 			"rolesMuted": {
@@ -2759,7 +2759,7 @@
 		},
 		"states": {
 			"banned_body": "{server} bloqueó tu cuenta, así que no hay nada que verificar.",
-			"banned_title": "Te expulsaron del servidor",
+			"banned_title": "Te bloquearon en el servidor",
 			"failed_body": "",
 			"failed_title": "",
 			"kicked_body": "Te expulsaron de {server} mientras esperabas la verificación. Vuelve a unirte con una invitación para intentarlo de nuevo.",

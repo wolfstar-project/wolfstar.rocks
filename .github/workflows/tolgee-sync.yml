@@ -29,7 +29,6 @@ jobs:
       # scripts/tolgee-pull-remap.ts, which remaps Tolgee language tags
       # (cs, zh-Hans, …) onto the Nuxt locale directories under i18n/locales.
       pull-command: pnpm tolgee:pull
-      # Kodiak merges only labelled pull requests here
       labels: automerge
       # Format like the repository, so a format-only pull opens no pull request
       format-command: pnpm exec vp fmt i18n/locales

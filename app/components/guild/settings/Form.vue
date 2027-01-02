@@ -36,7 +36,9 @@ function toMappedGuildData(formState: T): Partial<GuildData> {
 	return mapToGuildData ? mapToGuildData(formState) : (formState as Partial<GuildData>);
 }
 
-const originalState = ref<T | undefined>(undefined);
+// Shallow: a deep ref hands out reactive proxies, and the rebase below spreads
+// them into the new baseline, which `structuredClone` then refuses to copy.
+const originalState = shallowRef<T | undefined>(undefined);
 const isOriginalStateInitialized = ref(false);
 const isResetting = ref(false);
 
@@ -214,7 +216,7 @@ watch(
 		}
 
 		isResetting.value = true;
-		Object.assign(state, structuredClone(toRaw(originalState.value)));
+		Object.assign(state, structuredClone(originalState.value));
 		formRef.value?.clear();
 		await nextTick();
 		isResetting.value = false;
